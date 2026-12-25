@@ -25,6 +25,7 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   user-select: none;
 }
 
@@ -32,6 +33,8 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   background: radial-gradient(circle at 50% 24%, var(--bg-glow) 0%, var(--bg-outer) 78%);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -168,6 +171,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 4px 6px;
+  touch-action: none;
 }
 
 #gameCanvas {
@@ -176,6 +180,47 @@ body {
   height: 100%;
   touch-action: none;
   cursor: pointer;
+}
+
+.onboard-guide {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 14px);
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1aa38a 0%, #13826e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fffdf9;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.1px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(19, 130, 110, 0.28);
+  transition: opacity 0.32s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s;
+  z-index: 7;
+  animation: guideFloat 2.1s ease-in-out infinite;
+}
+
+.onboard-guide.fade-out {
+  opacity: 0;
+  transform: translate(-50%, -12px) scale(0.95);
+  visibility: hidden;
+  animation: none;
+}
+
+.onboard-guide.toast-paused {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes guideFloat {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -2.5px); }
 }
 
 .toast-banner {
@@ -195,7 +240,7 @@ body {
   opacity: 0;
   box-shadow: 0 6px 18px rgba(32, 26, 18, 0.22);
   transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 8;
+  z-index: 9;
 }
 
 .toast-banner.show {
@@ -219,8 +264,8 @@ body {
 .tool-dock {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: 0.88fr 1.34fr 0.88fr;
+  gap: 8px;
   padding: 8px 14px 14px;
   background: linear-gradient(0deg, rgba(255, 253, 248, 0.92), rgba(235, 230, 221, 0.55));
   border-top: 1px solid rgba(130, 120, 105, 0.12);
@@ -231,16 +276,18 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   height: 46px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 15px;
   border: 1px solid rgba(110, 100, 88, 0.18);
   background: linear-gradient(180deg, #ffffff 0%, #f3efe7 100%);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
+  touch-action: manipulation;
   box-shadow: 0 3px 0 #d5cfc3, 0 5px 12px rgba(45, 38, 28, 0.08);
   transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.16s ease;
 }
@@ -268,6 +315,8 @@ body {
   background: rgba(44, 41, 37, 0.08);
   font-size: 10px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--ink-soft);
 }
 
@@ -468,6 +517,7 @@ body {
     </header>
 
     <section class="stage-wrap">
+      <div id="onboardGuide" class="onboard-guide" role="note">👆 点同色螺丝拧进上方彩盒（满 3 颗消除，暂存孔满了就输！）</div>
       <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
       <canvas id="gameCanvas" width="420" height="620"></canvas>
     </section>
@@ -1496,6 +1546,7 @@ class GameRenderer {
     this.drawBuffer(ctx, state);
     this.drawWorkbench(ctx, state);
     this.drawLayers(ctx, state);
+    this.drawTapRings(ctx, state);
     this.drawFlyingScrews(ctx, state);
     this.drawParticles(ctx, state);
     this.drawPopups(ctx, state);
@@ -1527,7 +1578,7 @@ class GameRenderer {
       let alpha = Math.min(1, enterEase * 1.4);
       let scale = 0.92 + enterEase * 0.08;
       if (box.packing) {
-        const pt = Math.min(1, box.packTimer / 0.34);
+        const pt = Math.min(1, box.packTimer / 0.28);
         dy = pt < 0.35 ? -pt * 12 : -4 - Math.pow((pt - 0.35) / 0.65, 2) * 56;
         alpha = pt < 0.45 ? 1 : Math.max(0, 1 - (pt - 0.45) / 0.55);
         scale = pt < 0.35 ? 1 + pt * 0.14 : 1.05 - (pt - 0.35) * 0.2;
@@ -1768,6 +1819,10 @@ class GameRenderer {
 
   drawLayers(ctx, state) {
     const ordered = [...state.plates].sort((a, b) => a.layer - b.layer);
+    const guidePulse = state.levelDef && state.levelDef.id === 1 && state.moves < 2 && state.status === 'playing';
+    const activeColors = guidePulse
+      ? new Set(state.boxes.filter((b) => b && !b.packing && b.slots < 3).map((b) => b.color))
+      : null;
     for (const p of ordered) {
       if (!p.gone) this.drawAcrylicPlate(ctx, p, state.time);
       for (const sid of p.screwIds) {
@@ -1775,7 +1830,34 @@ class GameRenderer {
         if (sc.removed) continue;
         const blocked = !!getBlockingPlate(sc, state.plates);
         this.drawScrew(ctx, sc.x, sc.y, sc.color, sc.spin, 1, blocked, sc.shake, state.time);
+        if (guidePulse && !blocked && activeColors.has(sc.color)) {
+          const pulse = 0.5 + 0.5 * Math.sin(state.time * 6.5);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sc.x, sc.y, SCREW_R + 3.5 + pulse * 3.5, 0, Math.PI * 2);
+          ctx.strokeStyle = COLORS[sc.color].boxHead;
+          ctx.globalAlpha = 0.55 - pulse * 0.32;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
+    }
+  }
+
+  drawTapRings(ctx, state) {
+    const rings = state.tapRings || [];
+    for (const rg of rings) {
+      const p = Math.min(1, rg.age / rg.life);
+      const rad = SCREW_R * 0.9 + p * 22;
+      ctx.save();
+      ctx.globalAlpha = (1 - p) * 0.72;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 2.4 * (1 - p * 0.5);
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
   }
 
@@ -1984,6 +2066,8 @@ class ScrewMasterEngine {
     this.levelIdx = 0;
     this.nextBoxId = 1;
     this.toastTimer = 0;
+    this.onboardUnscrews = 0;
+    this.onboardDismissed = false;
     this.lastTime = performance.now();
     this.dom = this.queryDom();
     this.bindUI();
@@ -1995,7 +2079,7 @@ class ScrewMasterEngine {
 
   queryDom() {
     const ids = [
-      'levelPill', 'lvBadge', 'lvName', 'remainCount', 'failChip', 'failCount', 'muteBtn', 'toastBanner',
+      'levelPill', 'lvBadge', 'lvName', 'remainCount', 'failChip', 'failCount', 'muteBtn', 'onboardGuide', 'toastBanner',
       'undoBtn', 'extraBtn', 'extraTag', 'restartBtn', 'winModal', 'winSub',
       'nextBtn', 'replayWinBtn', 'stuckModal', 'stuckBadge', 'stuckTitle', 'stuckTaunt', 'stuckSub',
       'stuckSubActions', 'stuckUndoBtn', 'stuckExtraBtn', 'stuckRestartBtn',
@@ -2082,12 +2166,13 @@ class ScrewMasterEngine {
       boxes: [q.length ? this.makeBox(q.shift(), true) : null, q.length ? this.makeBox(q.shift(), true) : null],
       boxQueue: q, buffer: [], baseBufferCap: baseCap, bufferCap: baseCap, extraUsed: false,
       dangerWarned: false,
-      flying: [], particles: [], popups: [], history: [],
+      flying: [], particles: [], popups: [], tapRings: [], history: [],
       moves: 0, combo: 0, time: 0, screenShake: 0, bufferShake: 0, status: 'playing',
     };
     this.dom.lvBadge.textContent = `第 ${def.id}/${LEVELS.length} 关`;
     this.dom.lvName.textContent = `${def.name} · ${def.tag}`;
     this.syncHUD();
+    this.syncOnboardGuide();
     const fails = this.getLevelFails(def.id);
     if (fastRestart) {
       this.showToast(
@@ -2096,12 +2181,22 @@ class ScrewMasterEngine {
         1.45,
       );
     } else if (idx === 0) {
-      this.showToast('点击表层螺丝拧出，凑齐顶部同色3颗自动装箱！', 'good', 2.8);
+      this.dom.toastBanner.classList.remove('show');
+      this.toastTimer = 0;
+      if (this.dom.onboardGuide) this.dom.onboardGuide.classList.remove('toast-paused');
     } else if (idx === 2) {
       this.showToast('🔥 第3关起暂存孔收紧为 4 个！拔剩1钉可让板子垂摆露孔！', 'warn', 3.0);
     } else if (fails > 0) {
       this.showToast(`本关已塞死 ${fails} 次 · 4 孔高压，这把必破！`, 'warn', 2.2);
     }
+  }
+
+  syncOnboardGuide() {
+    const el = this.dom.onboardGuide;
+    if (!el) return;
+    if (this.onboardUnscrews >= 2) this.onboardDismissed = true;
+    const hide = this.onboardDismissed || this.onboardUnscrews >= 2 || this.levelIdx !== 0;
+    el.classList.toggle('fade-out', hide);
   }
 
   syncHUD() {
@@ -2122,6 +2217,7 @@ class ScrewMasterEngine {
     this.dom.toastBanner.textContent = msg;
     this.dom.toastBanner.className = `toast-banner show ${kind}`;
     this.toastTimer = sec;
+    if (this.dom.onboardGuide) this.dom.onboardGuide.classList.add('toast-paused');
   }
 
   closeModals() {
@@ -2215,6 +2311,9 @@ class ScrewMasterEngine {
   }
 
   onCanvasTap(e) {
+    if (e.isPrimary === false) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
     const st = this.state;
     if (st.status !== 'playing') return;
     this.sound.ensure();
@@ -2226,7 +2325,14 @@ class ScrewMasterEngine {
     for (const sc of st.screws) {
       if (sc.removed) continue;
       const d = Math.hypot(sc.x - px, sc.y - py);
-      if (d <= 25 && sc.layer * 100 - d > best) { best = sc.layer * 100 - d; hit = sc; }
+      if (d > 29) continue;
+      const blocked = !!getBlockingPlate(sc, st.plates);
+      let score;
+      if (!blocked && d <= 17.5) score = 2000 + sc.layer * 20 - d;
+      else if (!blocked) score = 1000 - d * 10 + sc.layer * 2;
+      else if (d <= 22) score = sc.layer * 20 - d;
+      else continue;
+      if (score > best) { best = score; hit = sc; }
     }
     if (!hit) return;
 
@@ -2247,6 +2353,9 @@ class ScrewMasterEngine {
 
     this.pushSnapshot();
     hit.removed = true; st.moves++;
+    this.onboardUnscrews++;
+    this.syncOnboardGuide();
+    st.tapRings.push({ x: hit.x, y: hit.y, color: COLORS[hit.color].screwMain, age: 0, life: 0.28 });
     const plate = st.plates[hit.plateId];
     const mode = updatePlateAfterUnscrew(plate, st.screws, hit);
     this.sound.playScrew();
@@ -2272,7 +2381,7 @@ class ScrewMasterEngine {
   }
 
   launchScrew(sx, sy, tx, ty, color, spin, target, delay) {
-    this.state.flying.push({ sx, sy, tx, ty, x: sx, y: sy, color, spin, target, delay, t: 0, liftDur: delay > 0 ? 0.04 : 0.19, flyDur: 0.27, scale: 1 });
+    this.state.flying.push({ sx, sy, tx, ty, x: sx, y: sy, color, spin, target, delay, t: 0, liftDur: delay > 0 ? 0.035 : 0.145, flyDur: 0.22, scale: 1 });
   }
 
   drainBufferToBoxes() {
@@ -2351,15 +2460,18 @@ class ScrewMasterEngine {
     st.time += dt;
     st.screenShake = Math.max(0, st.screenShake - dt * 3.8);
     st.bufferShake = Math.max(0, st.bufferShake - dt * 4.2);
-    if (this.toastTimer > 0 && (this.toastTimer -= dt) <= 0) this.dom.toastBanner.classList.remove('show');
+    if (this.toastTimer > 0 && (this.toastTimer -= dt) <= 0) {
+      this.dom.toastBanner.classList.remove('show');
+      if (this.dom.onboardGuide) this.dom.onboardGuide.classList.remove('toast-paused');
+    }
     for (const sc of st.screws) if (sc.shake > 0) sc.shake = Math.max(0, sc.shake - dt * 4.6);
     stepPlatesPhysics(st.plates, st.screws, dt);
 
     for (let i = 0; i < 2; i++) {
       const b = st.boxes[i];
       if (!b) continue;
-      if (b.enter < 1) b.enter = Math.min(1, b.enter + dt * 4.4);
-      if (b.packing && (b.packTimer += dt) >= 0.34) {
+      if (b.enter < 1) b.enter = Math.min(1, b.enter + dt * 4.8);
+      if (b.packing && (b.packTimer += dt) >= 0.28) {
         st.boxes[i] = st.boxQueue.length ? this.makeBox(st.boxQueue.shift(), false) : null;
         this.drainBufferToBoxes();
       }
@@ -2389,6 +2501,12 @@ class ScrewMasterEngine {
       const pop = st.popups[i];
       pop.age += dt; pop.y -= 36 * dt;
       if (pop.age >= pop.life) st.popups.splice(i, 1);
+    }
+    if (st.tapRings) {
+      for (let i = st.tapRings.length - 1; i >= 0; i--) {
+        st.tapRings[i].age += dt;
+        if (st.tapRings[i].age >= st.tapRings[i].life) st.tapRings.splice(i, 1);
+      }
     }
     this.checkEndState();
   }

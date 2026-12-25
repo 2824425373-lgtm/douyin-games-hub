@@ -2193,6 +2193,335 @@ button:disabled {
   line-height: 1.62;
   color: #fce7ba;
 }
+
+/* ================= 抖音推荐流一眼秒懂指引 + 路线徽章 + 落子前确认弹窗 ================= */
+.douyin-guide-bar {
+  margin: 4px 16px 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 196, 100, 0.62);
+  background: linear-gradient(90deg, rgba(168, 40, 32, 0.42) 0%, rgba(56, 32, 22, 0.92) 52%, rgba(168, 40, 32, 0.36) 100%);
+  padding: 6px 12px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffe8b0;
+  letter-spacing: 0.4px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.42);
+}
+
+.quick-start-link {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px dashed rgba(242, 196, 100, 0.46);
+  background: rgba(34, 21, 17, 0.76);
+  color: #efd08d;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+
+.quick-start-link:hover {
+  border-color: #f2c464;
+  background: rgba(56, 33, 24, 0.92);
+  color: #fff2cc;
+}
+
+.quick-start-link:active {
+  transform: scale(0.985);
+}
+
+/* 局内顶部四路线专属主线徽章 */
+.route-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  line-height: 1.35;
+}
+
+.route-badge-pill.route-none {
+  background: rgba(54, 38, 28, 0.88);
+  border: 1px solid rgba(212, 162, 76, 0.44);
+  color: #e2ceb0;
+}
+
+.route-badge-pill.route-keju {
+  background: linear-gradient(90deg, #9f241c 0%, #c63c2d 100%);
+  border: 1px solid #f4cf72;
+  color: #fff5de;
+  box-shadow: 0 2px 10px rgba(184, 51, 42, 0.42);
+}
+
+.route-badge-pill.route-merchant {
+  background: linear-gradient(90deg, #8c5a14 0%, #c98a24 100%);
+  border: 1px solid #fae096;
+  color: #fff8e4;
+  box-shadow: 0 2px 10px rgba(201, 138, 36, 0.38);
+}
+
+.route-badge-pill.route-border {
+  background: linear-gradient(90deg, #5d241c 0%, #8e3426 100%);
+  border: 1px solid #f0b175;
+  color: #ffefe0;
+  box-shadow: 0 2px 10px rgba(142, 52, 38, 0.44);
+}
+
+.route-badge-pill.route-jianghu {
+  background: linear-gradient(90deg, #1d5466 0%, #2d788f 100%);
+  border: 1px solid #8ce0f8;
+  color: #eefbff;
+  box-shadow: 0 2px 10px rgba(45, 120, 143, 0.42);
+}
+
+.chronicle-route {
+  border: 1.5px solid #e8c070;
+  border-left: 5px solid #c63c2d;
+  background: linear-gradient(135deg, #fbf1dc 0%, #f1dfb8 100%);
+  color: #2a201b;
+  box-shadow: 0 4px 18px rgba(212, 162, 76, 0.22);
+}
+
+.route-act-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  background: #8f231c;
+  border: 1px solid #f2c464;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff4df;
+  letter-spacing: 0.4px;
+}
+
+/* 📜 落子前提醒 · 此路利弊 宣纸红金确认弹窗 */
+.confirm-modal-sheet {
+  width: 100%;
+  max-width: 374px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  border: 2px solid #e5b85c;
+  background: linear-gradient(180deg, #faf1de 0%, #f1e1c2 100%);
+  box-shadow: 0 18px 52px rgba(0, 0, 0, 0.84), 0 0 32px rgba(212, 162, 76, 0.28);
+  color: #2a201b;
+  text-align: left;
+  animation: unboxPop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.confirm-modal-header {
+  background: linear-gradient(135deg, #a4261e 0%, #731914 100%);
+  border-bottom: 1.5px solid #e5b85c;
+  padding: 12px 15px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.confirm-modal-body {
+  padding: 13px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.confirm-section-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #8f231c;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.confirm-path-box {
+  border-radius: 10px;
+  border: 1px solid rgba(184, 51, 42, 0.32);
+  border-left: 4px solid #b8332a;
+  background: rgba(255, 250, 240, 0.88);
+  padding: 9px 11px;
+}
+
+.confirm-hooks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.confirm-hook-pill {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(176, 130, 48, 0.45);
+  background: rgba(255, 248, 232, 0.88);
+  padding: 6px 9px;
+  font-size: 12px;
+  line-height: 1.42;
+  color: #2a201b;
+}
+
+.confirm-hook-pill.is-low {
+  border-color: rgba(196, 54, 42, 0.65);
+  background: rgba(253, 234, 228, 0.92);
+}
+
+.confirm-hook-tag {
+  flex-shrink: 0;
+  border-radius: 4px;
+  background: #8f231c;
+  color: #fff4df;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.confirm-hook-pill.is-route .confirm-hook-tag {
+  background: #2e5d70;
+}
+
+.confirm-gain-box {
+  border-radius: 10px;
+  border: 1px solid rgba(46, 93, 112, 0.38);
+  background: rgba(232, 244, 246, 0.78);
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #1f3b47;
+}
+
+.confirm-risk-box {
+  border-radius: 10px;
+  border: 1px solid rgba(184, 51, 42, 0.42);
+  background: rgba(252, 236, 230, 0.85);
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5e1d18;
+}
+
+.confirm-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.confirm-btn-go {
+  width: 100%;
+  height: 46px;
+  border-radius: 11px;
+  border: 1.5px solid #f2c464;
+  background: linear-gradient(180deg, #c6382e 0%, #921f18 100%);
+  box-shadow: 0 4px 16px rgba(154, 34, 26, 0.38);
+  color: #fff6e4;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, filter 0.14s ease;
+}
+
+.confirm-btn-go:hover {
+  filter: brightness(1.07);
+}
+
+.confirm-btn-go:active {
+  transform: scale(0.98);
+}
+
+.confirm-btn-back {
+  width: 100%;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(138, 102, 54, 0.52);
+  background: rgba(255, 249, 238, 0.88);
+  color: #5c4330;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.confirm-btn-back:hover {
+  border-color: #8f231c;
+  color: #8f231c;
+  background: #fff7e6;
+}
+
+.confirm-once-pill {
+  border-radius: 999px;
+  border: 1px solid rgba(250, 224, 150, 0.72);
+  background: rgba(23, 16, 13, 0.36);
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fae096;
+  white-space: nowrap;
+}
+
+.confirm-stat-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.confirm-stat-guide-item {
+  border-radius: 7px;
+  border: 1px solid rgba(176, 130, 48, 0.34);
+  background: rgba(255, 251, 242, 0.78);
+  padding: 4px 7px;
+  font-size: 11px;
+  line-height: 1.38;
+  color: #463428;
+}
+
+.confirm-stat-guide-item strong {
+  color: #8f231c;
+}
+
+/* 抉择卡片右上角极低调手动利弊说明按钮 */
+.choice-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 192, 112, 0.38);
+  background: rgba(23, 16, 13, 0.56);
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #d9be94;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+  flex-shrink: 0;
+}
+
+.choice-help-btn:hover {
+  border-color: #f2c464;
+  color: #fff2cc;
+  background: rgba(54, 32, 24, 0.85);
+}
 </style>
 </head>
 <body>
@@ -6631,31 +6960,24 @@ return {
         reward: { HLT: 1 },
       },
       path_keju: {
-        tier: 'high',
+        tier: 'steady',
         vibeTag: '负笈赴京',
-        reqs: [{ key: 'LIT', min: 5 }],
-        reward: { LIT: 2, NET: 1 },
-        backlash: { NET: -4, MOOD: -3, WLT: -3 },
-        backlashTitle: '州试遭哂',
-        backlashText: '才学根基尚浅便贸然负笈赴京，州学摸底垫底遭同窗哄笑、路费打水漂！',
+        reward: { LIT: 1, MOOD: 1 },
       },
       path_merchant: {
-        tier: 'high',
+        tier: 'steady',
         vibeTag: '商海押注',
-        reqs: [{ key: 'WLT', min: 4 }],
-        reward: { WLT: 2, NET: 1 },
-        backlash: { WLT: -6, MOOD: -3 },
-        backlashTitle: '西市吃亏',
-        backlashText: '本金单薄硬闯西市茶马行，头一趟进货便踩中霉茶坑直接爆仓！',
+        reward: { WLT: 1, MOOD: 1 },
+      },
+      path_border: {
+        tier: 'steady',
+        vibeTag: '投笔从戎',
+        reward: { HLT: 1, NET: 1 },
       },
       path_ranger: {
-        tier: 'high',
-        vibeTag: '仗剑搏命',
-        reqs: [{ key: 'HLT', min: 6 }],
-        reward: { HLT: 1, NET: 1 },
-        backlash: { HLT: -5, MOOD: -3 },
-        backlashTitle: '初出挨揍',
-        backlashText: '体魄未成硬学豪侠佩刀走镖，在渭水渡口被地痞打断肋骨！',
+        tier: 'steady',
+        vibeTag: '仗剑江湖',
+        reward: { HLT: 1, MOOD: 1 },
       },
       pick_jinshi: {
         tier: 'high',
@@ -7312,6 +7634,943 @@ return {
       },
     ];
 
+    const STAT_GUIDE_LIST = [
+      { key: 'LIT', label: '才学', role: '科举登科、策论诗赋、朝堂辩议的硬底气' },
+      { key: 'WLT', label: '资财', role: '商路本钱与打点盘缠，跌至 ≤-5 即破产除籍' },
+      { key: 'NET', label: '清望', role: '朝野口碑、贵人公荐，跌至 ≤-4 即弹劾流放' },
+      { key: 'HLT', label: '体魄', role: '熬考行军与扛过灾疫，跌至 ≤0 即病倒夭折' },
+      { key: 'MOOD', label: '心境', role: '逆境定力与防心魔，跌至 ≤0 即道心崩毁' },
+    ];
+
+    // 四大盛唐深度主线元信息
+    const TANG_ROUTES = {
+      route_keju: {
+        id: 'route_keju',
+        name: '科举朝堂线',
+        badge: '📜 科举朝堂线',
+        shortBadge: '科举朝堂',
+        badgeCls: 'route-keju',
+        coreStats: ['LIT', 'NET'],
+        desc: '十年寒窗闯进士、曲江题名入中书，步步惊心登绯袍宰辅。',
+      },
+      route_merchant: {
+        id: 'route_merchant',
+        name: '西市商帮线',
+        badge: '💰 西市商帮线',
+        shortBadge: '西市商帮',
+        badgeCls: 'route-merchant',
+        coreStats: ['WLT', 'NET'],
+        desc: '结波斯胡商、通蜀茶飞钱与广州番舶，执掌长安两市大行首。',
+      },
+      route_border: {
+        id: 'route_border',
+        name: '河西军幕线',
+        badge: '⚔️ 河西军幕线',
+        shortBadge: '河西军幕',
+        badgeCls: 'route-border',
+        coreStats: ['HLT', 'LIT'],
+        desc: '出阳关赴凉州军幕、定玉门安西屯田，文武双全出将入相。',
+      },
+      route_jianghu: {
+        id: 'route_jianghu',
+        name: '长安江湖线',
+        badge: '🗡️ 长安江湖线',
+        shortBadge: '长安江湖',
+        badgeCls: 'route-jianghu',
+        coreStats: ['HLT', 'NET'],
+        desc: '佩横刀闯新丰渭水、破长安暗巷密案，以侠骨义声震动关中。',
+      },
+    };
+
+    // 四大路线专属深度剧情幕（每条路线 5 幕专属抉择，穿插于 17–55 岁）
+    const ROUTE_STORY_ACTS = {
+      route_keju: [
+        {
+          id: 'act_keju_1',
+          routeId: 'route_keju',
+          actIndex: 1,
+          minAge: 22,
+          sceneTag: 'bookshop',
+          title: '崇仁坊诗社论策',
+          text: '放榜前夕，崇仁坊名士举办策论诗会。座中清流推崇务实民生之策，而主考门生正大捧华丽骈赋，满座举子目光齐齐落在你手中墨卷上。',
+          choices: [
+            {
+              id: 'kj1_pragmatic',
+              label: '献关中均田实务策，字字直指民生疾苦',
+              subHint: '忤逆华辞风气，却见寒门真风骨',
+              vibeTag: '直陈时弊',
+              hookStats: ['LIT', 'NET'],
+              immediateEffect: { LIT: 2, NET: 2, MOOD: 1 },
+              immediateText: '几个清流老学士放下茶盏连声拍案，称你文章不落空谈、有宰辅气象！',
+              immediateReaction: '崇仁坊老书商嘀咕：「这策论抄出去，明天半个长安的举子都得买去背！」',
+              rankSet: '长安名士',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'fouji',
+                title: '实务策论传进紫宸殿',
+                text: '你当年在诗社写下的关中均田策被御史顺手抄录呈御览，天子朱笔圈阅赞赏，礼部官员对你刮目相看！',
+                reaction: '同科举子惊叹：「人家还在雕虫小技，你的文章都进了大明宫！」',
+                deltas: { LIT: 2, NET: 3, MOOD: 2 },
+              },
+            },
+            {
+              id: 'kj1_ornate',
+              label: '顺应主考门生喜好，连夜润色绮丽骈赋',
+              subHint: '眼下最讨巧、满座喝彩，省得惹人嫌',
+              vibeTag: '迎合风雅',
+              hookStats: ['LIT', 'WLT'],
+              immediateEffect: { NET: 2, WLT: 2, MOOD: 2 },
+              immediateText: '一曲工整华赋赢得满堂彩，权门子弟纷纷拉你入座痛饮，连润笔赏银都收了一小袋！',
+              immediateReaction: '座中阔少笑道：「懂风向的聪明书生，何愁进士无名？」',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'leji',
+                title: '华辞遭实务派主考批驳',
+                text: '次年礼部突换崇尚古文实学的老主考，翻出你传抄的骈赋批道「浮艳少骨」，险些耽误考课评等！',
+                reaction: '老学究摇头：「跟着风向摇摆的文章，风一转向就先折腰！」',
+                deltas: { NET: -3, MOOD: -2 },
+              },
+            },
+          ],
+        },
+        {
+          id: 'act_keju_2',
+          routeId: 'route_keju',
+          actIndex: 2,
+          minAge: 26,
+          sceneTag: 'palace',
+          title: '曲江杏园题名风波',
+          text: '曲江杏园赐宴，新科进士按例赴大雁塔题名。门荫权贵子弟仗势要挤掉一位寒门同科的塔壁前列位置，满园举子面面相觑无人敢吭声。',
+          choices: [
+            {
+              id: 'kj2_defend',
+              label: '执笔替寒门同科正名，按礼部原榜序刻石',
+              subHint: '得罪权贵公子，换寒门同科铁杆情谊',
+              vibeTag: '清流硬骨',
+              hookStats: ['NET', 'MOOD'],
+              immediateEffect: { NET: 3, MOOD: 2, WLT: -1 },
+              immediateText: '你朗声宣读礼部正榜次第，满园寒士齐声附和，那权贵子弟面红耳赤拂袖而去，众进士敬你一碗杏花酒！',
+              immediateReaction: '寒门状元紧握你手：「雁塔之下肯讲公道的，今日全长安都记住了你的名字！」',
+              flagsSet: ['in_office'],
+              rankSet: '秘书省校书郎',
+            },
+            {
+              id: 'kj2_broker',
+              label: '圆滑打圆场另辟题诗石，两头不得罪',
+              subHint: '两边卖个顺水人情，稳保仕途顺遂',
+              vibeTag: '八面玲珑',
+              hookStats: ['NET', 'WLT'],
+              immediateEffect: { WLT: 2, NET: 1, MOOD: 1 },
+              immediateText: '你提议另刻一块曲江唱和诗碑，两方各得体面台阶，官场老油条纷纷夸你年纪轻轻极通世务。',
+              immediateReaction: '礼部司员眯眼笑赞：「既不撕破脸又不失礼数，天生是做官的料！」',
+              flagsSet: ['in_office'],
+              rankSet: '京兆府参军',
+            },
+          ],
+        },
+        {
+          id: 'act_keju_3',
+          routeId: 'route_keju',
+          actIndex: 3,
+          minAge: 32,
+          sceneTag: 'office',
+          title: '中书省草诏暗箭',
+          text: '你入中书省轮值起草盐铁敕诏，顶头舍人竟递来一份夹带私货的改稿，暗中放宽某勋贵盐商欠税，催你趁夜用印下发。',
+          choices: [
+            {
+              id: 'kj3_reject',
+              label: '封还改稿当堂据理驳正，宁受排挤不签黑诏',
+              subHint: '直接顶撞直属上官，仕途恐遭冷遇',
+              vibeTag: '直笔封驳',
+              hookStats: ['LIT', 'NET'],
+              immediateEffect: { NET: 2, LIT: 2, WLT: -1, MOOD: 1 },
+              immediateText: '中书舍人摔茶盏斥你迂腐，将你晾去校对旧档半年；然封驳故事早已悄悄传进宰相耳中！',
+              immediateReaction: '老令史竖起拇指：「中书省十年没见过敢封还私诏的硬脊梁了！」',
+              rankSet: '左拾遗',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'fouji',
+                title: '盐税案爆雷 · 唯你封驳获圣眷',
+                text: '那桩盐商欠税案两年后轰动朝野，中书舍人革职查办，唯独你当年签字封驳的底稿成了铁证，御批破格升迁！',
+                reaction: '御史大夫朗声称赞：「守住朱笔底线，就是守住半壁青云路！」',
+                deltas: { NET: 4, WLT: 2, MOOD: 2 },
+              },
+            },
+            {
+              id: 'kj3_copy',
+              label: '照章抄录却暗留原稿副卷画押备查',
+              subHint: '暂避正面锋芒，暗藏退路以防翻船',
+              vibeTag: '暗留后手',
+              hookStats: ['LIT', 'MOOD'],
+              immediateEffect: { WLT: 2, NET: 1, HLT: -1 },
+              immediateText: '你表面顺从签发，转手把舍人亲笔改稿用火漆封进私箱。虽保住了体面差事，心头总悬着一根弦。',
+              immediateReaction: '同僚轻叹：「朝堂水深，留一手固然保命，却也难逃风浪。」',
+              rankSet: '礼部员外郎',
+            },
+          ],
+        },
+        {
+          id: 'act_keju_4',
+          routeId: 'route_keju',
+          actIndex: 4,
+          minAge: 38,
+          sceneTag: 'palace',
+          title: '两税新法殿前大辩',
+          text: '关中田赋旧制积弊日深，政事堂议推新税法。大殿之上，勋贵旧党咆哮阻挠，天子垂询你的真实主张。',
+          choices: [
+            {
+              id: 'kj4_reform',
+              label: '援引历年户籍账册，力主均税惠民新法',
+              subHint: '直触豪族田产利益，赢则名垂青史',
+              vibeTag: '经世变法',
+              hookStats: ['LIT', 'NET', 'HLT'],
+              immediateEffect: { LIT: 3, NET: 3, HLT: -1, MOOD: 2 },
+              immediateText: '你脱口背出关中十二县税粮亏空细数，驳得旧党哑口无言！天子抚案赞叹，亲颁绯鱼袋嘉奖！',
+              immediateReaction: '满朝文武侧目：「寒门出身能把天下账算得这般透，真乃国之栋梁！」',
+              rankSet: '户部侍郎',
+            },
+            {
+              id: 'kj4_gradual',
+              label: '提议先在京畿三县试行缓进，折中求稳',
+              subHint: '化解旧党怒火，稳步积攒政绩与体魄',
+              vibeTag: '稳健试行',
+              hookStats: ['NET', 'WLT'],
+              immediateEffect: { NET: 2, WLT: 2, HLT: 1, MOOD: 2 },
+              immediateText: '朝堂争执应声平息，你奉旨总领三县试税，既免于党争倾轧，又实打实攒下口碑与仓廪！',
+              immediateReaction: '老宰相点头微笑：「治大国如烹小鲜，稳中求进方能走远。」',
+              rankSet: '尚书右丞',
+            },
+          ],
+        },
+        {
+          id: 'act_keju_5',
+          routeId: 'route_keju',
+          actIndex: 5,
+          minAge: 46,
+          sceneTag: 'palace',
+          title: '政事堂绯袍定策',
+          text: '半生熬进政事堂，绯袍加身。临到致仕前最后一桩大政：冗官蠹政耗空国库，你手握拟票朱笔，要如何落这收官一笔？',
+          choices: [
+            {
+              id: 'kj5_clean',
+              label: '铁腕裁撤冗员并立考课铁律，青史留直名',
+              subHint: '触怒满朝既得利益，却成就盛唐名相威望',
+              vibeTag: '铁面名相',
+              hookStats: ['LIT', 'NET', 'MOOD'],
+              immediateEffect: { NET: 4, LIT: 2, MOOD: 3, HLT: -1 },
+              immediateText: '新制雷厉风行，国库三年盈余百万斛！百姓在朱雀街焚香称颂「铁面绯袍公」，名震两京！',
+              immediateReaction: '史官饱蘸浓墨写下：「寒门起家，居相不阿，盛唐清流第一人！」',
+              rankSet: '同中书门下平章事',
+            },
+            {
+              id: 'kj5_mentor',
+              label: '广开寒门荐举馆、提携天下穷书生，留百年桃李',
+              subHint: '润物无声改写寒门阶梯，满朝皆是故人门生',
+              vibeTag: '广厦庇寒',
+              hookStats: ['LIT', 'WLT', 'NET'],
+              immediateEffect: { NET: 3, LIT: 3, WLT: 2, MOOD: 3 },
+              immediateText: '你自掏俸禄合官帑设立寒士馆，十年间送出百余寒门俊彦登朝，两京士林奉你为文坛泰斗！',
+              immediateReaction: '昔年破庙邻舍感慨：「谁能想到当年穷娃娃，如今替全天下寒士撑了伞！」',
+              rankSet: '礼部尚书·文昌公',
+            },
+          ],
+        },
+      ],
+      route_merchant: [
+        {
+          id: 'act_merch_1',
+          routeId: 'route_merchant',
+          actIndex: 1,
+          minAge: 17,
+          sceneTag: 'xishi',
+          title: '西市波斯胡商首单',
+          text: '初入西市，一队刚过玉门关的粟特驼队急着出手三百斤龙脑香料与琉璃盏，要现银立结；隔壁蜀茶牙行则邀你合伙先做小宗蒙顶茶批发。',
+          choices: [
+            {
+              id: 'mc1_spice',
+              label: '压上全部积蓄并赊账半数，吃下整批波斯奇香',
+              subHint: '押中贵族秋宴行情翻倍赚，押错资金绷紧',
+              vibeTag: '奇货可居',
+              hookStats: ['WLT', 'NET'],
+              immediateEffect: { WLT: 3, NET: 1, MOOD: 1 },
+              immediateText: '你一眼认出上等婆律膏真伪，转手高价送入平康坊与勋贵宅邸，头一战便在西市打响名号！',
+              immediateReaction: '波斯大商竖起拇指：「年轻掌柜好毒的眼力，下次驼队还先找你！」',
+              rankSet: '西市香料掌柜',
+            },
+            {
+              id: 'mc1_tea',
+              label: '稳扎稳打从蜀茶小批起步，挨家摸熟茶肆客源',
+              subHint: '利薄脚累，却攒下实打实的现银与口碑',
+              vibeTag: '积少成多',
+              hookStats: ['WLT', 'HLT'],
+              immediateEffect: { WLT: 2, NET: 2, HLT: 1, MOOD: 1 },
+              immediateText: '你背着茶样跑遍长安一百零八坊，茶肆掌柜们全认你「货真价实不掺陈叶」，回单源源不断！',
+              immediateReaction: '西市老牙人点头：「一步不虚浮，这号商铺才经得起大风浪！」',
+              rankSet: '长安茶行东家',
+            },
+          ],
+        },
+        {
+          id: 'act_merch_2',
+          routeId: 'route_merchant',
+          actIndex: 2,
+          minAge: 22,
+          sceneTag: 'jiangnan',
+          title: '褒斜道茶马押运劫',
+          text: '亲押两百驮明前新茶北上长安，行至秦岭褒斜栈道忽遇暴雨塌方，官道断绝十日！身后三家竞争茶帮都困在山谷里急得直跳脚。',
+          choices: [
+            {
+              id: 'mc2_trail',
+              label: '重金雇本地采药山民引骡队绕险峰古道抢先入京',
+              subHint: '险峻费体魄且破费，但独一份鲜茶进长安价翻三倍',
+              vibeTag: '险道抢鲜',
+              hookStats: ['HLT', 'WLT'],
+              immediateEffect: { WLT: 4, NET: 2, HLT: -1, MOOD: 2 },
+              immediateText: '你身先士卒牵着头骡翻过云雾岭，比别家早七天把头采新茶摆上西市案头，两京富户一抢而空！',
+              immediateReaction: '同行茶商眼珠都瞪直了：「塌方都拦不住这狠人，西市茶价全听他定咯！」',
+              rankSet: '茶马大商',
+            },
+            {
+              id: 'mc2_shelter',
+              label: '就地搭防潮棚焙干茶叶并分干粮给受困商队',
+              subHint: '错失头彩暴利，却保住茶叶成色又广结商界人缘',
+              vibeTag: '义结商帮',
+              hookStats: ['NET', 'MOOD'],
+              immediateEffect: { NET: 3, WLT: 1, MOOD: 2, HLT: 1 },
+              immediateText: '塌方十日里各路商帮受你干粮与炭火照拂，通车后三家蜀商当场与你签下五年独供长约！',
+              immediateReaction: '老镖头抱拳叹服：「危难见格局，往后秦岭道上谁不卖东家三分面子！」',
+              rankSet: '褒斜商帮执事',
+            },
+          ],
+        },
+        {
+          id: 'act_merch_3',
+          routeId: 'route_merchant',
+          actIndex: 3,
+          minAge: 29,
+          sceneTag: 'xishi',
+          title: '扬州盐茶飞钱联盟',
+          text: '你的商号渐成气候，江南扬州与长安西市七大柜坊邀你牵头立「两京飞钱联盟」。有巨贾悄悄提议暗中印空头飞钱放高利贷滚雪球。',
+          choices: [
+            {
+              id: 'mc3_honest',
+              label: '铁腕立「一文飞钱一文实铜」备付金铁契，拒印空票',
+              subHint: '赚得慢些，却立起大唐商界金字铁信用',
+              vibeTag: '铁契立信',
+              hookStats: ['WLT', 'NET'],
+              immediateEffect: { NET: 4, WLT: 3, MOOD: 2 },
+              immediateText: '你当众把十万贯现铜码进西市公库任人核验，商旅挤破门槛换你的飞钱票据，号称「比铜还硬」！',
+              immediateReaction: '扬州盐商拱手称奇：「这纸盖着你朱印的飞钱，走遍大唐九州都能当金子使！」',
+              rankSet: '两京飞钱大柜主',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'fouji',
+                title: '风波挤兑反成封神之战',
+                text: '两年后黑市谣传柜坊空壳引发全城挤兑，别家纷纷关门跑路，唯独你的飞钱铺敞开大门现铜堆成山，全长安巨富一夜把银子全转存你名下！',
+                reaction: '京兆尹亲临题匾：「万贯不动摇，盛唐商信用第一家！」',
+                deltas: { WLT: 5, NET: 3, MOOD: 2 },
+              },
+            },
+            {
+              id: 'mc3_leverage',
+              label: '默许暗发三成空头飞钱放拆借，趁势吞并小商行',
+              subHint: '暴利瞬间翻倍，可一旦风声走漏必遭挤兑反噬',
+              vibeTag: '杠杆暴利',
+              hookStats: ['WLT', 'NET'],
+              immediateEffect: { WLT: 5, MOOD: 2 },
+              immediateText: '短短三月银库堆满金银，连并三家竞争对手，全西市都传你一夜点石成金！',
+              immediateReaction: '贪利巨贾举杯大笑：「守规矩哪有这般来钱快！」',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'leji',
+                title: '空头飞钱遭挤兑 · 官府查账重罚',
+                text: '纸终究包不住火！扬州分号率先兑付断链，千余客商围堵西市柜坊，市署介入罚没巨银并重创商誉！',
+                reaction: '老掌柜连连摇头：「凭空变出的钱，早晚连本带利吐出来！」',
+                deltas: { WLT: -5, NET: -4, MOOD: -3 },
+              },
+            },
+          ],
+        },
+        {
+          id: 'act_merch_4',
+          routeId: 'route_merchant',
+          actIndex: 4,
+          minAge: 38,
+          sceneTag: 'jiangnan',
+          title: '市舶海商琉璃大船',
+          text: '广州港驶来三艘巨型波斯大食番舶，满载秘色琉璃、沉香与苏枋木。市舶使放出包仓权，商界都在看你敢不敢接这桩通天大局。',
+          choices: [
+            {
+              id: 'mc4_consortium',
+              label: '邀西市与江南四帮合股共担风浪，建海陆丝路联号',
+              subHint: '分润同享，四通八达把货卖到洛阳、长安与安西',
+              vibeTag: '合纵连横',
+              hookStats: ['WLT', 'NET', 'LIT'],
+              immediateEffect: { WLT: 4, NET: 3, MOOD: 2 },
+              immediateText: '四帮联手一举打通广州—扬州—长安—西域全链路，海陆驼铃帆影齐响，你成了实至名归的丝路总盟主！',
+              immediateReaction: '番舶船长行胡礼赞叹：「从大海到长安西市，没有你卖不动的奇珍！」',
+              rankSet: '丝路海陆大盟主',
+            },
+            {
+              id: 'mc4_solo',
+              label: '独资包下整艘主船奇珍，赌一把独家定价权',
+              subHint: '吃下全部厚利，却也把身家系在一船风浪上',
+              vibeTag: '独吞巨浪',
+              hookStats: ['WLT', 'HLT'],
+              immediateEffect: { WLT: 5, NET: 1, HLT: -1, MOOD: 1 },
+              immediateText: '你押尽现银拿下独仓，连夜快马送货入京，一盏波斯琉璃在长安卖出百贯天价！',
+              immediateReaction: '西市茶客咋舌：「这胆量比当年闯荡胡海的巨贾还野！」',
+              rankSet: '番舶独仓巨贾',
+            },
+          ],
+        },
+        {
+          id: 'act_merch_5',
+          routeId: 'route_merchant',
+          actIndex: 5,
+          minAge: 46,
+          sceneTag: 'xishi',
+          title: '长安西市大行首竞选',
+          text: '东西两市一百二十行公推大行首。对手正砸钱买通市署小吏，而饥荒后的坊间百姓与中小商户正盼着有人定下公平商规。',
+          choices: [
+            {
+              id: 'mc5_guild',
+              label: '捐建两京平准义仓并立「公平秤」行规，赢民心商心',
+              subHint: '散财立规，成就半唐商界无冕魁首',
+              vibeTag: '义商魁首',
+              hookStats: ['WLT', 'NET', 'MOOD'],
+              immediateEffect: { NET: 4, WLT: 3, MOOD: 3 },
+              immediateText: '一百二十行商众齐齐投下铜签！京兆尹亲颁「盛唐西市大行首」金印，连朝廷盐铁度支都要来请你议价！',
+              immediateReaction: '茶坊说书人拍醒木喝彩：「昔年泥腿起步，今朝执掌大唐半壁商脉！」',
+              rankSet: '西市大行首·丝路巨贾',
+            },
+            {
+              id: 'mc5_crown',
+              label: '巨资捐输边军粮饷换朝廷御赐商籍绯袍与盐茶特许',
+              subHint: '亦商亦官，把商业帝国与盛唐国运绑在一起',
+              vibeTag: '红顶巨商',
+              hookStats: ['WLT', 'NET'],
+              immediateEffect: { WLT: 5, NET: 3, MOOD: 2 },
+              immediateText: '圣上嘉你输财助边，御赐四品散官绯袍与茶马官引！自此出入公卿宅邸平起平坐，富贵冠绝长安！',
+              immediateReaction: '昔年瞧不起商贾的世家子弟纷纷躬身拱手：「大东家如今连圣上都要称声义士！」',
+              rankSet: '御赐绯袍大商首',
+            },
+          ],
+        },
+      ],
+      route_border: [
+        {
+          id: 'act_border_1',
+          routeId: 'route_border',
+          actIndex: 1,
+          minAge: 17,
+          sceneTag: 'hexi',
+          title: '凉州军幕初试军书',
+          text: '刚抵凉州节度使府，祁连山骤降大雪，前哨送回一封语焉不详的吐蕃游骑急报。幕府众文书正争论要不要惊动节度使。',
+          choices: [
+            {
+              id: 'bd1_memo',
+              label: '对照舆图彻夜重拟三道补给急令，直呈大帐',
+              subHint: '越级献策担干系，成则一步得节度使青眼',
+              vibeTag: '露布献策',
+              hookStats: ['LIT', 'NET'],
+              immediateEffect: { LIT: 2, NET: 2, MOOD: 1, MIL: 2 },
+              immediateText: '节度使扫完你的条陈拍案叫好，当夜派兵封锁垭口截住敌哨，破格提你做凉州掌书记！',
+              immediateReaction: '边关老校尉抱拳喝彩：「书生笔头能挡千军，凉州大营好久没出这等奇才！」',
+              rankSet: '凉州掌书记',
+            },
+            {
+              id: 'bd1_scout',
+              label: '披羊裘跟斥候夜探黑风口，亲手摸清敌营篝火数',
+              subHint: '顶风冒雪拼体魄，带回铁证立实打实军功',
+              vibeTag: '踏雪探营',
+              hookStats: ['HLT', 'NET'],
+              immediateEffect: { HLT: 3, NET: 2, MOOD: 1, MIL: 3 },
+              immediateText: '你顶着刀子般的祁连朔风潜至山口摸清虚实，次日官军以少胜多，全营将士尊你一声「拼命三郎」！',
+              immediateReaction: '斥候队长拍得你甲胄叮当响：「敢上马探营的文士，咱河西兵全认你！」',
+              rankSet: '河西游击幕僚',
+            },
+          ],
+        },
+        {
+          id: 'act_border_2',
+          routeId: 'route_border',
+          actIndex: 2,
+          minAge: 22,
+          sceneTag: 'hexi',
+          title: '玉门关外夺水草之战',
+          text: '敌军万骑截断玉门关粮道，城中战马断草只剩五日。帅帐议战：一派主张轻骑偷袭焚敌粮草，一派主张依托烽燧坚壁待援。',
+          choices: [
+            {
+              id: 'bd2_raid',
+              label: '自请领三百轻骑绕戈壁夜袭敌后草场，一战破围',
+              subHint: '险象环生搏命奇袭，功成直接威震河西',
+              vibeTag: '火焚敌营',
+              hookStats: ['HLT', 'LIT'],
+              immediateEffect: { NET: 3, HLT: 1, WLT: 2, MOOD: 2, MIL: 3 },
+              immediateText: '月黑风高三百支火箭齐发，敌军草场烈焰照红半片戈壁！次日玉门关围解，赏银功勋记首功！',
+              immediateReaction: '边关歌谣传唱：「白马掌记火烧胡草，玉门关前无人敢犯！」',
+              rankSet: '玉门关行军司马',
+            },
+            {
+              id: 'bd2_fort',
+              label: '严整烽燧防线并连夜掘深井屯粮，稳守耗退敌军',
+              subHint: '少冒折损之险，稳保三军士气与资粮',
+              vibeTag: '坚壁清野',
+              hookStats: ['LIT', 'WLT'],
+              immediateEffect: { NET: 2, HLT: 2, WLT: 2, MOOD: 2, MIL: 2 },
+              immediateText: '你井井有条调度水井与干粮，硬生生熬到安西援军合围，敌军无功而退，将士零无谓伤亡！',
+              immediateReaction: '老军医感慨：「不拿弟兄性命赌功名，这才是真帅才！」',
+              rankSet: '河西兵曹参军',
+            },
+          ],
+        },
+        {
+          id: 'act_border_3',
+          routeId: 'route_border',
+          actIndex: 3,
+          minAge: 32,
+          sceneTag: 'hexi',
+          title: '安西四镇屯田改制',
+          text: '朝廷度支军饷迟迟未至，安西四镇三万边卒眼看要断粮。督粮监军暗示你谎报兵额吃空饷救急，老屯官却递来一份开渠屯田策。',
+          choices: [
+            {
+              id: 'bd3_farm',
+              label: '顶着监军冷脸力推「战时执戈、闲时开渠」军屯新法',
+              subHint: '前期又苦又累，三年后却能彻底免除断饷隐忧',
+              vibeTag: '兴渠实边',
+              hookStats: ['LIT', 'HLT', 'NET'],
+              immediateEffect: { WLT: 3, NET: 3, HLT: 1, MOOD: 2 },
+              immediateText: '你带着戍卒修通雪水暗渠、开垦万亩麦田，秋收时麦浪翻金，安西军仓爆满不再看京城脸色！',
+              immediateReaction: '安西老兵捧起新麦泪目：「有这位司马在，弟兄们守边再也不饿肚子了！」',
+              rankSet: '安西都护府长史',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'fouji',
+                title: '安西丰收露布达长安 · 圣上御笔褒奖',
+                text: '关中逢旱年，唯独你主持的安西屯田竟反哺凉州十万石军粮！捷报抵京，天子特诏升迁并赐紫金鱼袋！',
+                reaction: '中书省众臣惊服：「在瀚海大漠种出救命粮，真盛唐柱石也！」',
+                deltas: { NET: 4, WLT: 3, MOOD: 2 },
+              },
+            },
+            {
+              id: 'bd3_ghost',
+              label: '睁一只眼闭一只眼随监军虚报兵额套饷救急',
+              subHint: '眼下立刻来钱发饷，却埋下钦差核账大雷',
+              vibeTag: '权宜套饷',
+              hookStats: ['WLT', 'NET'],
+              immediateEffect: { WLT: 4, MOOD: 1 },
+              immediateText: '空饷银子很快拨进营库，暂时堵住了兵士怨气，可那本阴阳花名册像块滚烫炭火压在枕下。',
+              immediateReaction: '监军拍你肩冷笑：「在边关混，清高当不了饭吃。」',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'leji',
+                title: '钦差核查空饷 · 险遭军法问罪',
+                text: '兵部侍郎突袭点验安西花名册，空饷案骤然爆发！监军把黑锅往你头上一扣，你拼尽军功才保住项上人头，清望资财双遭重创！',
+                reaction: '老校尉叹息：「沾了空饷黑钱，十场胜仗也洗不净污点！」',
+                deltas: { NET: -5, WLT: -4, MOOD: -3 },
+              },
+            },
+          ],
+        },
+        {
+          id: 'act_border_4',
+          routeId: 'route_border',
+          actIndex: 4,
+          minAge: 38,
+          sceneTag: 'hexi',
+          title: '瀚海大漠单骑谈判',
+          text: '西域三部受挑唆屯兵碎叶城外，大战一触即发。可汗放话若大唐有人敢不带一兵一卒赴帐饮马奶酒，便重议互市盟约。',
+          choices: [
+            {
+              id: 'bd4_parley',
+              label: '轻裘佩刀单骑入可汗金帐，凭胆气与互市厚利定盟',
+              subHint: '九死一生虎穴行，成则不战而定西域十年太平',
+              vibeTag: '单骑定盟',
+              hookStats: ['HLT', 'LIT', 'NET'],
+              immediateEffect: { NET: 4, WLT: 3, MOOD: 3, MIL: 3 },
+              immediateText: '你昂首连饮三大碗烈马奶酒，摊开丝绸茶马互市图侃侃而谈！可汗大笑折箭立誓，兵不血刃重开西域商道！',
+              immediateReaction: '胡汉两军齐呼震天：「文能定盟、武能安边，大唐真英雄！」',
+              rankSet: '河西节度副使',
+            },
+            {
+              id: 'bd4_ambush',
+              label: '明遣使者缓兵、暗设重甲伏兵奇袭震慑诸部',
+              subHint: '稳操战局主动，以铁血威压让敌酋俯首',
+              vibeTag: '铁骑震边',
+              hookStats: ['HLT', 'NET'],
+              immediateEffect: { NET: 3, HLT: 2, WLT: 2, MOOD: 2, MIL: 4 },
+              immediateText: '铁甲陌刀阵破雾杀出，一战斩将夺旗！三部首领胆寒请降，丝路商队得以畅通无阻！',
+              immediateReaction: '边关胡商咋舌：「这位副使打起仗来比猛虎还狠！」',
+              rankSet: '安西镇边大都护',
+            },
+          ],
+        },
+        {
+          id: 'act_border_5',
+          routeId: 'route_border',
+          actIndex: 5,
+          minAge: 46,
+          sceneTag: 'palace',
+          title: '河西节度使印归朝',
+          text: '半生铁马冰河，你手握河西重兵威震西域。长安朝堂却开始风传「边将功高难制」，御史暗中窥探，此时天子宣你入京述职。',
+          choices: [
+            {
+              id: 'bd5_return',
+              label: '坦然奉还节度兵符归朝入阁，以出将入相留美名',
+              subHint: '功成身退化猜忌，名列凌烟安享尊荣',
+              vibeTag: '奉符入阁',
+              hookStats: ['NET', 'LIT', 'MOOD'],
+              immediateEffect: { NET: 5, WLT: 3, MOOD: 3, HLT: 1 },
+              immediateText: '你在紫宸殿双手奉上虎符，天子动容扶起赐爵开国郡公、入主兵部！盛唐文武皆赞你「郭令公之风」！',
+              immediateReaction: '长安百姓夹道欢呼：「出为边塞柱石，入为朝堂名公，盛唐第一人物！」',
+              rankSet: '兵部尚书·河西郡公',
+            },
+            {
+              id: 'bd5_guard',
+              label: '辞封赏请留玉门关再镇十年，以白首守大唐西门',
+              subHint: '远离京城荣华，换河西十万里烟火安宁',
+              vibeTag: '白首戍边',
+              hookStats: ['HLT', 'NET', 'MOOD'],
+              immediateEffect: { NET: 4, HLT: 2, MOOD: 4, MIL: 3 },
+              immediateText: '你婉拒长安高宅，策马重回祁连山下。只要你的帅旗还在玉门关飘扬，边塞十年再无狼烟！',
+              immediateReaction: '凉州父老焚香立生祠：「大唐有将军在西陲，长安才能夜夜笙歌！」',
+              rankSet: '河西柱石·镇西大将军',
+            },
+          ],
+        },
+      ],
+      route_jianghu: [
+        {
+          id: 'act_jh_1',
+          routeId: 'route_jianghu',
+          actIndex: 1,
+          minAge: 17,
+          sceneTag: 'changan',
+          title: '新丰酒肆横刀立名',
+          text: '新丰十千美酒正酣，东市恶霸带十来个家丁踹门强抢卖花孤女家传玉佩。满屋游侠低头喝酒，唯有你案头横刀嗡嗡作响。',
+          choices: [
+            {
+              id: 'jh1_duel',
+              label: '拔刀拍案一战挑翻恶霸头领，把玉佩完好交回',
+              subHint: '拼真筋骨出风头，一战响彻关中酒肆',
+              vibeTag: '横刀出头',
+              hookStats: ['HLT', 'NET'],
+              immediateEffect: { NET: 3, HLT: 2, MOOD: 2, MIL: 2 },
+              immediateText: '你刀背连拍三记放倒恶霸护院，滴血未沾却震慑满堂！新丰掌柜免你三年酒钱，关中游侠齐呼好汉！',
+              immediateReaction: '江湖老客拍桌大笑：「少年横刀不欺弱，关中这代侠客有传人了！」',
+              flagsSet: ['changan_hero'],
+              rankSet: '新丰义侠',
+            },
+            {
+              id: 'jh1_trick',
+              label: '故意撞翻酒坛趁乱顺走恶霸钱袋与玉佩，神不知鬼不觉送还',
+              subHint: '少挨拳脚少惹官司，暗里替人把公道找回',
+              vibeTag: '妙手戏霸',
+              hookStats: ['WLT', 'NET'],
+              immediateEffect: { WLT: 3, NET: 2, MOOD: 2 },
+              immediateText: '恶霸骂骂咧咧出门才发现玉佩与银袋全不翼而飞，孤女母子拿着多余散银哭着替你点长生灯！',
+              immediateReaction: '鬼市老前辈眯眼赞道：「拳头硬不如脑子活，这一手干得漂亮！」',
+              rankSet: '长安妙手侠',
+            },
+          ],
+        },
+        {
+          id: 'act_jh_2',
+          routeId: 'route_jianghu',
+          actIndex: 2,
+          minAge: 22,
+          sceneTag: 'changan',
+          title: '渭水古渡护镖奇劫',
+          text: '你接下一趟西域红玉重镖，夜宿渭水古渡时大雾弥漫，忽然四面响起马匪呼哨——更怪的是，随行副镖头正偷偷往战马草料里撒迷药！',
+          choices: [
+            {
+              id: 'jh2_expose',
+              label: '不动声色调换真镖箱，待内鬼引匪入局反手一网打尽',
+              subHint: '以智破局零伤亡，镖局东家必重金相酬',
+              vibeTag: '将计就计',
+              hookStats: ['LIT', 'NET', 'WLT'],
+              immediateEffect: { WLT: 4, NET: 3, MOOD: 2, MIL: 2 },
+              immediateText: '马匪抢开空箱瞬间遭你埋伏的渡口官差与镖师合围！一战成名，关中三大镖局抢着请你挂帅！',
+              immediateReaction: '老镖头竖起大拇指：「有勇更有谋，这趟渭水夜劫够说书人讲十年！」',
+              rankSet: '关中总镖头',
+            },
+            {
+              id: 'jh2_clash',
+              label: '先制住内鬼再独自守桥头，凭一柄横刀硬挡马匪到天明',
+              subHint: '九死一生血战渡口，侠名震彻长安江湖',
+              vibeTag: '一夫当关',
+              hookStats: ['HLT', 'MOOD'],
+              immediateEffect: { NET: 4, HLT: 2, WLT: 2, MOOD: 2, MIL: 3 },
+              immediateText: '血染白袍寸步不退！天色破晓时马匪胆寒退散，红玉镖完好抵京，长安游侠奉你为刀道第一人！',
+              immediateReaction: '渡口船夫逢人便吹：「那晚石桥上一人一刀，活生生拦住三十骑马匪！」',
+              rankSet: '渭水独行刀客',
+            },
+          ],
+        },
+        {
+          id: 'act_jh_3',
+          routeId: 'route_jianghu',
+          actIndex: 3,
+          minAge: 32,
+          sceneTag: 'changan',
+          title: '平康暗巷密档悬案',
+          text: '雨夜在平康坊后巷救下一位濒死御史暗桩，他塞给你一卷记录权奸贪腐的血书密档，身后已有金吾卫黑衣死士持弩追来！',
+          choices: [
+            {
+              id: 'jh3_deliver',
+              label: '飞檐走壁连闯三坊，亲手把血书密档送进清流御史台',
+              subHint: '得罪滔天权奸险象环生，却替万千百姓扳倒巨蠹',
+              vibeTag: '义送血书',
+              hookStats: ['HLT', 'NET'],
+              immediateEffect: { NET: 4, MOOD: 3, HLT: -1, MIL: 2 },
+              immediateText: '次日早朝御史大夫举血书震动紫宸殿，巨奸伏法！没人知道夜送密档者是谁，唯江湖暗传「长安义侠」！',
+              immediateReaction: '御史台老官隔窗拱手：「庙堂办不了的脏事，全赖江湖义士补上一刀！」',
+              flagsSet: ['changan_hero'],
+              rankSet: '长安无名义侠',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'fouji',
+                title: '昔年获救清流暗中护你周全',
+                text: '当年你送去的密档保住了三位清流重臣性命！如今仇家寻衅买通京兆府抓你，三位重臣联手压下黑案，反颁你「义士金令」！',
+                reaction: '茶肆游侠赞叹：「做好事不留名，老天爷替你留了最硬的靠山！」',
+                deltas: { NET: 4, WLT: 3, MOOD: 2 },
+              },
+            },
+            {
+              id: 'jh3_trade',
+              label: '匿名拓抄密档换权奸千贯封口金，拿钱散给城南灾民',
+              subHint: '劫富济贫落得痛快，却难防权奸事后反扑追杀',
+              vibeTag: '劫富济贫',
+              hookStats: ['WLT', 'HLT'],
+              immediateEffect: { WLT: 4, MOOD: 2 },
+              immediateText: '黑衣管家咬牙送来两箱金锭，你转手化作十车米粮倾进城南破庙，自己也留了丰厚盘缠。',
+              immediateReaction: '鬼市密探啧啧称奇：「敢从权奸嘴里虎口拔牙的，长安只此一家！」',
+              delayedKarma: {
+                delaySteps: 2,
+                twistType: 'leji',
+                title: '权奸死士暗巷反扑围杀',
+                text: '那权奸并未善罢甘休，重金悬赏买来西域杀手在暗巷截杀你！虽浴血突围保住性命，却伤筋动骨破财养伤！',
+                reaction: '老郎中替你拔箭叹道：「拿狼嘴里的金子，早晚得挨狼一口！」',
+                deltas: { HLT: -3, WLT: -3, MOOD: -2 },
+              },
+            },
+          ],
+        },
+        {
+          id: 'act_jh_4',
+          routeId: 'route_jianghu',
+          actIndex: 4,
+          minAge: 38,
+          sceneTag: 'zhongnan',
+          title: '终南山武林剑会定盟',
+          text: '关中七十二路豪杰聚会终南山松风亭，公推你执掌关中侠盟牛耳。若应下，从此长安市井纠纷全归你一言九鼎；亦可飘然远走不受拘束。',
+          choices: [
+            {
+              id: 'jh4_leader',
+              label: '接下侠盟青铜令，立「护商、济寒、不欺弱」三铁约',
+              subHint: '担起关中江湖秩序，黑白两道莫敢不从',
+              vibeTag: '关中盟主',
+              hookStats: ['NET', 'HLT', 'WLT'],
+              immediateEffect: { NET: 4, WLT: 3, HLT: 1, MOOD: 2, MIL: 3 },
+              immediateText: '七十二路好汉齐饮血酒立誓！自此西市商队插你一面小杏黄旗，千里关中再无盗匪敢拦路！',
+              immediateReaction: '江湖说书人击节高歌：「长安不止有状元公，还有咱关中侠盟大龙头！」',
+              rankSet: '关中侠盟盟主',
+            },
+            {
+              id: 'jh4_free',
+              label: '辞盟主虚位，只留一壶松雪酒与三尺剑逍遥终南',
+              subHint: '不被名利俗务捆身，体魄心境臻至化境',
+              vibeTag: '剑隐终南',
+              hookStats: ['HLT', 'MOOD'],
+              immediateEffect: { HLT: 3, MOOD: 4, NET: 2, POEM: 2 },
+              immediateText: '你长啸一声纵马入云雾，豪杰们望尘莫及，反把你的侠名传成关中活传奇！',
+              immediateReaction: '隐士诗客题壁赞叹：「十步杀一人，千里不留行，事了拂衣去，深藏身与名！」',
+              rankSet: '终南剑侠',
+            },
+          ],
+        },
+        {
+          id: 'act_jh_5',
+          routeId: 'route_jianghu',
+          actIndex: 5,
+          minAge: 46,
+          sceneTag: 'changan',
+          title: '朱雀门外最后一次拔刀',
+          text: '半生侠骨已近知命之年。冷雨夜，忠良遗孤怀抱冤状逃出朱雀门，二十名鹰犬死士封死长街，全城紧闭门户——这是你江湖生涯最后一次拔刀。',
+          choices: [
+            {
+              id: 'jh5_stand',
+              label: '白发横刀独步长街，硬劈出一条血路护送遗孤登闻击鼓',
+              subHint: '毕生武艺义气终极一战，惊动长安万民',
+              vibeTag: '长街一剑',
+              hookStats: ['HLT', 'NET', 'MOOD'],
+              immediateEffect: { NET: 5, MOOD: 4, MIL: 4, HLT: 1 },
+              immediateText: '雷雨中刀光如练！天明鼓声震彻大明宫，冤案昭雪！全长安百姓自发披红迎你，从此青史铭刻「关中独侠」！',
+              immediateReaction: '李白般的诗客醉卧酒楼放歌：「朱雀门前白发刀，一诺千金照盛唐！」',
+              flagsSet: ['changan_hero'],
+              rankSet: '关中独侠·朱雀剑圣',
+            },
+            {
+              id: 'jh5_scheme',
+              label: '调动全城江湖故交布下十面疑阵，兵不血刃护孤入宫',
+              subHint: '三十年江湖情义一朝齐发，智勇双全零伤亡',
+              vibeTag: '满城义助',
+              hookStats: ['NET', 'WLT', 'LIT'],
+              immediateEffect: { NET: 4, WLT: 3, MOOD: 4, LIT: 2 },
+              immediateText: '百余江湖好汉与胡饼摊贩齐齐搭台掩护，死士团团转却连衣角都没摸到，遗孤稳稳敲响登闻鼓！',
+              immediateReaction: '老捕头摘帽叹服：「一个人打赢叫猛汉，能让整座长安暗中帮手，才叫真大侠！」',
+              flagsSet: ['changan_hero'],
+              rankSet: '盛唐义宗·长安大侠',
+            },
+          ],
+        },
+      ],
+    };
+
+    function resolveActiveRoute(state) {
+      if (!state) return null;
+      const hc = ensureHardcoreBucket(state);
+      if (hc.activeRoute && TANG_ROUTES[hc.activeRoute]) return hc.activeRoute;
+      const flags = state.flags || [];
+      if (flags.indexOf('path_border') !== -1 || flags.indexOf('path_mufu') !== -1 || state.route === 'mufu') {
+        hc.activeRoute = 'route_border';
+        return 'route_border';
+      }
+      if (flags.indexOf('path_merchant') !== -1 || state.route === 'merchant') {
+        hc.activeRoute = 'route_merchant';
+        return 'route_merchant';
+      }
+      if (flags.indexOf('path_ranger') !== -1 || state.route === 'ranger') {
+        hc.activeRoute = 'route_jianghu';
+        return 'route_jianghu';
+      }
+      if (flags.indexOf('path_keju') !== -1 || state.route === 'keju_jinshi' || state.route === 'keju_mingjing') {
+        hc.activeRoute = 'route_keju';
+        return 'route_keju';
+      }
+      return null;
+    }
+
+    function getRouteMeta(state) {
+      const rid = resolveActiveRoute(state);
+      return rid ? TANG_ROUTES[rid] : null;
+    }
+
+    // 在 15 岁「志学首岔口」自动展开为完整的盛唐四大深度路线入口
+    function enhanceRouteForkChoice(state) {
+      if (!state || !state.activeChoice || state.activeChoice.id !== 1020) return;
+      const existing = state.activeChoice.choices || [];
+      const hasBorder = existing.some(function (c) { return c.id === 'path_border'; });
+      const enhancedChoices = existing.map(function (c) {
+        if (c.id === 'path_keju') {
+          return Object.assign({}, c, {
+            label: '📜 科举朝堂线 · 负笈赴试博功名',
+            subHint: '闯进士、入中书、辩新法，步步攀登绯袍宰辅',
+            hookStats: ['LIT', 'NET'],
+            routeUnlockId: 'route_keju',
+          });
+        }
+        if (c.id === 'path_merchant') {
+          return Object.assign({}, c, {
+            label: '💰 西市商帮线 · 弃儒经商通丝路',
+            subHint: '贩蜀茶、立飞钱、包番舶，执掌西市百行魁首',
+            hookStats: ['WLT', 'NET'],
+            routeUnlockId: 'route_merchant',
+          });
+        }
+        if (c.id === 'path_ranger') {
+          return Object.assign({}, c, {
+            label: '🗡️ 长安江湖线 · 佩横刀行侠关中',
+            subHint: '闯新丰、护渭水镖、破暗巷血书，义声震长安',
+            hookStats: ['HLT', 'NET'],
+            routeUnlockId: 'route_jianghu',
+          });
+        }
+        return c;
+      });
+      if (!hasBorder) {
+        const borderOpt = {
+          id: 'path_border',
+          label: '⚔️ 河西军幕线 · 投笔从戎赴凉州',
+          subHint: '出阳关、定玉门、安西屯田，文武双全封侯拜将',
+          vibeTag: '投笔从戎',
+          hookStats: ['HLT', 'LIT'],
+          routeUnlockId: 'route_border',
+          isCustomRouteEntry: true,
+          immediateEffect: { HLT: 2, LIT: 1, NET: 1, MIL: 2 },
+          immediateText: '你变卖旧袍买下一匹瘦马，迎着漫天黄沙西出阳关，正式投身河西节度使军幕！',
+          immediateReaction: '凉州老卒拍着城垛大笑：「长安书生敢来玉门关喝烈酒，这股胆气咱收下了！」',
+          rankSet: '河西幕客',
+        };
+        enhancedChoices.splice(2, 0, borderOpt);
+      }
+      state.activeChoice = Object.assign({}, state.activeChoice, {
+        title: '志学首岔口 · 择定大唐四大主线',
+        text: '十五岁初见世面，朱雀大街车马如流。站在坊门石碑前，科举朝堂、西市商帮、河西军幕、长安江湖四条大路在脚下铺开——你择定哪条安身立命之路？',
+        choices: enhancedChoices,
+      });
+    }
+
+    // 供首次教学确认弹窗 & 手动「? 利弊说明」使用：零剧透解析单选项的挂钩维度与风险提示
+    function buildChoiceInsight(opt, state) {
+      const risk = evaluateChoiceRisk(opt, state);
+      const stats = (state && state.stats) || {};
+      const hookKeys = [];
+      function pushKey(k) {
+        if (STAT_NAMES[k] && hookKeys.indexOf(k) === -1) hookKeys.push(k);
+      }
+      if (Array.isArray(opt.hookStats)) opt.hookStats.forEach(pushKey);
+      if (risk.rule && Array.isArray(risk.rule.reqs)) {
+        risk.rule.reqs.forEach(function (r) { pushKey(r.key); });
+      }
+      if (opt.immediateEffect) {
+        Object.keys(opt.immediateEffect).forEach(function (k) {
+          if (opt.immediateEffect[k]) pushKey(k);
+        });
+      }
+      if (hookKeys.length === 0 && Array.isArray(opt.outcomes) && opt.outcomes[0] && opt.outcomes[0].effect) {
+        Object.keys(opt.outcomes[0].effect).forEach(function (k) {
+          if (opt.outcomes[0].effect[k]) pushKey(k);
+        });
+      }
+      if (hookKeys.length === 0) {
+        pushKey('NET');
+        pushKey('MOOD');
+      }
+
+      const hookDetails = hookKeys.slice(0, 3).map(function (k) {
+        const cur = typeof stats[k] === 'number' ? stats[k] : 0;
+        const guide = STAT_GUIDE_LIST.find(function (g) { return g.key === k; });
+        const lowLimit = k === 'WLT' ? 1 : k === 'NET' ? 1 : 3;
+        return {
+          key: k,
+          label: STAT_NAMES[k],
+          cur: cur,
+          isLow: cur <= lowLimit,
+          role: guide ? guide.role : '',
+        };
+      });
+
+      const routeUnlock = opt.routeUnlockId && TANG_ROUTES[opt.routeUnlockId] ? TANG_ROUTES[opt.routeUnlockId] : null;
+      const gainSummary = routeUnlock
+        ? '将正式开启【' + routeUnlock.badge + '】专属 5 幕主线剧情：' + routeUnlock.desc
+        : '主要影响【' + hookDetails.map(function (h) { return h.label; }).join(' / ') + '】走势；若底气相合，有望累积声望、进阶官阶或埋下贵人善缘。';
+
+      const riskSummary = risk.tier === 'high' && !risk.pass
+        ? '当前部分挂钩底气偏薄，硬闯可能吃亏掉属性；且大唐世事暗藏【乐极生悲 / 否极泰来】，看似捷径未必稳赚，吃点小亏反可能暗结奇缘。'
+        : '大唐江湖与朝堂处处暗藏【乐极生悲 / 否极泰来】：眼前占便宜的捷径可能几步后反噬爆雷，守住底线或先咽一口亏反倒可能绝境翻盘。';
+
+      return {
+        opt: opt,
+        risk: risk,
+        hookDetails: hookDetails,
+        routeUnlock: routeUnlock,
+        gainSummary: gainSummary,
+        riskSummary: riskSummary,
+      };
+    }
+
     const FALLBACK_VIBE_TAGS = ['顺势而为', '暗藏玄机', '另谋出路', '放手一搏', '静观其变', '先看一步'];
 
     function pickOptionVibeTag(opt, rule) {
@@ -7490,7 +8749,15 @@ return {
           twistHistory: [],
           lejiCount: 0,
           foujiCount: 0,
+          activeRoute: null,
+          firedRouteActs: [],
+          lastRouteActStep: -3,
+          choicesMade: 0,
         };
+      } else {
+        if (!Array.isArray(state.hardcore.firedRouteActs)) state.hardcore.firedRouteActs = [];
+        if (typeof state.hardcore.lastRouteActStep !== 'number') state.hardcore.lastRouteActStep = -3;
+        if (typeof state.hardcore.choicesMade !== 'number') state.hardcore.choicesMade = 0;
       }
       return state.hardcore;
     }
@@ -8115,6 +9382,38 @@ return {
       return state.activeChoice;
     }
 
+    function runRouteActIfAny(state) {
+      if (state.ended || state.activeChoice) return null;
+      const rid = resolveActiveRoute(state);
+      if (!rid) return null;
+      const acts = ROUTE_STORY_ACTS[rid] || [];
+      if (acts.length === 0) return null;
+      const hc = ensureHardcoreBucket(state);
+      if (state.stepIndex === hc.lastRouteActStep) return null;
+
+      const nextAct = acts.find(function (act) {
+        return hc.firedRouteActs.indexOf(act.id) === -1 && state.age >= act.minAge;
+      });
+      if (!nextAct) return null;
+
+      hc.firedRouteActs.push(nextAct.id);
+      hc.lastRouteActStep = state.stepIndex;
+      state.sceneTag = nextAct.sceneTag || state.sceneTag;
+      state.activeChoice = {
+        id: nextAct.id,
+        kind: 'choice',
+        isRouteAct: true,
+        routeId: rid,
+        actIndex: nextAct.actIndex,
+        totalActs: acts.length,
+        title: nextAct.title,
+        text: nextAct.text,
+        sceneTag: nextAct.sceneTag,
+        choices: nextAct.choices,
+      };
+      return state.activeChoice;
+    }
+
     function stepNextAgeHardcore(prev, profile) {
       const cleaned = Object.assign({}, prev, { lastCrisisBanner: null, lastGrowthBanner: null, lastTwistBanner: null });
       ensureHardcoreBucket(cleaned);
@@ -8127,6 +9426,10 @@ return {
       st.lastGrowthBanner = null;
       st.lastTwistBanner = null;
 
+      if (st.activeChoice && st.activeChoice.id === 1020) {
+        enhanceRouteForkChoice(st);
+      }
+
       let triggeredCrisis = false;
       let triggeredGrowth = false;
       let triggeredTwist = null;
@@ -8137,14 +9440,17 @@ return {
           triggeredTwist = karma.type;
           if (karma.type === 'leji') triggeredCrisis = true;
         } else {
-          const lm = runCheckpointLandmineIfAny(st);
-          if (lm) {
-            triggeredCrisis = true;
-          } else {
-            const sq = runSideQuestIfAny(st);
-            if (!sq) {
-              const bite = runCurseBiteIfAny(st);
-              if (bite) triggeredCrisis = true;
+          const rAct = runRouteActIfAny(st);
+          if (!rAct) {
+            const lm = runCheckpointLandmineIfAny(st);
+            if (lm) {
+              triggeredCrisis = true;
+            } else {
+              const sq = runSideQuestIfAny(st);
+              if (!sq) {
+                const bite = runCurseBiteIfAny(st);
+                if (bite) triggeredCrisis = true;
+              }
             }
           }
         }
@@ -8170,10 +9476,10 @@ return {
         if (awakened) triggeredGrowth = true;
       }
 
-      // 终局高光优先收入乐极生悲/否极泰来反转大事件
+      // 终局高光优先收入路线大幕与乐极生悲/否极泰来反转大事件
       if (st.ended && st.chronicle && st.chronicle.length > 0) {
         const twistMajors = st.chronicle.filter(function (c) {
-          return c.twistType || c.growth || c.crisis || c.kind === 'major' || c.boomerang || c.kind === 'choice';
+          return c.isRouteAct || c.twistType || c.growth || c.crisis || c.kind === 'major' || c.boomerang || c.kind === 'choice';
         });
         st.highlights = (twistMajors.length >= 3 ? twistMajors : st.chronicle).slice(0, 3);
       }
@@ -8195,9 +9501,10 @@ return {
 
       const cleaned = Object.assign({}, prev, { lastCrisisBanner: null, lastGrowthBanner: null, lastTwistBanner: null });
       ensureHardcoreBucket(cleaned);
+      cleaned.hardcore.choicesMade += 1;
 
-      // 分支一：大唐原创因果反转支线（不经过原引擎 chooseOption，直接本地落账并埋因果伏笔）
-      if (activeChoice && activeChoice.isSideQuest) {
+      // 分支一：大唐原创因果反转支线 / 四大路线专属深度大幕 / 河西军幕入口
+      if (activeChoice && (activeChoice.isSideQuest || activeChoice.isRouteAct || opt.isCustomRouteEntry)) {
         const st = Object.assign({}, cleaned, {
           activeChoice: null,
           lastCrisisBanner: null,
@@ -8207,6 +9514,27 @@ return {
         st.hardcore = cleaned.hardcore;
         st.startStatsSnapshot = prev.startStatsSnapshot;
         st.grassrootsOrigin = prev.grassrootsOrigin;
+
+        if (opt.isCustomRouteEntry && opt.id === 'path_border') {
+          const nextFlags = (st.flags || []).slice();
+          if (nextFlags.indexOf('path_mufu') === -1) nextFlags.push('path_mufu');
+          if (nextFlags.indexOf('path_border') === -1) nextFlags.push('path_border');
+          st.flags = nextFlags;
+          st.route = 'mufu';
+          st.hardcore.activeRoute = 'route_border';
+          st.sceneTag = 'hexi';
+          if (st.triggeredEvents.indexOf(1020) === -1) {
+            st.triggeredEvents = st.triggeredEvents.concat([1020]);
+          }
+        }
+        if (Array.isArray(opt.flagsSet) && opt.flagsSet.length > 0) {
+          const nf = (st.flags || []).slice();
+          opt.flagsSet.forEach(function (f) { if (nf.indexOf(f) === -1) nf.push(f); });
+          st.flags = nf;
+        }
+        if (opt.rankSet) {
+          st.rankTitle = opt.rankSet;
+        }
 
         const added = applyPatchDeltas(st, opt.immediateEffect);
         let triggeredCrisis = false;
@@ -8263,16 +9591,21 @@ return {
           });
         }
 
+        const isRouteAct = Boolean(activeChoice.isRouteAct);
+        const routeMetaObj = isRouteAct && activeChoice.routeId ? TANG_ROUTES[activeChoice.routeId] : null;
         const entryPrefix = triggeredTwist === 'leji' ? '💀 乐极生悲 · ' : triggeredTwist === 'fouji' ? '⚡ 否极泰来 · ' : '';
         const entry = {
-          uid: st.age + '_sq_' + opt.id + '_' + st.chronicle.length,
+          uid: st.age + (isRouteAct ? '_ra_' : '_sq_') + opt.id + '_' + st.chronicle.length,
           age: st.age,
           title: entryPrefix + activeTitle + ' · ' + opt.label,
           text: opt.immediateText,
           reaction: opt.immediateReaction,
           deltas: added,
           kind: 'choice',
-          sideQuest: true,
+          sideQuest: Boolean(activeChoice.isSideQuest),
+          isRouteAct: isRouteAct,
+          routeId: isRouteAct ? activeChoice.routeId : null,
+          routeBadge: routeMetaObj ? (routeMetaObj.shortBadge + ' · 第' + activeChoice.actIndex + '幕') : '',
           twistType: triggeredTwist,
           crisis: triggeredTwist === 'leji',
           sceneTag: activeChoice.sceneTag || st.sceneTag,
@@ -8496,6 +9829,13 @@ return {
         }
       }
 
+      // 同步四大深度路线标记
+      if (opt.id === 'path_keju') st.hardcore.activeRoute = 'route_keju';
+      else if (opt.id === 'path_merchant') st.hardcore.activeRoute = 'route_merchant';
+      else if (opt.id === 'path_ranger') st.hardcore.activeRoute = 'route_jianghu';
+      else if (opt.id === 'go_mufu') st.hardcore.activeRoute = 'route_border';
+      else resolveActiveRoute(st);
+
       // 挂接原版十字路口动态「乐极生悲 / 否极泰来」回旋镖
       const legacyKarma = LEGACY_CHOICE_KARMA[opt.id];
       if (legacyKarma && !st.ended) {
@@ -8548,11 +9888,17 @@ return {
     return {
       DANGER_LIMITS,
       WIPEOUT_LIMITS,
+      STAT_GUIDE_LIST,
+      TANG_ROUTES,
+      ROUTE_STORY_ACTS,
       TANG_SIDE_QUESTS,
       loadCrashCount,
       incrementCrashCount,
       getDangerSignals,
       evaluateChoiceRisk,
+      getRouteMeta,
+      resolveActiveRoute,
+      buildChoiceInsight,
       computeNearestLegendGap,
       stepNextAge: stepNextAgeHardcore,
       chooseOption: chooseOptionHardcore,
@@ -8642,6 +9988,20 @@ return {
   }
 
   /* ================= 应用状态 ================= */
+  const CHOICE_GUIDE_KEY = 'tang_choice_guide_seen_v1';
+  function loadChoiceGuideSeen() {
+    try {
+      return window.localStorage.getItem(CHOICE_GUIDE_KEY) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+  function saveChoiceGuideSeen() {
+    try {
+      window.localStorage.setItem(CHOICE_GUIDE_KEY, '1');
+    } catch (_) {}
+  }
+
   const initialProfile = E.loadLegacyProfile();
   const initialOrigin = TangGrassroots.rollGrassrootsOrigin();
   const initialPool = TangGrassroots.drawSixGrassrootsTraits();
@@ -8675,6 +10035,11 @@ return {
     reactionRevealTimer: null,
 
     unboxModalNotices: null,
+
+    // 首次落子教学确认窗（仅第 1 次点击抉择时弹出 1 次，之后永久 1 击直出）+ 手动 ? 利弊说明弹窗
+    seenChoiceGuide: loadChoiceGuideSeen(),
+    pendingChoiceConfirm: null,
+    choiceHelpModalOpen: false,
 
     // 门风谱牒/图鉴弹窗
     drawerOpen: false,
@@ -8750,7 +10115,9 @@ return {
       !app.gameState ||
       app.gameState.ended ||
       app.gameState.activeChoice ||
-      app.unboxModalNotices
+      app.unboxModalNotices ||
+      app.pendingChoiceConfirm ||
+      app.choiceHelpModalOpen
     ) {
       return;
     }
@@ -8896,6 +10263,8 @@ return {
     app.statFlashMap = {};
     app.prevDangerKeys = [];
     app.unboxModalNotices = null;
+    app.pendingChoiceConfirm = null;
+    app.choiceHelpModalOpen = false;
     app.phase = first.state.ended ? 'ending' : 'playing';
 
     TangAudio.playStamp();
@@ -8929,7 +10298,14 @@ return {
   }
 
   function handleStep() {
-    if (!app.gameState || app.gameState.ended || app.gameState.activeChoice || app.unboxModalNotices) return;
+    if (
+      !app.gameState ||
+      app.gameState.ended ||
+      app.gameState.activeChoice ||
+      app.unboxModalNotices ||
+      app.pendingChoiceConfirm ||
+      app.choiceHelpModalOpen
+    ) return;
     clearReactionTimer();
     app.reactionStage = 'done';
     app.displayStatsOverride = null;
@@ -9008,8 +10384,43 @@ return {
     const opt = (app.gameState.activeChoice.choices || []).find(function (o) { return o.id === optId; });
     if (!opt) return;
 
+    // 仅在首次落子时弹出 1 次玩法与风险确认窗；确认后永久 1 击直出，绝不重复打扰
+    if (!app.seenChoiceGuide) {
+      clearAutoTimer();
+      app.pendingChoiceConfirm = { optId: opt.id };
+      app.choiceHelpModalOpen = false;
+      TangAudio.playPluck(3);
+      render();
+      return;
+    }
+    executeSelectChoice(optId);
+  }
+
+  function handleConfirmChoiceGo() {
+    if (!app.pendingChoiceConfirm) return;
+    const optId = app.pendingChoiceConfirm.optId;
+    app.seenChoiceGuide = true;
+    saveChoiceGuideSeen();
+    app.pendingChoiceConfirm = null;
+    executeSelectChoice(optId);
+  }
+
+  function handleConfirmChoiceCancel() {
+    if (!app.pendingChoiceConfirm) return;
+    app.pendingChoiceConfirm = null;
+    TangAudio.playPluck(1);
+    render();
+  }
+
+  function executeSelectChoice(optId) {
+    if (!app.gameState || !app.gameState.activeChoice) return;
+    const opt = (app.gameState.activeChoice.choices || []).find(function (o) { return o.id === optId; });
+    if (!opt) return;
+
     clearAutoTimer();
     clearReactionTimer();
+    app.pendingChoiceConfirm = null;
+    app.choiceHelpModalOpen = false;
 
     const prevStatsSnapshot = Object.assign({}, app.gameState.stats);
     const res = TangHardcore.chooseOption(app.gameState, opt, app.profile);
@@ -9082,6 +10493,8 @@ return {
     app.autoPlay = false;
     app.gameState = null;
     app.unboxModalNotices = null;
+    app.pendingChoiceConfirm = null;
+    app.choiceHelpModalOpen = false;
     app.reactionStage = 'done';
     app.displayStatsOverride = null;
     app.statFlashMap = {};
@@ -9228,6 +10641,7 @@ return {
 
     return (
       '<div class="setup-stage" data-setup-stage="1">' +
+        '<div class="douyin-guide-bar tang-serif" id="tang-douyin-guide">👆 抽身世 → 选3签 → 抉择改写大唐命运</div>' +
         '<div class="setup-hero-stage1">' +
           '<div class="tang-hero-portrait-md"><img src="' + MEDIA.scholar + '" alt="大唐书生立绘" /></div>' +
           '<div style="flex:1;min-width:0">' +
@@ -9618,10 +11032,15 @@ return {
         '</div>';
     }
 
-    // 十字路口抉择卷轴（彻底隐藏明牌数值/门槛/稳赢剧透，仅呈现人味潜台词与统一氛围短签）
+    // 十字路口抉择卷轴（彻底隐藏明牌数值/门槛/稳赢剧透，仅呈现人味潜台词与统一氛围短签；右上角放极低调手动 ? 利弊说明）
     let choiceHtml = '';
     if (st.activeChoice) {
       const choiceScene = E.getSceneMeta(st.activeChoice.sceneTag || st.sceneTag);
+      const isRouteAct = Boolean(st.activeChoice.isRouteAct);
+      const actRouteMeta = isRouteAct && st.activeChoice.routeId ? TangHardcore.TANG_ROUTES[st.activeChoice.routeId] : null;
+      const choiceRightTag = isRouteAct && actRouteMeta
+        ? (actRouteMeta.shortBadge + ' · 第' + st.activeChoice.actIndex + '/' + st.activeChoice.totalActs + '幕')
+        : (st.activeChoice.isSideQuest ? '坊间奇遇 · ' + choiceScene.title : choiceScene.title);
       const optsHtml = (st.activeChoice.choices || []).map(function (opt) {
         const risk = TangHardcore.evaluateChoiceRisk(opt, st);
         return (
@@ -9638,11 +11057,14 @@ return {
 
       choiceHtml =
         '<div class="choice-card">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap">' +
             '<span class="tang-serif" style="border-radius:4px;background:#b8332a;border:1px solid rgba(242,196,100,0.65);padding:2px 8px;font-size:11px;font-weight:700;color:#faf0de">' +
               st.age + ' 岁 · ' + esc(st.activeChoice.title || '人生十字路口') +
             '</span>' +
-            '<span style="font-size:11px;font-weight:600;color:#f2c464">' + esc(st.activeChoice.isSideQuest ? '坊间奇遇 · ' + choiceScene.title : choiceScene.title) + '</span>' +
+            '<div style="display:flex;align-items:center;gap:6px;margin-left:auto">' +
+              '<span style="font-size:11px;font-weight:600;color:#f2c464">' + esc(choiceRightTag) + '</span>' +
+              '<button type="button" class="choice-help-btn" data-action="open-choice-help" title="查看五维属性与当前选项利弊">? 利弊说明</button>' +
+            '</div>' +
           '</div>' +
           '<div style="font-size:14px;font-weight:500;line-height:1.65;color:#faf0de">' + esc(st.activeChoice.text) + '</div>' +
           '<div style="margin-top:13px;display:flex;flex-direction:column;gap:9px">' + optsHtml + '</div>' +
@@ -9655,8 +11077,9 @@ return {
       const isFouji = entry.twistType === 'fouji';
       const isLeji = entry.twistType === 'leji';
       const isCrisis = Boolean(entry.crisis) && !isLeji;
+      const isRouteAct = Boolean(entry.isRouteAct);
       const isBoomerang = Boolean(entry.boomerang);
-      const isHighlight = !isCrisis && !isGrowth && !isFouji && !isLeji && (entry.kind === 'major' || isBoomerang || entry.kind === 'choice');
+      const isHighlight = !isCrisis && !isGrowth && !isFouji && !isLeji && (isRouteAct || entry.kind === 'major' || isBoomerang || entry.kind === 'choice');
       const cardCls = isGrowth
         ? 'chronicle-entry chronicle-growth'
         : isFouji
@@ -9665,11 +11088,13 @@ return {
             ? 'chronicle-entry chronicle-leji'
             : isCrisis
               ? 'chronicle-entry chronicle-crisis'
-              : isBoomerang
-                ? 'chronicle-entry chronicle-boomerang'
-                : isHighlight
-                  ? 'chronicle-entry chronicle-highlight'
-                  : 'chronicle-entry chronicle-minor';
+              : isRouteAct
+                ? 'chronicle-entry chronicle-route'
+                : isBoomerang
+                  ? 'chronicle-entry chronicle-boomerang'
+                  : isHighlight
+                    ? 'chronicle-entry chronicle-highlight'
+                    : 'chronicle-entry chronicle-minor';
 
       const hideDeltasTemporarily = idx === 0 && app.reactionStage === 'reaction_only';
 
@@ -9689,6 +11114,7 @@ return {
             '<span class="tang-serif" style="font-size:12px;font-weight:700;color:' + (isGrowth ? '#fae096' : isFouji ? '#9ee6ff' : (isLeji || isCrisis) ? '#ff8b7e' : isHighlight ? '#b8332a' : '#f2c464') + '">' +
               entry.age + ' 岁' + (entry.title ? ' · ' + esc(entry.title) : '') +
             '</span>' +
+            (isRouteAct && entry.routeBadge ? '<span class="route-act-stamp tang-serif">' + esc(entry.routeBadge) + '</span>' : '') +
             (isFouji ? '<span class="fouji-stamp tang-serif">⚡ 否极泰来</span>' : '') +
             (isLeji ? '<span class="leji-stamp tang-serif">💀 乐极生悲</span>' : '') +
             (isGrowth ? '<span class="growth-stamp tang-serif">逆天改命</span>' : '') +
@@ -9706,10 +11132,14 @@ return {
 
     const canTapAdvance = !st.activeChoice && !st.ended;
     const showOnboardTip = st.stepIndex < 2 && !st.ended;
+    const activeRouteMeta = TangHardcore.getRouteMeta(st);
+    const routeBadgeHtml = activeRouteMeta
+      ? '<span class="route-badge-pill ' + activeRouteMeta.badgeCls + ' tang-serif" id="tang-route-badge">' + esc(activeRouteMeta.badge) + '</span>'
+      : '<span class="route-badge-pill route-none tang-serif" id="tang-route-badge">🧭 少年待择路</span>';
 
     return (
       '<div style="display:flex;flex-direction:column;flex:1">' +
-        /* 顶部固定状态盘：精简清爽，实时亮出身与词条 */
+        /* 顶部固定状态盘：精简清爽，实时亮出身、路线徽章与词条 */
         '<div class="playing-sticky-header">' +
           '<div style="display:flex;align-items:center;gap:10px">' +
             '<div class="playing-avatar-box" style="width:44px;height:58px"><img src="' + MEDIA.scholar + '" alt="立绘" /></div>' +
@@ -9719,9 +11149,9 @@ return {
                 '<span class="tang-serif" style="font-size:15.5px;font-weight:700;color:#faf0de">' + esc(st.rankTitle) + '</span>' +
                 '<span style="font-size:10.5px;color:#e2ceb0;background:rgba(46,30,24,0.85);border:1px solid rgba(212,162,76,0.34);border-radius:4px;padding:1px 6px">' + esc(st.origin.name) + '</span>' +
               '</div>' +
-              '<div style="margin-top:3px;display:flex;align-items:center;gap:5px;font-size:11.5px;color:#d6bfa0">' +
-                ICONS.compass +
-                '<span>' + esc(scene.title) + '</span>' +
+              '<div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:#d6bfa0">' +
+                routeBadgeHtml +
+                '<span style="display:inline-flex;align-items:center;gap:4px">' + ICONS.compass + '<span>' + esc(scene.title) + '</span></span>' +
                 (badges.length > 0 ? '<span style="color:#f2c464"> · ' + esc(badges.join(' / ')) + '</span>' : '') +
               '</div>' +
             '</div>' +
@@ -10093,6 +11523,124 @@ return {
     );
   }
 
+  function renderFirstChoiceConfirmModal() {
+    if (!app.pendingChoiceConfirm || !app.gameState || !app.gameState.activeChoice) return '';
+    const opt = (app.gameState.activeChoice.choices || []).find(function (o) {
+      return o.id === app.pendingChoiceConfirm.optId;
+    });
+    if (!opt) return '';
+    const insight = TangHardcore.buildChoiceInsight(opt, app.gameState);
+
+    const hooksHtml = insight.hookDetails.map(function (h) {
+      return (
+        '<div class="confirm-hook-pill' + (h.isLow ? ' is-low' : '') + '">' +
+          '<span class="confirm-hook-tag tang-serif">' + esc(h.label) + ' ' + h.cur + '</span>' +
+          '<span>' + esc(h.role) + (h.isLow ? '（当前偏薄）' : '') + '</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    const statGuideGridHtml = TangHardcore.STAT_GUIDE_LIST.map(function (g) {
+      const cur = app.gameState.stats[g.key];
+      return (
+        '<div class="confirm-stat-guide-item">' +
+          '<strong>' + esc(g.label) + '(' + cur + ')</strong>：' + esc(g.role.split('，')[0]) +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div class="modal-backdrop centered" id="tang-confirm-modal" data-action="close-confirm-backdrop">' +
+        '<div class="confirm-modal-sheet">' +
+          '<div class="confirm-modal-header">' +
+            '<div class="tang-serif" style="font-size:15.5px;font-weight:800;color:#fff6e2;letter-spacing:0.6px">📜 首次落子提醒 · 玩法与风险</div>' +
+            '<span class="confirm-once-pill tang-serif">仅首次提醒</span>' +
+          '</div>' +
+          '<div class="confirm-modal-body">' +
+            '<div>' +
+              '<div class="confirm-section-label tang-serif">① 拟选路径</div>' +
+              '<div class="confirm-path-box">' +
+                '<div class="tang-serif" style="font-size:14.5px;font-weight:800;color:#2a201b">' + esc(opt.label) + '</div>' +
+                (opt.subHint ? '<div style="margin-top:2px;font-size:12px;color:#5c493d">' + esc(opt.subHint) + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div class="confirm-section-label tang-serif">② 本项挂钩属性 & 五维速览</div>' +
+              '<div class="confirm-hooks-list">' +
+                (insight.routeUnlock
+                  ? '<div class="confirm-hook-pill is-route"><span class="confirm-hook-tag tang-serif">主线</span><span>开启【' + esc(insight.routeUnlock.badge) + '】5 幕专属剧情</span></div>'
+                  : '') +
+                hooksHtml +
+              '</div>' +
+              '<div class="confirm-stat-guide-grid">' + statGuideGridHtml + '</div>' +
+            '</div>' +
+
+            '<div>' +
+              '<div class="confirm-section-label tang-serif">③ 可能结果与暗藏反转</div>' +
+              '<div class="confirm-gain-box">✦ <strong>潜在走势：</strong>' + esc(insight.gainSummary) + '</div>' +
+              '<div class="confirm-risk-box" style="margin-top:6px">☯ <strong>暗藏风险：</strong>' + esc(insight.riskSummary) + '</div>' +
+            '</div>' +
+
+            '<div class="confirm-btn-stack">' +
+              '<button type="button" class="confirm-btn-go tang-serif" data-action="confirm-choice-go">✅ 懂了，确定走这条路</button>' +
+              '<button type="button" class="confirm-btn-back tang-serif" data-action="confirm-choice-cancel">↩ 再想想，换个选法</button>' +
+            '</div>' +
+            '<div style="text-align:center;font-size:11px;color:#7a624a">确认后仅提醒此一次，后续抉择点击即直接结算</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderChoiceHelpModal() {
+    if (!app.choiceHelpModalOpen || !app.gameState || !app.gameState.activeChoice) return '';
+    const st = app.gameState;
+    const optsSummaryHtml = (st.activeChoice.choices || []).map(function (opt) {
+      const insight = TangHardcore.buildChoiceInsight(opt, st);
+      const hookTags = insight.hookDetails.map(function (h) {
+        return h.label + '(' + h.cur + ')';
+      }).join(' · ');
+      return (
+        '<div class="confirm-hook-pill">' +
+          '<span class="confirm-hook-tag tang-serif">' + esc(hookTags) + '</span>' +
+          '<span><strong>' + esc(opt.label) + '</strong></span>' +
+        '</div>'
+      );
+    }).join('');
+
+    const statGuideHtml = TangHardcore.STAT_GUIDE_LIST.map(function (g) {
+      return (
+        '<div class="confirm-stat-guide-item">' +
+          '<strong>' + esc(g.label) + '(' + st.stats[g.key] + ')</strong>：' + esc(g.role) +
+        '</div>'
+      );
+    }).join('');
+
+    return (
+      '<div class="modal-backdrop centered" id="tang-choice-help-modal" data-action="close-help-backdrop">' +
+        '<div class="confirm-modal-sheet">' +
+          '<div class="confirm-modal-header">' +
+            '<div class="tang-serif" style="font-size:15px;font-weight:800;color:#fff6e2">📜 抉择利弊与五维说明</div>' +
+            '<span class="confirm-once-pill tang-serif">手动查阅</span>' +
+          '</div>' +
+          '<div class="confirm-modal-body">' +
+            '<div>' +
+              '<div class="confirm-section-label tang-serif">当前各选项主要挂钩属性</div>' +
+              '<div class="confirm-hooks-list">' + optsSummaryHtml + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="confirm-section-label tang-serif">五维属性生杀说明</div>' +
+              '<div class="confirm-stat-guide-grid" style="grid-template-columns:1fr">' + statGuideHtml + '</div>' +
+            '</div>' +
+            '<div class="confirm-risk-box">☯ <strong>因果铁律：</strong>捷径可能暗藏【乐极生悲】延迟反噬，吃点小亏或坚守底线反可能触发【否极泰来】贵人翻盘！</div>' +
+            '<button type="button" class="confirm-btn-go tang-serif" data-action="close-choice-help">知道了，返回落子</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
   function renderToastOnly() {
     const slot = document.getElementById('tang-toast-slot');
     if (!slot) return;
@@ -10120,6 +11668,8 @@ return {
         '</div>' +
         renderDrawer() +
         renderUnboxModal() +
+        renderFirstChoiceConfirmModal() +
+        renderChoiceHelpModal() +
       '</div>' +
       '<div id="tang-toast-slot">' +
         (app.toastText ? '<div class="tang-toast tang-serif">' + esc(app.toastText) + '</div>' : '') +
@@ -10134,6 +11684,39 @@ return {
       if (act === 'close-drawer-backdrop') {
         if (ev.target === actionEl) {
           app.drawerOpen = false;
+          render();
+        }
+        return;
+      }
+      if (act === 'close-confirm-backdrop') {
+        if (ev.target === actionEl) {
+          handleConfirmChoiceCancel();
+        }
+        return;
+      }
+      if (act === 'confirm-choice-go') {
+        handleConfirmChoiceGo();
+        return;
+      }
+      if (act === 'confirm-choice-cancel') {
+        handleConfirmChoiceCancel();
+        return;
+      }
+      if (act === 'open-choice-help') {
+        app.choiceHelpModalOpen = true;
+        TangAudio.playPluck(2);
+        render();
+        return;
+      }
+      if (act === 'close-choice-help') {
+        app.choiceHelpModalOpen = false;
+        TangAudio.playPluck(1);
+        render();
+        return;
+      }
+      if (act === 'close-help-backdrop') {
+        if (ev.target === actionEl) {
+          app.choiceHelpModalOpen = false;
           render();
         }
         return;
@@ -10240,15 +11823,20 @@ return {
 
     // 在长安行状编年史区域点画面推进下一年
     const tapArea = ev.target.closest('[data-tap-advance="1"]');
-    if (tapArea && app.phase === 'playing' && !app.drawerOpen && !app.unboxModalNotices) {
+    if (tapArea && app.phase === 'playing' && !app.drawerOpen && !app.unboxModalNotices && !app.pendingChoiceConfirm && !app.choiceHelpModalOpen) {
       handleStep();
     }
   });
 
-  // 键盘快捷键：Space / Enter 推进下岁，Esc 关闭抽屉
+  // 键盘快捷键：Space / Enter 推进下岁，Esc 关闭抽屉或确认弹窗
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') {
-      if (app.drawerOpen) {
+      if (app.pendingChoiceConfirm) {
+        handleConfirmChoiceCancel();
+      } else if (app.choiceHelpModalOpen) {
+        app.choiceHelpModalOpen = false;
+        render();
+      } else if (app.drawerOpen) {
         app.drawerOpen = false;
         render();
       } else if (app.unboxModalNotices) {
@@ -10257,7 +11845,7 @@ return {
       }
       return;
     }
-    if ((ev.key === ' ' || ev.key === 'Enter') && app.phase === 'playing' && !app.drawerOpen && !app.unboxModalNotices) {
+    if ((ev.key === ' ' || ev.key === 'Enter') && app.phase === 'playing' && !app.drawerOpen && !app.unboxModalNotices && !app.pendingChoiceConfirm && !app.choiceHelpModalOpen) {
       if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
       if (app.gameState && !app.gameState.activeChoice && !app.gameState.ended) {
         ev.preventDefault();

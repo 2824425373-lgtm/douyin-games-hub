@@ -43,6 +43,7 @@ html, body {
   font-family: var(--font-sans);
   color: var(--ink);
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 #viewport {
@@ -52,6 +53,7 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: 0;
+  touch-action: none;
 }
 
 #phone-shell {
@@ -64,6 +66,7 @@ html, body {
   overflow: hidden;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
   border-radius: 28px;
+  touch-action: none;
 }
 
 @media (max-width: 520px), (max-aspect-ratio: 10/16) {
@@ -313,18 +316,46 @@ html, body {
   transition: width 0.18s ease-out;
 }
 
-/* Stage banner toast */
+/* Always-clear 1-line minimalist top tip */
+.quick-tip {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: calc(max(12px, env(safe-area-inset-top)) + 98px);
+  z-index: 11;
+  pointer-events: none;
+  text-align: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(24, 30, 46, 0.9);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 16px rgba(15, 22, 40, 0.18);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.quick-tip.hidden {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* Stage banner toast (for mischief alerts) */
 #stage-toast {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 122px;
+  left: 14px;
+  right: 14px;
+  top: calc(max(12px, env(safe-area-inset-top)) + 136px);
   text-align: center;
   pointer-events: none;
   z-index: 12;
   opacity: 0;
-  transform: translateY(-8px) scale(0.96);
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(-6px) scale(0.96);
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #stage-toast.show {
@@ -336,13 +367,59 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 5px 13px;
   border-radius: 999px;
-  background: rgba(24, 30, 46, 0.88);
+  background: rgba(235, 32, 66, 0.94);
   color: #fff;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
-  box-shadow: 0 8px 20px rgba(15, 22, 40, 0.22);
+  box-shadow: 0 8px 18px rgba(235, 32, 66, 0.3);
+}
+
+/* Instant 0.5s Play Bottom CTA */
+.instant-cta-bar {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: max(22px, calc(env(safe-area-inset-bottom) + 18px));
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.instant-cta-bar.hidden {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+}
+
+.primary-btn.instant-fire-btn {
+  margin-top: 0;
+  padding: 16px 20px;
+  font-size: 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #ff2448 0%, #ff5a1f 100%);
+  box-shadow: 0 12px 28px rgba(255, 43, 78, 0.42), 0 0 0 2px rgba(255, 255, 255, 0.65) inset;
+  animation: fireCtaPulse 1.15s ease-in-out infinite alternate;
+}
+
+.instant-sub {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #4f5c78;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 4px 12px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(18, 28, 52, 0.08);
+  pointer-events: none;
+}
+
+@keyframes fireCtaPulse {
+  from { filter: brightness(1); box-shadow: 0 10px 24px rgba(255, 43, 78, 0.36), 0 0 0 2px rgba(255, 255, 255, 0.6) inset; }
+  to { filter: brightness(1.08); box-shadow: 0 14px 34px rgba(255, 68, 43, 0.62), 0 0 0 2px rgba(255, 255, 255, 0.85) inset; }
 }
 
 /* Overlays */
@@ -547,6 +624,7 @@ html, body {
 #result-overlay {
   justify-content: flex-start;
   overflow-y: auto;
+  touch-action: pan-y;
   padding: max(14px, env(safe-area-inset-top)) 14px 18px;
 }
 
@@ -556,6 +634,50 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 9px;
+}
+
+.win-congrats-card {
+  width: 100%;
+  max-width: 342px;
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 2px solid #00bd7e;
+  border-radius: 18px;
+  padding: 12px 14px;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 189, 126, 0.2);
+}
+
+.win-congrats-card.hidden {
+  display: none;
+}
+
+.win-congrats-head {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #007a52;
+  margin-bottom: 4px;
+}
+
+.win-congrats-msg {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1b2234;
+  line-height: 1.45;
+}
+
+.win-record-badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.win-record-badge.hidden {
+  display: none;
 }
 
 .fail-taunt-card {
@@ -608,18 +730,16 @@ html, body {
   border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.result-box.is-fail .cert-preview-wrap img {
-  max-height: 36vh;
+.result-box .cert-preview-wrap img {
+  max-height: 44vh;
   object-fit: contain;
   background: #faf7ef;
 }
 
-.result-box:not(.is-fail) #btn-retry {
-  order: 4;
-}
-
-.result-box:not(.is-fail) #btn-back-menu {
-  order: 5;
+.result-box.is-fail .cert-preview-wrap img {
+  max-height: 36vh;
+  object-fit: contain;
+  background: #faf7ef;
 }
 
 #cert-preview-img {
@@ -728,10 +848,19 @@ html, body {
         </div>
       </div>
 
+      <div id="quick-tip" class="quick-tip">👆 狂点/滑扫清空 99+ 红点，别让新消息回弹！</div>
       <div id="stage-toast"><span id="toast-text" class="toast-chip"></span></div>
 
-      <!-- Start Overlay -->
-      <div id="start-overlay" class="overlay">
+      <!-- Instant 0.5s Play Bottom CTA (visible on entry, fades out the moment you tap/swipe) -->
+      <div id="instant-cta-bar" class="instant-cta-bar">
+        <button id="btn-instant-start" class="primary-btn instant-fire-btn" type="button">
+          <span>🔥 23秒极限清红点！</span>
+        </button>
+        <div class="instant-sub">直接狂点或滑扫上方红点亦可 0 秒开玩</div>
+      </div>
+
+      <!-- Mode / Clinic Lobby Overlay (hidden on instant boot; opened via Home button) -->
+      <div id="start-overlay" class="overlay hidden">
         <div class="title-card">
           <div id="title-tag-egg" class="title-tag" title="点我扶正！">歪了 4.5° · 急诊挂号中</div>
           <div>
@@ -747,8 +876,8 @@ html, body {
           <div id="egg-hint" class="egg-hint"></div>
           <div id="fail-counter-strip" class="fail-counter-strip"></div>
 
-          <button id="btn-start-rush" class="primary-btn">
-            <span>⚡ 开启 23 秒极度舒适急诊（4合1）</span>
+          <button id="btn-start-rush" class="primary-btn instant-fire-btn" type="button">
+            <span>🔥 23秒极限清红点！</span>
           </button>
 
           <div class="mode-grid">
@@ -780,13 +909,18 @@ html, body {
       <!-- Result & Certificate Overlay -->
       <div id="result-overlay" class="overlay hidden">
         <div class="result-box">
+          <div id="win-congrats-card" class="win-congrats-card hidden">
+            <div id="win-congrats-head" class="win-congrats-head">🎉 太爽了！全屏强迫症彻底治愈！</div>
+            <p id="win-congrats-msg" class="win-congrats-msg"></p>
+            <div id="win-record-badge" class="win-record-badge hidden">🏆 刷新个人最快纪录！</div>
+          </div>
           <div id="fail-taunt-card" class="fail-taunt-card hidden">
             <div id="fail-taunt-head" class="fail-taunt-head">💢 血压爆表 · 超时抢救失败！</div>
             <p id="fail-taunt-msg" class="fail-taunt-msg"></p>
             <div id="fail-streak-msg" class="fail-streak-msg"></div>
           </div>
           <button id="btn-retry" class="primary-btn revenge" style="max-width:342px;margin-top:0;">
-            <span>🔥 不服！0.1秒再进急诊</span>
+            <span>🔥 不服！0.1秒再来</span>
           </button>
           <div class="cert-preview-wrap">
             <img id="cert-preview-img" alt="强迫症临床鉴定证书" />
@@ -1594,6 +1728,9 @@ function createDotsStage(isRush, onEvent) {
   let spawnTimer = 0.2;
   let mischiefTimer = 2.6;
   let swiping = false;
+  let lastSwipeX = 0;
+  let lastSwipeY = 0;
+  const swipeTrail = [];
   let sweepFlash = 0;
   let doneLock = false;
 
@@ -1630,8 +1767,16 @@ function createDotsStage(isRush, onEvent) {
     return true;
   }
 
-  // 开局直接弹出 6 个刺眼红点，1秒拉满血压！
-  for (let k = 0; k < 6; k++) spawnOne();
+  // 开局直接弹出 6 个刺眼红点（确保前两排与整屏都有醒目 99+，0.5秒拉满点击冲动！）
+  const initSlots = [0, 3, 5, 9, 11, 14];
+  const initLabels = ["99+", "99+", "1", "88", "99+", "12"];
+  for (let k = 0; k < initSlots.length; k++) {
+    const c = cells[initSlots[k]];
+    c.badge = initLabels[k];
+    c.isMischief = false;
+    c.spawnAge = 0;
+    spawnedTotal++;
+  }
 
   function layout(W, H) {
     const padX = 28;
@@ -1639,7 +1784,7 @@ function createDotsStage(isRush, onEvent) {
     const gridW = Math.min(W - padX * 2, 336);
     const cellSize = (gridW - gap * 3) / 4;
     const startX = (W - gridW) / 2;
-    const startY = Math.max(176, (H - gridW) * 0.54);
+    const startY = Math.max(176, Math.min(216, (H - gridW) * 0.42));
     for (let i = 0; i < 16; i++) {
       const col = i % 4;
       const row = Math.floor(i / 4);
@@ -1654,8 +1799,8 @@ function createDotsStage(isRush, onEvent) {
     for (const c of cells) {
       if (!c.badge) continue;
       // 扩大命中区：整张卡片及右上角红点都可一击爆破
-      const hitX = px >= c.x - 10 && px <= c.x + c.size + 14;
-      const hitY = py >= c.y - 14 && py <= c.y + c.size + 10;
+      const hitX = px >= c.x - 11 && px <= c.x + c.size + 15;
+      const hitY = py >= c.y - 15 && py <= c.y + c.size + 11;
       if (hitX && hitY) {
         const bx = c.x + c.size - 4;
         const by = c.y + 4;
@@ -1673,21 +1818,34 @@ function createDotsStage(isRush, onEvent) {
           if (isRush && spawnedTotal >= targetTotal) {
             doneLock = true;
             onEvent("stage_clear", { stage: "dots", bonus: 150 });
+            return;
           } else {
             onEvent("board_clean", { x: 195, y: 340 });
             for (let k = 0; k < (isRush ? 4 : 6); k++) spawnOne();
             spawnTimer = 0.55;
+            return;
           }
         }
-        break;
       }
+    }
+  }
+
+  function popAlongSegment(x0, y0, x1, y1) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.max(1, Math.ceil(dist / 16));
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      popAt(x0 + dx * t, y0 + dy * t);
+      if (doneLock) break;
     }
   }
 
   return {
     id: "dots",
     title: "清红点狂潮",
-    hint: "滑扫连消所有 99+ 红点！小心清干净的图标每隔 2.6 秒还会调皮弹新消息！",
+    hint: "👆 狂点/滑扫清空 99+ 红点，别让新消息回弹！",
     getStress() {
       const active = cells.reduce((s, it) => s + (it.badge ? 1 : 0), 0);
       return Math.min(1, active / 9);
@@ -1702,20 +1860,36 @@ function createDotsStage(isRush, onEvent) {
     },
     onPointerDown(x, y) {
       swiping = true;
+      lastSwipeX = x;
+      lastSwipeY = y;
+      swipeTrail.push({ x, y, life: 0.15 });
+      if (swipeTrail.length > 16) swipeTrail.shift();
       popAt(x, y);
     },
     onPointerMove(x, y) {
-      if (swiping) popAt(x, y);
+      if (!swiping) return;
+      popAlongSegment(lastSwipeX, lastSwipeY, x, y);
+      lastSwipeX = x;
+      lastSwipeY = y;
+      swipeTrail.push({ x, y, life: 0.15 });
+      if (swipeTrail.length > 16) swipeTrail.shift();
     },
     onPointerUp() {
       swiping = false;
     },
-    update(dt) {
+    updateVisuals(dt) {
       sweepFlash = Math.max(0, sweepFlash - dt * 2.4);
       for (const c of cells) {
         if (c.badge) c.spawnAge += dt;
         if (c.squish > 0) c.squish = Math.max(0, c.squish - dt * 5.2);
       }
+      for (let i = swipeTrail.length - 1; i >= 0; i--) {
+        swipeTrail[i].life -= dt;
+        if (swipeTrail[i].life <= 0) swipeTrail.splice(i, 1);
+      }
+    },
+    update(dt) {
+      this.updateVisuals(dt);
       if (doneLock) return;
       const activeNow = cells.reduce((s, it) => s + (it.badge ? 1 : 0), 0);
       if (activeNow > 0) {
@@ -1772,17 +1946,17 @@ function createDotsStage(isRush, onEvent) {
         ctx.translate(cx, cy);
         ctx.scale(sc, sc);
 
-        // 图标底卡
+        // 图标底卡（零 shadowBlur 轻量投影，移动 WebView 稳跑满帧）
+        drawRoundRect(ctx, -c.size / 2 + 1, -c.size / 2 + 4, c.size - 2, c.size, 17);
+        ctx.fillStyle = "rgba(20, 30, 55, 0.11)";
+        ctx.fill();
+
         const grad = ctx.createLinearGradient(-c.size / 2, -c.size / 2, c.size / 2, c.size / 2);
         grad.addColorStop(0, c.icon.bg[0]);
         grad.addColorStop(1, c.icon.bg[1]);
-        ctx.shadowColor = "rgba(20,30,55,0.14)";
-        ctx.shadowBlur = 10;
-        ctx.shadowOffsetY = 5;
         drawRoundRect(ctx, -c.size / 2, -c.size / 2, c.size, c.size, 17);
         ctx.fillStyle = grad;
         ctx.fill();
-        ctx.shadowColor = "transparent";
 
         // 高光内边
         drawRoundRect(ctx, -c.size / 2 + 1, -c.size / 2 + 1, c.size - 2, c.size - 2, 16);
@@ -1820,12 +1994,14 @@ function createDotsStage(isRush, onEvent) {
             ctx.arc(0, 0, 14 + ringP * 14, 0, Math.PI * 2);
             ctx.stroke();
           }
-          ctx.shadowColor = "rgba(255, 36, 72, 0.5)";
-          ctx.shadowBlur = c.isMischief ? 14 : 10;
+          // 柔和红晕底光替代高开销 shadowBlur
+          drawRoundRect(ctx, -bw / 2 - 2.5, -bh / 2 - 1.5, bw + 5, bh + 5, 13);
+          ctx.fillStyle = c.isMischief ? "rgba(255, 36, 72, 0.32)" : "rgba(255, 36, 72, 0.22)";
+          ctx.fill();
+
           drawRoundRect(ctx, -bw / 2, -bh / 2, bw, bh, 11);
           ctx.fillStyle = "#ff2448";
           ctx.fill();
-          ctx.shadowColor = "transparent";
           ctx.strokeStyle = "#ffffff";
           ctx.lineWidth = 2;
           ctx.stroke();
@@ -1837,6 +2013,25 @@ function createDotsStage(isRush, onEvent) {
           ctx.fillText(c.badge, 0, 0.5);
           ctx.restore();
         }
+      }
+
+      // 丝滑跟手滑扫流光轨迹
+      if (swipeTrail.length >= 2) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let i = 1; i < swipeTrail.length; i++) {
+          const p0 = swipeTrail[i - 1];
+          const p1 = swipeTrail[i];
+          const a = Math.max(0, Math.min(1, p1.life / 0.15));
+          ctx.strokeStyle = `rgba(255, 46, 77, ${(a * 0.45).toFixed(2)})`;
+          ctx.lineWidth = 4 + a * 9;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
 
       if (sweepFlash > 0) {
@@ -2005,7 +2200,7 @@ function createLevelStage(isRush, onEvent) {
   return {
     id: "level",
     title: "歪画强迫扶正",
-    hint: "轻滑微调精准卡进 0.0° 锁止！超过 ±1.2° 松手还会顽皮歪回去！",
+    hint: "👆 左右轻滑把歪画卡进 0.0° 磁吸锁止！",
     getStress() {
       return snapped ? 0 : Math.min(1, Math.abs(angle) / 14);
     },
@@ -2306,7 +2501,7 @@ function createTangleStage(isRush, onEvent) {
   return {
     id: "tangle",
     title: "拓扑理线解结",
-    hint: "拖动发光圆点，让所有红线解开变成翡翠绿！",
+    hint: "👆 拖动发光圆点，让所有红线秒变翡翠绿！",
     getStress() {
       return levelSolved ? 0 : Math.min(1, totalCross / Math.max(4, maxInitCross));
     },
@@ -2324,7 +2519,7 @@ function createTangleStage(isRush, onEvent) {
     onPointerDown(x, y) {
       if (levelSolved || doneLock) return;
       let best = -1;
-      let bestD = 38 * 38;
+      let bestD = 44 * 44;
       for (let i = 0; i < nodes.length; i++) {
         const dx = nodes[i].x - x;
         const dy = nodes[i].y - y;
@@ -2410,15 +2605,20 @@ function createTangleStage(isRush, onEvent) {
         const color = isGreen ? "#00e396" : c === 1 ? "#ffb020" : "#ff3358";
         const glow = isGreen ? "rgba(0,227,150,0.65)" : c === 1 ? "rgba(255,176,32,0.5)" : "rgba(255,51,88,0.6)";
 
-        // 红线轻微焦虑颤动
+        // 红线轻微焦虑颤动（双层无 shadowBlur 霓虹辉光，满帧不掉帧）
         const jitter = !isGreen ? Math.sin(pulseTime * 36 + i * 2) * 0.8 : 0;
 
         ctx.save();
-        ctx.strokeStyle = color;
-        ctx.shadowColor = glow;
-        ctx.shadowBlur = isGreen ? 14 : 10;
-        ctx.lineWidth = isGreen ? 4.2 : 3.4;
         ctx.lineCap = "round";
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = isGreen ? 10.5 : 9;
+        ctx.beginPath();
+        ctx.moveTo(a.x + jitter, a.y);
+        ctx.lineTo(b.x - jitter, b.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isGreen ? 4.2 : 3.4;
         ctx.beginPath();
         ctx.moveTo(a.x + jitter, a.y);
         ctx.lineTo(b.x - jitter, b.y);
@@ -2457,8 +2657,10 @@ function createTangleStage(isRush, onEvent) {
           ctx.fillStyle = "rgba(255,255,255,0.16)";
           ctx.fill();
         }
-        ctx.shadowColor = coreColor;
-        ctx.shadowBlur = active ? 20 : 12;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, active ? 21 : 18, 0, Math.PI * 2);
+        ctx.fillStyle = levelSolved || !hasCross ? "rgba(0, 227, 150, 0.24)" : "rgba(255, 59, 92, 0.24)";
+        ctx.fill();
         ctx.beginPath();
         ctx.arc(n.x, n.y, active ? 16 : 13.5, 0, Math.PI * 2);
         ctx.fillStyle = "#ffffff";
@@ -2648,7 +2850,7 @@ function createColorStage(isRush, onEvent) {
   return {
     id: "color",
     title: "色块归位对齐",
-    hint: "拖动或点击互换刺眼异色块，拼出丝滑彩虹墙！",
+    hint: "👆 拖动或轻点互换异色块，焊死丝滑彩虹墙！",
     getStress() {
       return wallSolved ? 0 : Math.min(1, wrongCount() / 7);
     },
@@ -3076,13 +3278,19 @@ function renderCertificateDataURL(stats, diag) {
   const stageDotsEl = $("stage-dots");
   const scoreEl = $("score-val");
   const comfortFill = $("comfort-fill");
+  const quickTip = $("quick-tip");
   const stageToast = $("stage-toast");
   const toastText = $("toast-text");
+  const instantCtaBar = $("instant-cta-bar");
 
   const startOverlay = $("start-overlay");
   const resultOverlay = $("result-overlay");
   const resultBox = document.querySelector(".result-box");
   const failCounterStrip = $("fail-counter-strip");
+  const winCongratsCard = $("win-congrats-card");
+  const winCongratsHead = $("win-congrats-head");
+  const winCongratsMsg = $("win-congrats-msg");
+  const winRecordBadge = $("win-record-badge");
   const failTauntCard = $("fail-taunt-card");
   const failTauntHead = $("fail-taunt-head");
   const failTauntMsg = $("fail-taunt-msg");
@@ -3102,12 +3310,26 @@ function renderCertificateDataURL(stats, diag) {
 
   let W = 390;
   let H = 693;
+  let cachedBgGrad = null;
+  let cachedCanvasRect = null;
+  let activePointerId = null;
+  let readyMode = false;
   let running = false;
   let paused = false;
   let runToken = 0;
+  let activeStageRef = null;
   let mode = "rush30";
   let stageIdx = 0;
   let activeStage = null;
+
+  let lastBpmText = "";
+  let lastBpmCls = "";
+  let lastTimerText = "";
+  let lastTimerCls = "";
+  let lastScoreText = "";
+  let lastComfortPct = -1;
+  let lastVigStr = "";
+  let lastUrgent6 = false;
 
   let timeLimit = 23.0;
   let timeLeft = 23.0;
@@ -3201,6 +3423,10 @@ function renderCertificateDataURL(stats, diag) {
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cachedBgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    cachedBgGrad.addColorStop(0, "#f7f9fc");
+    cachedBgGrad.addColorStop(1, "#eaeff7");
+    cachedCanvasRect = canvas.getBoundingClientRect();
   }
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
@@ -3248,11 +3474,12 @@ function renderCertificateDataURL(stats, diag) {
 
   /* ---------- 科室装载 ---------- */
   function mountStage(stageKey) {
-    const token = runToken;
+    const ref = { token: runToken };
+    activeStageRef = ref;
     const isRush = mode === "rush30";
     const meta = STAGE_META[stageKey];
     activeStage = meta.create(isRush, (evt, payload) => {
-      if (token !== runToken || !running) return;
+      if (ref.token !== runToken || !running) return;
       handleStageEvent(evt, payload);
     });
 
@@ -3267,7 +3494,10 @@ function renderCertificateDataURL(stats, diag) {
       stageNameEl.textContent = `专治科室 · ${meta.name}`;
       stageDotsEl.style.display = "none";
     }
-    showToast(activeStage.hint, 2.2);
+    if (quickTip) {
+      quickTip.textContent = activeStage.hint;
+      quickTip.classList.remove("hidden");
+    }
   }
 
   function bumpCombo(n = 1) {
@@ -3381,9 +3611,58 @@ function renderCertificateDataURL(stats, diag) {
     }
   }
 
+  /* ---------- 进屏 0.5 秒即点即玩待机态 ---------- */
+  function enterReadyMode() {
+    runToken++;
+    mode = "rush30";
+    stageIdx = 0;
+    timeLimit = 23.0;
+    timeLeft = 23.0;
+    elapsed = 0;
+    score = 0;
+    bpm = 116;
+    comfortVal = 18;
+    combo = 0;
+    maxCombo = 0;
+    comboTimer = 0;
+    particles.length = 0;
+    floatTexts.length = 0;
+    stats = makeEmptyStats("rush30", 23.0);
+
+    running = false;
+    readyMode = true;
+    paused = false;
+    activePointerId = null;
+
+    startOverlay.classList.add("hidden");
+    resultOverlay.classList.add("hidden");
+    hud.classList.add("visible");
+    instantCtaBar?.classList.remove("hidden");
+    bpmPill?.classList.remove("urgent-pill");
+    timerPill?.classList.remove("urgent-pill");
+    stressVignette.style.opacity = "0";
+    timerSubEl.textContent = "23秒极限急诊";
+    bpmEl.textContent = "116 BPM";
+    bpmEl.className = "bpm-val";
+    timerEl.textContent = "23.00";
+    timerEl.className = "timer-val";
+    scoreEl.textContent = "舒适度 0";
+    comfortFill.style.width = "12%";
+    lastBpmText = "116 BPM";
+    lastTimerText = "23.00";
+    lastScoreText = "舒适度 0";
+    lastComfortPct = 12;
+    lastUrgent6 = false;
+    lastVigStr = "0";
+
+    mountStage("dots");
+    refreshBestStrip();
+  }
+
   /* ---------- 启动与结算 ---------- */
-  function startGame(selectedMode) {
+  function startGame(selectedMode, opts) {
     SoundFX.unlock();
+    const keepBoard = !!(opts && opts.keepBoard && readyMode && activeStage && activeStage.id === "dots" && (selectedMode || "rush30") === "rush30");
     runToken++;
     mode = selectedMode || "rush30";
     stageIdx = 0;
@@ -3401,29 +3680,47 @@ function renderCertificateDataURL(stats, diag) {
     floatTexts.length = 0;
     stats = makeEmptyStats(mode, timeLimit);
 
+    readyMode = false;
     running = true;
     paused = false;
     startOverlay.classList.add("hidden");
     resultOverlay.classList.add("hidden");
+    instantCtaBar?.classList.add("hidden");
     hud.classList.add("visible");
     bpmPill?.classList.remove("urgent-pill");
     timerPill?.classList.remove("urgent-pill");
     timerSubEl.textContent = mode === "rush30" ? "23秒极限急诊" : "单科专治倒计时";
+    lastBpmText = "";
+    lastTimerText = "";
+    lastScoreText = "";
+    lastComfortPct = -1;
+    lastUrgent6 = false;
+    lastVigStr = "";
 
-    mountStage(mode === "rush30" ? RUSH_ORDER[0] : mode);
+    if (keepBoard && activeStageRef) {
+      activeStageRef.token = runToken;
+      if (quickTip) {
+        quickTip.textContent = activeStage.hint;
+        quickTip.classList.remove("hidden");
+      }
+    } else {
+      mountStage(mode === "rush30" ? RUSH_ORDER[0] : mode);
+    }
   }
 
   function finishGame(clearedAll) {
     running = false;
+    readyMode = false;
+    activePointerId = null;
     runToken++;
     const residual = activeStage && activeStage.getResidualInfo ? activeStage.getResidualInfo() : null;
     if (!clearedAll) SoundFX.timeOutAlarm();
 
+    const prevBest = loadBest();
     stats.score = score;
     stats.timeLimit = timeLimit;
     stats.elapsed = Math.min(timeLimit, elapsed);
     stats.timeLeft = Math.max(0, timeLeft);
-    stats.bpm = clearedAll ? bpm : Math.max(bpm, 168);
     stats.maxCombo = maxCombo;
     stats.allCleared = !!clearedAll;
 
@@ -3434,7 +3731,12 @@ function renderCertificateDataURL(stats, diag) {
     if (mode === "color" && stats.colorsCleared >= 1) stats.clearedStages.color = true;
 
     const isTimeoutFail = mode === "rush30" ? !clearedAll : !stats.clearedStages[mode];
-    const failCount = isTimeoutFail ? recordFail() : loadBest().failCount;
+    stats.bpm = isTimeoutFail ? Math.max(bpm, 168) : Math.min(bpm, 72);
+    const isNewRecord = !isTimeoutFail && (
+      score > prevBest.bestScore ||
+      (mode === "rush30" && clearedAll && (prevBest.bestTime === null || stats.elapsed < prevBest.bestTime))
+    );
+    const failCount = isTimeoutFail ? recordFail() : prevBest.failCount;
     stats.failCount = failCount;
     const timeoutInfo = isTimeoutFail ? buildTimeoutTaunt(residual, failCount) : null;
     stats.timeoutTaunt = timeoutInfo ? timeoutInfo.msg : "";
@@ -3448,20 +3750,31 @@ function renderCertificateDataURL(stats, diag) {
 
     if (resultBox) resultBox.classList.toggle("is-fail", isTimeoutFail);
     if (isTimeoutFail && timeoutInfo) {
+      winCongratsCard?.classList.add("hidden");
       failTauntHead.textContent = `💢 ${timeoutInfo.headline}`;
       failTauntMsg.textContent = timeoutInfo.msg;
       failStreakMsg.textContent = `🔥 ${timeoutInfo.streakText}`;
       failTauntCard.classList.remove("hidden");
       btnRetry.className = "primary-btn revenge";
-      btnRetry.innerHTML = "<span>🔥 不服！0.1秒再进急诊</span>";
+      btnRetry.innerHTML = "<span>🔥 不服！0.1秒再来</span>";
     } else {
       failTauntCard.classList.add("hidden");
+      if (winCongratsCard) {
+        winCongratsHead.textContent = mode === "rush30"
+          ? `🎉 极度舒适！${stats.elapsed.toFixed(2)}秒全科通关！`
+          : `🎉 爽快清场！${STAGE_META[mode].name}彻底治愈！`;
+        winCongratsMsg.textContent = `舒适分 ${stats.score} · 终局心率 ${Math.round(stats.bpm)} BPM · 最高连击 ×${stats.maxCombo}，血压直接干回健康绿区！`;
+        winRecordBadge?.classList.toggle("hidden", !isNewRecord);
+        winCongratsCard.classList.remove("hidden");
+      }
       btnRetry.className = "primary-btn emerald";
-      btnRetry.innerHTML = "<span>⚡ 0.1秒再冲极速纪录</span>";
+      btnRetry.innerHTML = "<span>🏆 太爽了！再破纪录</span>";
     }
 
     copyTip.textContent = "长按或点下方按钮保存高清鉴定证书，评论区晒图挑衅！";
     hud.classList.remove("visible");
+    quickTip?.classList.add("hidden");
+    instantCtaBar?.classList.add("hidden");
     bpmPill?.classList.remove("urgent-pill");
     timerPill?.classList.remove("urgent-pill");
     stressVignette.style.opacity = "0";
@@ -3471,8 +3784,12 @@ function renderCertificateDataURL(stats, diag) {
 
   function backToMenu() {
     running = false;
+    readyMode = false;
+    activePointerId = null;
     runToken++;
     hud.classList.remove("visible");
+    quickTip?.classList.add("hidden");
+    instantCtaBar?.classList.add("hidden");
     resultOverlay.classList.add("hidden");
     startOverlay.classList.remove("hidden");
     stressVignette.style.opacity = "0";
@@ -3550,6 +3867,11 @@ function renderCertificateDataURL(stats, diag) {
       if (f.life <= 0) floatTexts.splice(i, 1);
     }
 
+    if (readyMode && !paused) {
+      if (activeStage && activeStage.updateVisuals) activeStage.updateVisuals(dt);
+      return;
+    }
+
     if (!running || paused) return;
 
     elapsed += dt;
@@ -3579,18 +3901,15 @@ function renderCertificateDataURL(stats, diag) {
 
   function renderFrame() {
     ctx.save();
-    // 瓷白极简背景底色 + 淡淡坐标点阵
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-    bgGrad.addColorStop(0, "#f7f9fc");
-    bgGrad.addColorStop(1, "#eaeff7");
-    ctx.fillStyle = bgGrad;
+    // 瓷白极简背景底色（使用预缓存渐变避免每帧重分配）
+    ctx.fillStyle = cachedBgGrad || "#f2f5fa";
     ctx.fillRect(0, 0, W, H);
 
     if (shakeMag > 0.1) {
       ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
     }
 
-    if (running && activeStage) {
+    if ((running || readyMode) && activeStage) {
       activeStage.render(ctx, W, H);
     }
 
@@ -3620,46 +3939,61 @@ function renderCertificateDataURL(stats, diag) {
     }
     ctx.restore();
 
-    // 刷新 DOM HUD
+    // 刷新 DOM HUD（带脏值比对，零无谓重排）
     if (running) {
       const urgent6 = timeLeft <= 6.0;
       const bpmInt = Math.round(bpm);
-      bpmEl.textContent = `${bpmInt} BPM`;
-      bpmEl.className = "bpm-val" + (urgent6 ? "" : (bpmInt <= 86 ? " calm" : bpmInt <= 108 ? " warn" : ""));
-      timerEl.textContent = timeLeft.toFixed(2);
-      timerEl.className = "timer-val" + (urgent6 ? " urgent" : "");
-      bpmPill?.classList.toggle("urgent-pill", urgent6);
-      timerPill?.classList.toggle("urgent-pill", urgent6);
-      scoreEl.textContent = `舒适度 ${score}`;
+      const bpmText = `${bpmInt} BPM`;
+      if (bpmText !== lastBpmText) { bpmEl.textContent = bpmText; lastBpmText = bpmText; }
+      const bpmCls = "bpm-val" + (urgent6 ? "" : (bpmInt <= 86 ? " calm" : bpmInt <= 108 ? " warn" : ""));
+      if (bpmCls !== lastBpmCls) { bpmEl.className = bpmCls; lastBpmCls = bpmCls; }
+
+      const timerText = timeLeft.toFixed(2);
+      if (timerText !== lastTimerText) { timerEl.textContent = timerText; lastTimerText = timerText; }
+      const timerCls = "timer-val" + (urgent6 ? " urgent" : "");
+      if (timerCls !== lastTimerCls) { timerEl.className = timerCls; lastTimerCls = timerCls; }
+
+      if (urgent6 !== lastUrgent6) {
+        bpmPill?.classList.toggle("urgent-pill", urgent6);
+        timerPill?.classList.toggle("urgent-pill", urgent6);
+        lastUrgent6 = urgent6;
+      }
+      const scoreText = `舒适度 ${score}`;
+      if (scoreText !== lastScoreText) { scoreEl.textContent = scoreText; lastScoreText = scoreText; }
 
       const rushProg = mode === "rush30"
         ? ((stageIdx + (activeStage ? activeStage.getProgress() : 0)) / 4) * 100
         : Math.max(12, comfortVal);
-      comfortFill.style.width = `${Math.max(8, Math.min(100, rushProg))}%`;
+      const pct = Math.round(Math.max(8, Math.min(100, rushProg)));
+      if (pct !== lastComfortPct) { comfortFill.style.width = `${pct}%`; lastComfortPct = pct; }
 
       const vig = urgent6
         ? Math.min(0.95, 0.42 + ((6 - timeLeft) / 6) * 0.45 + 0.14 * Math.sin(elapsed * 16))
         : (bpm > 106 ? Math.min(0.85, ((bpm - 106) / 48) * (0.6 + 0.4 * Math.sin(elapsed * 9))) : 0);
-      stressVignette.style.opacity = vig.toFixed(2);
+      const vigStr = vig.toFixed(2);
+      if (vigStr !== lastVigStr) { stressVignette.style.opacity = vigStr; lastVigStr = vigStr; }
     }
   }
 
   function loop(now) {
-    const rawDt = Math.min(0.05, (now - lastNow) / 1000);
+    const rawDt = Math.max(0, Math.min(0.05, (now - lastNow) / 1000));
     lastNow = now;
     acc += rawDt;
-    while (acc >= STEP) {
+    let steps = 0;
+    while (acc >= STEP && steps < 8) {
       stepSim(STEP);
       acc -= STEP;
+      steps++;
     }
-    if (running && !paused) updateEcg(rawDt);
+    if (steps >= 8) acc = Math.min(acc, STEP);
+    if ((running || readyMode) && !paused) updateEcg(rawDt);
     renderFrame();
     requestAnimationFrame(loop);
   }
 
-  /* ---------- 指针交互路由 ---------- */
+  /* ---------- 指针交互路由（单指锁定 + 零重排坐标映射 + 0.5秒首点即玩） ---------- */
   function canvasPoint(e) {
-    const rect = canvas.getBoundingClientRect();
+    const rect = cachedCanvasRect || canvas.getBoundingClientRect();
     return {
       x: ((e.clientX - rect.left) / rect.width) * W,
       y: ((e.clientY - rect.top) / rect.height) * H
@@ -3667,8 +4001,16 @@ function renderCertificateDataURL(stats, diag) {
   }
 
   canvas.addEventListener("pointerdown", e => {
+    e.preventDefault();
     SoundFX.unlock();
-    if (!running || paused || !activeStage) return;
+    if (paused || !activeStage) return;
+    if (activePointerId !== null && activePointerId !== e.pointerId) return;
+    cachedCanvasRect = canvas.getBoundingClientRect();
+    if (readyMode) {
+      startGame("rush30", { keepBoard: true });
+    }
+    if (!running) return;
+    activePointerId = e.pointerId;
     canvas.setPointerCapture?.(e.pointerId);
     const pt = canvasPoint(e);
     activeStage.onPointerDown(pt.x, pt.y, W, H);
@@ -3676,11 +4018,15 @@ function renderCertificateDataURL(stats, diag) {
 
   canvas.addEventListener("pointermove", e => {
     if (!running || paused || !activeStage) return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    e.preventDefault();
     const pt = canvasPoint(e);
     activeStage.onPointerMove(pt.x, pt.y, W, H);
   });
 
   const endPointer = e => {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    activePointerId = null;
     if (!running || paused || !activeStage) return;
     const pt = canvasPoint(e);
     activeStage.onPointerUp(pt.x, pt.y, W, H);
@@ -3713,6 +4059,7 @@ function renderCertificateDataURL(stats, diag) {
   });
 
   /* ---------- 按钮事件 ---------- */
+  $("btn-instant-start")?.addEventListener("click", () => startGame("rush30", { keepBoard: true }));
   $("btn-start-rush").addEventListener("click", () => startGame("rush30"));
   document.querySelectorAll(".mode-btn").forEach(btn => {
     btn.addEventListener("click", () => startGame(btn.dataset.mode));
@@ -3765,7 +4112,7 @@ function renderCertificateDataURL(stats, diag) {
     if (!paused) lastNow = performance.now();
   });
 
-  refreshBestStrip();
+  enterReadyMode();
   requestAnimationFrame(loop);
 })();
 

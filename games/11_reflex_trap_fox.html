@@ -19,12 +19,13 @@ body.theme-dusk {
   --shadow: 0 12px 30px rgba(0,0,0,0.38);
   --pill-bg: rgba(34,54,49,0.88); --danger: #f06050;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  overscroll-behavior: none;
   font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
   background: radial-gradient(circle at 50% 15%, var(--bg) 0%, var(--bg2) 100%);
-  color: var(--ink); touch-action: manipulation;
+  color: var(--ink); touch-action: none;
 }
 .app {
   width: 100%; max-width: 446px; height: 100%; margin: 0 auto;
@@ -44,7 +45,7 @@ html, body {
 .chip-btn {
   border: 1px solid var(--border); background: var(--pill-bg); color: var(--ink);
   border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700;
-  cursor: pointer; transition: transform .12s ease; backdrop-filter: blur(6px);
+  cursor: pointer; touch-action: manipulation; transition: transform .12s ease; backdrop-filter: blur(6px);
 }
 .chip-btn:active { transform: scale(0.94); }
 .hud-strip {
@@ -87,21 +88,54 @@ html, body {
   width: 100%; max-width: 416px; flex: 1; min-height: 220px; position: relative;
   border-radius: 20px; background: var(--card); border: 1.5px solid var(--border);
   box-shadow: var(--shadow); overflow: hidden; display: flex; align-items: center; justify-content: center;
+  touch-action: none;
 }
-#boardCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+#boardCanvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
+.guide-tip {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 6; pointer-events: none;
+  width: max-content; max-width: calc(100% - 16px);
+  padding: 7px 14px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(35,104,68,0.95) 0%, rgba(25,78,51,0.95) 100%);
+  color: #fffdf6; border: 1px solid rgba(240,210,130,0.52);
+  box-shadow: 0 6px 18px rgba(18,46,32,0.22);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.2px; line-height: 1.3;
+  text-align: center; white-space: nowrap;
+  transition: opacity .28s ease, transform .3s cubic-bezier(0.22,1,0.36,1), visibility .3s;
+  animation: guideFloat 2.1s ease-in-out infinite;
+}
+body.theme-dusk .guide-tip {
+  background: linear-gradient(135deg, rgba(58,148,98,0.95) 0%, rgba(36,108,70,0.95) 100%);
+  border-color: rgba(246,214,132,0.58);
+}
+.guide-tip.collapsed {
+  opacity: 0; transform: translate(-50%, -14px) scale(0.93);
+  visibility: hidden; animation: none;
+}
+@keyframes guideFloat {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -2.5px); }
+}
 .mood-banner {
-  margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted);
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 6; pointer-events: none;
+  font-size: 12px; font-weight: 700; color: var(--muted);
   background: var(--pill-bg); border: 1px solid var(--border); padding: 5px 12px;
-  border-radius: 999px; max-width: 98%; text-align: center; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; transition: color .2s, border-color .2s;
+  border-radius: 999px; max-width: calc(100% - 16px); text-align: center; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(18,36,28,0.12);
+  transition: opacity .22s ease, transform .24s ease, color .2s, border-color .2s;
 }
-.mood-banner.danger { color: var(--danger); border-color: rgba(212,56,40,0.4); }
-.mood-banner.trapped { color: var(--accent2); border-color: rgba(47,122,83,0.4); }
+.mood-banner.hidden { opacity: 0; transform: translate(-50%, 8px); visibility: hidden; }
+.mood-banner.danger { color: var(--danger); border-color: rgba(212,56,40,0.45); background: rgba(255,246,244,0.95); }
+body.theme-dusk .mood-banner.danger { background: rgba(46,22,22,0.92); }
+.mood-banner.trapped { color: var(--accent2); border-color: rgba(47,122,83,0.45); background: rgba(244,253,248,0.95); }
+body.theme-dusk .mood-banner.trapped { background: rgba(22,46,36,0.92); }
 .dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-bottom: 2px; }
 .dock-btn {
   border: 1px solid var(--border); background: var(--card); color: var(--ink);
   border-radius: 13px; padding: 9px 4px; font-size: 12px; font-weight: 800;
-  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center;
   box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform .12s, opacity .15s;
 }
 .dock-btn:active { transform: scale(0.95); }
@@ -169,7 +203,6 @@ html, body {
     <header class="top-bar">
       <div class="brand">
         <h1>围住赤狐 <span class="seal-mini">11×11竹阵</span></h1>
-        <span class="sub">江南青石六角庭院 · 会绕路兜圈的聪明小赤狐</span>
       </div>
       <div class="top-actions">
         <button id="btnTheme" class="chip-btn" type="button">晨竹</button>
@@ -194,9 +227,10 @@ html, body {
 
     <main class="stage-wrap">
       <div class="board-frame">
+        <div id="guideTip" class="guide-tip" role="note">👆 点空石格插竹篱，围死小赤狐别让它跑出边！</div>
         <canvas id="boardCanvas" aria-label="11乘11六边形江南竹林棋盘"></canvas>
+        <div id="moodBanner" class="mood-banner hidden"></div>
       </div>
-      <div id="moodBanner" class="mood-banner">点青石空位立青竹，截断小赤狐的 11×11 最短逃生路！</div>
     </main>
 
     <footer class="dock">
@@ -1542,7 +1576,7 @@ html, body {
       const rect = canvas.getBoundingClientRect();
       const px = (clientX - rect.left) * (width / Math.max(1, rect.width));
       const py = (clientY - rect.top) * (height / Math.max(1, rect.height));
-      let best = null, bestD2 = (R * 1.05) * (R * 1.05);
+      let best = null, bestD2 = (R * 1.22) * (R * 1.22);
       for (let r = 0; r < Core.SIZE; r++) {
         for (let c = 0; c < Core.SIZE; c++) {
           const p = cellCenter(r, c);
@@ -2086,6 +2120,7 @@ html, body {
     activeFox: 0, steps: 0, initStones: 0, hintsLeft: 1, hintUsed: 0, hintCell: null,
     hoverCell: null, threatExits: [], minEsc: 5, phase: 'playing', time: 0, hopAnim: null,
     tauntAnim: null, lastForensics: null, lastTaunt: null,
+    guideDismissed: false, queuedTap: null,
     enclosedNotified: new Set(), lastPosterUrl: '', paused: false
   };
 
@@ -2149,6 +2184,13 @@ html, body {
     $('statBest').textContent = bestTxt;
     $('statBoard').textContent = state.boardTag;
 
+    const guideEl = $('guideTip');
+    if (guideEl) {
+      if (state.steps >= 2) state.guideDismissed = true;
+      const hideGuide = state.guideDismissed || state.steps >= 2 || state.phase !== 'playing';
+      guideEl.classList.toggle('collapsed', hideGuide);
+    }
+
     const ban = $('moodBanner');
     ban.className = 'mood-banner';
     if (state.phase === 'won') {
@@ -2179,7 +2221,8 @@ html, body {
       ban.classList.add('danger');
       ban.textContent = `🦊 已被赤狐戏耍 ${progress.escapeCount} 回 · 今天非把它按在竹院里！`;
     } else {
-      ban.textContent = '点青石空位立青竹，截断小赤狐的 11×11 最短逃生路！';
+      ban.classList.add('hidden');
+      ban.textContent = '';
     }
 
     const undoLeft = undoStack.remaining();
@@ -2212,7 +2255,7 @@ html, body {
     FX.clear();
     undoStack.reset();
     state.steps = 0; state.hintsLeft = 1; state.hintUsed = 0;
-    state.hintCell = null; state.hoverCell = null; state.hopAnim = null;
+    state.hintCell = null; state.hoverCell = null; state.hopAnim = null; state.queuedTap = null;
     state.tauntAnim = null; state.lastForensics = null; state.lastTaunt = null;
     state.phase = 'playing'; state.activeFox = 0; state.enclosedNotified.clear();
     $('resultMask').classList.remove('show');
@@ -2355,7 +2398,7 @@ html, body {
     state.hopAnim = {
       idx: moverIdx, from: { r: fObj.r, c: fObj.c, x: fromPt.x, y: fromPt.y },
       to: { r: move.to.r, c: move.to.c, x: toPt.x, y: toPt.y },
-      age: 0, dur: 0.19, escaped: move.status === 'escaped', panicked: move.isEnclosed,
+      age: 0, dur: 0.155, escaped: move.status === 'escaped', panicked: move.isEnclosed,
       escapeForensics
     };
     fObj.r = move.to.r; fObj.c = move.to.c;
@@ -2393,8 +2436,22 @@ html, body {
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.isPrimary === false) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    Audio.unlock();
     const cell = renderer.pickCell(e.clientX, e.clientY);
-    if (cell) handlePlace(cell.r, cell.c);
+    if (!cell) return;
+    if (state.hopAnim) {
+      if (!state.hopAnim.escaped && state.phase === 'playing') {
+        state.queuedTap = cell;
+        if (state.hopAnim.age >= state.hopAnim.dur * 0.45) {
+          state.hopAnim.age = state.hopAnim.dur;
+        }
+      }
+      return;
+    }
+    handlePlace(cell.r, cell.c);
   });
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse' && state.phase === 'playing') state.hoverCell = renderer.pickCell(e.clientX, e.clientY);
@@ -2480,6 +2537,7 @@ html, body {
           const escForensics = h.escapeForensics;
           state.hopAnim = null;
           if (escaped) {
+            state.queuedTap = null;
             state.phase = 'taunting';
             progress.escapeCount = (progress.escapeCount || 0) + 1;
             Lv.saveProgress(progress);
@@ -2491,6 +2549,10 @@ html, body {
             state.tauntAnim = { idx: escIdx, age: 0, dur: 0.65, x: fv.x, y: fv.y, bubbleText: taunt.bubbleText };
             Audio.playFoxYip('taunt');
             updateHUD();
+          } else if (state.queuedTap && state.phase === 'playing') {
+            const nextTap = state.queuedTap;
+            state.queuedTap = null;
+            handlePlace(nextTap.r, nextTap.c);
           }
         }
       }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>极光钢琴块 · 丝滑多指音游</title>
+  <title>极光钢琴块 · 即点即弹音游</title>
   <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -23,132 +23,81 @@ html, body {
   height: min(100vh, calc(100vw * 693 / 390));
   max-width: 460px; max-height: 860px; border-radius: 18px; overflow: hidden;
   background: #07081a;
-  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 0 0 1px rgba(114, 152, 255, 0.24), 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 42px rgba(96, 72, 255, 0.24);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 1px rgba(114, 152, 255, 0.24), 0 24px 64px rgba(0, 0, 0, 0.72);
 }
 @media (max-width: 520px) {
   .stage-wrap { width: 100vw; height: 100vh; max-width: none; max-height: none; border-radius: 0; box-shadow: none; }
 }
 #gameCanvas {
   display: block; width: 100%; height: 100%;
-  touch-action: none; user-select: none; -webkit-user-select: none;
-  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .hidden { display: none !important; }
 
-/* 顶部战斗 HUD */
+/* 极简顶部 HUD（零 backdrop-filter 避免逐帧 GPU 回读卡顿） */
 .play-hud { position: absolute; inset: 0 0 auto 0; padding: max(12px, env(safe-area-inset-top, 12px)) 12px 0; pointer-events: none; z-index: 12; }
-.hud-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.hud-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .hud-btn-group { display: flex; align-items: center; gap: 6px; }
 .icon-btn {
   pointer-events: auto; width: 36px; height: 36px; border-radius: 11px;
-  border: 1px solid rgba(145, 190, 255, 0.32); background: rgba(12, 16, 40, 0.78);
-  color: #e9f4ff; font-size: 15px; cursor: pointer; backdrop-filter: blur(8px);
-  transition: transform 0.1s, border-color 0.15s; touch-action: manipulation;
+  border: 1px solid rgba(145, 196, 255, 0.34); background: rgba(12, 18, 46, 0.88);
+  color: #edf6ff; font-size: 15px; cursor: pointer; touch-action: manipulation;
 }
 .icon-btn:active { transform: scale(0.92); }
 .icon-btn.sm { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; }
-.hud-center-score { text-align: center; flex: 1; min-width: 0; }
-.score-num {
-  font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: 1px; font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #ffffff 0%, #8ff8ff 58%, #ffd875 100%);
-  -webkit-background-clip: text; color: transparent;
-}
-.hud-sub-row { margin-top: 4px; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; }
-.song-pill, .bpm-pill {
-  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-  background: rgba(14, 20, 52, 0.8); border: 1px solid rgba(126, 174, 255, 0.25); color: #cfe6ff;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 126px;
-}
-.bpm-pill { color: #7ef9ff; border-color: rgba(82, 240, 255, 0.38); flex-shrink: 0; }
-.progress-rail {
-  position: relative; margin-top: 8px; height: 6px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1); overflow: visible;
-}
-.progress-fill {
-  height: 100%; width: 0%; border-radius: 999px;
-  background: linear-gradient(90deg, #4df2ff, #a86bff, #ffd266);
-}
-.hud-crowns {
-  position: absolute; top: -7px; left: 0; right: 0;
-  display: flex; justify-content: space-between; padding: 0 2% 0 46%;
-}
-.hud-crowns .cr { font-size: 13px; filter: grayscale(1) opacity(0.36); transform: scale(0.9); transition: transform 0.22s, filter 0.22s; }
-.hud-crowns .cr.lit { filter: grayscale(0); transform: scale(1.2); }
-.ready-guide {
-  margin: 12px auto 0; width: fit-content; max-width: 96%; padding: 6px 13px; border-radius: 999px;
-  font-size: 12px; font-weight: 800; color: #e8fcff; text-align: center;
-  background: rgba(14, 26, 66, 0.84); border: 1px solid rgba(102, 244, 255, 0.48);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-}
-.fever-pill {
-  margin: 10px auto 0; width: fit-content; padding: 3px 12px; border-radius: 999px;
-  font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #0b0d20;
-  background: linear-gradient(90deg, #5ff8ff, #ffd56b, #ff70d9);
-  animation: pulseBadge 0.7s ease-in-out infinite alternate;
-}
-.speed-banner {
-  margin: 8px auto 0; width: fit-content; padding: 4px 14px; border-radius: 10px;
-  font-size: 12.5px; font-weight: 900; color: #fff6c9;
-  background: linear-gradient(90deg, rgba(255, 58, 130, 0.92), rgba(255, 162, 46, 0.92));
-}
-@keyframes pulseBadge { from { transform: scale(0.97); } to { transform: scale(1.06); } }
 
-/* 选曲大厅 */
+.ready-header { flex: 1; min-width: 0; text-align: center; padding-top: 2px; }
+.song-pill {
+  display: inline-block; max-width: 100%; padding: 4px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 800; color: #f2f9ff; letter-spacing: 0.3px;
+  background: rgba(14, 22, 58, 0.9); border: 1px solid rgba(114, 232, 255, 0.42);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ready-guide {
+  margin-top: 6px; font-size: 12px; font-weight: 700; color: #9defff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* 选曲抽屉 */
 .overlay { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; }
-.menu-overlay {
-  padding: 16px 14px 12px;
-  background: linear-gradient(180deg, rgba(8, 10, 32, 0.95) 0%, rgba(10, 12, 34, 0.92) 55%, rgba(6, 7, 22, 0.97) 100%);
-  backdrop-filter: blur(8px);
-}
+.menu-overlay { padding: 16px 14px 12px; background: rgba(8, 10, 30, 0.96); }
 .brand-header { text-align: center; margin-bottom: 10px; }
-.brand-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.brand-top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .brand-badge {
-  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
-  padding: 2px 10px; border-radius: 999px; color: #7df6ff;
-  border: 1px solid rgba(114, 240, 255, 0.35); background: rgba(18, 34, 72, 0.6);
+  font-size: 12px; font-weight: 900; letter-spacing: 0.6px; padding: 4px 12px; border-radius: 999px;
+  color: #7df6ff; border: 1px solid rgba(114, 240, 255, 0.36); background: rgba(18, 34, 72, 0.72);
 }
-.brand-title {
-  margin-top: 2px; font-size: 26px; font-weight: 900; letter-spacing: 2px;
-  background: linear-gradient(90deg, #74f8ff 0%, #c89bff 52%, #ffd978 100%);
-  -webkit-background-clip: text; color: transparent;
-}
-.brand-sub { margin-top: 2px; font-size: 11.5px; color: #a7b8df; }
 .summary-strip {
-  margin-top: 7px; display: inline-flex; gap: 10px; font-size: 11px; font-weight: 700; color: #e6f0ff;
+  display: inline-flex; gap: 12px; font-size: 11.5px; font-weight: 700; color: #e2efff;
   background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(160, 185, 255, 0.18);
-  padding: 4px 12px; border-radius: 999px;
+  padding: 4px 14px; border-radius: 999px;
 }
-.song-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 6px; scrollbar-width: none; touch-action: pan-y; }
+.song-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 0 6px; scrollbar-width: none; touch-action: pan-y; }
 .song-list::-webkit-scrollbar { display: none; }
 .song-card {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 9px 11px; border-radius: 14px; border: 1px solid rgba(132, 162, 255, 0.24);
-  background: linear-gradient(135deg, rgba(20, 26, 62, 0.9), rgba(14, 15, 42, 0.92));
-  cursor: pointer; text-align: left; color: #f4f7ff; transition: transform 0.12s, border-color 0.15s;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(132, 162, 255, 0.24);
+  background: linear-gradient(135deg, rgba(20, 27, 64, 0.94), rgba(14, 16, 44, 0.96));
+  cursor: pointer; text-align: left; color: #f4f7ff;
 }
-.song-card:hover { border-color: rgba(114, 240, 255, 0.6); }
 .song-card:active { transform: scale(0.98); }
-.song-card.endless {
-  border-color: rgba(255, 114, 182, 0.48);
-  background: linear-gradient(135deg, rgba(52, 16, 56, 0.92), rgba(22, 12, 44, 0.94));
-}
+.song-card.endless { border-color: rgba(255, 114, 182, 0.48); background: linear-gradient(135deg, rgba(52, 16, 56, 0.94), rgba(22, 12, 44, 0.96)); }
 .sc-left { flex: 1; min-width: 0; }
-.sc-title-row { display: flex; align-items: center; gap: 6px; }
+.sc-title-row { display: flex; align-items: center; gap: 7px; }
 .sc-num {
-  width: 20px; height: 20px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 900; background: rgba(110, 240, 255, 0.16); color: #7df6ff; flex-shrink: 0;
+  width: 21px; height: 21px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 900; background: rgba(110, 240, 255, 0.18); color: #7df6ff; flex-shrink: 0;
 }
 .song-card.endless .sc-num { background: rgba(255, 96, 168, 0.25); color: #ff8bc8; }
-.sc-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sc-meta { margin-top: 3px; font-size: 10.5px; color: #9db0dc; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.sc-stars { color: #ffd466; letter-spacing: 1px; }
-.sc-best { margin-top: 4px; font-size: 10.5px; color: #7ef2ff; font-variant-numeric: tabular-nums; }
+.sc-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-meta { margin-top: 3px; font-size: 11px; color: #a7bce6; display: flex; align-items: center; gap: 8px; }
+.sc-diff { color: #ffd66b; font-weight: 700; }
 .sc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
 .sc-crowns { font-size: 12px; letter-spacing: 1px; }
-.sc-crowns .dim, .res-crowns .dim { opacity: 0.22; filter: grayscale(1); }
+.sc-crowns .dim, .res-crowns .dim { opacity: 0.2; filter: grayscale(1); }
 .sc-play {
-  padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+  padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
   color: #091024; background: linear-gradient(90deg, #6bf5ff, #ffd875);
 }
 .song-card.endless .sc-play { background: linear-gradient(90deg, #ff70c4, #ffc45e); }
@@ -159,71 +108,67 @@ html, body {
 }
 .chip-btn { cursor: pointer; font-weight: 700; }
 
-/* 暂停、结算与战绩卡弹窗 */
-.modal-overlay { align-items: center; justify-content: center; padding: 16px; background: rgba(4, 6, 18, 0.78); backdrop-filter: blur(8px); }
+/* 暂停与极简双分支结算卡 */
+.modal-overlay { align-items: center; justify-content: center; padding: 16px; background: rgba(4, 6, 18, 0.82); }
 .modal-card {
-  width: 100%; max-width: 334px; border-radius: 18px; padding: 18px 16px; text-align: center;
-  background: linear-gradient(165deg, rgba(20, 25, 62, 0.96), rgba(10, 12, 34, 0.98));
-  border: 1px solid rgba(124, 184, 255, 0.34);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(84, 128, 255, 0.22);
+  width: 100%; max-width: 332px; border-radius: 20px; padding: 20px 16px; text-align: center;
+  background: linear-gradient(165deg, rgba(20, 26, 66, 0.98), rgba(10, 12, 34, 0.99));
+  border: 1px solid rgba(124, 184, 255, 0.36);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
-.res-badge {
-  display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
-  background: rgba(88, 240, 255, 0.15); color: #7df6ff; border: 1px solid rgba(102, 244, 255, 0.36);
-}
-.res-badge.fail { background: rgba(255, 72, 114, 0.18); color: #ff8aa4; border-color: rgba(255, 86, 128, 0.45); }
-.modal-title { margin-top: 6px; font-size: 20px; font-weight: 900; color: #fff; }
-.modal-sub { margin-top: 4px; font-size: 12px; color: #9fb4e2; }
-.res-crowns { margin-top: 8px; font-size: 24px; letter-spacing: 5px; }
-.res-score {
-  margin-top: 4px; font-size: 38px; font-weight: 900; font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #ffffff, #88f7ff 60%, #ffd872);
+.result-card.is-win { border-color: rgba(255, 218, 108, 0.56); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(96, 240, 255, 0.22); }
+.result-card.is-fail { border-color: rgba(255, 96, 134, 0.48); }
+.modal-title { font-size: 20px; font-weight: 900; color: #fff; }
+.modal-sub { margin-top: 6px; font-size: 12.5px; color: #a7bce6; }
+
+.res-heading { font-size: 21px; font-weight: 900; color: #fff; line-height: 1.3; }
+.result-card.is-win .res-heading {
+  background: linear-gradient(90deg, #8ffaff, #ffe47a);
   -webkit-background-clip: text; color: transparent;
 }
-.new-best-tag { margin-top: 2px; font-size: 11px; font-weight: 800; color: #ffd96a; }
-.rank-pill {
-  margin: 8px auto 0; width: fit-content; padding: 4px 12px; border-radius: 999px;
-  font-size: 12px; font-weight: 800; color: #0c1229;
-  background: linear-gradient(90deg, #6df5ff, #d396ff, #ffd875);
+.result-card.is-fail .res-heading { color: #ff9cb4; }
+.res-crowns { margin-top: 8px; font-size: 22px; letter-spacing: 5px; }
+.res-summary { margin-top: 8px; font-size: 13px; font-weight: 700; color: #d9ecff; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.new-best-tag {
+  margin: 6px auto 0; display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; color: #ffe074; background: rgba(255, 214, 92, 0.16); border: 1px solid rgba(255, 214, 92, 0.42);
 }
-.fail-reason {
-  margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; line-height: 1.45;
-  color: #ffd0db; background: rgba(255, 42, 92, 0.16); border: 1px solid rgba(255, 76, 120, 0.45);
-}
-.fail-reason.win { color: #9effef; background: rgba(64, 245, 224, 0.13); border-color: rgba(88, 244, 255, 0.4); }
-.fail-streak-pill {
-  margin: 6px auto 0; width: fit-content; padding: 3px 10px; border-radius: 999px;
-  font-size: 10.5px; font-weight: 800; color: #ffcf7d;
-  background: rgba(255, 138, 48, 0.16); border: 1px solid rgba(255, 174, 72, 0.42);
-}
-.btn-retry-fire {
-  background: linear-gradient(90deg, #ff5e7e, #ffbe4f, #62f5ff) !important;
-  box-shadow: 0 0 20px rgba(255, 122, 136, 0.42);
-}
-.sc-fail-tag { color: #ff8aa8; font-weight: 700; }
-.stats-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.stat-box {
-  padding: 8px 6px; border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(145, 178, 255, 0.16);
-}
-.st-l { display: block; font-size: 10px; color: #9ab0dc; }
-.stat-box strong { font-size: 16px; font-weight: 900; color: #eef7ff; font-variant-numeric: tabular-nums; }
-.modal-actions { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+.modal-actions { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
 .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-button.btn-primary, button.btn-accent, button.btn-secondary, button.btn-ghost {
-  border: none; border-radius: 12px; padding: 11px 12px; font-size: 13.5px; font-weight: 800;
-  cursor: pointer; transition: transform 0.1s; touch-action: manipulation;
+button.btn-primary, button.btn-win-next, button.btn-fail-retry, button.btn-secondary, button.btn-ghost {
+  border: none; border-radius: 13px; padding: 12px 12px; font-size: 13.5px; font-weight: 800;
+  cursor: pointer; touch-action: manipulation;
 }
-button.btn-primary:active, button.btn-accent:active, button.btn-secondary:active, button.btn-ghost:active { transform: scale(0.97); }
-.btn-primary { color: #071022; background: linear-gradient(90deg, #5ef5ff, #ffd66e); }
-.btn-accent { color: #fff; background: linear-gradient(90deg, #7c4dff, #ff4da6); }
-.btn-secondary { color: #e8f4ff; background: rgba(96, 138, 255, 0.24); border: 1px solid rgba(132, 178, 255, 0.36); }
-.btn-ghost { color: #b7c8eb; background: rgba(255, 255, 255, 0.07); }
-.share-modal { max-width: 344px; padding: 14px; }
-.share-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 800; color: #d8ecff; }
-.share-preview-box { margin-top: 10px; max-height: 54vh; overflow: hidden; border-radius: 12px; border: 1px solid rgba(128, 210, 255, 0.35); }
-.share-img { display: block; width: 100%; height: auto; max-height: 54vh; object-fit: contain; background: #07091b; }
-.share-tip { margin-top: 8px; font-size: 10.5px; color: #9db4e2; }
+button.btn-primary:active, button.btn-win-next:active, button.btn-fail-retry:active, button.btn-secondary:active, button.btn-ghost:active { transform: scale(0.97); }
+.btn-primary, .btn-win-next {
+  color: #071022; background: linear-gradient(90deg, #5ef5ff 0%, #ffe06e 100%);
+  box-shadow: 0 6px 20px rgba(94, 245, 255, 0.28);
+}
+.btn-fail-retry {
+  color: #0b0d1e; background: linear-gradient(90deg, #ff6b8b 0%, #ffc458 100%);
+  box-shadow: 0 6px 20px rgba(255, 118, 128, 0.32);
+}
+.btn-secondary { color: #eaf5ff; background: rgba(96, 138, 255, 0.24); border: 1px solid rgba(132, 178, 255, 0.38); }
+.btn-ghost { color: #bfd0f0; background: rgba(255, 255, 255, 0.08); }
+
+/* 结算卡内原地展开的极简 6 首选曲条 */
+.quick-song-drawer {
+  margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(145, 184, 255, 0.2);
+  display: flex; flex-direction: column; gap: 5px; max-height: 290px; overflow-y: auto;
+  scrollbar-width: none; touch-action: pan-y;
+}
+.quick-song-drawer::-webkit-scrollbar { display: none; }
+.qs-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7.5px 11px; border-radius: 10px; border: 1px solid rgba(136, 176, 255, 0.24);
+  background: rgba(18, 25, 62, 0.88); color: #f2f8ff; cursor: pointer; text-align: left;
+  font-size: 12.5px; font-weight: 800; touch-action: manipulation;
+}
+.qs-item:active { transform: scale(0.98); }
+.qs-item.active { border-color: rgba(114, 244, 255, 0.65); background: rgba(24, 42, 92, 0.92); }
+.qs-diff { font-size: 11px; font-weight: 700; color: #ffd96e; flex-shrink: 0; }
+
   </style>
 </head>
 <body>
@@ -231,53 +176,37 @@ button.btn-primary:active, button.btn-accent:active, button.btn-secondary:active
     <div id="stageWrap" class="stage-wrap">
       <canvas id="gameCanvas" width="390" height="693" aria-label="极光钢琴块舞台"></canvas>
 
-      <!-- 顶部战斗 HUD（即点即玩首屏可见，避让安全区） -->
+      <!-- 极简顶部栏：首屏只留曲名与1句提示，开弹后退让给 Canvas 120fps 战斗 HUD -->
       <header id="playHud" class="play-hud">
         <div class="hud-top-row">
           <div class="hud-btn-group">
-            <button id="btnPause" class="icon-btn" type="button" aria-label="暂停">⏸</button>
             <button id="btnSongs" class="icon-btn" type="button" aria-label="切换曲目">🎵</button>
+            <button id="btnPause" class="icon-btn hidden" type="button" aria-label="暂停">⏸</button>
           </div>
-          <div class="hud-center-score">
-            <div id="hudScore" class="score-num">0</div>
-            <div class="hud-sub-row">
-              <span id="hudSongName" class="song-pill">小星星变奏曲</span>
-              <span id="hudBpmTag" class="bpm-pill">108 BPM</span>
-            </div>
+          <div id="readyHeader" class="ready-header">
+            <div id="hudSongName" class="song-pill">小星星变奏曲 · ⭐ 入门</div>
+            <div id="readyGuide" class="ready-guide">点下落音块弹钢琴 · 避开红雷</div>
           </div>
           <button id="btnMute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
         </div>
-        <div class="progress-rail">
-          <div id="hudProgressFill" class="progress-fill"></div>
-          <div id="hudCrowns" class="hud-crowns" aria-label="皇冠进度">
-            <span class="cr" data-c="1">👑</span>
-            <span class="cr" data-c="2">👑</span>
-            <span class="cr" data-c="3">👑</span>
-          </div>
-        </div>
-        <div id="readyGuide" class="ready-guide">👆 轻点下落极光键（支持双指连弹），避开红雷！</div>
-        <div id="hudFeverPill" class="fever-pill hidden">FEVER 2×</div>
-        <div id="hudSpeedBanner" class="speed-banner hidden">⚡ SPEED UP</div>
       </header>
 
-      <!-- 选曲抽屉大厅（随时点击 🎵 呼出切换 6 首名曲） -->
+      <!-- 选曲抽屉（点击左上 🎵 随时切换 6 首名曲） -->
       <section id="menuOverlay" class="overlay menu-overlay hidden">
         <div class="brand-header">
           <div class="brand-top-bar">
-            <span class="brand-badge">AURORA PIANO · 6 首经典</span>
-            <button id="btnCloseMenu" class="icon-btn sm" type="button" aria-label="返回演奏">✕</button>
+            <span class="brand-badge">极光钢琴块 · 6 首名曲</span>
+            <button id="btnCloseMenu" class="icon-btn sm" type="button" aria-label="返回">✕</button>
           </div>
-          <h1 class="brand-title">极光钢琴块</h1>
-          <p class="brand-sub">零延迟真多指触控 · 丝滑满帧钢琴连弹</p>
           <div class="summary-strip">
             <span id="totalCrownsText">👑 0 / 18</span>
-            <span id="bestTpsText">⚡ 最高手速 0.0 /秒</span>
+            <span id="bestTpsText">⚡ 最高 0.0 键/秒</span>
           </div>
         </div>
         <div id="songList" class="song-list" role="list"></div>
         <div class="menu-footer">
-          <span class="hint-chip">📱 触屏单指 / 双指连弹</span>
-          <span class="hint-chip">⌨️ 键盘 D · F · J · K</span>
+          <span class="hint-chip">📱 触屏直点 / 双指连弹</span>
+          <span class="hint-chip">⌨️ D · F · J · K</span>
           <button id="btnMenuMute" class="chip-btn" type="button">🔊 音效开</button>
         </div>
       </section>
@@ -290,54 +219,36 @@ button.btn-primary:active, button.btn-accent:active, button.btn-secondary:active
           <div class="modal-actions">
             <button id="btnResume" class="btn-primary" type="button">继续弹奏</button>
             <button id="btnPauseRestart" class="btn-secondary" type="button">重开本曲</button>
-            <button id="btnPauseMenu" class="btn-ghost" type="button">切换曲目大厅</button>
+            <button id="btnPauseMenu" class="btn-ghost" type="button">换首曲子</button>
           </div>
         </div>
       </section>
 
-      <!-- 结算与真实战绩卡浮层 -->
+      <!-- 极简清爽双分支结算卡（通关 vs 失败彻底分流，零冗长废话） -->
       <section id="resultOverlay" class="overlay modal-overlay hidden">
-        <div class="modal-card result-card">
-          <div id="resBadge" class="res-badge">演奏完成</div>
-          <h2 id="resTitle" class="modal-title">小星星变奏曲</h2>
+        <div id="resCard" class="modal-card result-card">
+          <h2 id="resTitle" class="res-heading">🎉 演奏通关！</h2>
           <div id="resCrowns" class="res-crowns">👑 👑 👑</div>
-          <div id="resScore" class="res-score">0</div>
-          <div id="resNewBest" class="new-best-tag hidden">★ 刷新本曲最高纪录</div>
-          <div id="resRankTitle" class="rank-pill">疾风残影钢琴手</div>
-          <p id="resFailReason" class="fail-reason hidden"></p>
-          <div id="resFailCount" class="fail-streak-pill hidden"></div>
-          <div class="stats-grid">
-            <div class="stat-box"><span class="st-l">精准率</span><strong id="stAcc">0%</strong></div>
-            <div class="stat-box"><span class="st-l">最高连击</span><strong id="stCombo">0</strong></div>
-            <div class="stat-box"><span class="st-l">平均手速</span><strong id="stTps">0.0/s</strong></div>
-            <div class="stat-box"><span class="st-l">PERFECT</span><strong id="stPerf">0</strong></div>
-          </div>
-          <div class="modal-actions">
-            <button id="btnRetry" class="btn-primary btn-retry-fire" type="button">🔥 不服！0.1秒重开</button>
-            <button id="btnShareCard" class="btn-accent" type="button">📸 生成战绩晒图卡</button>
+          <p id="resSummary" class="res-summary">《小星星变奏曲》 · 得分 0 · 最高连击 0</p>
+          <div id="resNewBest" class="new-best-tag hidden">★ 刷新本曲最高分</div>
+
+          <!-- 分支 A：🎉 通关成功操作区（绝不含任何不服/翻车字眼） -->
+          <div id="resWinActions" class="modal-actions hidden">
+            <button id="btnChallengeNext" class="btn-win-next" type="button">🔥 挑战更难曲目：《欢乐颂》 →</button>
             <div class="row-btns">
-              <button id="btnNextSong" class="btn-secondary" type="button">下一曲 ▸</button>
-              <button id="btnBackMenu" class="btn-ghost" type="button">选曲大厅</button>
+              <button id="btnWinPickSong" class="btn-secondary" type="button">🎵 自选其他曲子</button>
+              <button id="btnWinReplay" class="btn-ghost" type="button">🔁 再弹一遍</button>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- 战绩海报预览弹窗 -->
-      <section id="cardOverlay" class="overlay modal-overlay hidden">
-        <div class="modal-card share-modal">
-          <div class="share-head">
-            <span>真实战绩晒图卡（750×1000）</span>
-            <button id="btnCloseCard" class="icon-btn sm" type="button">✕</button>
+          <!-- 分支 B：💥 翻车失败操作区 -->
+          <div id="resFailActions" class="modal-actions hidden">
+            <button id="btnFailRetry" class="btn-fail-retry" type="button">🔥 不服！马上再来</button>
+            <button id="btnFailPickSong" class="btn-secondary" type="button">🎵 试试其他曲子</button>
           </div>
-          <div class="share-preview-box">
-            <img id="shareImg" class="share-img" alt="极光钢琴块战绩卡" />
-          </div>
-          <p class="share-tip">手机可长按图片保存，电脑点击下方按钮下载发评论区 PK</p>
-          <div class="modal-actions">
-            <button id="btnDownloadCard" class="btn-primary" type="button">💾 保存 PNG 战绩卡</button>
-            <button id="btnCloseCardBottom" class="btn-ghost" type="button">返回结算</button>
-          </div>
+
+          <!-- 极简 6 曲快捷直选条（点击“试试其他曲子 / 自选其他曲子”原地展开，一点即弹） -->
+          <div id="resSongDrawer" class="quick-song-drawer hidden"></div>
         </div>
       </section>
     </div>
@@ -361,7 +272,7 @@ const PianoSongs = (() => {
 
   const SONGS = [
     {
-      id: 'twinkle', index: 1, title: '小星星变奏曲', subtitle: '入门热身 · 经典主题与灵动变奏',
+      id: 'twinkle', index: 1, title: '小星星变奏曲', shortTitle: '小星星变奏曲', diffLabel: '⭐ 入门', subtitle: '入门热身 · 经典主题与灵动变奏',
       bpm: 108, stars: 1, endless: false, scrollSpeed: 390, accent: ['#52f2ff', '#ffd66b'],
       score:
         'C4:1@C3 C4:1 G4:1@G2 G4:1 A4:1@F2 A4:1 G4:2~@C3 F4:1@F2 F4:1 E4:1@C3 E4:1 D4:1@G2 D4:1 C4:2~@C3 ' +
@@ -370,7 +281,7 @@ const PianoSongs = (() => {
         'F4:0.5@F2 A4:0.5 F4:0.5 D4:0.5 E4:0.5@C3 G4:0.5 E4:0.5 C4:0.5 D4:0.5@G2 F4:0.5 E4:0.5 D4:0.5 C4+E4:2~@C3'
     },
     {
-      id: 'ode', index: 2, title: '欢乐颂 · 霓虹协奏', subtitle: '节奏进阶 · 切分长按与高潮双押',
+      id: 'ode', index: 2, title: '欢乐颂 · 霓虹协奏', shortTitle: '欢乐颂', diffLabel: '⭐⭐ 进阶', subtitle: '节奏进阶 · 切分长按与高潮双押',
       bpm: 122, stars: 2, endless: false, scrollSpeed: 430, accent: ['#64e8ff', '#b27bff'],
       score:
         'E4:1@C3 E4:1 F4:1 G4:1@G2 G4:1 F4:1 E4:1 D4:1@G2 C4:1@C3 C4:1 D4:1 E4:1 E4:1.5~@G2 D4:0.5 D4:2~@G2 ' +
@@ -379,7 +290,7 @@ const PianoSongs = (() => {
         'E4+C5:1@C3 E4:1 F4:1 G4+E5:1@G2 G4:1 F4:1 E4:1 D4+B4:1@G2 C4+E4:1@C3 C4:1 D4:1 E4+G4:1 D4:1.5~@G2 C4:0.5 C4+C5:2~@C3'
     },
     {
-      id: 'canon', index: 3, title: '卡农 · 极光独奏', subtitle: '浪漫连击 · 帕赫贝尔 D 大调递进',
+      id: 'canon', index: 3, title: '卡农 · 极光独奏', shortTitle: '卡农', diffLabel: '⭐⭐⭐ 挑战', subtitle: '浪漫连击 · 帕赫贝尔 D 大调递进',
       bpm: 132, stars: 3, endless: false, scrollSpeed: 465, accent: ['#63f5ff', '#7d9bff'],
       score:
         'F#5:1.5@D3 R:0.5 E5:2~@A2 D5:2~@B2 C#5:2~@F#2 B4:2~@G2 A4:2~@D2 B4:2~@G2 C#5:2~@A2 ' +
@@ -390,7 +301,7 @@ const PianoSongs = (() => {
         'B4+G4:1@G2 D5:0.5 B4:0.5 A4+F#4:1@D2 D5:0.5 A4:0.5 B4+G4:1@G2 D5:0.5 B4:0.5 C#5+A4:1@A2 E5:0.5 C#5:0.5 D5+F#5:2~@D3'
     },
     {
-      id: 'elise', index: 4, title: '致爱丽丝 · 午夜幻影', subtitle: '双音与长按 · 贝多芬经典回旋曲',
+      id: 'elise', index: 4, title: '致爱丽丝 · 午夜幻影', shortTitle: '致爱丽丝', diffLabel: '⭐⭐⭐⭐ 困难', subtitle: '双音与长按 · 贝多芬经典回旋曲',
       bpm: 142, stars: 4, endless: false, scrollSpeed: 495, accent: ['#b678ff', '#ff70c8'],
       score:
         'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4:1.5~@E2 E4:0.5 G#4:0.5 B4:0.5 C5:1.5~@A2 E4:0.5 ' +
@@ -400,7 +311,7 @@ const PianoSongs = (() => {
         'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4+C5:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4+E4:1.5~@E2 E4:0.5 C5:0.5 B4:0.5 A4+E5:2~@A2'
     },
     {
-      id: 'turkish', index: 5, title: '土耳其进行曲 · 疾风指弹', subtitle: '极限手速 · 莫扎特回旋曲冲锋',
+      id: 'turkish', index: 5, title: '土耳其进行曲 · 疾风指弹', shortTitle: '土耳其进行曲', diffLabel: '⭐⭐⭐⭐⭐ 疾风', subtitle: '极限手速 · 莫扎特回旋曲冲锋',
       bpm: 158, stars: 5, endless: false, scrollSpeed: 540, accent: ['#ffba5a', '#ff5e9c'],
       score:
         'B4:0.5 A4:0.5 G#4:0.5 A4:0.5 C5:1.5@A2 R:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 E5:1.5@A2 R:0.5 F5:0.5 E5:0.5 D#5:0.5 E5:0.5 ' +
@@ -412,7 +323,7 @@ const PianoSongs = (() => {
         'C#5:0.5 D5:0.5 E5:0.5 C#5:0.5 D5:0.5 E5:0.5 F#5:0.5 D5:0.5 E5:0.5 F#5:0.5 G#5:0.5 E5:0.5 A5+A4:1@A2 E5:0.5 C#5:0.5 A4+A5:2~@A2'
     },
     {
-      id: 'bumblebee', index: 6, title: '野蜂飞舞 · 抖音手速修罗场', subtitle: '无尽加速狂飙 · 每圈提速 +10% 破限',
+      id: 'bumblebee', index: 6, title: '野蜂飞舞 · 抖音手速修罗场', shortTitle: '野蜂飞舞', diffLabel: '⭐⭐⭐⭐⭐ 地狱', subtitle: '无尽加速狂飙 · 每圈提速 +10% 破限',
       bpm: 172, stars: 6, endless: true, scrollSpeed: 575, accent: ['#ff4da6', '#ffd24d'],
       score:
         'E5:0.5@A2 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 Bb4:0.5 A4:0.5 E5:0.5@A2 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 Bb4:0.5 A4:0.5 ' +
@@ -482,7 +393,7 @@ const PianoSongs = (() => {
         const l1 = pickLane(pair[1], pair[0], l0, busyUntil, t, l0);
         lanes = l0 < l1 ? [l0, l1] : [l1, l0];
       } else {
-        lanes = [pickLane(pair[0], prevMidi, prevLane, busyUntil, t, -1)];
+        lanes = [(loopIndex === 0 && i === 0) ? (pair[0] >= 68 ? 2 : 1) : pickLane(pair[0], prevMidi, prevLane, busyUntil, t, -1)];
       }
       for (let k = 0; k < lanes.length; k++) {
         const lane = lanes[k];
@@ -594,49 +505,17 @@ const PianoSongs = (() => {
 
 
 // === audio.js ===
-// 真·旋律驱动低延迟 Web Audio 钢琴合成器（零首击卡顿 + 清脆击弦音头 + 24复音和弦不破音）
+// 零卡顿零延迟纯合成多泛音钢琴引擎（无 ConvolverNode，预热 PeriodicWave，每音仅 2 轻 Osc + Gain，固定声部环池）
 const PianoAudio = (() => {
-  let ctx = null, master = null, comp = null, dryBus = null, wetBus = null;
-  let muted = false, reverbReady = false, unlocked = false;
-  const activeVoices = [];
-  const holdVoices = new Map();
-  const MAX_VOICES = 24;
-
-  function buildReverbAsync(audioCtx) {
-    if (reverbReady || !audioCtx || !wetBus || !comp) return;
-    reverbReady = true;
-    const schedule = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
-    schedule(() => {
-      try {
-        const rate = audioCtx.sampleRate, len = Math.floor(rate * 0.52);
-        const buf = audioCtx.createBuffer(2, len, rate);
-        for (let ch = 0; ch < 2; ch++) {
-          const data = buf.getChannelData(ch);
-          let lp = 0;
-          for (let i = 0; i < len; i++) {
-            const env = Math.pow(1 - i / len, 3.0);
-            lp = lp * 0.72 + (Math.random() * 2 - 1) * env * 0.28;
-            data[i] = lp * 0.36;
-          }
-        }
-        const conv = audioCtx.createConvolver();
-        conv.buffer = buf;
-        wetBus.connect(conv);
-        conv.connect(comp);
-      } catch (_) {}
-    });
-  }
+  let ctx = null, master = null, comp = null, warmBus = null, melodyWave = null, bassWave = null;
+  let muted = false, unlocked = false, voiceCursor = 0;
+  const MAX_VOICES = 20, holdVoices = new Map();
+  const voicePool = Array.from({ length: MAX_VOICES }, () => ({ active: false, gain: null, stopAt: null, endTime: 0 }));
 
   function unlockHardware(c) {
     if (unlocked || !c) return;
     unlocked = true;
-    try {
-      const b = c.createBuffer(1, 1, c.sampleRate);
-      const s = c.createBufferSource();
-      s.buffer = b;
-      s.connect(c.destination);
-      s.start(0);
-    } catch (_) {}
+    try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate); s.connect(c.destination); s.start(0); } catch (_) {}
   }
 
   function ensure() {
@@ -645,335 +524,346 @@ const PianoAudio = (() => {
       const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
       if (!AC) return null;
       try { ctx = new AC({ latencyHint: 'interactive' }); } catch (_) { ctx = new AC(); }
+      warmBus = ctx.createBiquadFilter(); warmBus.type = 'lowpass'; warmBus.frequency.value = 4600; warmBus.Q.value = 0.45;
       comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -13;
-      comp.knee.value = 18;
-      comp.ratio.value = 9;
-      comp.attack.value = 0.002;
-      comp.release.value = 0.14;
-
-      master = ctx.createGain();
-      master.gain.value = 0.78;
-      dryBus = ctx.createGain();
-      dryBus.gain.value = 0.9;
-      wetBus = ctx.createGain();
-      wetBus.gain.value = 0.16;
-
-      dryBus.connect(comp);
-      comp.connect(master);
-      master.connect(ctx.destination);
-      buildReverbAsync(ctx);
+      comp.threshold.value = -14; comp.knee.value = 16; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.12;
+      master = ctx.createGain(); master.gain.value = 0.82;
+      warmBus.connect(comp); comp.connect(master); master.connect(ctx.destination);
+      try {
+        melodyWave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.42, 0.18, 0.075, 0.028]));
+        bassWave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0]), new Float32Array([0, 1, 0.28, 0.08]));
+      } catch (_) {}
     }
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     unlockHardware(ctx);
     return ctx;
   }
 
-  function trimVoices(now) {
-    while (activeVoices.length >= MAX_VOICES) {
-      const oldest = activeVoices.shift();
-      try {
-        oldest.gain.gain.cancelScheduledValues(now);
-        oldest.gain.gain.setTargetAtTime(0.0001, now, 0.012);
-        oldest.stopAt(now + 0.05);
-      } catch (_) {}
+  function allocSlot(now) {
+    const slot = voicePool[voiceCursor];
+    voiceCursor = (voiceCursor + 1) % MAX_VOICES;
+    if (slot.active && slot.endTime > now && slot.gain && slot.stopAt) {
+      try { slot.gain.gain.cancelScheduledValues(now); slot.gain.gain.setTargetAtTime(0.0001, now, 0.008); slot.stopAt(now + 0.032); } catch (_) {}
     }
+    slot.active = false; slot.gain = null; slot.stopAt = null; slot.endTime = 0;
+    return slot;
   }
 
   function spawnPianoTone(midi, opts = {}) {
     const c = ensure();
     if (!c) return null;
-    const now = c.currentTime;
-    trimVoices(now);
+    const now = opts.startAt ? Math.max(c.currentTime, opts.startAt) : c.currentTime;
+    const slot = allocSlot(now), freq = PianoSongs.midiToFreq(midi);
+    const vel = Math.max(0.15, Math.min(1, opts.velocity ?? 0.82)), sustain = Boolean(opts.sustain), isBass = Boolean(opts.isBass);
+    const decayTime = opts.decay || (sustain ? 1.65 : Math.max(0.36, 0.86 - (midi - 60) * 0.01));
+    const peak = (isBass ? 0.24 : 0.36) * vel;
 
-    const freq = PianoSongs.midiToFreq(midi);
-    const vel = Math.max(0.15, Math.min(1, opts.velocity ?? 0.8));
-    const sustain = Boolean(opts.sustain);
-    const decayTime = opts.decay || (sustain ? 1.55 : Math.max(0.38, 0.88 - (midi - 60) * 0.011));
+    const o1 = c.createOscillator(), g1 = c.createGain();
+    if (isBass && bassWave) o1.setPeriodicWave(bassWave);
+    else if (!isBass && melodyWave) o1.setPeriodicWave(melodyWave);
+    else o1.type = 'triangle';
+    o1.frequency.setValueAtTime(freq, now);
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(peak, now + 0.0022);
+    if (sustain) { g1.gain.exponentialRampToValueAtTime(peak * 0.45, now + 0.26); g1.gain.exponentialRampToValueAtTime(peak * 0.16, now + 2.2); }
+    else { g1.gain.exponentialRampToValueAtTime(peak * 0.24, now + decayTime * 0.36); g1.gain.exponentialRampToValueAtTime(0.0001, now + decayTime); }
+    o1.connect(g1); g1.connect(warmBus);
 
-    const voiceGain = c.createGain();
-    const filter = c.createBiquadFilter();
-    filter.type = 'lowpass';
-    const brightFreq = Math.min(6200, Math.max(1350, freq * (opts.isBass ? 2.6 : 4.8)));
-    filter.frequency.setValueAtTime(brightFreq, now);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(520, freq * 1.5), now + decayTime * 0.72);
-    filter.Q.value = 0.65;
-
-    // 清脆三层泛音 + 极短琴槌击弦瞬态（零延迟颗粒感）
-    const o1 = c.createOscillator(), o2 = c.createOscillator(), o3 = c.createOscillator();
-    const g1 = c.createGain(), g2 = c.createGain(), g3 = c.createGain();
-    o1.type = 'triangle'; o1.frequency.setValueAtTime(freq, now);
-    o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2, now);
-    o3.type = 'sine'; o3.frequency.setValueAtTime(freq * 3, now);
-
-    g1.gain.value = opts.isBass ? 0.76 : 0.62;
-    g2.gain.value = opts.isBass ? 0.16 : 0.27;
-    g3.gain.value = opts.isBass ? 0.03 : 0.095;
-    if (!opts.isBass) {
-      g3.gain.setValueAtTime(0.16, now);
-      g3.gain.exponentialRampToValueAtTime(0.03, now + 0.032);
+    let o2 = null, g2 = null;
+    if (!isBass) {
+      o2 = c.createOscillator(); g2 = c.createGain();
+      o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2.002, now);
+      g2.gain.setValueAtTime(0.0001, now); g2.gain.linearRampToValueAtTime(peak * 0.34, now + 0.002);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+      o2.connect(g2); g2.connect(warmBus);
     }
 
-    o1.connect(g1); g1.connect(filter);
-    o2.connect(g2); g2.connect(filter);
-    o3.connect(g3); g3.connect(filter);
-    filter.connect(voiceGain);
-    voiceGain.connect(dryBus);
-    if (reverbReady) voiceGain.connect(wetBus);
-
-    // 超快 2ms 起音 ADSR，指尖落地立刻响脆
-    const peak = (opts.isBass ? 0.22 : 0.34) * vel;
-    voiceGain.gain.setValueAtTime(0.0001, now);
-    voiceGain.gain.linearRampToValueAtTime(peak, now + 0.0022);
-    if (sustain) {
-      voiceGain.gain.exponentialRampToValueAtTime(peak * 0.44, now + 0.28);
-      voiceGain.gain.exponentialRampToValueAtTime(peak * 0.16, now + 2.3);
-    } else {
-      voiceGain.gain.exponentialRampToValueAtTime(peak * 0.24, now + decayTime * 0.38);
-      voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
-    }
-
-    const stopAt = (tStop) => { try { o1.stop(tStop); o2.stop(tStop); o3.stop(tStop); } catch (_) {} };
-    o1.start(now); o2.start(now); o3.start(now);
-    const voice = { gain: voiceGain, stopAt };
-    activeVoices.push(voice);
-
-    if (!sustain) {
-      stopAt(now + decayTime + 0.04);
-      setTimeout(() => {
-        const idx = activeVoices.indexOf(voice);
-        if (idx >= 0) activeVoices.splice(idx, 1);
-      }, (decayTime + 0.07) * 1000);
-    }
-    return voice;
+    const stopAt = (tStop) => { try { o1.stop(tStop); } catch (_) {} if (o2) { try { o2.stop(tStop); } catch (_) {} } };
+    o1.onended = () => { try { g1.disconnect(); } catch (_) {} if (g2) { try { g2.disconnect(); } catch (_) {} } if (slot.gain === g1) slot.active = false; };
+    o1.start(now);
+    if (o2) { o2.start(now); o2.stop(now + 0.065); }
+    slot.active = true; slot.gain = g1; slot.stopAt = stopAt; slot.endTime = sustain ? now + 2.4 : now + decayTime + 0.04;
+    if (!sustain) stopAt(now + decayTime + 0.03);
+    return slot;
   }
 
   function playNote(note, quality = 'perfect') {
     if (muted) return;
-    const vel = quality === 'perfect' ? 0.86 : 0.68;
-    if (note.type === 'hold') {
-      const v = spawnPianoTone(note.midi, { velocity: vel, sustain: true });
-      if (v) holdVoices.set(note.id, v);
-    } else {
-      spawnPianoTone(note.midi, { velocity: vel });
-    }
-    if (note.bass) spawnPianoTone(note.bass, { velocity: 0.64, isBass: true, decay: 0.9 });
+    const vel = quality === 'perfect' ? 0.88 : 0.7;
+    if (note.type === 'hold') { const v = spawnPianoTone(note.midi, { velocity: vel, sustain: true }); if (v) holdVoices.set(note.id, v); }
+    else spawnPianoTone(note.midi, { velocity: vel });
+    if (note.bass) spawnPianoTone(note.bass, { velocity: 0.62, isBass: true, decay: 0.82 });
   }
 
   function releaseHold(noteId) {
     const v = holdVoices.get(noteId);
     if (!v || !ctx) return;
     holdVoices.delete(noteId);
+    if (!v.active || !v.gain) return;
     const now = ctx.currentTime;
-    try {
-      v.gain.gain.cancelScheduledValues(now);
-      v.gain.gain.setTargetAtTime(0.0001, now, 0.05);
-      v.stopAt(now + 0.24);
-    } catch (_) {}
-    const idx = activeVoices.indexOf(v);
-    if (idx >= 0) activeVoices.splice(idx, 1);
+    try { v.gain.gain.cancelScheduledValues(now); v.gain.gain.setTargetAtTime(0.0001, now, 0.04); if (v.stopAt) v.stopAt(now + 0.2); } catch (_) {}
+    v.active = false;
   }
 
-  function stopAllHolds() {
-    for (const id of Array.from(holdVoices.keys())) releaseHold(id);
-  }
+  function stopAllHolds() { if (!holdVoices.size) return; for (const id of holdVoices.keys()) releaseHold(id); holdVoices.clear(); }
 
   function playFeverUp(tier) {
-    const c = ensure();
-    if (!c) return;
-    const base = tier >= 3 ? [72, 76, 79, 84] : tier === 2 ? [69, 73, 76, 81] : [67, 71, 74];
-    base.forEach((m, i) => setTimeout(() => spawnPianoTone(m, { velocity: 0.42, decay: 0.42 }), i * 38));
+    const c = ensure(); if (!c) return;
+    const now = c.currentTime, notes = tier >= 3 ? [72, 76, 79, 84] : tier === 2 ? [69, 73, 76, 81] : [67, 71, 74];
+    for (let i = 0; i < notes.length; i++) spawnPianoTone(notes[i], { velocity: 0.42, decay: 0.36, startAt: now + i * 0.038 });
   }
 
   function playFail() {
-    const c = ensure();
-    if (!c) return;
+    const c = ensure(); if (!c) return;
     stopAllHolds();
-    const now = c.currentTime;
-    [165, 138].forEach((freq, i) => {
-      const osc = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
-      lp.type = 'lowpass'; lp.frequency.value = 620;
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, now + i * 0.055);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.68, now + 0.32);
-      g.gain.setValueAtTime(0.0001, now + i * 0.055);
-      g.gain.linearRampToValueAtTime(0.14, now + i * 0.055 + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-      osc.connect(lp); lp.connect(g); g.connect(dryBus);
-      osc.start(now + i * 0.055); osc.stop(now + 0.36);
-    });
+    const now = c.currentTime, freqs = [165, 138];
+    for (let i = 0; i < freqs.length; i++) {
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freqs[i], now + i * 0.055); osc.frequency.exponentialRampToValueAtTime(freqs[i] * 0.68, now + 0.3);
+      g.gain.setValueAtTime(0.0001, now + i * 0.055); g.gain.linearRampToValueAtTime(0.14, now + i * 0.055 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      osc.connect(g); g.connect(warmBus); osc.onended = () => { try { g.disconnect(); } catch (_) {} };
+      osc.start(now + i * 0.055); osc.stop(now + 0.34);
+    }
   }
 
   function playBombFail() {
-    const c = ensure();
-    if (!c) return;
+    const c = ensure(); if (!c) return;
     stopAllHolds();
-    const now = c.currentTime;
-    [[240, 52, 'sawtooth', 0.2], [510, 110, 'square', 0.12]].forEach(([f0, f1, type, pk], i) => {
-      const osc = c.createOscillator(), g = c.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(f0, now + i * 0.02);
-      osc.frequency.exponentialRampToValueAtTime(f1, now + 0.3);
-      g.gain.setValueAtTime(0.0001, now + i * 0.02);
-      g.gain.linearRampToValueAtTime(pk, now + i * 0.02 + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.33);
-      osc.connect(g); g.connect(dryBus);
-      osc.start(now + i * 0.02); osc.stop(now + 0.35);
-    });
+    const now = c.currentTime, layers = [[240, 52, 'sawtooth', 0.2], [510, 110, 'square', 0.12]];
+    for (let i = 0; i < layers.length; i++) {
+      const [f0, f1, type, pk] = layers[i], osc = c.createOscillator(), g = c.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(f0, now + i * 0.02); osc.frequency.exponentialRampToValueAtTime(f1, now + 0.28);
+      g.gain.setValueAtTime(0.0001, now + i * 0.02); g.gain.linearRampToValueAtTime(pk, now + i * 0.02 + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.31);
+      osc.connect(g); g.connect(warmBus); osc.onended = () => { try { g.disconnect(); } catch (_) {} };
+      osc.start(now + i * 0.02); osc.stop(now + 0.33);
+    }
   }
 
   function playWinFanfare() {
-    [60, 64, 67, 72, 76].forEach((m, i) => setTimeout(() => spawnPianoTone(m, { velocity: 0.65, decay: 0.7 }), i * 70));
+    const c = ensure(); if (!c) return;
+    const now = c.currentTime, notes = [60, 64, 67, 72, 76];
+    for (let i = 0; i < notes.length; i++) spawnPianoTone(notes[i], { velocity: 0.62, decay: 0.65, startAt: now + i * 0.068 });
   }
 
   function setMuted(v) {
-    muted = Boolean(v);
-    if (muted) stopAllHolds();
-    if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.78, ctx.currentTime, 0.02);
+    muted = Boolean(v); if (muted) stopAllHolds();
+    if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.82, ctx.currentTime, 0.02);
   }
 
-  const isMuted = () => muted;
-  return { ensure, playNote, releaseHold, stopAllHolds, playFeverUp, playFail, playBombFail, playWinFanfare, setMuted, isMuted };
+  return { ensure, playNote, releaseHold, stopAllHolds, playFeverUp, playFail, playBombFail, playWinFanfare, setMuted, isMuted: () => muted };
 })();
 
 // === render_stage.js ===
-// 舞台背景、4 轨极光琴道、无 shadowBlur 120fps 渲染、弹簧下压琴键与漏键红闪箭头
+// 舞台离屏预缓存、4 轨极光琴道、零 GC 粒子与 Canvas 原生战斗 HUD（120fps 零每帧渐变分配）
 const PianoStageRender = (() => {
   const metrics = { W: 390, H: 693, PAD_X: 10, TRACK_W: 370, LANE_W: 92.5, HIT_Y: 558, TILE_H: 122, BOMB_H: 92 };
   const KEYS = ['D', 'F', 'J', 'K'];
-  const STARS = Array.from({ length: 24 }, (_, i) => ({ x: (i * 73.7) % 390, y: (i * 119.3) % 900, r: 0.9 + (i % 3) * 0.6, sp: 14 + (i % 5) * 6, ph: i * 0.9 }));
+  const STARS = Array.from({ length: 20 }, (_, i) => ({ x: Math.round((i * 73.7) % 390), y: Math.round((i * 119.3) % 900), s: i % 3 === 0 ? 2.4 : 1.6, sp: 14 + (i % 5) * 5, b: i % 2 }));
+  const cache = { dpr: 0, w: 0, h: 0, bg: [], halo: [], beams: [], hitLine: [], keyIdle: [], keyDown: [], topMask: null, progGrad: null, keyTop: 572, keyH: 70 };
 
-  function syncViewport(cssW, cssH) {
-    if (cssW > 10 && cssH > 10) {
-      metrics.H = Math.max(620, Math.min(920, Math.round((metrics.W * cssH) / cssW)));
-      metrics.HIT_Y = Math.round(metrics.H * 0.805);
-    }
-    return metrics;
+  function makeCanvas(w, h, dpr) {
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr));
+    const g = c.getContext('2d'); if (g) g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c, g };
   }
 
   function roundRect(ctx, x, y, w, h, r) {
-    const rad = Math.min(r, w / 2, h / 2);
-    ctx.beginPath(); ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad);
-    ctx.closePath();
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
   }
 
   const laneX = (lane) => metrics.PAD_X + lane * metrics.LANE_W;
 
-  function drawBackground(ctx, st, now) {
-    const { W, H, HIT_Y } = metrics, fever = st.feverTier;
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    if (fever >= 3) { bg.addColorStop(0, '#190a3f'); bg.addColorStop(0.55, '#121347'); bg.addColorStop(1, '#260b3d'); }
-    else if (fever === 2) { bg.addColorStop(0, '#100c38'); bg.addColorStop(0.6, '#0c133b'); bg.addColorStop(1, '#1a0f3d'); }
-    else { bg.addColorStop(0, '#07091e'); bg.addColorStop(0.55, '#0b102f'); bg.addColorStop(1, '#120d30'); }
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    for (const s of STARS) {
-      const y = (s.y + now * s.sp * (1 + fever * 0.45)) % H;
-      const a = (0.22 + 0.34 * (0.5 + 0.5 * Math.sin(now * 2.4 + s.ph))).toFixed(2);
-      ctx.fillStyle = fever >= 2 ? `rgba(148,238,255,${a})` : `rgba(146,176,255,${a})`;
-      ctx.beginPath(); ctx.arc(s.x, y, s.r, 0, Math.PI * 2); ctx.fill();
+  function rebuildCache(dpr = 1) {
+    const { W, H, PAD_X, TRACK_W, LANE_W, HIT_Y } = metrics;
+    if (cache.w === W && cache.h === H && cache.dpr === dpr && cache.bg.length) return;
+    cache.w = W; cache.h = H; cache.dpr = dpr; cache.keyTop = HIT_Y + 14; cache.keyH = Math.max(48, Math.min(78, H - cache.keyTop - 14));
+
+    cache.bg = [['#07091e', '#0b102f', '#120d30'], ['#090c26', '#0d1439', '#160f38'], ['#100c38', '#0c133b', '#1a0f3d'], ['#190a3f', '#121347', '#260b3d']].map((pal) => {
+      const o = makeCanvas(W, H, dpr); if (!o || !o.g) return null;
+      const g = o.g, grad = g.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, pal[0]); grad.addColorStop(0.55, pal[1]); grad.addColorStop(1, pal[2]);
+      g.fillStyle = grad; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 === 0 ? 'rgba(20,27,64,0.48)' : 'rgba(13,18,46,0.48)'; g.fillRect(laneX(i), 0, LANE_W, H); }
+      g.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const x = PAD_X + i * LANE_W, lg = g.createLinearGradient(0, 0, 0, H);
+        lg.addColorStop(0, 'rgba(110,145,255,0.08)'); lg.addColorStop(0.75, 'rgba(102,226,255,0.36)'); lg.addColorStop(1, 'rgba(176,104,255,0.22)');
+        g.strokeStyle = lg; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+      }
+      return o.c;
+    });
+
+    cache.halo = ['116,98,255', '76,242,255', '255,96,214'].map((rgb) => {
+      const o = makeCanvas(W, 280, dpr); if (!o || !o.g) return null;
+      const g = o.g, rg = g.createRadialGradient(W / 2, 160, 12, W / 2, 160, 210);
+      rg.addColorStop(0, `rgba(${rgb},0.32)`); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, 280);
+      return o.c;
+    });
+
+    const beamH = HIT_Y + 95;
+    cache.beams = ['84,244,255', '255,126,226'].map((rgb) => {
+      const o = makeCanvas(LANE_W, beamH, dpr); if (!o || !o.g) return null;
+      const g = o.g, bg = g.createLinearGradient(0, beamH, 0, 50);
+      bg.addColorStop(0, `rgba(${rgb},0.46)`); bg.addColorStop(0.55, 'rgba(136,108,255,0.22)'); bg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = bg; g.fillRect(1, 0, LANE_W - 2, beamH);
+      return o.c;
+    });
+
+    cache.hitLine = [{ wave: '90,245,255', outer: 'rgba(92,244,255,0.34)', core: '#82faff' }, { wave: '255,212,102', outer: 'rgba(255,214,104,0.36)', core: '#ffe484' }].map((st) => {
+      const o = makeCanvas(TRACK_W, 48, dpr); if (!o || !o.g) return null;
+      const g = o.g, wg = g.createLinearGradient(0, 0, 0, 48);
+      wg.addColorStop(0, 'rgba(0,0,0,0)'); wg.addColorStop(0.5, `rgba(${st.wave},0.34)`); wg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = wg; g.fillRect(0, 0, TRACK_W, 48);
+      g.strokeStyle = st.outer; g.lineWidth = 7; g.beginPath(); g.moveTo(0, 24); g.lineTo(TRACK_W, 24); g.stroke();
+      g.strokeStyle = st.core; g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, 24); g.lineTo(TRACK_W, 24); g.stroke();
+      return o.c;
+    });
+
+    const kw = LANE_W - 12, kh = cache.keyH;
+    cache.keyIdle = []; cache.keyDown = [];
+    for (let i = 0; i < 4; i++) {
+      const drawKey = (pressed) => {
+        const o = makeCanvas(kw + 4, kh + 4, dpr); if (!o || !o.g) return null;
+        const g = o.g, kg = g.createLinearGradient(2, 2, 2, kh + 2);
+        if (pressed) { kg.addColorStop(0, 'rgba(124,250,255,0.74)'); kg.addColorStop(1, 'rgba(116,86,255,0.58)'); }
+        else { kg.addColorStop(0, 'rgba(34,46,98,0.78)'); kg.addColorStop(1, 'rgba(14,18,46,0.92)'); }
+        roundRect(g, 2, 2, kw, kh, 12); g.fillStyle = kg; g.fill();
+        g.strokeStyle = pressed ? '#a8fcff' : 'rgba(142,182,255,0.34)'; g.lineWidth = pressed ? 2 : 1.2; g.stroke();
+        roundRect(g, 12, 7, kw - 20, 4, 2); g.fillStyle = pressed ? '#ffffff' : 'rgba(124,236,255,0.36)'; g.fill();
+        g.fillStyle = pressed ? '#ffffff' : 'rgba(196,222,255,0.72)'; g.font = '800 14px system-ui, sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(KEYS[i], 2 + kw / 2, 2 + kh * 0.56);
+        return o.c;
+      };
+      cache.keyIdle.push(drawKey(false)); cache.keyDown.push(drawKey(true));
     }
-    const pulse = 0.5 + 0.5 * Math.sin(now * ((st.effectiveBpm || 110) / 60) * Math.PI * 2);
-    const glow = ctx.createRadialGradient(W / 2, HIT_Y + 20, 14, W / 2, HIT_Y + 20, 230);
-    const gc = fever >= 3 ? '255,96,214' : fever >= 1 ? '76,242,255' : '116,98,255';
-    glow.addColorStop(0, `rgba(${gc},${(0.2 + pulse * 0.13).toFixed(2)})`); glow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow; ctx.fillRect(0, HIT_Y - 210, W, 300);
+
+    const tm = makeCanvas(W, 114, dpr);
+    if (tm && tm.g) {
+      const g = tm.g, mg = g.createLinearGradient(0, 0, 0, 114);
+      mg.addColorStop(0, 'rgba(7,9,30,0.99)'); mg.addColorStop(0.54, 'rgba(7,9,30,0.82)'); mg.addColorStop(1, 'rgba(7,9,30,0)');
+      g.fillStyle = mg; g.fillRect(0, 0, W, 114); cache.topMask = tm.c;
+      const pg = g.createLinearGradient(16, 0, W - 16, 0);
+      pg.addColorStop(0, '#4df2ff'); pg.addColorStop(0.55, '#a86bff'); pg.addColorStop(1, '#ffd266'); cache.progGrad = pg;
+    }
+  }
+
+  function syncViewport(cssW, cssH, dpr = 1) {
+    if (cssW > 10 && cssH > 10) { metrics.H = Math.max(620, Math.min(920, Math.round((metrics.W * cssH) / cssW))); metrics.HIT_Y = Math.round(metrics.H * 0.805); }
+    rebuildCache(dpr);
+    return metrics;
+  }
+
+  function drawBackground(ctx, st, now) {
+    const { W, H, HIT_Y } = metrics, fever = st.feverTier || 0;
+    if (!cache.bg.length) rebuildCache(1);
+    const bgSpr = cache.bg[Math.min(3, fever)];
+    if (bgSpr) ctx.drawImage(bgSpr, 0, 0, W, H); else { ctx.fillStyle = '#090c26'; ctx.fillRect(0, 0, W, H); }
+    const spMult = 1 + fever * 0.45;
+    ctx.fillStyle = fever >= 2 ? 'rgba(148,238,255,0.44)' : 'rgba(146,176,255,0.36)';
+    for (let i = 0; i < STARS.length; i++) { const s = STARS[i]; if (s.b === 0) ctx.fillRect(s.x, (s.y + now * s.sp * spMult) % H, s.s, s.s); }
+    ctx.fillStyle = fever >= 2 ? 'rgba(182,246,255,0.26)' : 'rgba(160,192,255,0.22)';
+    for (let i = 0; i < STARS.length; i++) { const s = STARS[i]; if (s.b === 1) ctx.fillRect(s.x, (s.y + now * s.sp * spMult) % H, s.s, s.s); }
+    const halo = cache.halo[fever >= 3 ? 2 : fever >= 1 ? 1 : 0];
+    if (halo) {
+      const pulse = 0.5 + 0.5 * Math.sin(now * ((st.effectiveBpm || 110) / 60) * Math.PI * 2);
+      ctx.globalAlpha = 0.62 + pulse * 0.38; ctx.drawImage(halo, 0, HIT_Y - 140, W, 280); ctx.globalAlpha = 1;
+    }
   }
 
   function drawTracksAndHitLine(ctx, st, now) {
-    const { H, PAD_X, TRACK_W, LANE_W, HIT_Y } = metrics;
+    const { H, PAD_X, TRACK_W, LANE_W, HIT_Y } = metrics, beamSpr = cache.beams[st.feverTier >= 2 ? 1 : 0];
+    const readyLane = st.phase === 'ready' && st.notes[0] ? st.notes[0].lane : -1;
     for (let i = 0; i < 4; i++) {
-      const x = laneX(i);
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(18,24,58,0.46)' : 'rgba(13,17,44,0.46)';
-      ctx.fillRect(x, 0, LANE_W, H);
-      const pressAlpha = st.laneFlash[i] || 0;
-      if (pressAlpha > 0.01) {
-        const beam = ctx.createLinearGradient(0, HIT_Y + 95, 0, 50);
-        const col = st.feverTier >= 2 ? '255,126,226' : '84,244,255';
-        beam.addColorStop(0, `rgba(${col},${(0.46 * pressAlpha).toFixed(3)})`);
-        beam.addColorStop(0.55, `rgba(136,108,255,${(0.22 * pressAlpha).toFixed(3)})`);
-        beam.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = beam; ctx.fillRect(x + 1, 0, LANE_W - 2, HIT_Y + 95);
-      }
-      if (st.failInfo && st.failInfo.lane === i) {
-        ctx.fillStyle = `rgba(255,46,96,${(0.24 + (0.5 + 0.5 * Math.sin(now * 30)) * 0.26).toFixed(2)})`;
-        ctx.fillRect(x, 0, LANE_W, H);
-      }
-    }
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const x = PAD_X + i * LANE_W, g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(110,145,255,0.08)'); g.addColorStop(0.75, 'rgba(102,226,255,0.34)'); g.addColorStop(1, 'rgba(176,104,255,0.22)');
-      ctx.strokeStyle = g; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      const x = laneX(i), flash = st.laneFlash[i] || 0;
+      if (flash > 0.01 && beamSpr) { ctx.globalAlpha = flash; ctx.drawImage(beamSpr, x, 0, LANE_W, HIT_Y + 95); ctx.globalAlpha = 1; }
+      if (st.failInfo && st.failInfo.lane === i) { ctx.fillStyle = 'rgba(255,46,96,0.34)'; ctx.fillRect(x, 0, LANE_W, H); }
     }
     const rushRatio = Math.max(0, Math.min(1, ((st.speedRate || 1) - 1.02) / 0.16));
     if (rushRatio > 0.05) {
-      ctx.strokeStyle = `rgba(255,112,188,${(0.2 + rushRatio * 0.4).toFixed(2)})`; ctx.lineWidth = 2.2;
-      for (let k = 0; k < 6; k++) {
-        const sy = ((now * (460 + rushRatio * 260) + k * 124) % (H + 90)) - 45, sx = k % 2 === 0 ? PAD_X + 3 : PAD_X + TRACK_W - 3;
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + 36); ctx.stroke();
-      }
+      ctx.strokeStyle = 'rgba(255,112,188,0.45)'; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let k = 0; k < 6; k++) { const sy = ((now * (460 + rushRatio * 260) + k * 124) % (H + 90)) - 45, sx = k % 2 === 0 ? PAD_X + 3 : PAD_X + TRACK_W - 3; ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + 36); }
+      ctx.stroke();
     }
     if (st.feverTier > 0) {
-      const hue = (now * (90 + st.feverTier * 55)) % 360, grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, `hsl(${hue},100%,66%)`); grad.addColorStop(0.5, `hsl(${(hue + 95) % 360},100%,64%)`); grad.addColorStop(1, `hsl(${(hue + 190) % 360},100%,66%)`);
-      ctx.strokeStyle = `hsla(${hue},100%,64%,0.24)`; ctx.lineWidth = 8 + st.feverTier * 2; ctx.strokeRect(PAD_X + 2, 3, TRACK_W - 4, H - 6);
-      ctx.strokeStyle = grad; ctx.lineWidth = 2.4 + st.feverTier * 0.9; ctx.strokeRect(PAD_X + 1, 2, TRACK_W - 2, H - 4);
+      ctx.strokeStyle = st.feverTier >= 3 ? 'rgba(255,108,214,0.65)' : st.feverTier === 2 ? 'rgba(255,216,108,0.6)' : 'rgba(92,244,255,0.55)';
+      ctx.lineWidth = 2.5 + st.feverTier * 0.8; ctx.strokeRect(PAD_X + 1, 2, TRACK_W - 2, H - 4);
     }
-    const pulse = 0.5 + 0.5 * Math.sin(now * ((st.effectiveBpm || 120) / 60) * Math.PI * 2), waveR = 16 + pulse * 10;
-    const wave = ctx.createLinearGradient(0, HIT_Y - waveR, 0, HIT_Y + waveR);
-    wave.addColorStop(0, 'rgba(0,0,0,0)'); wave.addColorStop(0.5, `rgba(${st.feverTier >= 2 ? '255,212,102' : '90,245,255'},${(0.24 + pulse * 0.16).toFixed(2)})`); wave.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = wave; ctx.fillRect(PAD_X, HIT_Y - waveR, TRACK_W, waveR * 2);
-    ctx.strokeStyle = st.feverTier >= 2 ? 'rgba(255,214,104,0.34)' : 'rgba(92,244,255,0.32)'; ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.moveTo(PAD_X, HIT_Y); ctx.lineTo(PAD_X + TRACK_W, HIT_Y); ctx.stroke();
-    ctx.strokeStyle = st.feverTier >= 2 ? '#ffe484' : '#82faff'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(PAD_X, HIT_Y); ctx.lineTo(PAD_X + TRACK_W, HIT_Y); ctx.stroke();
+    const hlSpr = cache.hitLine[st.feverTier >= 2 ? 1 : 0];
+    if (hlSpr) ctx.drawImage(hlSpr, PAD_X, HIT_Y - 24, TRACK_W, 48);
 
-    const keyTopBase = HIT_Y + 14, keyH = Math.max(46, Math.min(78, H - keyTopBase - 14));
+    const kw = LANE_W - 12, kh = cache.keyH;
     for (let i = 0; i < 4; i++) {
-      const press = st.lanePress ? st.lanePress[i] : (st.laneDown[i] ? 1 : 0);
-      const kx = laneX(i) + 6, kw = LANE_W - 12, ky = keyTopBase + press * 7, kh = keyH - press * 4;
-      const kg = ctx.createLinearGradient(kx, ky, kx, ky + kh);
-      if (press > 0.08) { kg.addColorStop(0, `rgba(124,250,255,${(0.32 + press * 0.42).toFixed(2)})`); kg.addColorStop(1, `rgba(116,86,255,${(0.24 + press * 0.34).toFixed(2)})`); }
-      else { kg.addColorStop(0, 'rgba(32,42,92,0.72)'); kg.addColorStop(1, 'rgba(14,18,46,0.88)'); }
-      roundRect(ctx, kx, ky, kw, kh, 12); ctx.fillStyle = kg; ctx.fill();
-      ctx.strokeStyle = press > 0.15 ? '#a2fcff' : 'rgba(142,182,255,0.32)'; ctx.lineWidth = press > 0.15 ? 2 : 1.2; ctx.stroke();
-      roundRect(ctx, kx + 10, ky + 5, kw - 20, 4, 2); ctx.fillStyle = press > 0.15 ? '#ffffff' : 'rgba(124,236,255,0.34)'; ctx.fill();
-      ctx.fillStyle = press > 0.15 ? '#ffffff' : 'rgba(190,218,255,0.68)'; ctx.font = '800 14px system-ui, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(KEYS[i], laneX(i) + LANE_W / 2, ky + kh * 0.56);
+      const press = st.lanePress ? st.lanePress[i] : 0, kx = laneX(i) + 4, ky = cache.keyTop + press * 6;
+      if (cache.keyIdle[i]) ctx.drawImage(cache.keyIdle[i], kx, ky, kw + 4, kh + 4);
+      const glow = press > 0.04 ? press : (i === readyLane ? 0.22 + 0.22 * Math.sin(now * 5.2) : 0);
+      if (glow > 0.04 && cache.keyDown[i]) { ctx.globalAlpha = Math.min(1, glow); ctx.drawImage(cache.keyDown[i], kx, ky, kw + 4, kh + 4); ctx.globalAlpha = 1; }
+    }
+  }
+
+  function drawTopMaskAndHud(ctx, st) {
+    const { W } = metrics;
+    if (cache.topMask) ctx.drawImage(cache.topMask, 0, 0, W, 114);
+    if (!st.song || st.phase === 'ready') return;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '900 30px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = 'rgba(84,244,255,0.28)'; ctx.fillText(String(st.score), W / 2, 41);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(String(st.score), W / 2, 39);
+    const boost = Math.round(((st.speedRate || 1) - 1) * 100), title = st.song.shortTitle || st.song.title;
+    const sub = st.song.endless ? `${title} · ${st.effectiveBpm} BPM · L${st.loopIndex + 1}` : (boost >= 2 ? `${title} · ${st.effectiveBpm} BPM +${boost}%` : `${title} · ${st.effectiveBpm} BPM`);
+    ctx.font = '700 11px system-ui, -apple-system, sans-serif'; ctx.fillStyle = '#a9d8ff'; ctx.fillText(sub, W / 2, 57);
+    const railX = 16, railY = 67, railW = W - 32;
+    roundRect(ctx, railX, railY, railW, 5, 3); ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fill();
+    if (st.progressRatio > 0.005) { roundRect(ctx, railX, railY, Math.max(4, railW * st.progressRatio), 5, 3); ctx.fillStyle = cache.progGrad || '#62f4ff'; ctx.fill(); }
+    ctx.font = '12px system-ui, sans-serif';
+    const cxPos = [railX + railW * 0.48, railX + railW * 0.74, railX + railW * 0.97];
+    for (let i = 0; i < 3; i++) { ctx.globalAlpha = (st.liveCrowns || 0) > i ? 1 : 0.25; ctx.fillText('👑', cxPos[i], railY + 7); }
+    ctx.globalAlpha = 1;
+    if (st.feverTier > 0) {
+      const fText = st.feverTier >= 3 ? '🔥 FEVER MAX · 3×' : `⚡ FEVER LV.${st.feverTier} · ${st.feverTier === 2 ? '2.5' : '2'}×`;
+      roundRect(ctx, W / 2 - 64, 80, 128, 22, 11); ctx.fillStyle = st.feverTier >= 3 ? '#ff6fd2' : '#64f6ff'; ctx.fill();
+      ctx.fillStyle = '#091024'; ctx.font = '900 11px system-ui, sans-serif'; ctx.fillText(fText, W / 2, 95);
+    }
+    if (st.speedBannerTimer > 0 && st.speedBannerText) {
+      ctx.globalAlpha = Math.min(1, st.speedBannerTimer * 2);
+      roundRect(ctx, W / 2 - 96, 108, 192, 26, 10); ctx.fillStyle = 'rgba(255,74,128,0.92)'; ctx.fill();
+      ctx.fillStyle = '#fff8d4'; ctx.font = '900 12px system-ui, sans-serif'; ctx.fillText(st.speedBannerText, W / 2, 125); ctx.globalAlpha = 1;
     }
   }
 
   function drawEffectsAndOverlay(ctx, st, now) {
     const { W, H, LANE_W } = metrics;
-    for (const r of st.rings) {
-      ctx.save(); ctx.strokeStyle = r.color; ctx.globalAlpha = Math.max(0, r.life / r.maxLife); ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    ctx.lineWidth = 2.6;
+    for (let i = 0; i < st.rings.length; i++) {
+      const r = st.rings[i]; if (!r.active) continue;
+      ctx.globalAlpha = Math.max(0, r.life / r.maxLife); ctx.strokeStyle = r.color;
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2); ctx.stroke();
     }
-    for (const p of st.particles) {
-      ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color; ctx.translate(p.x, p.y);
-      if (p.glyph) { ctx.font = '900 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.glyph, 0, 0); }
-      else { ctx.rotate(p.rot); ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); }
-      ctx.restore();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i < st.particles.length; i++) {
+      const p = st.particles[i]; if (!p.active) continue;
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color;
+      if (p.glyph) { ctx.font = '900 15px system-ui, sans-serif'; ctx.fillText(p.glyph, p.x, p.y); }
+      else ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
     }
+    ctx.globalAlpha = 1;
     if (st.combo >= 2 && (st.phase === 'playing' || st.phase === 'failing')) {
-      const pop = 1 + Math.min(0.26, st.comboPop * 0.26);
-      ctx.save(); ctx.translate(W / 2, 186); ctx.scale(pop, pop); ctx.textAlign = 'center';
+      const pop = 1 + Math.min(0.24, st.comboPop * 0.24);
+      ctx.save(); ctx.translate(W / 2, 178); ctx.scale(pop, pop); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       ctx.font = '900 44px system-ui, sans-serif';
-      ctx.fillStyle = st.feverTier >= 2 ? 'rgba(255,112,216,0.34)' : 'rgba(76,232,255,0.3)'; ctx.fillText(`${st.combo}`, 0, 2);
-      ctx.fillStyle = st.feverTier >= 2 ? '#ffe072' : '#7ef8ff'; ctx.fillText(`${st.combo}`, 0, 0);
-      ctx.font = '800 12px system-ui, sans-serif'; ctx.fillStyle = '#d4e9ff'; ctx.fillText('COMBO', 0, 24); ctx.restore();
+      ctx.fillStyle = st.feverTier >= 2 ? 'rgba(255,112,216,0.34)' : 'rgba(76,232,255,0.3)'; ctx.fillText(String(st.combo), 0, 2);
+      ctx.fillStyle = st.feverTier >= 2 ? '#ffe072' : '#7ef8ff'; ctx.fillText(String(st.combo), 0, 0);
+      ctx.font = '800 11.5px system-ui, sans-serif'; ctx.fillStyle = '#d4e9ff'; ctx.fillText('COMBO', 0, 22); ctx.restore();
     }
     if (st.judgeText && st.judgeTimer > 0) {
       const a = Math.min(1, st.judgeTimer * 3.4), sc = 0.92 + (1 - Math.min(1, st.judgeTimer / 0.44)) * 0.16;
-      ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, 232); ctx.scale(sc, sc); ctx.textAlign = 'center';
-      ctx.font = '900 20px system-ui, sans-serif'; ctx.fillStyle = st.judgeColor; ctx.fillText(st.judgeText, 0, 0); ctx.restore();
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, 224); ctx.scale(sc, sc); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.font = '900 19px system-ui, sans-serif'; ctx.fillStyle = st.judgeColor; ctx.fillText(st.judgeText, 0, 0); ctx.restore();
     }
     if (st.phase === 'failing' && st.failInfo) {
-      ctx.save(); ctx.fillStyle = 'rgba(255,34,84,0.22)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,34,84,0.22)'; ctx.fillRect(0, 0, W, H);
       if (st.failInfo.type === 'miss') {
         const cx = laneX(st.failInfo.lane) + LANE_W / 2, ay = H - 64 + Math.sin((now || 0) * 26) * 6;
         ctx.fillStyle = '#ff3868'; ctx.beginPath(); ctx.moveTo(cx, ay - 22); ctx.lineTo(cx - 18, ay + 6); ctx.lineTo(cx + 18, ay + 6); ctx.closePath(); ctx.fill();
@@ -981,264 +871,189 @@ const PianoStageRender = (() => {
         ctx.fillStyle = '#ffe6ee'; ctx.font = '900 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('漏键!', cx, ay + 24);
       }
       const boxY = Math.round(H * 0.41);
-      roundRect(ctx, 36, boxY, W - 72, 54, 14); ctx.fillStyle = 'rgba(24,8,20,0.92)'; ctx.strokeStyle = '#ff5a82'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ff9bb4'; ctx.font = '900 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(st.failInfo.label, W / 2, boxY + 32);
-      ctx.restore();
+      roundRect(ctx, 38, boxY, W - 76, 52, 14); ctx.fillStyle = 'rgba(24,8,20,0.92)'; ctx.strokeStyle = '#ff5a82'; ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff9bb4'; ctx.font = '900 16px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(st.failInfo.label, W / 2, boxY + 26);
     }
   }
 
-  return { metrics, KEYS, syncViewport, laneX, roundRect, drawBackground, drawTracksAndHitLine, drawEffectsAndOverlay };
+  return { metrics, KEYS, makeCanvas, syncViewport, laneX, roundRect, drawBackground, drawTracksAndHitLine, drawTopMaskAndHud, drawEffectsAndOverlay };
 })();
 
 // === render_notes.js ===
-// 琴块渲染与总渲染调度：极光黑键、命中内缩爆裂动画、长按能量条、双押光桥与公平红雷
+// 琴块离屏 Sprite 预缓存与 120fps 零分配渲染调度（普通键/双押/长按/红雷/抖音大号脉冲首键）
 const PianoRender = (() => {
-  const S = PianoStageRender;
-  const M = S.metrics;
+  const S = PianoStageRender, M = S.metrics;
+  const spr = { dpr: 0, w: 0, tap: null, chord: null, missed: null, hero: null, bomb: null, bombBoom: null, popPerf: null, popGreat: null, holdBodyIdle: null, holdBodyAct: null, holdBodyBrk: null, holdCapIdle: null, holdCapAct: null, holdCapBrk: null };
 
-  function drawHoldNote(ctx, n, x, w, drawTop, drawBottom, isMissed, now) {
+  function buildTapSprite(w, h, dpr, mode) {
+    const o = S.makeCanvas(w + 4, h + 4, dpr); if (!o || !o.g) return null;
+    const g = o.g, x = 2, y = 2, grad = g.createLinearGradient(x, y, x, y + h);
+    if (mode === 'missed') { grad.addColorStop(0, '#ff4d79'); grad.addColorStop(1, '#991234'); }
+    else if (mode === 'chord') { grad.addColorStop(0, '#442073'); grad.addColorStop(0.55, '#201345'); grad.addColorStop(1, '#120b28'); }
+    else { grad.addColorStop(0, '#23316d'); grad.addColorStop(0.55, '#0f163b'); grad.addColorStop(1, '#080b20'); }
+    S.roundRect(g, x, y, w, h, 13); g.fillStyle = grad; g.fill();
+    g.strokeStyle = mode === 'missed' ? '#ff9db4' : (mode === 'chord' ? '#ffd573' : '#68f2ff'); g.lineWidth = mode === 'missed' ? 2.5 : 1.9; g.stroke();
+    S.roundRect(g, x + 7, y + 7, w - 14, 7, 4); g.fillStyle = mode === 'chord' ? 'rgba(255,220,120,0.92)' : 'rgba(116,246,255,0.84)'; g.fill();
+    S.roundRect(g, x + 12, y + h - 10, w - 24, 3, 2); g.fillStyle = mode === 'chord' ? 'rgba(255,134,214,0.72)' : 'rgba(255,216,118,0.58)'; g.fill();
+    g.fillStyle = mode === 'chord' ? 'rgba(255,218,124,0.95)' : 'rgba(130,242,255,0.72)';
+    g.font = '800 15px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(mode === 'chord' ? '✦ 双押' : '♪', x + w / 2, y + h * 0.55);
+    return o.c;
+  }
+
+  function buildHeroStartSprite(w, h, dpr) {
+    const pad = 4, o = S.makeCanvas(w + pad * 2, h + pad * 2, dpr); if (!o || !o.g) return null;
+    const g = o.g, x = pad, y = pad, grad = g.createLinearGradient(x, y, x, y + h);
+    grad.addColorStop(0, '#2ff2ff'); grad.addColorStop(0.42, '#2452b8'); grad.addColorStop(1, '#121c52');
+    S.roundRect(g, x, y, w, h, 15); g.fillStyle = grad; g.fill();
+    g.strokeStyle = '#ffe985'; g.lineWidth = 2.8; g.stroke();
+    S.roundRect(g, x + 7, y + 7, w - 14, 8, 4); g.fillStyle = 'rgba(255,244,186,0.95)'; g.fill();
+    S.roundRect(g, x + 12, y + h - 10, w - 24, 4, 2); g.fillStyle = 'rgba(114,250,255,0.88)'; g.fill();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#ffffff'; g.font = '900 13.5px system-ui, sans-serif'; g.fillText('▶ 点我开弹', x + w / 2, y + h * 0.44);
+    g.fillStyle = '#ffe985'; g.font = '800 10.5px system-ui, sans-serif'; g.fillText('👆 点这里开始', x + w / 2, y + h * 0.69);
+    return o.c;
+  }
+
+  function buildBombSprite(w, h, dpr, boom) {
+    const pad = 6, o = S.makeCanvas(w + pad * 2, h + pad * 2, dpr); if (!o || !o.g) return null;
+    const g = o.g, x = pad, y = pad;
+    S.roundRect(g, x - 2, y - 2, w + 4, h + 4, 14);
+    g.strokeStyle = boom ? 'rgba(255,140,80,0.62)' : 'rgba(255,40,86,0.34)'; g.lineWidth = 5; g.stroke();
+    const grad = g.createLinearGradient(x, y, x, y + h);
+    grad.addColorStop(0, boom ? '#ff6a7e' : '#63091f'); grad.addColorStop(0.55, boom ? '#ff123c' : '#2d0411'); grad.addColorStop(1, '#180209');
+    S.roundRect(g, x + 2, y, w - 4, h, 12); g.fillStyle = grad; g.fill();
+    g.strokeStyle = boom ? '#fff1b8' : '#ff466e'; g.lineWidth = boom ? 3 : 2.2; g.stroke();
+    const cx = x + w / 2, cy = y + h * 0.42, arm = 13;
+    g.strokeStyle = '#ff4b72'; g.lineWidth = 4.6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx - arm, cy - arm); g.lineTo(cx + arm, cy + arm); g.moveTo(cx + arm, cy - arm); g.lineTo(cx - arm, cy + arm); g.stroke();
+    g.strokeStyle = '#ffe5ec'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#ff9bb3'; g.font = '900 11px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillText(boom ? '💥 炸裂!' : '红雷·别按', cx, y + h - 11);
+    return o.c;
+  }
+
+  function buildHoldBody(w, dpr, mode) {
+    const bw = w - 10, bh = 128, o = S.makeCanvas(bw + 4, bh, dpr); if (!o || !o.g) return null;
+    const g = o.g, grad = g.createLinearGradient(0, 0, 0, bh);
+    if (mode === 'broken') { grad.addColorStop(0, 'rgba(90,96,130,0.45)'); grad.addColorStop(1, 'rgba(60,64,95,0.6)'); }
+    else if (mode === 'active') { grad.addColorStop(0, 'rgba(114,250,255,0.94)'); grad.addColorStop(0.55, 'rgba(176,108,255,0.96)'); grad.addColorStop(1, 'rgba(255,216,104,0.98)'); }
+    else { grad.addColorStop(0, 'rgba(72,226,255,0.52)'); grad.addColorStop(0.65, 'rgba(130,86,255,0.88)'); grad.addColorStop(1, 'rgba(20,24,58,0.98)'); }
+    S.roundRect(g, 2, 2, bw, bh - 4, 12); g.fillStyle = grad; g.fill();
+    g.strokeStyle = mode === 'active' ? '#fff3a8' : '#7ef8ff'; g.lineWidth = mode === 'active' ? 2.4 : 1.7; g.stroke();
+    g.strokeStyle = mode === 'active' ? '#ffffff' : 'rgba(255,255,255,0.72)'; g.lineWidth = mode === 'active' ? 4 : 2.6;
+    g.beginPath(); g.moveTo(2 + bw / 2, 10); g.lineTo(2 + bw / 2, bh - 10); g.stroke();
+    return o.c;
+  }
+
+  function buildHoldCap(w, dpr, mode) {
+    const ch = 36, o = S.makeCanvas(w + 4, ch + 4, dpr); if (!o || !o.g) return null;
+    const g = o.g;
+    S.roundRect(g, 2, 2, w, ch, 11); g.fillStyle = mode === 'active' ? '#ffe07a' : (mode === 'broken' ? '#2c3252' : '#141a3f'); g.fill();
+    g.strokeStyle = mode === 'broken' ? '#8b93b8' : '#8efbff'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = mode === 'active' ? '#17112e' : '#94f8ff'; g.font = '800 11px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(mode === 'active' ? '⚡ 蓄力' : '长按', 2 + w / 2, 2 + ch * 0.54);
+    return o.c;
+  }
+
+  function buildHitPop(w, h, dpr, isPerfect) {
+    const o = S.makeCanvas(w + 4, h + 4, dpr); if (!o || !o.g) return null;
+    const g = o.g; S.roundRect(g, 2, 2, w, h, 13); g.fillStyle = isPerfect ? '#aefcff' : '#dfa8ff'; g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 2.4; g.stroke();
+    return o.c;
+  }
+
+  function rebuildSprites(dpr = 1) {
+    const w = M.LANE_W - 12;
+    if (spr.dpr === dpr && spr.w === w && spr.tap) return;
+    spr.dpr = dpr; spr.w = w;
+    spr.tap = buildTapSprite(w, M.TILE_H, dpr, 'tap'); spr.chord = buildTapSprite(w, M.TILE_H, dpr, 'chord');
+    spr.missed = buildTapSprite(w, M.TILE_H, dpr, 'missed'); spr.hero = buildHeroStartSprite(w + 4, M.TILE_H + 22, dpr);
+    spr.bomb = buildBombSprite(w, M.BOMB_H, dpr, false); spr.bombBoom = buildBombSprite(w, M.BOMB_H, dpr, true);
+    spr.holdBodyIdle = buildHoldBody(w, dpr, 'idle'); spr.holdBodyAct = buildHoldBody(w, dpr, 'active'); spr.holdBodyBrk = buildHoldBody(w, dpr, 'broken');
+    spr.holdCapIdle = buildHoldCap(w, dpr, 'idle'); spr.holdCapAct = buildHoldCap(w, dpr, 'active'); spr.holdCapBrk = buildHoldCap(w, dpr, 'broken');
+    spr.popPerf = buildHitPop(w, M.TILE_H, dpr, true); spr.popGreat = buildHitPop(w, M.TILE_H, dpr, false);
+  }
+
+  function syncViewport(cssW, cssH, dpr = 1) { const m = S.syncViewport(cssW, cssH, dpr); rebuildSprites(dpr); return m; }
+
+  function drawHeroReadyTile(ctx, x, w, drawBottom, now) {
+    const heroW = w + 4, heroH = M.TILE_H + 22, hx = x - 2, hy = drawBottom - heroH;
+    const p1 = (now * 1.15) % 1, p2 = (p1 + 0.5) % 1;
+    for (let k = 0; k < 2; k++) {
+      const p = k === 0 ? p1 : p2, exp = 4 + p * 22;
+      ctx.globalAlpha = (1 - p) * 0.58; ctx.strokeStyle = k === 0 ? '#7efaff' : '#ffe47a'; ctx.lineWidth = 2.6;
+      S.roundRect(ctx, hx - exp, hy - exp, heroW + exp * 2, heroH + exp * 2, 18 + p * 6); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (spr.hero) ctx.drawImage(spr.hero, hx - 4, hy - 4 + Math.sin(now * 4.2) * 2.5, heroW + 8, heroH + 8);
+  }
+
+  function drawHoldFast(ctx, n, x, w, drawTop, drawBottom, now) {
     const bodyH = Math.max(26, drawBottom - drawTop);
-    const g = ctx.createLinearGradient(x, drawTop, x, drawBottom);
-    if (n.state === 'broken') {
-      g.addColorStop(0, 'rgba(90,96,130,0.45)');
-      g.addColorStop(1, 'rgba(60,64,95,0.6)');
-    } else if (n.state === 'holding') {
-      g.addColorStop(0, 'rgba(114,250,255,0.94)');
-      g.addColorStop(0.55, 'rgba(176,108,255,0.96)');
-      g.addColorStop(1, 'rgba(255,216,104,0.98)');
-    } else {
-      g.addColorStop(0, 'rgba(72,226,255,0.52)');
-      g.addColorStop(0.65, 'rgba(130,86,255,0.88)');
-      g.addColorStop(1, 'rgba(20,24,58,0.98)');
-    }
-    ctx.save();
-    S.roundRect(ctx, x + 5, drawTop, w - 10, bodyH, 14);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.strokeStyle = n.state === 'holding' ? '#fff3a8' : '#7ef8ff';
-    ctx.lineWidth = n.state === 'holding' ? 2.4 : 1.7;
-    ctx.stroke();
-
-    const cx = x + w / 2;
-    ctx.strokeStyle = n.state === 'holding' ? '#ffffff' : 'rgba(255,255,255,0.72)';
-    ctx.lineWidth = n.state === 'holding' ? 4 : 2.6;
-    ctx.beginPath();
-    ctx.moveTo(cx, drawTop + 14);
-    ctx.lineTo(cx, drawBottom - 16);
-    ctx.stroke();
-
+    const bodySpr = n.state === 'holding' ? spr.holdBodyAct : (n.state === 'broken' ? spr.holdBodyBrk : spr.holdBodyIdle);
+    const capSpr = n.state === 'holding' ? spr.holdCapAct : (n.state === 'broken' ? spr.holdCapBrk : spr.holdCapIdle);
+    if (bodySpr) ctx.drawImage(bodySpr, x + 3, drawTop, w - 6, bodyH);
     if (bodyH > 46 && n.state !== 'broken') {
-      const offset = (now * 165) % 34;
-      ctx.fillStyle = 'rgba(255, 245, 180, 0.88)';
-      for (let py = drawBottom - 26 - offset; py > drawTop + 14; py -= 34) {
-        ctx.beginPath();
-        ctx.arc(cx, py, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const cx = x + w * 0.5, off = (now * 165) % 34; ctx.fillStyle = 'rgba(255,245,180,0.88)';
+      for (let py = drawBottom - 26 - off; py > drawTop + 14; py -= 34) ctx.fillRect(cx - 2.5, py - 2.5, 5, 5);
     }
-
     const capH = Math.min(36, bodyH);
-    S.roundRect(ctx, x, drawBottom - capH, w, capH, 11);
-    ctx.fillStyle = n.state === 'holding' ? '#ffe07a' : '#141a3f';
-    ctx.fill();
-    ctx.strokeStyle = isMissed ? '#ff406c' : '#8efbff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = n.state === 'holding' ? '#17112e' : '#94f8ff';
-    ctx.font = '800 11px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(n.state === 'holding' ? '⚡ 蓄力' : '长按', cx, drawBottom - capH * 0.36);
-    ctx.restore();
-  }
-
-  function drawTapNote(ctx, n, x, w, drawBottom, isMissed, isFirstReady, now) {
-    const tileH = M.TILE_H;
-    const y = drawBottom - tileH;
-    const g = ctx.createLinearGradient(x, y, x, drawBottom);
-    if (isMissed) {
-      g.addColorStop(0, '#ff4d79'); g.addColorStop(1, '#991234');
-    } else if (isFirstReady) {
-      g.addColorStop(0, '#2a468c'); g.addColorStop(0.5, '#172356'); g.addColorStop(1, '#0c1334');
-    } else if (n.isChord) {
-      g.addColorStop(0, '#3e1b66'); g.addColorStop(0.55, '#1e1240'); g.addColorStop(1, '#120b28');
-    } else {
-      g.addColorStop(0, '#232e66'); g.addColorStop(0.55, '#0f1638'); g.addColorStop(1, '#080b20');
-    }
-    ctx.save();
-    if (isFirstReady) {
-      const pulse = 0.5 + 0.5 * Math.sin(now * 6.5);
-      S.roundRect(ctx, x - 4 - pulse * 3, y - 4 - pulse * 3, w + 8 + pulse * 6, tileH + 8 + pulse * 6, 16);
-      ctx.strokeStyle = `rgba(116,248,255,${(0.32 + pulse * 0.45).toFixed(2)})`;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
-    S.roundRect(ctx, x, y, w, tileH, 13);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.strokeStyle = isMissed ? '#ff9db4' : (isFirstReady ? '#ffe680' : (n.isChord ? '#ffd573' : '#68f2ff'));
-    ctx.lineWidth = isMissed || isFirstReady ? 2.6 : 1.9;
-    ctx.stroke();
-
-    // 顶部极光棱镜反光条
-    S.roundRect(ctx, x + 7, y + 7, w - 14, 7, 4);
-    ctx.fillStyle = n.isChord || isFirstReady ? 'rgba(255,220,120,0.92)' : 'rgba(116,246,255,0.82)';
-    ctx.fill();
-
-    // 底部微光边
-    S.roundRect(ctx, x + 12, drawBottom - 10, w - 24, 3, 2);
-    ctx.fillStyle = n.isChord ? 'rgba(255,134,214,0.7)' : 'rgba(255,216,118,0.58)';
-    ctx.fill();
-
-    if (isFirstReady) {
-      const b = 0.72 + 0.28 * Math.sin(now * 7);
-      ctx.fillStyle = `rgba(255,238,136,${b.toFixed(2)})`;
-      ctx.font = '900 15px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('点此起奏', x + w / 2, y + tileH * 0.5);
-      ctx.font = '700 11px system-ui, sans-serif';
-      ctx.fillStyle = '#a4fbff';
-      ctx.fillText(`轻触或按 ${S.KEYS[n.lane]}`, x + w / 2, y + tileH * 0.73);
-    } else {
-      ctx.fillStyle = n.isChord ? 'rgba(255,216,120,0.92)' : 'rgba(130,242,255,0.65)';
-      ctx.font = '800 15px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(n.isChord ? '✦ 双押' : '♪', x + w / 2, y + tileH * 0.56);
-    }
-    ctx.restore();
-  }
-
-  function drawHitPops(ctx, st) {
-    if (!st.hitPops || !st.hitPops.length) return;
-    for (const hp of st.hitPops) {
-      const ratio = Math.max(0, hp.life / hp.maxLife);
-      const scale = 0.72 + ratio * 0.28;
-      const x = S.laneX(hp.lane) + 6, w = M.LANE_W - 12;
-      const cx = x + w / 2, cy = hp.topY + hp.h / 2;
-      ctx.save();
-      ctx.globalAlpha = ratio * 0.92;
-      ctx.translate(cx, cy);
-      ctx.scale(scale, scale);
-      S.roundRect(ctx, -w / 2, -hp.h / 2, w, hp.h, 13);
-      ctx.fillStyle = hp.isPerfect ? '#aefcff' : '#dfa8ff';
-      ctx.fill();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
-  function drawBombNote(ctx, b, x, w, drawBottom, isTriggered, now) {
-    const h = M.BOMB_H;
-    const y = drawBottom - h;
-    const pulse = 0.55 + 0.45 * Math.sin(now * 16 + b.lane);
-    const g = ctx.createLinearGradient(x, y, x, drawBottom);
-    g.addColorStop(0, isTriggered ? '#ff6a7e' : '#63091f');
-    g.addColorStop(0.55, isTriggered ? '#ff123c' : '#2d0411');
-    g.addColorStop(1, '#180209');
-    ctx.save();
-    ctx.globalAlpha = b.state === 'passed' ? 0.3 : 1;
-    // 无 shadowBlur 柔和红晕外框
-    S.roundRect(ctx, x - 1, y - 3, w + 2, h + 6, 14);
-    ctx.strokeStyle = `rgba(255,40,86,${(0.2 + pulse * 0.28).toFixed(2)})`;
-    ctx.lineWidth = 5;
-    ctx.stroke();
-
-    S.roundRect(ctx, x + 2, y, w - 4, h, 12);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.strokeStyle = isTriggered ? '#fff1b8' : `rgba(255,62,102,${(0.68 + pulse * 0.32).toFixed(2)})`;
-    ctx.lineWidth = isTriggered ? 3.2 : 2.2;
-    ctx.stroke();
-
-    const cx = x + w / 2, cy = y + h * 0.42, arm = 14;
-    ctx.strokeStyle = '#ff4b72';
-    ctx.lineWidth = 4.6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(cx - arm, cy - arm); ctx.lineTo(cx + arm, cy + arm);
-    ctx.moveTo(cx + arm, cy - arm); ctx.lineTo(cx - arm, cy + arm);
-    ctx.stroke();
-    ctx.strokeStyle = '#ffe5ec';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = '#ff9bb3';
-    ctx.font = '900 11px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(isTriggered ? '💥 炸裂!' : '红雷·别按', cx, drawBottom - 12);
-    ctx.restore();
+    if (capSpr) ctx.drawImage(capSpr, x - 2, drawBottom - capH - 2, w + 4, capH + 4);
   }
 
   function drawNotes(ctx, st, now) {
-    const pxPerSec = st.pxPerSec, tNow = st.songTime;
-    const chordPairs = new Map();
+    if (!spr.tap) rebuildSprites(1);
+    const px = st.pxPerSec, tNow = st.songTime, notes = st.notes, bombs = st.bombs, w = M.LANE_W - 12, tileH = M.TILE_H, startI = st.noteCursor || 0;
 
-    for (const n of st.notes) {
-      if (n.state === 'hit' || n.state === 'broken') continue;
-      const headY = M.HIT_Y - (n.t - tNow) * pxPerSec;
-      const tailLen = n.dur > 0 ? Math.max(M.TILE_H, n.dur * pxPerSec) : M.TILE_H;
-      if (headY - tailLen > M.H + 36 || headY < -140) continue;
-      if (n.chordGroup) {
-        if (!chordPairs.has(n.chordGroup)) chordPairs.set(n.chordGroup, []);
-        chordPairs.get(n.chordGroup).push({ n, headY });
+    ctx.strokeStyle = 'rgba(255,206,112,0.82)'; ctx.lineWidth = 3;
+    for (let i = startI; i < notes.length - 1; i++) {
+      const n = notes[i]; if (!n.chordGroup || n.state === 'hit' || n.state === 'broken') continue;
+      const headY = M.HIT_Y - (n.t - tNow) * px; if (headY < -140) break; if (headY - tileH > M.H + 36) continue;
+      const nxt = notes[i + 1];
+      if (nxt.chordGroup === n.chordGroup && nxt.state !== 'hit' && nxt.state !== 'broken') {
+        const y = headY - 18; ctx.beginPath(); ctx.moveTo(S.laneX(n.lane) + M.LANE_W * 0.5, y); ctx.lineTo(S.laneX(nxt.lane) + M.LANE_W * 0.5, y); ctx.stroke(); i++;
       }
     }
 
-    for (const pair of chordPairs.values()) {
-      if (pair.length === 2) {
-        const x1 = S.laneX(pair[0].n.lane) + M.LANE_W / 2;
-        const x2 = S.laneX(pair[1].n.lane) + M.LANE_W / 2;
-        const y = pair[0].headY - 18;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 206, 112, 0.86)';
-        ctx.lineWidth = 3;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
-        ctx.restore();
-      }
+    for (let i = startI; i < notes.length; i++) {
+      const n = notes[i]; if (n.state === 'hit') continue;
+      const headY = M.HIT_Y - (n.t - tNow) * px; if (headY < -140) break;
+      const isHold = n.type === 'hold', totalH = isHold ? Math.max(tileH + 16, n.dur * px) : tileH;
+      const drawBottom = n.state === 'holding' ? Math.min(headY, M.HIT_Y) : headY, drawTop = headY - totalH;
+      if (drawTop > M.H + 36) continue;
+      const x = S.laneX(n.lane) + 6, isMissed = Boolean(st.failInfo && st.failInfo.noteId === n.id);
+      if (isHold) drawHoldFast(ctx, n, x, w, drawTop, drawBottom, now);
+      else if (st.phase === 'ready' && n.id === st.firstNoteId) drawHeroReadyTile(ctx, x, w, drawBottom, now);
+      else { const s = isMissed ? spr.missed : (n.isChord ? spr.chord : spr.tap); if (s) ctx.drawImage(s, x - 2, drawBottom - tileH - 2, w + 4, tileH + 4); }
     }
 
-    for (const n of st.notes) {
-      if (n.state === 'hit') continue;
-      const x = S.laneX(n.lane) + 6, w = M.LANE_W - 12;
-      const headY = M.HIT_Y - (n.t - tNow) * pxPerSec;
-      const isHold = n.type === 'hold';
-      const totalH = isHold ? Math.max(M.TILE_H + 16, n.dur * pxPerSec) : M.TILE_H;
-      const drawBottom = n.state === 'holding' ? Math.min(headY, M.HIT_Y) : headY;
-      const drawTop = headY - totalH;
-      if (drawTop > M.H + 36 || drawBottom < -140) continue;
-      const isMissed = Boolean(st.failInfo && st.failInfo.noteId === n.id);
-
-      if (isHold) drawHoldNote(ctx, n, x, w, drawTop, drawBottom, isMissed, now);
-      else drawTapNote(ctx, n, x, w, drawBottom, isMissed, st.phase === 'ready' && n.id === st.firstNoteId, now);
+    for (let i = 0; i < st.hitPops.length; i++) {
+      const hp = st.hitPops[i]; if (!hp.active) continue;
+      const ratio = Math.max(0, hp.life / hp.maxLife), sc = 0.72 + ratio * 0.28, pw = w * sc, ph = hp.h * sc;
+      const cx = S.laneX(hp.lane) + 6 + w * 0.5, cy = hp.topY + hp.h * 0.5, ps = hp.isPerfect ? spr.popPerf : spr.popGreat;
+      if (ps) { ctx.globalAlpha = ratio * 0.9; ctx.drawImage(ps, cx - pw * 0.5, cy - ph * 0.5, pw, ph); }
     }
+    ctx.globalAlpha = 1;
 
-    drawHitPops(ctx, st);
-
-    const bombs = st.bombs || [];
-    for (const b of bombs) {
-      const headY = M.HIT_Y - (b.t - tNow) * pxPerSec;
-      if (headY - M.BOMB_H > M.H + 36 || headY < -120) continue;
-      const isTriggered = Boolean(b.state === 'triggered' || (st.failInfo && st.failInfo.bombId === b.id));
-      drawBombNote(ctx, b, S.laneX(b.lane) + 6, M.LANE_W - 12, headY, isTriggered, now);
+    for (let i = st.bombCursor || 0; i < bombs.length; i++) {
+      const b = bombs[i], headY = M.HIT_Y - (b.t - tNow) * px;
+      if (headY < -120) break; if (headY - M.BOMB_H > M.H + 36) continue;
+      const bs = (b.state === 'triggered' || (st.failInfo && st.failInfo.bombId === b.id)) ? spr.bombBoom : spr.bomb;
+      if (bs) { ctx.globalAlpha = b.state === 'passed' ? 0.28 : 1; ctx.drawImage(bs, S.laneX(b.lane), headY - M.BOMB_H - 6, w + 12, M.BOMB_H + 12); }
     }
+    ctx.globalAlpha = 1;
   }
 
   function render(ctx, st, now) {
-    ctx.save();
-    if (st.shake > 0.2) {
-      ctx.translate((Math.random() - 0.5) * st.shake * 2, (Math.random() - 0.5) * st.shake * 2);
-    }
-    S.drawBackground(ctx, st, now);
-    S.drawTracksAndHitLine(ctx, st, now);
-    drawNotes(ctx, st, now);
-    S.drawEffectsAndOverlay(ctx, st, now);
-    ctx.restore();
+    const shaking = st.shake > 0.2;
+    if (shaking) { ctx.save(); ctx.translate((Math.random() - 0.5) * st.shake * 2, (Math.random() - 0.5) * st.shake * 2); }
+    S.drawBackground(ctx, st, now); S.drawTracksAndHitLine(ctx, st, now); drawNotes(ctx, st, now);
+    S.drawTopMaskAndHud(ctx, st); S.drawEffectsAndOverlay(ctx, st, now);
+    if (shaking) ctx.restore();
   }
 
-  const api = { metrics: M, syncViewport: S.syncViewport, laneX: S.laneX, render };
+  const api = { metrics: M, syncViewport, laneX: S.laneX, render };
   if (typeof globalThis !== 'undefined') globalThis.__PIANO_RENDER__ = api;
   return api;
 })();
@@ -1412,177 +1227,175 @@ const PianoShareCard = (() => {
 
 
 // === game_core.js ===
-// 核心判定状态机：轨道优先宽容垂直命中窗、真多指零误杀、红雷内缩公平判定与连续积分推进
+// 核心判定状态机：零 GC 固定对象池、轨道优先宽容判定、真多指零误杀与滑动游标 O(1) 扫描
 const PianoCore = (() => {
   const SAVE_KEY = 'neon_piano_tiles_v1', BOMB_INSET_Y = 10, BOTTOM_COYOTE = 28;
-  const PERFECT_WIN = 0.115, KEY_EARLY_SEC = 0.34, KEY_BOMB_WIN = 0.145, DOUBLE_TAP_GUARD = 0.11, MAX_PARTICLES = 84;
+  const PERFECT_WIN = 0.115, KEY_EARLY_SEC = 0.34, KEY_BOMB_WIN = 0.145, DOUBLE_TAP_GUARD = 0.11;
+  const PARTICLE_CAP = 72, RING_CAP = 16, HITPOP_CAP = 12;
   const view = { W: 390, H: 693, padX: 10, laneW: 92.5, hitY: 558, tileH: 122, bombH: 92 };
   const hooks = { onHud: null, onResult: null, onSpeedUp: null, onPlayStart: null };
+  const particlePool = Array.from({ length: PARTICLE_CAP }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, size: 4, color: '#7af8ff', glyph: '', rot: 0, life: 0, maxLife: 0.5 }));
+  const ringPool = Array.from({ length: RING_CAP }, () => ({ active: false, x: 0, y: 0, radius: 14, color: '#ffe27a', life: 0, maxLife: 0.24 }));
+  const hitPopPool = Array.from({ length: HITPOP_CAP }, () => ({ active: false, lane: 0, topY: 0, h: 122, isChord: false, isPerfect: true, life: 0, maxLife: 0.15 }));
+  let pCursor = 0, rCursor = 0, hpCursor = 0;
+
   function loadSave() {
     try { const p = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(SAVE_KEY)) || '{}'); return { songs: p.songs || {}, bestTps: Number(p.bestTps || 0), muted: Boolean(p.muted) }; }
     catch (_) { return { songs: {}, bestTps: 0, muted: false }; }
   }
   const persistSave = () => { try { if (typeof localStorage !== 'undefined') localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {} };
   const setViewport = (v) => { if (v) Object.assign(view, v); };
+  const getFeverTier = (c) => (c >= 100 ? 3 : c >= 50 ? 2 : c >= 20 ? 1 : 0);
+  const getFeverMult = (t) => (t >= 3 ? 3 : t === 2 ? 2.5 : t === 1 ? 2 : 1);
+  const setJudge = (text, color) => { state.judgeText = text; state.judgeColor = color; state.judgeTimer = 0.44; };
 
   const state = {
-    phase: 'ready', song: null, notes: [], bombs: [], firstNoteId: 1,
+    phase: 'ready', song: null, notes: [], bombs: [], firstNoteId: 1, noteCursor: 0, bombCursor: 0,
     songTime: 0, endTime: 0, pxPerSec: 420, targetPxPerSec: 420, speedRate: 1, rushBannerStage: 0,
     effectiveBpm: 108, peakBpm: 108, loopIndex: 0, nextIdOffset: 0, busyUntil: [-10, -10, -10, -10],
-    score: 0, combo: 0, maxCombo: 0, comboPop: 0, feverTier: 0,
+    score: 0, combo: 0, maxCombo: 0, comboPop: 0, feverTier: 0, liveCrowns: 0, progressRatio: 0,
     perfect: 0, great: 0, hitCount: 0, activePlaySec: 0, hitHistory: [],
-    laneDown: [false, false, false, false], laneFlash: [0, 0, 0, 0],
-    lanePress: [0, 0, 0, 0], laneLastHitAt: [-1, -1, -1, -1],
-    particles: [], rings: [], hitPops: [], judgeText: '', judgeColor: '#7ef8ff', judgeTimer: 0,
+    laneDown: [false, false, false, false], laneFlash: [0, 0, 0, 0], lanePress: [0, 0, 0, 0], laneLastHitAt: [-1, -1, -1, -1],
+    particles: particlePool, rings: ringPool, hitPops: hitPopPool,
+    judgeText: '', judgeColor: '#7ef8ff', judgeTimer: 0, speedBannerText: '',
     shake: 0, failTimer: 0, failInfo: null, speedBannerTimer: 0, lastResult: null, save: loadSave()
   };
 
-  const getFeverTier = (combo) => (combo >= 100 ? 3 : combo >= 50 ? 2 : combo >= 20 ? 1 : 0);
-  const getFeverMult = (tier) => (tier >= 3 ? 3 : tier === 2 ? 2.5 : tier === 1 ? 2 : 1);
-
   function getNoteRect(n) {
-    const headY = view.hitY - (n.t - state.songTime) * state.pxPerSec;
-    const h = n.type === 'hold' ? Math.max(view.tileH + 16, n.dur * state.pxPerSec) : view.tileH;
+    const headY = view.hitY - (n.t - state.songTime) * state.pxPerSec, h = n.type === 'hold' ? Math.max(view.tileH + 16, n.dur * state.pxPerSec) : view.tileH;
     return { topY: headY - h, bottomY: n.state === 'holding' ? Math.min(headY, view.hitY) : headY, headY, h };
   }
-  function getBombRect(b) {
-    const bottomY = view.hitY - (b.t - state.songTime) * state.pxPerSec;
-    return { topY: bottomY - view.bombH, bottomY };
-  }
-
+  const getBombRect = (b) => { const bottomY = view.hitY - (b.t - state.songTime) * state.pxPerSec; return { topY: bottomY - view.bombH, bottomY }; };
   function calcCrowns(song, cleared, acc, perfect, hitCount, maxCombo, totalNotes) {
     if (song.endless) return hitCount >= 150 ? 3 : hitCount >= 80 ? 2 : hitCount >= 36 ? 1 : 0;
-    const ratio = totalNotes > 0 ? hitCount / totalNotes : 0;
     if (cleared && acc >= 92 && (maxCombo >= Math.floor(totalNotes * 0.85) || perfect >= Math.floor(totalNotes * 0.72))) return 3;
     if (cleared && acc >= 78) return 2;
-    return (cleared || ratio >= 0.48) ? 1 : 0;
+    return (cleared || (totalNotes > 0 && hitCount / totalNotes >= 0.48)) ? 1 : 0;
   }
-
   function spawnHitBurst(lane, isPerfect, isBomb = false, hitY = view.hitY) {
-    const x = view.padX + (lane + 0.5) * view.laneW, y = Math.max(84, Math.min(view.H - 40, hitY));
-    const col = isBomb ? '#ff3360' : (isPerfect ? '#7af8ff' : '#c78cff');
-    state.rings.push({ x, y, radius: isBomb ? 18 : 14, color: isBomb ? '#ff406c' : (isPerfect ? '#ffe27a' : '#c78cff'), life: isBomb ? 0.34 : 0.24, maxLife: isBomb ? 0.34 : 0.24 });
-    const count = isBomb ? 18 : (isPerfect ? 12 : 7);
+    const x = view.padX + (lane + 0.5) * view.laneW, y = Math.max(84, Math.min(view.H - 40, hitY)), col = isBomb ? '#ff3360' : (isPerfect ? '#7af8ff' : '#c78cff');
+    const rg = ringPool[rCursor]; rCursor = (rCursor + 1) % RING_CAP;
+    rg.active = true; rg.x = x; rg.y = y; rg.radius = isBomb ? 18 : 14; rg.color = isBomb ? '#ff406c' : (isPerfect ? '#ffe27a' : '#c78cff'); rg.life = rg.maxLife = isBomb ? 0.34 : 0.24;
+    const count = isBomb ? 16 : (isPerfect ? 10 : 6);
     for (let i = 0; i < count; i++) {
-      if (state.particles.length >= MAX_PARTICLES) state.particles.shift();
-      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.45, spd = (isBomb ? 140 : 105) + Math.random() * (isBomb ? 230 : 185);
-      state.particles.push({
-        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - (isBomb ? 80 : 75),
-        size: (isBomb ? 5.5 : isPerfect ? 4.5 : 3.5) + Math.random() * 2.5,
-        color: isBomb ? (i % 2 === 0 ? '#ff2a58' : '#ffb84d') : (i % 3 === 0 ? '#ffe174' : col),
-        glyph: !isBomb && i < 3 ? (i === 0 ? '♪' : '✦') : '', rot: Math.random() * 6, life: 0.34 + Math.random() * 0.16, maxLife: 0.5
-      });
+      const p = particlePool[pCursor]; pCursor = (pCursor + 1) % PARTICLE_CAP;
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.45, spd = (isBomb ? 140 : 105) + Math.random() * (isBomb ? 220 : 175);
+      p.active = true; p.x = x; p.y = y; p.vx = Math.cos(ang) * spd; p.vy = Math.sin(ang) * spd - 76;
+      p.size = (isBomb ? 5.5 : isPerfect ? 4.4 : 3.5) + Math.random() * 2.2;
+      p.color = isBomb ? (i % 2 === 0 ? '#ff2a58' : '#ffb84d') : (i % 3 === 0 ? '#ffe174' : col);
+      p.glyph = !isBomb && i < 2 ? (i === 0 ? '♪' : '✦') : ''; p.rot = Math.random() * 6; p.life = 0.32 + Math.random() * 0.14; p.maxLife = 0.48;
     }
   }
-
-  const setJudge = (text, color) => { state.judgeText = text; state.judgeColor = color; state.judgeTimer = 0.44; };
-
+  function spawnHitPop(lane, topY, isChord, isPerfect) {
+    const hp = hitPopPool[hpCursor]; hpCursor = (hpCursor + 1) % HITPOP_CAP;
+    hp.active = true; hp.lane = lane; hp.topY = topY; hp.h = view.tileH; hp.isChord = isChord; hp.isPerfect = isPerfect; hp.life = hp.maxLife = 0.15;
+  }
+  function updateLiveStats() {
+    if (!state.song) return;
+    state.progressRatio = state.song.endless ? Math.min(1, (state.hitCount % 80) / 80) : Math.min(1, Math.max(0, state.songTime / Math.max(0.1, state.endTime)));
+    const acc = state.hitCount > 0 ? Math.round(((state.perfect + state.great * 0.72) / state.hitCount) * 100) : 100;
+    state.liveCrowns = calcCrowns(state.song, !state.song.endless && state.progressRatio > 0.96, acc, state.perfect, state.hitCount, state.maxCombo, state.notes.length);
+  }
   function appendNextEndlessLoop() {
     state.loopIndex += 1;
     const speedMult = Math.min(2.1, 1 + state.loopIndex * 0.1);
     const c = PianoSongs.compileLoop(state.song, { loopIndex: state.loopIndex, startTime: state.endTime + 0.14, speedMult, idOffset: state.nextIdOffset, busyUntil: state.busyUntil });
-    state.notes.push(...c.notes);
-    if (c.bombs && c.bombs.length) state.bombs.push(...c.bombs);
-    Object.assign(state, { endTime: c.endTime, busyUntil: c.busyUntil, nextIdOffset: c.nextIdOffset, effectiveBpm: c.bpmEffective, peakBpm: Math.max(state.peakBpm, c.bpmEffective), targetPxPerSec: Math.min(840, state.song.scrollSpeed * (0.94 + speedMult * 0.14)), speedBannerTimer: 1.65 });
-    if (hooks.onSpeedUp) hooks.onSpeedUp(`⚡ 狂飙第 ${state.loopIndex + 1} 轮 · ${c.bpmEffective} BPM!`);
+    for (let i = 0; i < c.notes.length; i++) state.notes.push(c.notes[i]);
+    if (c.bombs) for (let i = 0; i < c.bombs.length; i++) state.bombs.push(c.bombs[i]);
+    Object.assign(state, { endTime: c.endTime, busyUntil: c.busyUntil, nextIdOffset: c.nextIdOffset, effectiveBpm: c.bpmEffective, peakBpm: Math.max(state.peakBpm, c.bpmEffective), targetPxPerSec: Math.min(840, state.song.scrollSpeed * (0.94 + speedMult * 0.14)), speedBannerTimer: 1.65, speedBannerText: `⚡ 狂飙第 ${state.loopIndex + 1} 轮 · ${c.bpmEffective} BPM` });
+    if (hooks.onSpeedUp) hooks.onSpeedUp(state.speedBannerText);
   }
-
   function startSong(songId) {
-    const song = PianoSongs.getSongById(songId);
-    PianoAudio.stopAllHolds();
+    const song = PianoSongs.getSongById(songId); PianoAudio.stopAllHolds();
     const c = PianoSongs.compileLoop(song, { loopIndex: 0, startTime: 0, speedMult: 1, idOffset: 0 });
+    for (let i = 0; i < PARTICLE_CAP; i++) particlePool[i].active = false;
+    for (let i = 0; i < RING_CAP; i++) ringPool[i].active = false;
+    for (let i = 0; i < HITPOP_CAP; i++) hitPopPool[i].active = false;
+    for (let i = 0; i < 4; i++) { state.laneDown[i] = false; state.laneFlash[i] = 0; state.lanePress[i] = 0; state.laneLastHitAt[i] = -1; }
+    state.hitHistory.length = 0;
     Object.assign(state, {
-      phase: 'ready', song, notes: c.notes, bombs: c.bombs || [], firstNoteId: c.notes[0]?.id || 1,
+      phase: 'ready', song, notes: c.notes, bombs: c.bombs || [], firstNoteId: c.notes[0]?.id || 1, noteCursor: 0, bombCursor: 0,
       songTime: 0, endTime: c.endTime, pxPerSec: song.scrollSpeed, targetPxPerSec: song.scrollSpeed, speedRate: 1, rushBannerStage: 0,
-      effectiveBpm: song.bpm, peakBpm: song.bpm, loopIndex: 0, nextIdOffset: c.nextIdOffset, busyUntil: c.busyUntil,
-      score: 0, combo: 0, maxCombo: 0, comboPop: 0, feverTier: 0, perfect: 0, great: 0, hitCount: 0, activePlaySec: 0, hitHistory: [],
-      laneDown: [false, false, false, false], laneFlash: [0, 0, 0, 0], lanePress: [0, 0, 0, 0], laneLastHitAt: [-1, -1, -1, -1],
-      particles: [], rings: [], hitPops: [], judgeText: '', judgeTimer: 0, shake: 0, failTimer: 0, failInfo: null, speedBannerTimer: 0
+      effectiveBpm: song.bpm, peakBpm: song.bpm, loopIndex: 0, nextIdOffset: c.nextIdOffset, busyUntil: c.busyUntil, score: 0, combo: 0,
+      maxCombo: 0, comboPop: 0, feverTier: 0, liveCrowns: 0, progressRatio: 0, perfect: 0, great: 0, hitCount: 0, activePlaySec: 0,
+      judgeText: '', judgeTimer: 0, speedBannerText: '', shake: 0, failTimer: 0, failInfo: null, speedBannerTimer: 0
     });
     if (hooks.onHud) hooks.onHud();
   }
-
   function triggerFail(reason, lane, noteId = null, type = 'empty', bombId = null, hitY = view.hitY) {
     if (state.phase === 'failing' || state.phase === 'result') return;
-    Object.assign(state, { phase: 'failing', failTimer: 0.42, failInfo: { label: reason, lane, noteId, type, bombId }, shake: type === 'bomb' ? 11 : 7 });
+    Object.assign(state, { phase: 'failing', failTimer: 0.42, shake: type === 'bomb' ? 11 : 7, failInfo: { label: reason, lane, noteId, type, bombId } });
     state.hitHistory.push(0);
     if (type === 'bomb') { spawnHitBurst(lane, false, true, hitY); (PianoAudio.playBombFail || PianoAudio.playFail)(); }
     else PianoAudio.playFail();
     if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(type === 'bomb' ? [28, 18, 42] : 34);
   }
 
-  function hitNote(note, dt, forcePerfect = false, rect = null) {
-    const r = rect || getNoteRect(note);
-    const isPerfect = forcePerfect || Math.abs(dt) <= PERFECT_WIN;
-    state.laneLastHitAt[note.lane] = state.songTime;
-    state.hitCount += 1; state.combo += 1; state.comboPop = 1;
+  function hitNote(note, dt, forcePerfect = false, topYOv = null, botYOv = null) {
+    const headY = view.hitY - (note.t - state.songTime) * state.pxPerSec, h = note.type === 'hold' ? Math.max(view.tileH + 16, note.dur * state.pxPerSec) : view.tileH;
+    const topY = topYOv !== null ? topYOv : headY - h, bottomY = botYOv !== null ? botYOv : headY, isPerfect = forcePerfect || Math.abs(dt) <= PERFECT_WIN;
+    state.laneLastHitAt[note.lane] = state.songTime; state.hitCount += 1; state.combo += 1; state.comboPop = 1;
     if (state.combo > state.maxCombo) state.maxCombo = state.combo;
     const newTier = getFeverTier(state.combo);
     if (newTier > state.feverTier) { state.feverTier = newTier; PianoAudio.playFeverUp(newTier); }
     const mult = getFeverMult(state.feverTier);
     if (isPerfect) { state.perfect += 1; state.score += Math.round(100 * mult); state.hitHistory.push(2); setJudge(state.feverTier > 0 ? `PERFECT ×${mult}` : 'PERFECT', '#7df8ff'); }
     else { state.great += 1; state.score += Math.round(65 * mult); state.hitHistory.push(1); setJudge('GREAT', '#cf8eff'); }
-    note.state = note.type === 'hold' ? 'holding' : 'hit';
-    note.holdTickAccum = 0;
-    const burstY = Math.max(90, Math.min(view.hitY + 10, (r.topY + r.bottomY) * 0.5));
-    if (note.type !== 'hold') state.hitPops.push({ lane: note.lane, topY: r.topY, h: view.tileH, isChord: note.isChord, isPerfect, life: 0.15, maxLife: 0.15 });
+    note.state = note.type === 'hold' ? 'holding' : 'hit'; note.holdTickAccum = 0;
+    if (note.type !== 'hold') spawnHitPop(note.lane, topY, note.isChord, isPerfect);
     PianoAudio.playNote(note, isPerfect ? 'perfect' : 'great');
-    spawnHitBurst(note.lane, isPerfect, false, burstY);
+    spawnHitBurst(note.lane, isPerfect, false, Math.max(90, Math.min(view.hitY + 10, (topY + bottomY) * 0.5)));
+    updateLiveStats();
   }
 
   function handleTouchSpatial(lane, ty) {
-    const topPad = Math.max(88, Math.round(state.pxPerSec * 0.24)), botPad = 64;
-    let lowest = null, lowestRect = null, padded = null, paddedRect = null;
-    for (const n of state.notes) {
-      if (n.lane !== lane || n.state !== 'pending') continue;
-      const r = getNoteRect(n);
-      if (r.headY > view.H + BOTTOM_COYOTE) continue;
-      if (r.headY < -40) break;
-      if (!lowest) { lowest = n; lowestRect = r; }
-      if (!padded && ty >= r.topY - topPad && ty <= r.headY + botPad) { padded = n; paddedRect = r; break; }
+    const topPad = Math.max(88, Math.round(state.pxPerSec * 0.24)), botPad = 64, notes = state.notes, px = state.pxPerSec, st = state.songTime, hitY = view.hitY, tileH = view.tileH;
+    let lowest = null, lTop = 0, lHead = 0, padded = null, pTop = 0, pHead = 0;
+    for (let i = state.noteCursor; i < notes.length; i++) {
+      const n = notes[i]; if (n.lane !== lane || n.state !== 'pending') continue;
+      const headY = hitY - (n.t - st) * px; if (headY > view.H + BOTTOM_COYOTE) continue; if (headY < -40) break;
+      const topY = headY - (n.type === 'hold' ? Math.max(tileH + 16, n.dur * px) : tileH);
+      if (!lowest) { lowest = n; lTop = topY; lHead = headY; }
+      if (!padded && ty >= topY - topPad && ty <= headY + botPad) { padded = n; pTop = topY; pHead = headY; break; }
     }
-    if (padded) { hitNote(padded, padded.t - state.songTime, ty >= paddedRect.topY - 22 && ty <= paddedRect.headY + 22, paddedRect); return; }
+    if (padded) { hitNote(padded, padded.t - st, ty >= pTop - 22 && ty <= pHead + 22, pTop, pHead); return; }
     let exactBomb = null, edgeBomb = null, bombY = ty;
-    for (const b of state.bombs) {
-      if (b.lane !== lane || b.state !== 'pending') continue;
-      const br = getBombRect(b);
-      if (br.bottomY < -20) break;
-      if (ty >= br.topY + BOMB_INSET_Y && ty <= br.bottomY - BOMB_INSET_Y) { exactBomb = b; bombY = (br.topY + br.bottomY) * 0.5; break; }
-      if (ty >= br.topY - 10 && ty <= br.bottomY + 10) edgeBomb = b;
+    for (let i = state.bombCursor; i < state.bombs.length; i++) {
+      const b = state.bombs[i]; if (b.lane !== lane || b.state !== 'pending') continue;
+      const bBot = hitY - (b.t - st) * px, bTop = bBot - view.bombH; if (bBot < -20) break;
+      if (ty >= bTop + BOMB_INSET_Y && ty <= bBot - BOMB_INSET_Y) { exactBomb = b; bombY = (bTop + bBot) * 0.5; break; }
+      if (ty >= bTop - 10 && ty <= bBot + 10) edgeBomb = b;
     }
-    if (exactBomb) { exactBomb.state = 'triggered'; triggerFail('💥 手贱按到红雷块当场断弦！', lane, null, 'bomb', exactBomb.id, bombY); return; }
+    if (exactBomb) { exactBomb.state = 'triggered'; triggerFail('💥 误踩红雷断弦！', lane, null, 'bomb', exactBomb.id, bombY); return; }
     const activeLine = view.H * 0.34;
-    if (lowest && lowestRect.headY >= activeLine && ty >= activeLine && !edgeBomb) { hitNote(lowest, lowest.t - state.songTime, false, lowestRect); return; }
-    if (edgeBomb) return;
-    if (state.songTime - state.laneLastHitAt[lane] > DOUBLE_TAP_GUARD) triggerFail(`手滑点空第 ${lane + 1} 轨`, lane, null, 'empty', null, ty);
+    if (lowest && lHead >= activeLine && ty >= activeLine && !edgeBomb) { hitNote(lowest, lowest.t - st, false, lTop, lHead); return; }
+    if (!edgeBomb && st - state.laneLastHitAt[lane] > DOUBLE_TAP_GUARD) triggerFail(`手滑点空第 ${lane + 1} 轨`, lane, null, 'empty', null, ty);
   }
 
   function handleLaneDown(lane, opts) {
     if (lane < 0 || lane > 3) return;
     PianoAudio.ensure(); state.laneDown[lane] = true; state.laneFlash[lane] = 1; state.lanePress[lane] = 1;
     if (state.phase === 'ready') {
-      const first = state.notes[0];
-      if (!first) return;
+      const first = state.notes[0]; if (!first) return;
       if (first.lane === lane) { state.phase = 'playing'; hitNote(first, 0, true); if (hooks.onPlayStart) hooks.onPlayStart(); }
-      else setJudge(`👆 点亮着「点此起奏」的第 ${first.lane + 1} 轨`, '#ffd872');
+      else setJudge('👆 点发光首键「▶ 点我开弹」', '#ffd872');
       return;
     }
     if (state.phase !== 'playing') return;
     if (opts && Number.isFinite(opts.y)) { handleTouchSpatial(lane, opts.y); return; }
     const lateSec = (view.H + BOTTOM_COYOTE - view.hitY) / Math.max(240, state.pxPerSec);
     let target = null, bestDt = Infinity;
-    for (const n of state.notes) {
-      if (n.lane !== lane || n.state !== 'pending') continue;
-      const dt = n.t - state.songTime;
-      if (dt < -lateSec) continue;
+    for (let i = state.noteCursor; i < state.notes.length; i++) {
+      const n = state.notes[i]; if (n.lane !== lane || n.state !== 'pending') continue;
+      const dt = n.t - state.songTime; if (dt < -lateSec) continue;
       if (dt <= KEY_EARLY_SEC && Math.abs(dt) < Math.abs(bestDt)) { target = n; bestDt = dt; break; }
       if (dt > KEY_EARLY_SEC) break;
     }
     if (target) { hitNote(target, bestDt); return; }
-    for (const b of state.bombs) {
-      if (b.lane !== lane || b.state !== 'pending') continue;
+    for (let i = state.bombCursor; i < state.bombs.length; i++) {
+      const b = state.bombs[i]; if (b.lane !== lane || b.state !== 'pending') continue;
       const dt = b.t - state.songTime;
-      if (Math.abs(dt) <= KEY_BOMB_WIN) { b.state = 'triggered'; triggerFail('💥 手贱按到红雷块当场断弦！', lane, null, 'bomb', b.id); return; }
+      if (Math.abs(dt) <= KEY_BOMB_WIN) { b.state = 'triggered'; triggerFail('💥 误踩红雷断弦！', lane, null, 'bomb', b.id); return; }
       if (dt > KEY_BOMB_WIN) break;
     }
     if (state.songTime - state.laneLastHitAt[lane] > DOUBLE_TAP_GUARD) triggerFail(`手滑点空第 ${lane + 1} 轨`, lane, null, 'empty', null);
@@ -1590,12 +1403,10 @@ const PianoCore = (() => {
 
   function handleLaneUp(lane) {
     if (lane < 0 || lane > 3) return;
-    state.laneDown[lane] = false;
-    if (state.phase !== 'playing') return;
-    for (const n of state.notes) {
-      if (n.lane !== lane || n.state !== 'holding') continue;
-      const heldRatio = n.dur > 0 ? (state.songTime - n.t) / n.dur : 1;
-      PianoAudio.releaseHold(n.id);
+    state.laneDown[lane] = false; if (state.phase !== 'playing') return;
+    for (let i = state.noteCursor; i < state.notes.length; i++) {
+      const n = state.notes[i]; if (n.lane !== lane || n.state !== 'holding') continue;
+      const heldRatio = n.dur > 0 ? (state.songTime - n.t) / n.dur : 1; PianoAudio.releaseHold(n.id);
       if (heldRatio >= 0.55 || (n.t + n.dur) - state.songTime <= 0.18) { n.state = 'hit'; state.score += Math.round(40 * getFeverMult(state.feverTier)); spawnHitBurst(lane, true); }
       else { n.state = 'broken'; state.combo = 0; state.feverTier = 0; setJudge('长按过早松手', '#ff9db4'); }
     }
@@ -1614,31 +1425,26 @@ const PianoCore = (() => {
     if (tps > state.save.bestTps) state.save.bestTps = Number(tps.toFixed(2));
     persistSave();
     const stats = {
-      songId: state.song.id, songTitle: state.song.title, bpm: state.song.bpm, peakBpm: state.peakBpm,
-      endless: state.song.endless, cleared, score: state.score, crowns, accuracy: acc, maxCombo: state.maxCombo,
-      perfect: state.perfect, great: state.great, hitCount: state.hitCount, totalNotes: total,
-      notesLeft: Math.max(0, total - state.hitCount), tps, progressPct, isNewBest, prevBestScore: prev.bestScore,
+      songId: state.song.id, songTitle: state.song.title, shortTitle: state.song.shortTitle || state.song.title,
+      bpm: state.song.bpm, peakBpm: state.peakBpm, endless: state.song.endless, cleared, score: state.score, crowns,
+      accuracy: acc, maxCombo: state.maxCombo, perfect: state.perfect, great: state.great, hitCount: state.hitCount,
+      totalNotes: total, notesLeft: Math.max(0, total - state.hitCount), tps, progressPct, isNewBest, prevBestScore: prev.bestScore,
       songFails, failType: state.failInfo?.type || 'miss', failLane: state.failInfo?.lane ?? 0,
       failReason: cleared ? '' : (state.failInfo?.label || '节奏中断'), hitHistory: state.hitHistory.slice()
     };
     Object.assign(stats, PianoSongs.buildTaunt(stats), { rank: PianoSongs.evaluateRank(stats) });
-    state.lastResult = stats;
-    if (cleared) PianoAudio.playWinFanfare();
-    if (hooks.onResult) hooks.onResult(stats);
+    state.lastResult = stats; if (cleared) PianoAudio.playWinFanfare(); if (hooks.onResult) hooks.onResult(stats);
   }
 
   function step(dt) {
-    const cdt = Math.min(0.04, Math.max(0, dt));
-    for (let i = 0; i < 4; i++) {
-      state.laneFlash[i] = state.laneDown[i] ? 1 : Math.max(0, state.laneFlash[i] - cdt * 5.8);
-      state.lanePress[i] += ((state.laneDown[i] ? 1 : 0) - state.lanePress[i]) * Math.min(1, cdt * 24);
-    }
+    const cdt = Math.min(0.035, Math.max(0, dt));
+    for (let i = 0; i < 4; i++) { state.laneFlash[i] = state.laneDown[i] ? 1 : Math.max(0, state.laneFlash[i] - cdt * 5.8); state.lanePress[i] += ((state.laneDown[i] ? 1 : 0) - state.lanePress[i]) * Math.min(1, cdt * 24); }
     state.comboPop = Math.max(0, state.comboPop - cdt * 6.5); state.judgeTimer = Math.max(0, state.judgeTimer - cdt); state.shake = Math.max(0, state.shake - cdt * 26);
     if (state.pxPerSec < state.targetPxPerSec) state.pxPerSec = Math.min(state.targetPxPerSec, state.pxPerSec + cdt * 42);
     if (state.speedBannerTimer > 0) state.speedBannerTimer = Math.max(0, state.speedBannerTimer - cdt);
-    for (let i = state.rings.length - 1; i >= 0; i--) { const r = state.rings[i]; r.life -= cdt; r.radius += cdt * 185; if (r.life <= 0) state.rings.splice(i, 1); }
-    for (let i = state.hitPops.length - 1; i >= 0; i--) { state.hitPops[i].life -= cdt; if (state.hitPops[i].life <= 0) state.hitPops.splice(i, 1); }
-    for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.life -= cdt; p.x += p.vx * cdt; p.y += p.vy * cdt; p.vy += 380 * cdt; p.rot += cdt * 5.5; if (p.life <= 0) state.particles.splice(i, 1); }
+    for (let i = 0; i < RING_CAP; i++) { const r = ringPool[i]; if (r.active) { r.life -= cdt; r.radius += cdt * 185; if (r.life <= 0) r.active = false; } }
+    for (let i = 0; i < HITPOP_CAP; i++) { const hp = hitPopPool[i]; if (hp.active) { hp.life -= cdt; if (hp.life <= 0) hp.active = false; } }
+    for (let i = 0; i < PARTICLE_CAP; i++) { const p = particlePool[i]; if (p.active) { p.life -= cdt; p.x += p.vx * cdt; p.y += p.vy * cdt; p.vy += 380 * cdt; p.rot += cdt * 5.5; if (p.life <= 0) p.active = false; } }
     if (state.phase === 'failing') { state.songTime += cdt * 0.14; state.failTimer -= cdt; if (state.failTimer <= 0) finishRun(false); return; }
     if (state.phase !== 'playing') return;
     if (!state.song.endless && state.endTime > 0) {
@@ -1648,21 +1454,30 @@ const PianoCore = (() => {
       state.effectiveBpm = Math.round(state.song.bpm * state.speedRate); state.peakBpm = Math.max(state.peakBpm, state.effectiveBpm);
       state.targetPxPerSec = state.song.scrollSpeed * (1 + (state.speedRate - 1) * 1.25);
       const boostPct = Math.round((state.speedRate - 1) * 100);
-      if (boostPct >= 7 && state.rushBannerStage === 0) { state.rushBannerStage = 1; state.speedBannerTimer = 1.65; if (hooks.onSpeedUp) hooks.onSpeedUp(`🔥 后半段疾风提速 +${boostPct}% · 稳住别按红雷！`); }
-      else if (boostPct >= 14 && state.rushBannerStage === 1) { state.rushBannerStage = 2; state.speedBannerTimer = 1.65; if (hooks.onSpeedUp) hooks.onSpeedUp(`⚡ 终段狂风冲刺 +${boostPct}% · 冲向 3 皇冠！`); }
+      if (boostPct >= 7 && state.rushBannerStage === 0) { state.rushBannerStage = 1; state.speedBannerTimer = 1.5; state.speedBannerText = `⚡ 后半段疾风提速 +${boostPct}%`; if (hooks.onSpeedUp) hooks.onSpeedUp(state.speedBannerText); }
+      else if (boostPct >= 14 && state.rushBannerStage === 1) { state.rushBannerStage = 2; state.speedBannerTimer = 1.5; state.speedBannerText = `🔥 终段冲刺 +${boostPct}%`; if (hooks.onSpeedUp) hooks.onSpeedUp(state.speedBannerText); }
     }
     state.songTime += cdt * state.speedRate; state.activePlaySec += cdt;
-    for (const b of state.bombs) if (b.state === 'pending' && getBombRect(b).topY > view.H + 16) b.state = 'passed';
-    for (const n of state.notes) {
+    const notes = state.notes, bombs = state.bombs, hitY = view.hitY, px = state.pxPerSec, st = state.songTime, missY = view.H + BOTTOM_COYOTE;
+    while (state.bombCursor < bombs.length && bombs[state.bombCursor].state !== 'pending') state.bombCursor++;
+    for (let i = state.bombCursor; i < bombs.length; i++) { const b = bombs[i]; if (b.state !== 'pending') continue; const bBot = hitY - (b.t - st) * px; if (bBot - view.bombH > view.H + 16) b.state = 'passed'; else if (bBot < -40) break; }
+    while (state.noteCursor < notes.length && (notes[state.noteCursor].state === 'hit' || notes[state.noteCursor].state === 'broken')) state.noteCursor++;
+    let hasActive = false;
+    for (let i = state.noteCursor; i < notes.length; i++) {
+      const n = notes[i];
       if (n.state === 'holding') {
-        n.holdTickAccum += cdt;
+        hasActive = true; n.holdTickAccum += cdt;
         if (n.holdTickAccum >= 0.065) { n.holdTickAccum -= 0.065; state.score += Math.round(14 * getFeverMult(state.feverTier)); spawnHitBurst(n.lane, true); }
-        if (state.songTime >= n.t + n.dur) { n.state = 'hit'; PianoAudio.releaseHold(n.id); state.score += Math.round(45 * getFeverMult(state.feverTier)); }
-      } else if (n.state === 'pending' && getNoteRect(n).headY > view.H + BOTTOM_COYOTE) { triggerFail(`漏掉第 ${n.lane + 1} 轨音块`, n.lane, n.id, 'miss', null, view.H - 24); return; }
+        if (st >= n.t + n.dur) { n.state = 'hit'; PianoAudio.releaseHold(n.id); state.score += Math.round(45 * getFeverMult(state.feverTier)); }
+      } else if (n.state === 'pending') {
+        hasActive = true; const headY = hitY - (n.t - st) * px;
+        if (headY > missY) { triggerFail(`漏掉第 ${n.lane + 1} 轨音块`, n.lane, n.id, 'miss', null, view.H - 24); return; }
+        if (headY < -40) break;
+      }
     }
-    if (state.song.endless) { if (state.endTime - state.songTime < 2.2) appendNextEndlessLoop(); }
-    else if (state.songTime >= state.endTime + 0.32 && !state.notes.some(n => n.state === 'pending' || n.state === 'holding')) finishRun(true);
-    if (hooks.onHud) hooks.onHud();
+    state.progressRatio = state.song.endless ? Math.min(1, (state.hitCount % 80) / 80) : Math.min(1, Math.max(0, st / Math.max(0.1, state.endTime)));
+    if (state.song.endless) { if (state.endTime - st < 2.2) appendNextEndlessLoop(); }
+    else if (st >= state.endTime + 0.32 && !hasActive) finishRun(true);
   }
 
   const api = { state, view, hooks, setViewport, getNoteRect, getBombRect, startSong, handleLaneDown, handleLaneUp, step, persistSave, getFeverTier, getFeverMult, calcCrowns };
@@ -1671,15 +1486,14 @@ const PianoCore = (() => {
 })();
 
 // === app_ui.js ===
-// 极光钢琴块 UI 编排、零延迟原生多指触控（touchstart 优先 + pointerdown 桌面互斥）与 120fps 连续积分渲染
+// 极光钢琴块 UI 编排：零 DOM 抖动、resize 缓存 rect、EMA 平滑防抖时钟与清爽通关/失败分流结算
 const PianoAppUI = (() => {
   const KEY_TO_LANE = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
   const $ = (id) => document.getElementById(id);
   const canvas = $('gameCanvas');
   const ctx = canvas ? (canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d')) : null;
   const touchLanes = new Map(), pointerLanes = new Map(), keyDownSet = new Set();
-  const hudCache = { score: -1, bpm: '', pct: -1, fever: -1, crowns: -1, banner: true };
-  let lastTouchTs = -9999, canvasRect = null, crownEls = [];
+  let lastTouchTs = -9999, canvasRect = null, currentNextSongId = null;
 
   function isLaneStillHeld(lane) {
     for (const l of touchLanes.values()) if (l === lane) return true;
@@ -1688,150 +1502,120 @@ const PianoAppUI = (() => {
     return false;
   }
 
-  function updateHud(force = false) {
-    const st = PianoCore.state, scoreEl = $('hudScore');
-    if (!scoreEl || !st.song) return;
-    if (force || hudCache.score !== st.score) { hudCache.score = st.score; scoreEl.textContent = String(st.score); }
-    const boostPct = Math.round(((st.speedRate || 1) - 1) * 100);
-    const bpmText = st.song.endless ? `${st.effectiveBpm} BPM · L${st.loopIndex + 1}` : (boostPct >= 2 ? `${st.effectiveBpm} BPM · +${boostPct}%` : `${st.effectiveBpm} BPM`);
-    if (force || hudCache.bpm !== bpmText) { hudCache.bpm = bpmText; $('hudBpmTag').textContent = bpmText; }
-    const pctRaw = st.song.endless ? Math.min(100, ((st.hitCount % 80) / 80) * 100) : Math.min(100, Math.max(0, (st.songTime / Math.max(0.1, st.endTime)) * 100));
-    const pctRound = Math.round(pctRaw * 2) / 2;
-    if (force || hudCache.pct !== pctRound) { hudCache.pct = pctRound; $('hudProgressFill').style.width = `${pctRound}%`; }
-    if (force || hudCache.fever !== st.feverTier) {
-      hudCache.fever = st.feverTier;
-      const feverEl = $('hudFeverPill');
-      if (st.feverTier > 0) {
-        feverEl.classList.remove('hidden');
-        feverEl.textContent = st.feverTier >= 3 ? '🔥 FEVER MAX · 3×' : `⚡ FEVER LV.${st.feverTier} · ${PianoCore.getFeverMult(st.feverTier)}×`;
-      } else feverEl.classList.add('hidden');
-    }
-    const hideBanner = st.speedBannerTimer <= 0;
-    if (force || hudCache.banner !== hideBanner) { hudCache.banner = hideBanner; if (hideBanner) $('hudSpeedBanner').classList.add('hidden'); }
-    const acc = st.hitCount > 0 ? Math.round(((st.perfect + st.great * 0.72) / st.hitCount) * 100) : 100;
-    const liveCrowns = PianoCore.calcCrowns(st.song, !st.song.endless && pctRaw > 96, acc, st.perfect, st.hitCount, st.maxCombo, st.notes.length);
-    if (force || hudCache.crowns !== liveCrowns) { hudCache.crowns = liveCrowns; for (const el of crownEls) el.classList.toggle('lit', Number(el.dataset.c) <= liveCrowns); }
-  }
-
   function renderSongList() {
-    const box = $('songList');
-    if (!box) return;
-    const st = PianoCore.state;
-    let totalCrowns = 0;
+    const box = $('songList'); if (!box) return;
+    const st = PianoCore.state; let totalCrowns = 0;
     box.innerHTML = PianoSongs.SONGS.map((s) => {
-      const rec = st.save.songs[s.id] || { bestScore: 0, bestCombo: 0, crowns: 0, fails: 0 };
-      totalCrowns += rec.crowns;
-      const starStr = s.endless ? '★★★★★∞' : '★'.repeat(s.stars) + '☆'.repeat(5 - s.stars);
+      const rec = st.save.songs[s.id] || { bestScore: 0, crowns: 0 }; totalCrowns += rec.crowns;
       const crownHtml = [1, 2, 3].map(c => `<span class="${c <= rec.crowns ? '' : 'dim'}">👑</span>`).join('');
-      const failTag = rec.fails > 0 ? ` · <span class="sc-fail-tag">翻车${rec.fails}次</span>` : '';
-      const bestLine = rec.bestScore > 0 ? `最高 ${rec.bestScore} · 连击 ${rec.bestCombo}${failTag}` : `尚未挑战 · 点击开弹${failTag}`;
       return `<button class="song-card ${s.endless ? 'endless' : ''}" data-song="${s.id}" type="button">
         <div class="sc-left">
-          <div class="sc-title-row"><span class="sc-num">${s.index}</span><span class="sc-name">${s.title}</span></div>
-          <div class="sc-meta"><span class="sc-stars">${starStr}</span><span>${s.bpm} BPM</span>${s.index >= 3 ? '<span>✕红雷</span>' : ''}<span>${s.subtitle.split(' · ')[0]}</span></div>
-          <div class="sc-best">${bestLine}</div>
+          <div class="sc-title-row"><span class="sc-num">${s.index}</span><span class="sc-name">${s.shortTitle || s.title}</span></div>
+          <div class="sc-meta"><span class="sc-diff">${s.diffLabel}</span><span>${rec.bestScore > 0 ? `最高 ${rec.bestScore}` : '点击即弹'}</span></div>
         </div>
-        <div class="sc-right"><div class="sc-crowns">${crownHtml}</div><span class="sc-play">${s.endless ? '狂飙 ▸' : '演奏 ▸'}</span></div>
+        <div class="sc-right"><div class="sc-crowns">${crownHtml}</div><span class="sc-play">开弹 ▸</span></div>
       </button>`;
     }).join('');
     $('totalCrownsText').textContent = `👑 ${totalCrowns} / ${PianoSongs.SONGS.length * 3}`;
-    $('bestTpsText').textContent = `⚡ 最高手速 ${Number(st.save.bestTps || 0).toFixed(1)} /秒`;
+    $('bestTpsText').textContent = `⚡ 最高 ${Number(st.save.bestTps || 0).toFixed(1)} 键/秒`;
     box.querySelectorAll('.song-card').forEach(btn => btn.addEventListener('click', () => { PianoAudio.ensure(); launchSong(btn.dataset.song); }));
+  }
+
+  function renderQuickSongDrawer(currentSongId) {
+    const drawer = $('resSongDrawer'); if (!drawer) return;
+    drawer.innerHTML = PianoSongs.SONGS.map((s) => `<button class="qs-item${s.id === currentSongId ? ' active' : ''}" data-song="${s.id}" type="button"><span>${s.index}. ${s.shortTitle || s.title}</span><span class="qs-diff">${s.diffLabel}</span></button>`).join('');
+    drawer.querySelectorAll('.qs-item').forEach(btn => btn.addEventListener('click', () => { PianoAudio.ensure(); launchSong(btn.dataset.song); }));
   }
 
   function launchSong(songId) {
     touchLanes.clear(); pointerLanes.clear(); keyDownSet.clear();
     PianoCore.startSong(songId);
-    ['menuOverlay', 'pauseOverlay', 'resultOverlay', 'cardOverlay', 'hudSpeedBanner'].forEach(id => $(id).classList.add('hidden'));
-    $('playHud').classList.remove('hidden'); $('readyGuide').classList.remove('hidden');
-    $('hudSongName').textContent = PianoCore.state.song.title;
-    updateHud(true);
+    const s = PianoCore.state.song;
+    ['menuOverlay', 'pauseOverlay', 'resultOverlay', 'resSongDrawer'].forEach(id => $(id).classList.add('hidden'));
+    $('playHud').classList.remove('hidden'); $('readyHeader').classList.remove('hidden'); $('btnPause').classList.add('hidden');
+    $('hudSongName').textContent = `${s.shortTitle || s.title} · ${s.diffLabel}`;
   }
 
   function showResultModal(res) {
-    $('playHud').classList.add('hidden'); $('readyGuide').classList.add('hidden'); $('resultOverlay').classList.remove('hidden');
-    const badge = $('resBadge');
-    badge.textContent = res.cleared ? '演奏完美收官' : (res.failType === 'bomb' ? '💥 红雷炸裂断弦' : (res.endless ? '修罗场挑战结算' : '手滑翻车结算'));
-    badge.classList.toggle('fail', !res.cleared);
-    $('resTitle').textContent = res.songTitle;
-    $('resCrowns').innerHTML = [1, 2, 3].map(c => `<span class="${c <= res.crowns ? '' : 'dim'}">👑</span>`).join(' ');
-    $('resScore').textContent = String(res.score);
-    $('resNewBest').classList.toggle('hidden', !res.isNewBest);
-    $('resRankTitle').textContent = res.rank.title;
-    const reasonEl = $('resFailReason'), msg = res.tauntLine || (res.failReason ? `失误原因：${res.failReason}` : '');
-    reasonEl.textContent = msg; reasonEl.classList.toggle('hidden', !msg); reasonEl.classList.toggle('win', res.cleared && res.crowns >= 3);
-    const fcEl = $('resFailCount'); fcEl.textContent = res.failStreakText || ''; fcEl.classList.toggle('hidden', !res.failStreakText);
-    $('stAcc').textContent = `${res.accuracy}%`; $('stCombo').textContent = `${res.maxCombo}`;
-    $('stTps').textContent = `${res.tps.toFixed(1)}/s`; $('stPerf').textContent = `${res.perfect}`;
+    const card = $('resCard'), winBox = $('resWinActions'), failBox = $('resFailActions');
+    $('playHud').classList.add('hidden'); $('resultOverlay').classList.remove('hidden'); $('resSongDrawer').classList.add('hidden');
+    card.classList.toggle('is-win', Boolean(res.cleared)); card.classList.toggle('is-fail', !res.cleared);
+    const idx = PianoSongs.SONGS.findIndex(s => s.id === res.songId);
+    const nextSong = idx >= 0 && idx < PianoSongs.SONGS.length - 1 ? PianoSongs.SONGS[idx + 1] : null;
+    $('resSummary').textContent = `《${res.shortTitle || res.songTitle}》 · 得分 ${res.score} · 最高连击 ${res.maxCombo}`;
+    $('resNewBest').classList.toggle('hidden', !(res.isNewBest && (res.cleared || res.hitCount >= 12)));
+
+    if (res.cleared) {
+      winBox.classList.remove('hidden'); failBox.classList.add('hidden');
+      $('resTitle').textContent = '🎉 演奏通关！';
+      $('resCrowns').classList.remove('hidden');
+      $('resCrowns').innerHTML = [1, 2, 3].map(c => `<span class="${c <= res.crowns ? '' : 'dim'}">👑</span>`).join(' ');
+      if (nextSong) { currentNextSongId = nextSong.id; $('btnChallengeNext').textContent = `🔥 挑战更难曲目：《${nextSong.shortTitle || nextSong.title}》 →`; }
+      else { currentNextSongId = null; $('btnChallengeNext').textContent = '🏆 全曲制霸！换首曲子再秀一把'; }
+    } else {
+      winBox.classList.add('hidden'); failBox.classList.remove('hidden'); currentNextSongId = null; $('resCrowns').classList.add('hidden');
+      $('resTitle').textContent = res.failType === 'bomb' ? '💥 误踩红雷断弦！' : (res.endless ? `💥 狂飙 ${res.hitCount} 键断弦！` : `💥 差 ${Math.max(1, res.notesLeft)} 键就通关了！`);
+    }
+    renderQuickSongDrawer(res.songId);
   }
 
   function init() {
     if (!canvas || !ctx) return;
-    crownEls = Array.from(document.querySelectorAll('#hudCrowns .cr'));
-    PianoCore.hooks.onHud = () => updateHud(false);
     PianoCore.hooks.onResult = showResultModal;
-    PianoCore.hooks.onPlayStart = () => $('readyGuide').classList.add('hidden');
-    PianoCore.hooks.onSpeedUp = (msg) => { hudCache.banner = false; $('hudSpeedBanner').textContent = msg; $('hudSpeedBanner').classList.remove('hidden'); };
+    PianoCore.hooks.onPlayStart = () => { $('readyHeader').classList.add('hidden'); $('btnPause').classList.remove('hidden'); };
 
     const resize = () => {
       canvasRect = canvas.getBoundingClientRect();
-      const m = PianoRender.syncViewport(canvasRect.width || 390, canvasRect.height || 693);
-      PianoCore.setViewport({ W: m.W, H: m.H, padX: m.PAD_X, laneW: m.LANE_W, hitY: m.HIT_Y, tileH: m.TILE_H, bombH: m.BOMB_H });
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(m.W * dpr); canvas.height = Math.round(m.H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const m = PianoRender.syncViewport(canvasRect.width || 390, canvasRect.height || 693, dpr);
+      PianoCore.setViewport({ W: m.W, H: m.H, padX: m.PAD_X, laneW: m.LANE_W, hitY: m.HIT_Y, tileH: m.TILE_H, bombH: m.BOMB_H });
+      canvas.width = Math.round(m.W * dpr); canvas.height = Math.round(m.H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', () => setTimeout(resize, 60));
 
+    // 严格复用 resize 缓存的 canvasRect，触摸热路径绝不调用 getBoundingClientRect()
     const mapPoint = (cx, cy) => {
-      const rect = (canvasRect && canvasRect.width > 0) ? canvasRect : canvas.getBoundingClientRect(), m = PianoRender.metrics;
-      const lx = ((cx - rect.left) / rect.width) * m.W, ly = ((cy - rect.top) / rect.height) * m.H;
+      const r = canvasRect, m = PianoRender.metrics, rw = r && r.width > 0 ? r.width : 390, rh = r && r.height > 0 ? r.height : 693;
+      const lx = ((cx - (r ? r.left : 0)) / rw) * m.W, ly = ((cy - (r ? r.top : 0)) / rh) * m.H;
       return { lane: Math.max(0, Math.min(3, Math.floor((lx - m.PAD_X) / m.LANE_W))), lx, ly };
     };
 
-    // 1) 移动端零延迟真多点触控（原生 touchstart 优先，遍历 changedTouches）
     canvas.addEventListener('touchstart', (e) => {
-      e.preventDefault(); lastTouchTs = performance.now(); PianoAudio.ensure(); canvasRect = canvas.getBoundingClientRect();
+      e.preventDefault(); lastTouchTs = performance.now(); PianoAudio.ensure();
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i], pt = mapPoint(t.clientX, t.clientY);
-        touchLanes.set(t.identifier, pt.lane);
-        PianoCore.handleLaneDown(pt.lane, { x: pt.lx, y: pt.ly, inputType: 'touch' });
+        touchLanes.set(t.identifier, pt.lane); PianoCore.handleLaneDown(pt.lane, { x: pt.lx, y: pt.ly, inputType: 'touch' });
       }
     }, { passive: false });
     canvas.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
     const releaseTouches = (e) => {
       e.preventDefault();
       for (let i = 0; i < e.changedTouches.length; i++) {
-        const id = e.changedTouches[i].identifier;
-        if (!touchLanes.has(id)) continue;
-        const lane = touchLanes.get(id); touchLanes.delete(id);
-        if (!isLaneStillHeld(lane)) PianoCore.handleLaneUp(lane);
+        const id = e.changedTouches[i].identifier; if (!touchLanes.has(id)) continue;
+        const lane = touchLanes.get(id); touchLanes.delete(id); if (!isLaneStillHeld(lane)) PianoCore.handleLaneUp(lane);
       }
     };
     canvas.addEventListener('touchend', releaseTouches, { passive: false });
     canvas.addEventListener('touchcancel', releaseTouches, { passive: false });
 
-    // 2) 桌面端鼠标/笔 pointerdown（严格排除 touch，零重复触发）
     canvas.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch' || performance.now() - lastTouchTs < 500) return;
-      e.preventDefault(); PianoAudio.ensure(); canvasRect = canvas.getBoundingClientRect();
-      const pt = mapPoint(e.clientX, e.clientY);
-      pointerLanes.set(e.pointerId, pt.lane);
+      e.preventDefault(); PianoAudio.ensure();
+      const pt = mapPoint(e.clientX, e.clientY); pointerLanes.set(e.pointerId, pt.lane);
       PianoCore.handleLaneDown(pt.lane, { x: pt.lx, y: pt.ly, inputType: 'pointer' });
     }, { passive: false });
     const releasePointer = (e) => {
       if (e.pointerType === 'touch' || !pointerLanes.has(e.pointerId)) return;
-      const lane = pointerLanes.get(e.pointerId); pointerLanes.delete(e.pointerId);
-      if (!isLaneStillHeld(lane)) PianoCore.handleLaneUp(lane);
+      const lane = pointerLanes.get(e.pointerId); pointerLanes.delete(e.pointerId); if (!isLaneStillHeld(lane)) PianoCore.handleLaneUp(lane);
     };
     window.addEventListener('pointerup', releasePointer);
     window.addEventListener('pointercancel', releasePointer);
 
     const togglePause = () => {
       const st = PianoCore.state;
-      if (st.phase === 'playing') { st.phase = 'paused'; PianoAudio.stopAllHolds(); $('pauseSongInfo').textContent = `${st.song.title} · 当前 ${st.score} 分`; $('pauseOverlay').classList.remove('hidden'); }
+      if (st.phase === 'playing') { st.phase = 'paused'; PianoAudio.stopAllHolds(); $('pauseSongInfo').textContent = `${st.song.shortTitle || st.song.title} · 当前 ${st.score} 分`; $('pauseOverlay').classList.remove('hidden'); }
       else if (st.phase === 'paused') { st.phase = 'playing'; $('pauseOverlay').classList.add('hidden'); }
     };
     const toggleMute = () => {
@@ -1840,31 +1624,24 @@ const PianoAppUI = (() => {
     };
     const openMenu = () => {
       PianoAudio.stopAllHolds(); if (PianoCore.state.phase === 'playing') PianoCore.state.phase = 'paused';
-      ['pauseOverlay', 'resultOverlay', 'cardOverlay'].forEach(id => $(id).classList.add('hidden'));
-      $('menuOverlay').classList.remove('hidden'); renderSongList();
+      ['pauseOverlay', 'resultOverlay'].forEach(id => $(id).classList.add('hidden')); $('menuOverlay').classList.remove('hidden'); renderSongList();
     };
     const closeMenu = () => {
       $('menuOverlay').classList.add('hidden');
       if (PianoCore.state.phase === 'paused') PianoCore.state.phase = 'playing';
       else if (PianoCore.state.phase !== 'ready' && PianoCore.state.song) launchSong(PianoCore.state.song.id);
     };
+    const toggleDrawer = () => $('resSongDrawer').classList.toggle('hidden');
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
       const st = PianoCore.state;
-      if (e.code in KEY_TO_LANE && (st.phase === 'ready' || st.phase === 'playing') && $('menuOverlay').classList.contains('hidden')) {
-        e.preventDefault(); keyDownSet.add(e.code); PianoCore.handleLaneDown(KEY_TO_LANE[e.code]);
-      } else if (e.code === 'Escape' && (st.phase === 'playing' || st.phase === 'paused')) togglePause();
-      else if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyR') && st.phase === 'result' && $('cardOverlay').classList.contains('hidden')) {
-        e.preventDefault(); launchSong(st.song.id);
-      }
+      if (e.code in KEY_TO_LANE && (st.phase === 'ready' || st.phase === 'playing') && $('menuOverlay').classList.contains('hidden')) { e.preventDefault(); keyDownSet.add(e.code); PianoCore.handleLaneDown(KEY_TO_LANE[e.code]); }
+      else if (e.code === 'Escape' && (st.phase === 'playing' || st.phase === 'paused')) togglePause();
+      else if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyR') && st.phase === 'result') { e.preventDefault(); launchSong(st.lastResult && st.lastResult.cleared && currentNextSongId ? currentNextSongId : st.song.id); }
     });
     window.addEventListener('keyup', (e) => {
-      if (e.code in KEY_TO_LANE && keyDownSet.has(e.code)) {
-        keyDownSet.delete(e.code);
-        const lane = KEY_TO_LANE[e.code];
-        if (!isLaneStillHeld(lane)) PianoCore.handleLaneUp(lane);
-      }
+      if (e.code in KEY_TO_LANE && keyDownSet.has(e.code)) { keyDownSet.delete(e.code); const lane = KEY_TO_LANE[e.code]; if (!isLaneStillHeld(lane)) PianoCore.handleLaneUp(lane); }
     });
 
     $('btnPause').addEventListener('click', togglePause); $('btnSongs').addEventListener('click', openMenu);
@@ -1872,34 +1649,26 @@ const PianoAppUI = (() => {
     $('btnMute').addEventListener('click', toggleMute); $('btnMenuMute').addEventListener('click', toggleMute);
     $('btnPauseRestart').addEventListener('click', () => launchSong(PianoCore.state.song.id));
     $('btnPauseMenu').addEventListener('click', openMenu);
-    $('btnRetry').addEventListener('click', () => launchSong(PianoCore.state.song.id));
-    $('btnBackMenu').addEventListener('click', openMenu);
-    $('btnNextSong').addEventListener('click', () => {
-      const idx = PianoSongs.SONGS.findIndex(s => s.id === PianoCore.state.song.id);
-      launchSong(PianoSongs.SONGS[(idx + 1) % PianoSongs.SONGS.length].id);
-    });
-    $('btnShareCard').addEventListener('click', () => {
-      if (!PianoCore.state.lastResult) return;
-      $('shareImg').src = PianoShareCard.generateDataUrl(PianoCore.state.lastResult); $('cardOverlay').classList.remove('hidden');
-    });
-    $('btnCloseCard').addEventListener('click', () => $('cardOverlay').classList.add('hidden'));
-    $('btnCloseCardBottom').addEventListener('click', () => $('cardOverlay').classList.add('hidden'));
-    $('btnDownloadCard').addEventListener('click', () => {
-      const a = document.createElement('a'); a.href = $('shareImg').src;
-      a.download = `aurora-piano-${PianoCore.state.song.id}-${PianoCore.state.lastResult.score}.png`; a.click();
-    });
+    $('btnChallengeNext').addEventListener('click', () => { if (currentNextSongId) launchSong(currentNextSongId); else $('resSongDrawer').classList.remove('hidden'); });
+    $('btnWinPickSong').addEventListener('click', toggleDrawer);
+    $('btnWinReplay').addEventListener('click', () => launchSong(PianoCore.state.song.id));
+    $('btnFailRetry').addEventListener('click', () => launchSong(PianoCore.state.song.id));
+    $('btnFailPickSong').addEventListener('click', toggleDrawer);
     document.addEventListener('visibilitychange', () => { if (document.hidden && PianoCore.state.phase === 'playing') togglePause(); });
 
     if (PianoCore.state.save.muted) { PianoAudio.setMuted(true); $('btnMute').textContent = '🔇'; $('btnMenuMute').textContent = '🔇 静音中'; }
     renderSongList(); launchSong(PianoSongs.SONGS[0].id);
 
-    // 连续高精度 performance.now() 时间积分主循环（绝无 60/90/120Hz 子步抖动）
-    let lastTs = performance.now();
-    const loop = (ts) => {
-      const dt = Math.min(0.04, Math.max(0, (ts - lastTs) / 1000));
-      lastTs = ts;
-      if (dt > 0) PianoCore.step(dt);
-      PianoRender.render(ctx, PianoCore.state, ts / 1000);
+    // 高精度 performance.now() + 单帧尖峰钳制 + 轻量 EMA 阻尼平滑时钟（彻底消除瞬移抖动感）
+    let lastMs = performance.now(), emaDt = 1 / 60;
+    const loop = () => {
+      const nowMs = performance.now(), raw = (nowMs - lastMs) / 1000; lastMs = nowMs;
+      if (raw > 0 && raw < 0.25) {
+        const clamped = Math.min(0.033, raw);
+        emaDt = emaDt * 0.82 + clamped * 0.18;
+        PianoCore.step(Math.min(0.033, clamped * 0.45 + emaDt * 0.55));
+      }
+      PianoRender.render(ctx, PianoCore.state, nowMs * 0.001);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);

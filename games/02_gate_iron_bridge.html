@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>铁桥突围：绝境枪手</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#12151c;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#f4f0e8}
+html,body{width:100%;height:100%;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#12151c;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#f4f0e8}
 body{display:flex;align-items:center;justify-content:center}
-#stage{position:relative;width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9));max-width:520px;background:#181d27;overflow:hidden;box-shadow:0 0 42px rgba(0,0,0,.78),0 0 0 2px #362e2a}
+#stage{position:relative;width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9));max-width:520px;background:#181d27;overflow:hidden;touch-action:none;box-shadow:0 0 42px rgba(0,0,0,.78),0 0 0 2px #362e2a}
 #gameCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:ew-resize}
 .hud-top,.hud-bot,.ov{position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .1s}
 .hud-top.show,.hud-bot.show,.ov.show{opacity:1}
@@ -36,27 +36,46 @@ body{display:flex;align-items:center;justify-content:center}
 .hint{font-size:11px;color:rgba(244,234,218,.74);text-shadow:0 1px 2px #000}
 .ov{inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,14,20,.72);pointer-events:none}
 .ov.show{pointer-events:auto}
+#ovTitle{flex-direction:column;justify-content:space-between;align-items:stretch;padding:max(14px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(14,18,28,.62) 0%,rgba(14,18,28,0) 24%,rgba(14,18,28,0) 76%,rgba(14,18,28,.52) 100%);pointer-events:none!important}
+.t-top{display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
+.t-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.t-title{font-size:24px;font-weight:900;color:#ffe694;letter-spacing:1.2px;text-shadow:0 3px 0 #4f1d10,0 0 18px rgba(255,170,64,.65);text-align:center}
+.t-zones{display:flex;gap:6px;width:100%;max-width:316px;pointer-events:auto}
+.t-foot{display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.t-cta{pointer-events:auto;max-width:258px;padding:10px 18px;font-size:15px;border-radius:999px;box-shadow:0 4px 0 #6b220c,0 0 22px rgba(245,166,35,.68);animation:pulse 1s infinite alternate}
+.t-sub{font-size:11px;font-weight:800;color:rgba(255,238,196,.9);text-shadow:0 1px 3px #000}
+#swipeGuide{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:16;width:max-content;max-width:92%}
+#swipeGuide.show{opacity:1}
+#swipeGuide.on-title{bottom:78px}
+#swipeGuide.fade{opacity:0}
+.sg-track{position:relative;width:146px;height:26px;border-radius:999px;background:rgba(16,22,34,.72);border:1.5px solid rgba(255,212,92,.85);box-shadow:0 0 18px rgba(255,190,64,.55);display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#ffe27a;font-size:11px;font-weight:900}
+.sg-track::before{content:"";position:absolute;left:22px;right:22px;top:50%;height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(255,94,64,.4),#ffe27a,rgba(107,230,255,.6));transform:translateY(-50%)}
+.sg-hand{position:absolute;left:50%;top:50%;font-size:22px;line-height:1;filter:drop-shadow(0 0 8px rgba(255,224,102,.95));animation:handGlide 1.35s ease-in-out infinite}
+.sg-text{padding:5px 13px;border-radius:999px;background:rgba(14,19,30,.86);border:1.5px solid rgba(255,208,92,.82);box-shadow:0 0 16px rgba(255,176,56,.42);color:#fff4c4;font-size:12px;font-weight:900;letter-spacing:.3px;text-shadow:0 1px 2px #000;white-space:nowrap}
+@keyframes handGlide{0%,100%{transform:translate(-52px,-42%)}50%{transform:translate(26px,-42%)}}
 .card{width:100%;max-width:338px;background:linear-gradient(180deg,rgba(32,38,49,.97),rgba(18,22,30,.98));border:3px solid #d9822b;border-radius:14px;padding:18px 16px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.78)}
+.card.win{border-color:#45f5b8;background:linear-gradient(180deg,rgba(18,46,40,.97),rgba(14,24,30,.98));box-shadow:0 0 34px rgba(69,245,184,.34),0 14px 36px rgba(0,0,0,.82)}
 .card.danger{border-color:#ff3d2e;background:linear-gradient(180deg,rgba(46,20,22,.97),rgba(20,14,18,.98));box-shadow:0 0 32px rgba(255,48,32,.36),0 14px 36px rgba(0,0,0,.85)}
 .badge{display:inline-block;padding:3px 10px;border-radius:6px;background:#b84321;border:1.5px solid #ffb347;font-size:11px;font-weight:900;letter-spacing:.8px;margin-bottom:8px}
+.badge.win{background:linear-gradient(90deg,#0f766e,#10b981);border-color:#a7f3d0;color:#ecfdf5}
 .badge.rage{background:#9c1818;border-color:#ff6b57;color:#ffe4a8}
 .card h1{font-size:25px;font-weight:900;color:#ffe28a;text-shadow:0 3px 0 #4f1d10;margin-bottom:6px;letter-spacing:1px}
 .card h2{font-size:21px;font-weight:900;color:#ffe28a;margin-bottom:8px}
+.card.win h2{color:#7efcd0;text-shadow:0 2px 0 #0a2e25}
 .card.danger h2{color:#ff6e54;text-shadow:0 2px 0 #260808}
 .desc{font-size:13px;line-height:1.5;color:#d6dce6;margin-bottom:12px}
+.win-tip{background:rgba(16,185,129,.18);border:1.5px solid #5eead4;border-radius:9px;padding:7px 10px;margin:-2px 0 12px;font-size:12.5px;font-weight:900;color:#fef08a}
 .cause-box{background:rgba(148,22,22,.34);border:2px solid #ff5138;border-radius:10px;padding:10px 11px;margin:6px 0 9px;font-size:14px;font-weight:900;line-height:1.45;color:#fff0d4;text-shadow:0 1px 2px #000}
 .hint-box{background:rgba(16,20,28,.75);border:1.5px solid #594436;border-radius:8px;padding:7px 9px;margin-bottom:10px;font-size:11.5px;line-height:1.4;color:#ffd88c;text-align:left}
 .over-meta{font-size:11.5px;color:#b8c2d1;margin-bottom:12px}
 .zones{display:flex;gap:6px;margin-bottom:12px}
-.zbtn{flex:1;padding:7px 4px;border-radius:8px;border:2px solid #48586f;background:#1e2633;color:#bfd0e6;font-size:12px;font-weight:800;cursor:pointer}
-.zbtn.active{border-color:#f5a623;background:#3c2d1f;color:#ffe07d}
+.zbtn{flex:1;padding:6px 4px;border-radius:999px;border:2px solid rgba(120,145,180,.65);background:rgba(18,24,36,.82);color:#d2e0f4;font-size:11.5px;font-weight:900;cursor:pointer}
+.zbtn.active{border-color:#ffd257;background:rgba(184,74,24,.92);color:#fff7d6;box-shadow:0 0 12px rgba(245,166,35,.48)}
 .cta{width:100%;padding:13px 14px;border-radius:10px;border:2.5px solid #ffe48f;background:linear-gradient(180deg,#f0932b,#c44a1b);color:#fff;font-size:16px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #6b220c}
 .cta:active{transform:translateY(2px);box-shadow:0 2px 0 #6b220c}
+.cta.win{background:linear-gradient(180deg,#22c55e,#0f766e);border-color:#fef08a;box-shadow:0 4px 0 #064e3b,0 0 18px rgba(52,211,153,.52)}
 .cta.rage{background:linear-gradient(180deg,#ff4d2e,#b81814);border-color:#ffe066;box-shadow:0 4px 0 #590a08,0 0 18px rgba(255,72,42,.55);animation:pulse .78s infinite alternate}
 .cta.sub{margin-top:9px;background:linear-gradient(180deg,#3d6fa3,#254569);border-color:#84c3ff;box-shadow:0 4px 0 #14263b;font-size:14px;padding:10px}
-.tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:11px 0 2px;text-align:left}
-.tip{background:rgba(15,19,28,.75);border:1.5px solid #39465a;border-radius:7px;padding:6px 8px;font-size:11px;color:#cfd9e6;line-height:1.35}
-.tip b{color:#ffcb57}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.03)}}</style>
 </head>
 <body>
@@ -83,42 +102,47 @@ body{display:flex;align-items:center;justify-content:center}
   <div id="bossWarn">⚠ 铁甲巨兽进场 · 中招重创35%兵力！</div>
   <div id="hudBottom" class="hud-bot">
     <button id="btnUlt"><div id="ultFill"></div><span id="ultTxt">炮艇怒气 15%</span></button>
-    <div class="hint">单指左右拉扯 · A/D移动 · 空格炮艇 / 0.1秒重开</div>
+  </div>
+  <div id="swipeGuide" class="show on-title">
+    <div class="sg-track"><span>◄</span><span class="sg-hand">👆</span><span>►</span></div>
+    <div class="sg-text">👆 左右滑动射穿红门增员，躲开滚锯！</div>
   </div>
   <div id="ovTitle" class="ov show">
-    <div class="card">
-      <div class="badge">黄昏铁桥 · 硬核绝境突围</div>
-      <h1>铁桥突围：绝境枪手</h1>
-      <p class="desc">红门没射穿硬撞直接腰斩！黄黑滚筒铁网打不爆必须绕，机械猎犬与铁盾自爆车贴脸冲锋——极限拉扯，干碎铁甲巨兽！</p>
-      <div class="zones">
+    <div class="t-top">
+      <div class="t-bar">
+        <span class="badge" style="margin:0">黄昏铁桥 · 硬核突围</span>
+        <button id="btnMuteTitle" class="btn-ico" aria-label="静音切换">🔊</button>
+      </div>
+      <h1 class="t-title">铁桥突围：绝境枪手</h1>
+      <div class="t-zones">
         <button class="zbtn active" data-zone="0">01 跨江桥</button>
         <button class="zbtn" data-zone="1">02 炼油桥</button>
         <button class="zbtn" data-zone="2">03 钢铁要塞</button>
       </div>
-      <button id="btnStart" class="cta">立刻冲锋开火</button>
-      <div class="tip-grid">
-        <div class="tip"><b>生死双门</b><br>死磕红门翻蓝，严防 ÷2 削半铁闸</div>
-        <div class="tip"><b>黄黑致命障</b><br>锯齿滚筒/铁刺网打不爆，撞到削30%</div>
-        <div class="tip"><b>重装怪潮</b><br>猎犬与自爆车高速冲阵，务必点爆</div>
-        <div class="tip"><b>炮艇救命</b><br>躲Boss红道攒怒，半血狂暴一发洗地</div>
-      </div>
+    </div>
+    <div class="t-foot">
+      <button id="btnStart" class="cta t-cta">🔥 触屏开火 · 立即突围</button>
+      <div class="t-sub">单指触碰战桥直接开跑开火</div>
     </div>
   </div>
   <div id="ovClear" class="ov">
-    <div class="card">
-      <div class="badge">防线已撕开</div>
-      <h2 id="clearTitle">突围成功</h2>
+    <div class="card win">
+      <div class="badge win">🏆 战区通关 · 破防凯旋</div>
+      <h2 id="clearTitle">通关成功！</h2>
       <p id="clearStats" class="desc"></p>
-      <button id="btnNextZone" class="cta">进军下一战区</button>
+      <div class="win-tip">🔥 挑战下一关 / 换装再战，继续碾碎钢铁巨兽！</div>
+      <button id="btnNextZone" class="cta win">🔥 挑战下一关</button>
+      <button id="btnReplayClear" class="cta sub">🔄 换装再战本关</button>
     </div>
   </div>
   <div id="ovWin" class="ov">
-    <div class="card">
-      <div class="badge">全桥打通</div>
-      <h2>钢铁长桥 · 彻底制霸</h2>
+    <div class="card win">
+      <div class="badge win">👑 全桥通关 · 钢铁制霸</div>
+      <h2>全战区通关 · 彻底制霸！</h2>
       <p id="winStats" class="desc"></p>
-      <button id="btnEndless" class="cta">开启无尽钢铁长桥</button>
-      <button id="btnReplayWin" class="cta sub">从第一战区重打</button>
+      <div class="win-tip">🔥 挑战下一关（无尽模式）或换装再战刷新巅峰！</div>
+      <button id="btnEndless" class="cta win">🔥 挑战下一关（无尽钢铁长桥）</button>
+      <button id="btnReplayWin" class="cta sub">🔄 换装再战（从第一战区）</button>
     </div>
   </div>
   <div id="ovOver" class="ov">
@@ -649,7 +673,23 @@ body{display:flex;align-items:center;justify-content:center}
       this.sfx = sfx; this.endless = false; this.score = 0; this.kills = 0; this.flips = 0;
       this.failStreaks = this.loadStreaks();
       this.lastClearedStreak = 0; this.deathTitle = ''; this.deathReason = ''; this.deathHint = '';
-      this.resetZone(0, 0, true); this.state = 'title';
+      this.resetZone(0, 0, true); this.setupTitlePreview();
+    }
+    setupTitlePreview() {
+      const z = this.zone();
+      Object.assign(this, {
+        dist: 0, scroll: 0, hitStop: 0, slowMo: 0, shake: 0, hurtFlash: 0, cheerTimer: 0, bossBanner: 0, gunship: 0,
+        squadX: 0, targetX: 0, bank: 0, camRoll: 0, boss: null, army: z.startTroops, weapon: z.minWeapon,
+        soldiers: [], props: [], enemies: [], bullets: [], burns: [], fx: [], shells: [], popups: [],
+        gates: [
+          { id: 9901, row: 0, lane: 0, wx: -0.47, baseWx: -0.47, hw: 0.46, moveAmp: 0, moveSpd: 0, movePhase: 0, z: 11.8, gateType: 'troops', val: -10, flipTo: 8, maxVal: 10, stepHp: 13, charge: 0, flipped: false, flash: 0, scale: 1, shake: 0, flipAnim: 0, passed: false },
+          { id: 9902, row: 0, lane: 1, wx: 0.47, baseWx: 0.47, hw: 0.46, moveAmp: 0, moveSpd: 0, movePhase: 0, z: 11.8, gateType: 'mul', val: 2, flipTo: 2, maxVal: 2, stepHp: 20, charge: 0, flipped: true, flash: 0, scale: 1, shake: 0, flipAnim: 0, passed: false }
+        ],
+        hazards: [
+          { id: 9903, hType: 'saw', wx: 0, baseWx: 0, hw: 0.28, moveAmp: 0.34, moveSpd: 1.4, movePhase: 0, z: 22.5, spin: 0, flash: 0, hit: false }
+        ]
+      });
+      this.syncSoldiers(true); this.state = 'title';
     }
     loadStreaks() {
       try { const raw = G.localStorage && G.localStorage.getItem(STREAK_KEY); const arr = raw ? JSON.parse(raw) : null; if (Array.isArray(arr) && arr.length === 3) return arr.map((n) => Math.max(0, Number(n) || 0)); } catch (_) {}
@@ -751,6 +791,7 @@ body{display:flex;align-items:center;justify-content:center}
       }
     }
     addTroops(delta) {
+      if (delta < 0 && this.boss && this.boss.dead) return;
       const prev = this.army; this.army = clamp(Math.round(this.army + delta), 0, 140);
       if (this.army < prev) {
         const lost = prev - this.army;
@@ -781,7 +822,11 @@ body{display:flex;align-items:center;justify-content:center}
       const dt = Math.min(rawDt, 0.05); this.time += dt;
       this.shake = Math.max(0, this.shake - dt * 28); this.hurtFlash = Math.max(0, this.hurtFlash - dt * 1.6); this.bossBanner = Math.max(0, this.bossBanner - dt);
       this.updateFx(dt);
-      if (this.state === 'title') { this.scroll += dt * 5.2; this.squadX = Math.sin(this.time * 0.9) * 0.28; this.updateFormation(dt); return; }
+      if (this.state === 'title') {
+        this.scroll += dt * 5.2; this.squadX = Math.sin(this.time * 0.9) * 0.28;
+        for (let i = 0; i < this.hazards.length; i++) { const h = this.hazards[i]; h.spin += dt * 10; if (h.moveAmp > 0) h.wx = h.baseWx + Math.sin(this.time * h.moveSpd) * h.moveAmp; }
+        this.updateFormation(dt); return;
+      }
       if (this.state !== 'playing') { if (this.cheerTimer > 0) { this.cheerTimer = Math.max(0, this.cheerTimer - dt); this.updateFormation(dt); } return; }
       if (this.hitStop > 0) { this.hitStop = Math.max(0, this.hitStop - dt); return; }
       const ts = this.slowMo > 0 ? 0.28 : 1.0;
@@ -1514,9 +1559,10 @@ body{display:flex;align-items:center;justify-content:center}
     const sim = new IB.GameSim(sfx);
     const renderer = new IB.GameRenderer(canvas);
 
-    let dpr = 1;
+    let dpr = 1, stageW = 390;
     function resize() {
       const rect = stageEl.getBoundingClientRect();
+      stageW = Math.max(1, rect.width);
       dpr = Math.min(G.devicePixelRatio || 1, 2);
       canvas.width = Math.round(IB.W * dpr);
       canvas.height = Math.round(IB.H * dpr);
@@ -1527,34 +1573,48 @@ body{display:flex;align-items:center;justify-content:center}
     G.addEventListener('resize', resize);
     resize();
 
-    let dragId = null, startClientX = 0, startTargetX = 0, retryLock = 0;
+    let dragId = null, lastClientX = 0, retryLock = 0, guideTimer = 0;
     const keys = { left: false, right: false };
+    const swipeGuide = $('swipeGuide');
+
+    function syncGuide() {
+      const show = sim.state === 'title' || (sim.state === 'playing' && guideTimer > 0);
+      swipeGuide.classList.toggle('show', sim.state === 'title' || sim.state === 'playing');
+      swipeGuide.classList.toggle('on-title', sim.state === 'title');
+      swipeGuide.classList.toggle('fade', sim.state === 'playing' && !show);
+    }
 
     function pointerDown(ev) {
+      if (sim.state === 'title') {
+        startRun(selectedZone, false);
+      }
       if (sim.state !== 'playing') return;
+      if (ev.cancelable) ev.preventDefault();
       sfx.unlock();
       dragId = ev.pointerId;
-      startClientX = ev.clientX;
-      startTargetX = sim.targetX;
+      lastClientX = ev.clientX;
       canvas.setPointerCapture && canvas.setPointerCapture(ev.pointerId);
     }
     function pointerMove(ev) {
       if (ev.pointerId !== dragId || sim.state !== 'playing') return;
-      const rect = canvas.getBoundingClientRect();
-      const dx = (ev.clientX - startClientX) / Math.max(1, rect.width);
-      sim.targetX = startTargetX + dx * 2.55;
+      if (ev.cancelable) ev.preventDefault();
+      const dx = (ev.clientX - lastClientX) / stageW;
+      lastClientX = ev.clientX;
+      sim.targetX = Math.max(-IB.ROAD_HALF_LIMIT, Math.min(IB.ROAD_HALF_LIMIT, sim.targetX + dx * 2.5));
     }
     function pointerUp(ev) { if (ev.pointerId === dragId) dragId = null; }
 
     canvas.addEventListener('pointerdown', pointerDown);
-    G.addEventListener('pointermove', pointerMove);
+    G.addEventListener('pointermove', pointerMove, { passive: false });
     G.addEventListener('pointerup', pointerUp);
     G.addEventListener('pointercancel', pointerUp);
+    canvas.addEventListener('lostpointercapture', pointerUp);
 
     function quickRetry() {
       sfx.unlock();
       sfx.retryPunch();
       dragId = null;
+      guideTimer = 2.0;
       sim.resetZone(sim.zoneIdx, sim.loopCount, true);
       syncOverlays();
     }
@@ -1563,6 +1623,12 @@ body{display:flex;align-items:center;justify-content:center}
       if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') keys.left = true;
       if (ev.code === 'ArrowRight' || ev.code === 'KeyD') keys.right = true;
       if (ev.code === 'Space' || ev.code === 'Enter') {
+        if (sim.state === 'title') {
+          ev.preventDefault(); startRun(selectedZone, false); return;
+        }
+        if (sim.state === 'stage_clear') {
+          ev.preventDefault(); $('btnNextZone').click(); return;
+        }
         if (sim.state === 'gameover' && retryLock <= 0) {
           ev.preventDefault(); quickRetry(); return;
         }
@@ -1590,12 +1656,15 @@ body{display:flex;align-items:center;justify-content:center}
         selectedZone = Number(btn.getAttribute('data-zone')) || 0;
         zoneBtns.forEach((b) => b.classList.toggle('active', b === btn));
         sim.zoneIdx = selectedZone;
+        if (sim.state === 'title') sim.setupTitlePreview();
       });
     });
 
     function startRun(zIdx, endless) {
       sfx.unlock();
       sfx.retryPunch();
+      dragId = null;
+      guideTimer = 2.0;
       sim.endless = !!endless;
       sim.resetZone(zIdx, 0, true);
       syncOverlays();
@@ -1605,14 +1674,19 @@ body{display:flex;align-items:center;justify-content:center}
     $('btnNextZone').addEventListener('click', () => {
       sfx.unlock();
       sfx.retryPunch();
+      dragId = null;
+      guideTimer = 2.0;
       const nextZ = (sim.zoneIdx + 1) % IB.ZONES.length;
       const nextLoop = nextZ === 0 ? sim.loopCount + 1 : sim.loopCount;
       sim.resetZone(nextZ, nextLoop, false);
       syncOverlays();
     });
+    $('btnReplayClear').addEventListener('click', () => startRun(sim.zoneIdx, false));
     $('btnEndless').addEventListener('click', () => {
       sfx.unlock();
       sfx.retryPunch();
+      dragId = null;
+      guideTimer = 2.0;
       sim.endless = true;
       sim.resetZone(0, sim.loopCount + 1, false);
       syncOverlays();
@@ -1624,9 +1698,12 @@ body{display:flex;align-items:center;justify-content:center}
     function toggleMute() {
       sfx.unlock();
       sfx.setMuted(!sfx.muted);
-      $('btnMute').textContent = sfx.muted ? '🔇' : '🔊';
+      const ic = sfx.muted ? '🔇' : '🔊';
+      $('btnMute').textContent = ic;
+      if ($('btnMuteTitle')) $('btnMuteTitle').textContent = ic;
     }
     $('btnMute').addEventListener('click', toggleMute);
+    if ($('btnMuteTitle')) $('btnMuteTitle').addEventListener('click', toggleMute);
 
     let lastState = '';
     function syncOverlays() {
@@ -1639,15 +1716,16 @@ body{display:flex;align-items:center;justify-content:center}
       $('ovOver').classList.toggle('show', sim.state === 'gameover');
       $('hudTop').classList.toggle('show', sim.state === 'playing');
       $('hudBottom').classList.toggle('show', sim.state === 'playing');
+      syncGuide();
 
       if (sim.state === 'stage_clear') {
         const cur = sim.zone();
         const nxt = IB.ZONES[(sim.zoneIdx + 1) % IB.ZONES.length];
         const ttk = sim.bossKillTime > sim.bossSpawnTime ? (sim.bossKillTime - sim.bossSpawnTime).toFixed(1) + '秒斩杀' : '强硬突围';
         const rev = sim.lastClearedStreak > 0 ? '连败 ' + sim.lastClearedStreak + ' 次后绝地复仇！' : '一命绝境突围！';
-        $('clearTitle').textContent = cur.name + ' · 突围成功';
+        $('clearTitle').textContent = cur.name + ' · 通关成功！';
         $('clearStats').textContent = rev + ' ' + ttk + ' · 幸存 ' + sim.army + ' 人 · 翻蓝 ' + sim.flips + ' 次 · 战绩 ' + sim.score;
-        $('btnNextZone').textContent = '进军 ' + nxt.name;
+        $('btnNextZone').textContent = '🔥 挑战下一关 · ' + nxt.name;
       } else if (sim.state === 'victory') {
         const rev = sim.lastClearedStreak > 0 ? '连败 ' + sim.lastClearedStreak + ' 次终极雪耻 · ' : '';
         $('winStats').textContent = rev + '三大战区全通 · 击毁 ' + sim.kills + ' 机械体 · 翻蓝 ' + sim.flips + ' 次 · 总分 ' + sim.score;
@@ -1669,6 +1747,10 @@ body{display:flex;align-items:center;justify-content:center}
     let hudTimer = 0;
     function syncHud(dt) {
       if (retryLock > 0) retryLock = Math.max(0, retryLock - dt);
+      if (sim.state === 'playing' && guideTimer > 0) {
+        guideTimer = Math.max(0, guideTimer - dt);
+        if (guideTimer === 0) syncGuide();
+      }
       if (sim.state !== lastState) syncOverlays();
       hudTimer -= dt;
       if (hudTimer > 0) return;

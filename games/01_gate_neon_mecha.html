@@ -32,6 +32,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  touch-action: none;
   background: radial-gradient(circle at 50% 25%, #161538 0%, #060916 68%, #03040b 100%);
   color: var(--text-main);
   font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
@@ -73,6 +74,7 @@ html, body {
   width: 100%;
   height: 100%;
   cursor: ew-resize;
+  touch-action: none;
 }
 
 /* Top Glass HUD */
@@ -84,6 +86,21 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  z-index: 15;
+  transition: opacity 0.2s;
+}
+
+#stage-wrap[data-mode="title"] #hud .pill-stage,
+#stage-wrap[data-mode="title"] #hud .hud-center,
+#stage-wrap[data-mode="title"] #hud .hud-subbar,
+#stage-wrap[data-mode="title"] #hud #boss-hud {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+#stage-wrap[data-mode="title"] #hud #btn-pause {
+  display: none;
 }
 
 .hud-top {
@@ -274,18 +291,22 @@ html, body {
 
 .drag-hint {
   align-self: center;
-  margin-bottom: 6px;
-  background: rgba(8, 16, 36, 0.62);
-  border: 1px solid rgba(0, 240, 255, 0.24);
+  margin-bottom: max(14px, env(safe-area-inset-bottom));
+  background: rgba(6, 16, 38, 0.82);
+  border: 1px solid rgba(0, 240, 255, 0.58);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
   border-radius: 99px;
-  padding: 4px 12px;
-  font-size: 11px;
-  color: #a9d9f8;
-  transition: opacity 0.4s;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #e4fbff;
+  letter-spacing: 0.02em;
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
 .drag-hint.fade {
   opacity: 0;
+  transform: translateY(8px);
 }
 
 /* Overlays */
@@ -301,7 +322,169 @@ html, body {
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   z-index: 20;
-  transition: opacity 0.24s;
+  transition: opacity 0.22s;
+}
+
+/* Transparent Live-Bridge Title Overlay (0.5s Instant Tap-to-Play) */
+.overlay.title-overlay {
+  justify-content: space-between;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(4, 7, 20, 0.72) 0%, rgba(4, 7, 20, 0.14) 24%, rgba(4, 7, 20, 0) 56%, rgba(4, 7, 20, 0.48) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.title-top {
+  width: 100%;
+  max-width: 344px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-overlay .eyebrow {
+  margin-bottom: 5px;
+  padding: 2px 10px;
+  font-size: 10px;
+  background: rgba(0, 240, 255, 0.16);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+}
+
+.title-overlay .game-title {
+  font-size: 28px;
+  line-height: 1.12;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 3px 12px rgba(0, 224, 255, 0.48));
+}
+
+.title-overlay .stage-select {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 286px;
+  margin-bottom: 5px;
+  gap: 6px;
+}
+
+.title-overlay .stage-tab {
+  padding: 5px 6px;
+  font-size: 11.5px;
+  border-radius: 99px;
+  background: rgba(6, 13, 30, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.title-overlay .stage-tab.active {
+  background: linear-gradient(90deg, rgba(0, 245, 212, 0.28), rgba(0, 210, 255, 0.28));
+  border-color: #00f5d4;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+
+.best-chip {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a8d8f8;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+.title-swipe-guide {
+  width: 100%;
+  max-width: 356px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.swipe-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 230px;
+}
+
+.swipe-arrows {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--cyan);
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.9);
+  animation: arrowPulse 1.1s ease-in-out infinite;
+}
+
+.swipe-arrows.right {
+  color: #ff5c8a;
+  text-shadow: 0 0 12px rgba(255, 42, 109, 0.9);
+  animation-delay: 0.55s;
+}
+
+.swipe-rail {
+  position: relative;
+  flex: 1;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.swipe-glow-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.85), rgba(255, 255, 255, 0.95), rgba(255, 42, 109, 0.85));
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.65), 0 0 22px rgba(255, 42, 109, 0.4);
+}
+
+.swipe-finger {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 28px;
+  line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.95)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.75));
+  animation: fingerGlide 1.55s ease-in-out infinite;
+}
+
+.swipe-pill {
+  background: linear-gradient(90deg, rgba(6, 18, 42, 0.9), rgba(24, 10, 38, 0.9));
+  border: 1.5px solid rgba(0, 245, 212, 0.78);
+  border-radius: 99px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.swipe-sub {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #ffd166;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 10px rgba(255, 209, 102, 0.65), 0 1px 4px rgba(0, 0, 0, 0.9);
+  animation: subPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes fingerGlide {
+  0%, 100% { transform: translate(-50%, -44%) translateX(-54px) rotate(-12deg) scale(1); }
+  50% { transform: translate(-50%, -44%) translateX(54px) rotate(12deg) scale(1.08); }
+}
+
+@keyframes arrowPulse {
+  0%, 100% { opacity: 0.42; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@keyframes subPulse {
+  0%, 100% { opacity: 0.68; }
+  50% { opacity: 1; }
 }
 
 .overlay.hidden {
@@ -624,25 +807,32 @@ html, body {
         </div>
       </div>
 
-      <div class="drag-hint" id="drag-hint">← 左右疾闪锯片雷带 · 死盯高风险红门射穿翻蓝 →</div>
+      <div class="drag-hint fade" id="drag-hint">⚡ 左右滑动控队射穿红门，避开激光锯！</div>
     </div>
 
-    <div class="overlay" id="title-overlay">
-      <div class="panel-card">
-        <span class="eyebrow">HARDCORE GATE SHOOTER · 60FPS</span>
-        <h1 class="game-title">霓虹防线<br/>火线增员</h1>
-        <p class="game-sub">错一步腰斩 · 慢半拍团灭 · 射穿绝命红门极限翻盘</p>
-        <div class="tips-grid">
-          <div class="tip-box"><b>生死红蓝抉择</b>避开☠锁死陷阱！全力集火打穿 -10→×2 红门！</div>
-          <div class="tip-box"><b>致命障碍压迫</b>躲开激光锯片与红雷带，优先点爆红盾自爆重甲！</div>
-        </div>
-        <div class="stage-select">
+    <div class="overlay title-overlay" id="title-overlay">
+      <div class="title-top">
+        <span class="eyebrow">NEON FRONTLINE · 即点即玩</span>
+        <h1 class="game-title">霓虹防线 · 火线增员</h1>
+        <div class="stage-select" id="stage-select">
           <button class="stage-tab active" data-stage="0">第 1 战区</button>
           <button class="stage-tab" data-stage="1">第 2 战区</button>
           <button class="stage-tab" data-stage="2">第 3 战区</button>
         </div>
-        <button class="btn-primary" id="btn-start">全军开火出击</button>
-        <p class="rank-note" id="best-score-line" style="margin:10px 0 0">历史最高分：0</p>
+        <p class="best-chip" id="best-score-line">历史最高分：0</p>
+      </div>
+
+      <div class="title-swipe-guide" id="title-swipe-guide">
+        <div class="swipe-track">
+          <span class="swipe-arrows left">‹‹</span>
+          <div class="swipe-rail">
+            <div class="swipe-glow-bar"></div>
+            <div class="swipe-finger">👆</div>
+          </div>
+          <span class="swipe-arrows right">››</span>
+        </div>
+        <div class="swipe-pill">👆 左右滑动控队射穿红门，避开激光锯！</div>
+        <div class="swipe-sub">轻触屏幕任意处 · 0.5秒即刻开跑开火</div>
       </div>
     </div>
 
@@ -2248,6 +2438,7 @@ class GateShooterEngine {
     this.bindUI();
     this.handleResize();
     window.addEventListener('resize', () => this.handleResize());
+    this.setupTitlePreview();
     this.syncTitleUI();
     this.lastTs = performance.now();
     requestAnimationFrame((ts) => this.loop(ts));
@@ -2279,6 +2470,7 @@ class GateShooterEngine {
       tickCombo: 0, tickDecay: 0, score: 0, gatesFlipped: 0, propsBroken: 0,
       chargersKilled: 0, hazardsHit: 0, redGatesEaten: 0, missedWeapons: 0,
       deathCause: 'swarm', deathDetail: '',
+      hintTimer: 0,
       celebrateTimer: 0, boss: null,
       gates: [], props: [], hazards: [], enemies: [], orbs: [], shockwaves: [],
       bullets: Array.from({ length: MAX_BULLETS }, () => ({ active: false })),
@@ -2296,35 +2488,46 @@ class GateShooterEngine {
 
   bindUI() {
     const c = this.canvas;
+    c.addEventListener('contextmenu', (ev) => ev.preventDefault());
     c.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
       this.audio.unlock();
+      if (this.mode === 'title') {
+        this.startStage(this.selectedStage, false, true);
+      }
       if (this.mode !== 'playing') return;
-      c.setPointerCapture(ev.pointerId);
+      try { c.setPointerCapture(ev.pointerId); } catch {}
       this.dragId = ev.pointerId;
       this.dragStartClientX = ev.clientX;
       this.dragStartTargetX = this.state.squadTargetX;
-      $('drag-hint').classList.add('fade');
-    });
+    }, { passive: false });
     c.addEventListener('pointermove', (ev) => {
       if (ev.pointerId !== this.dragId || this.mode !== 'playing') return;
+      ev.preventDefault();
       const rect = c.getBoundingClientRect();
       const deltaNorm = (ev.clientX - this.dragStartClientX) / Math.max(1, rect.width);
-      this.state.squadTargetX = clamp(this.dragStartTargetX + deltaNorm * 2.75, -0.84, 0.84);
-    });
+      this.state.squadTargetX = clamp(this.dragStartTargetX + deltaNorm * 2.85, -0.84, 0.84);
+    }, { passive: false });
     const endDrag = (ev) => { if (ev.pointerId === this.dragId) this.dragId = null; };
     c.addEventListener('pointerup', endDrag);
     c.addEventListener('pointercancel', endDrag);
 
     window.addEventListener('keydown', (ev) => {
-      if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') this.keys.left = true;
-      if (ev.code === 'ArrowRight' || ev.code === 'KeyD') this.keys.right = true;
+      if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') {
+        this.keys.left = true;
+        if (this.mode === 'title') { this.audio.unlock(); this.startStage(this.selectedStage, false, true); }
+      }
+      if (ev.code === 'ArrowRight' || ev.code === 'KeyD') {
+        this.keys.right = true;
+        if (this.mode === 'title') { this.audio.unlock(); this.startStage(this.selectedStage, false, true); }
+      }
       if (ev.code === 'KeyM') this.toggleMute();
       if (ev.code === 'KeyP' && (this.mode === 'playing' || this.mode === 'paused')) this.togglePause();
       if (ev.code === 'Space' || ev.code === 'Enter') {
         if (this.mode === 'title') {
           ev.preventDefault();
           this.audio.unlock();
-          this.startStage(this.selectedStage, false);
+          this.startStage(this.selectedStage, false, true);
         } else if (this.mode === 'result') {
           ev.preventDefault();
           this.audio.unlock();
@@ -2339,15 +2542,19 @@ class GateShooterEngine {
     });
 
     document.querySelectorAll('.stage-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
         this.audio.unlock();
         this.selectedStage = Number(btn.dataset.stage) || 0;
+        if (this.mode === 'title') this.setupTitlePreview();
         this.syncTitleUI();
       });
     });
-    $('btn-start').addEventListener('click', () => { this.audio.unlock(); this.startStage(this.selectedStage, false); });
-    $('btn-mute').addEventListener('click', () => this.toggleMute());
-    $('btn-pause').addEventListener('click', () => this.togglePause());
+    $('btn-mute').addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    $('btn-mute').addEventListener('click', (ev) => { ev.stopPropagation(); this.toggleMute(); });
+    $('btn-pause').addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    $('btn-pause').addEventListener('click', (ev) => { ev.stopPropagation(); this.togglePause(); });
     $('btn-resume').addEventListener('click', () => this.togglePause());
     $('btn-quit').addEventListener('click', () => this.showTitle());
     $('btn-next').addEventListener('click', () => {
@@ -2372,12 +2579,30 @@ class GateShooterEngine {
     $('btn-mute').textContent = this.storage.muted ? '🔇' : '🔊';
   }
 
+  setupTitlePreview() {
+    const st = this.createEmptyState();
+    st.stageIdx = this.selectedStage;
+    st.stage = getStageConfig(this.selectedStage);
+    st.squadCount = st.stage.startSquad;
+    st.peakSquad = st.squadCount;
+    this.state = st;
+    this.syncSoldiers(true);
+    if (st.stage.waves.length > 0 && st.stage.waves[0].d <= 2) {
+      this.spawnWave(st.stage.waves[0]);
+      st.waveIdx = 1;
+      for (const g of st.gates) g.wz = 15.5;
+    }
+    this.wrap.dataset.mode = 'title';
+  }
+
   togglePause() {
     if (this.mode === 'playing') {
       this.mode = 'paused';
+      this.wrap.dataset.mode = 'paused';
       $('pause-overlay').classList.remove('hidden');
     } else if (this.mode === 'paused') {
       this.mode = 'playing';
+      this.wrap.dataset.mode = 'playing';
       $('pause-overlay').classList.add('hidden');
       this.lastTs = performance.now();
     }
@@ -2385,10 +2610,12 @@ class GateShooterEngine {
 
   showTitle() {
     this.mode = 'title';
+    this.setupTitlePreview();
     $('pause-overlay').classList.add('hidden');
     $('result-overlay').classList.add('hidden');
     $('title-overlay').classList.remove('hidden');
     $('boss-hud').classList.remove('show');
+    $('drag-hint').classList.add('fade');
     this.syncTitleUI();
   }
 
@@ -2401,15 +2628,22 @@ class GateShooterEngine {
     $('best-score-line').textContent = '历史最高分：' + this.storage.bestScore.toLocaleString() + streakTxt;
   }
 
-  startStage(stageIdx, isQuickRetry = false) {
+  startStage(stageIdx, isQuickRetry = false, instantFire = false) {
     const st = this.createEmptyState();
     st.stageIdx = stageIdx;
     st.stage = getStageConfig(stageIdx);
     st.squadCount = st.stage.startSquad;
     st.peakSquad = st.squadCount;
+    st.hintTimer = isQuickRetry ? 0 : 2.05;
+    if (instantFire) {
+      st.fireAcc = 1.0;
+      st.flashAlpha = 0.14;
+      st.flashColor = '#00f0ff';
+    }
     this.state = st;
     this.syncSoldiers(true);
     this.mode = 'playing';
+    this.wrap.dataset.mode = 'playing';
     this.lastTs = performance.now();
     if (st.stage.waves.length > 0 && st.stage.waves[0].d <= 2) {
       this.spawnWave(st.stage.waves[0]);
@@ -2429,8 +2663,8 @@ class GateShooterEngine {
     resOv.classList.add('hidden');
     $('poster-modal').classList.add('hidden');
     $('boss-hud').classList.remove('show');
-    if (isQuickRetry) $('drag-hint').classList.add('fade');
-    else $('drag-hint').classList.remove('fade');
+    if (st.hintTimer > 0) $('drag-hint').classList.remove('fade');
+    else $('drag-hint').classList.add('fade');
     this.updateHUD();
   }
 
@@ -2800,6 +3034,10 @@ class GateShooterEngine {
     st.flashAlpha = Math.max(0, st.flashAlpha - realDt * 1.9);
     st.redEdgeAlpha = Math.max(0, st.redEdgeAlpha - realDt * 2.1);
     if (st.tickDecay > 0) { st.tickDecay -= realDt; if (st.tickDecay <= 0) st.tickCombo = 0; }
+    if (st.hintTimer > 0) {
+      st.hintTimer -= realDt;
+      if (st.hintTimer <= 0) $('drag-hint').classList.add('fade');
+    }
 
     this.stepParticles(realDt);
     if (st.hitStop > 0) { st.hitStop -= realDt; return; }
@@ -2817,7 +3055,7 @@ class GateShooterEngine {
     if (this.keys.left) st.squadTargetX = clamp(st.squadTargetX - dt * 1.9, -0.84, 0.84);
     if (this.keys.right) st.squadTargetX = clamp(st.squadTargetX + dt * 1.9, -0.84, 0.84);
     const prevX = st.squadX;
-    st.squadX += (st.squadTargetX - st.squadX) * (1 - Math.exp(-22 * realDt));
+    st.squadX += (st.squadTargetX - st.squadX) * (1 - Math.exp(-28 * realDt));
     const vx = (st.squadX - prevX) / Math.max(realDt, 0.001);
     st.squadBankAngle += (clamp(vx * 0.09, -0.24, 0.24) - st.squadBankAngle) * (1 - Math.exp(-14 * realDt));
     st.camRoll += (clamp(-vx * 0.014, -0.042, 0.042) - st.camRoll) * (1 - Math.exp(-10 * realDt));
@@ -3258,6 +3496,8 @@ class GateShooterEngine {
   finishRun(win) {
     if (this.mode === 'result') return;
     this.mode = 'result';
+    this.wrap.dataset.mode = 'result';
+    $('drag-hint').classList.add('fade');
     const st = this.state;
     const score = Math.round(st.score);
     if (score > this.storage.bestScore) this.storage.bestScore = score;

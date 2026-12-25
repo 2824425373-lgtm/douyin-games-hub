@@ -21,7 +21,7 @@
   --line: rgba(120, 92, 54, 0.24);
   --shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
   background: radial-gradient(circle at 50% 18%, #342920 0%, #191512 72%);
@@ -29,11 +29,11 @@ html, body {
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Serif SC", sans-serif;
 }
 .desk-stage {
-  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100dvh; display: flex; align-items: center; justify-content: center;
   padding: min(14px, 2vw);
 }
 .exam-shell {
-  position: relative; width: min(100%, 440px); height: min(100%, 840px);
+  position: relative; width: min(100%, 440px); height: min(100%, 844px);
   aspect-ratio: 9 / 16; max-height: 100%;
   background:
     radial-gradient(circle at 82% 8%, rgba(216, 174, 82, 0.16), transparent 36%),
@@ -41,6 +41,13 @@ html, body {
     linear-gradient(165deg, #faf4e8 0%, var(--paper) 55%, var(--paper-deep) 100%);
   border: 2px solid var(--gold); border-radius: 14px; box-shadow: var(--shadow);
   display: flex; flex-direction: column; overflow: hidden;
+}
+@media (max-width: 520px), (max-aspect-ratio: 9/15) {
+  .desk-stage { padding: 0; }
+  .exam-shell {
+    width: 100%; height: 100%; max-width: none; max-height: none;
+    aspect-ratio: auto; border-radius: 0; border-width: 0; box-shadow: none;
+  }
 }
 .exam-shell::before {
   content: ""; position: absolute; inset: 6px; border: 1px solid rgba(184, 138, 52, 0.45);
@@ -84,62 +91,156 @@ html, body {
 }
 .shake { animation: shakeBox .26s ease; }
 
-/* Cover */
-.cover-hero {
-  position: relative; text-align: center; padding: 12px 10px 10px;
-  border: 1.5px double var(--gold); border-radius: 10px;
-  background: linear-gradient(180deg, rgba(255, 252, 244, 0.76), rgba(238, 224, 195, 0.46));
+/* Cover — 0.5s Instant-Hook Douyin Card */
+.screen-cover {
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom)) 30px;
+  overflow: hidden;
 }
+.cover-hero {
+  position: relative; text-align: center;
+  padding: 20px 14px 18px;
+  border: 2px double var(--gold); border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(196, 49, 39, 0.12), transparent 58%),
+    linear-gradient(180deg, rgba(255, 253, 246, 0.9), rgba(238, 224, 195, 0.56));
+  box-shadow: 0 8px 24px rgba(80, 52, 20, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.hero-seal {
+  margin: 0 auto 10px;
+  width: 82px; height: 82px; border-radius: 50%;
+  border: 3px solid var(--red);
+  padding: 4px;
+  transform: rotate(-10deg);
+  background: radial-gradient(circle, rgba(255, 248, 236, 0.92), rgba(196, 49, 39, 0.1));
+  box-shadow: 0 6px 18px rgba(196, 49, 39, 0.22);
+  display: flex; align-items: center; justify-content: center;
+}
+.hero-seal-ring {
+  width: 100%; height: 100%; border-radius: 50%;
+  border: 1.5px dashed rgba(196, 49, 39, 0.72);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--red); line-height: 1.05;
+}
+.seal-top, .seal-bot { font-size: 8.5px; font-weight: 900; letter-spacing: 0.8px; }
+.seal-big { font-size: 24px; font-weight: 900; letter-spacing: 1px; margin: 1px 0; }
+
 .cover-tag {
-  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 2px;
-  color: #fff8eb; background: var(--red); padding: 2px 10px; border-radius: 2px;
+  display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 2px;
+  color: #fff8eb; background: #2b1e16; border: 1px solid var(--gold-bright);
+  padding: 3px 12px; border-radius: 999px;
 }
 .cover-title {
-  margin: 7px 0 4px; font-size: 24px; line-height: 1.2; font-weight: 900;
-  color: var(--ink); letter-spacing: 1px;
+  margin: 10px 0 8px; font-size: 34px; line-height: 1.14; font-weight: 900;
+  color: var(--ink); letter-spacing: 1.5px;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
 }
-.cover-sub { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
+.cover-title em {
+  font-style: normal; color: var(--red);
+  text-shadow: 0 2px 10px rgba(196, 49, 39, 0.22);
+}
+.cover-sub {
+  margin: 0 auto; display: inline-block;
+  padding: 7px 12px; border-radius: 8px;
+  background: rgba(196, 49, 39, 0.11);
+  border: 1px solid rgba(196, 49, 39, 0.34);
+  font-size: 13px; font-weight: 900; color: var(--red-deep); line-height: 1.35;
+}
+.cover-chips {
+  margin-top: 12px; display: flex; justify-content: center; gap: 6px; flex-wrap: nowrap;
+}
+.cover-chips span {
+  font-size: 11px; font-weight: 800; color: #5c4324;
+  background: rgba(184, 138, 52, 0.16); border: 1px solid rgba(184, 138, 52, 0.38);
+  padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+}
+
+.cover-actions {
+  display: flex; flex-direction: column; gap: 11px;
+}
+.paper-btn {
+  position: relative; cursor: pointer; color: var(--ink);
+  transition: transform .12s, border-color .15s, box-shadow .15s;
+}
+.paper-btn:active { transform: scale(0.975); }
+
+.hero-cta {
+  width: 100%; overflow: hidden; text-align: center;
+  border: 2px solid #f0c96c; border-radius: 16px;
+  padding: 18px 14px 16px;
+  background: linear-gradient(135deg, #d93529 0%, #b01d15 58%, #7d110c 100%);
+  color: #fffaf0;
+  box-shadow: 0 12px 28px rgba(176, 29, 21, 0.42), inset 0 1px 0 rgba(255, 240, 200, 0.5);
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  animation: ctaBreath 1.8s ease-in-out infinite;
+}
+.cta-sheen {
+  position: absolute; top: 0; left: -60%; width: 42%; height: 100%;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 244, 200, 0.34) 50%, transparent 100%);
+  transform: skewX(-18deg); pointer-events: none;
+  animation: ctaSweep 2.6s ease-in-out infinite;
+}
+.cta-main {
+  position: relative; z-index: 1;
+  font-size: 19px; font-weight: 900; letter-spacing: 0.4px;
+  text-shadow: 0 2px 6px rgba(60, 4, 2, 0.5);
+  white-space: nowrap;
+}
+.cta-sub {
+  position: relative; z-index: 1;
+  font-size: 11.5px; font-weight: 800; color: #ffe5a8; letter-spacing: 0.4px;
+}
+@keyframes ctaBreath {
+  0%, 100% { box-shadow: 0 10px 24px rgba(176, 29, 21, 0.38), 0 0 0 0 rgba(217, 53, 41, 0.35), inset 0 1px 0 rgba(255, 240, 200, 0.5); }
+  50% { box-shadow: 0 14px 32px rgba(196, 49, 39, 0.56), 0 0 0 6px rgba(217, 53, 41, 0), inset 0 1px 0 rgba(255, 245, 210, 0.72); }
+}
+@keyframes ctaSweep {
+  0%, 58% { left: -60%; }
+  100% { left: 135%; }
+}
+
+.vol-pills {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+}
+.vol-pill {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 10px 6px; border-radius: 12px; text-align: center;
+  border: 1.5px solid rgba(184, 138, 52, 0.62);
+  background: linear-gradient(180deg, rgba(255, 253, 246, 0.94), rgba(242, 231, 208, 0.84));
+  box-shadow: 0 4px 10px rgba(90, 58, 20, 0.08);
+}
+.vol-pill:hover { border-color: var(--red); background: #fff9ec; }
+.vp-ico { font-size: 18px; line-height: 1; }
+.vp-name { font-size: 12.5px; font-weight: 900; color: var(--ink); white-space: nowrap; }
+
+.stamp-cleared {
+  position: absolute; right: 6px; top: 5px; font-size: 9px; font-weight: 900;
+  color: var(--red); background: rgba(255, 250, 240, 0.92);
+  border: 1px solid var(--red); padding: 1px 4px; border-radius: 3px;
+  transform: rotate(-6deg); pointer-events: none; z-index: 2;
+}
+.hero-cta .stamp-cleared {
+  right: 10px; top: 8px; color: #ffe7a8; border-color: #ffe7a8; background: rgba(60, 8, 6, 0.55);
+}
+
+.cover-bottom {
+  display: flex; flex-direction: column; gap: 6px;
+}
 .name-card {
-  margin-top: 10px; display: flex; align-items: center; gap: 6px;
-  background: rgba(255, 252, 246, 0.85); border: 1px solid var(--line);
-  border-radius: 8px; padding: 6px 8px;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255, 252, 246, 0.76); border: 1px solid var(--line);
+  border-radius: 10px; padding: 5px 8px;
 }
 .name-card label { font-size: 11px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
 .name-card input {
   flex: 1; min-width: 0; border: none; border-bottom: 1.5px solid var(--gold);
-  background: transparent; font-size: 13px; font-weight: 800; color: var(--ink);
+  background: transparent; font-size: 12.5px; font-weight: 800; color: var(--ink);
   padding: 2px 4px; outline: none; user-select: text;
 }
-.paper-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-.paper-btn {
-  position: relative; width: 100%; text-align: left; cursor: pointer;
-  border: 1.5px solid rgba(184, 138, 52, 0.55); border-radius: 10px;
-  background: rgba(255, 251, 243, 0.88); padding: 10px 12px; color: var(--ink);
-  transition: transform .12s, border-color .15s, box-shadow .15s;
-}
-.paper-btn:hover { border-color: var(--red); box-shadow: 0 6px 14px rgba(100, 62, 20, 0.12); }
-.paper-btn:active { transform: scale(0.985); }
-.paper-btn.featured {
-  background: linear-gradient(135deg, #2b1e16 0%, #442b1d 100%);
-  border-color: var(--gold-bright); color: #fdf4df;
-}
-.paper-btn.featured .p-desc { color: #e2cfa9; }
-.p-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.p-name { font-size: 14px; font-weight: 900; }
-.p-badge {
-  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-  background: rgba(196, 49, 39, 0.13); color: var(--red); white-space: nowrap;
-}
-.paper-btn.featured .p-badge { background: var(--gold-bright); color: #24160c; }
-.p-desc { margin: 4px 0 0; font-size: 11px; color: var(--ink-soft); line-height: 1.38; }
-.stamp-cleared {
-  position: absolute; right: 10px; bottom: 8px; font-size: 10px; font-weight: 900;
-  color: var(--red); border: 1.5px solid var(--red); padding: 1px 5px; border-radius: 3px;
-  transform: rotate(-8deg); opacity: 0.9;
-}
 .cover-foot {
-  margin-top: auto; padding-top: 8px; font-size: 10.5px; color: var(--ink-soft);
-  text-align: center; line-height: 1.45;
+  margin: 0; font-size: 10.5px; color: var(--ink-soft);
+  text-align: center; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 /* Quiz Stage */
@@ -206,8 +307,9 @@ html, body {
 .game-canvas-box {
   position: relative; border-radius: 9px; overflow: hidden;
   border: 1.5px solid var(--gold); background: #221a14;
+  touch-action: none;
 }
-.game-canvas-box canvas { display: block; width: 100%; height: auto; cursor: pointer; }
+.game-canvas-box canvas { display: block; width: 100%; height: auto; cursor: pointer; touch-action: none; }
 .stroop-bar { height: 7px; background: rgba(255,255,255,0.14); width: 100%; }
 .stroop-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #e7c059, #d94336); transition: width 40ms linear; }
 .stroop-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 8px; }
@@ -298,55 +400,57 @@ html, body {
       </div>
     </header>
 
-    <!-- 封面大厅 -->
-    <section class="screen active" id="screenCover">
+    <!-- 封面大厅（0.5秒即点即玩极简首屏） -->
+    <section class="screen screen-cover active" id="screenCover">
       <div class="cover-hero">
-        <span class="cover-tag">2026 全国非官方联考 · 三卷合一</span>
-        <h1 class="cover-title">脑洞与方言八级摸底考</h1>
-        <p class="cover-sub">红笔直批、绝不留情，考完当场颁布五维雷达认证证书与个人翻车档案。</p>
+        <div class="hero-seal" aria-hidden="true">
+          <div class="hero-seal-ring">
+            <span class="seal-top">民间考评院</span>
+            <strong class="seal-big">八级</strong>
+            <span class="seal-bot">绝密摸底</span>
+          </div>
+        </div>
+        <span class="cover-tag">2026 全国非官方联考</span>
+        <h1 class="cover-title">脑洞与方言<br/><em>八级</em>摸底考</h1>
+        <p class="cover-sub">10 秒限时 · 错 3 题当场收卷！敢测你几级？</p>
+        <div class="cover-chips" aria-hidden="true">
+          <span>⚡ 1.8s色字</span>
+          <span>🗣️ 全国方言</span>
+          <span>👁️ 6×6找茬</span>
+        </div>
       </div>
 
-      <div class="name-card">
-        <label for="candidateName">准考证姓名</label>
-        <input id="candidateName" type="text" maxlength="10" placeholder="输入大名或代号" value="胡同口观察员" />
-        <button class="icon-btn" id="btnRandName">🎲 换个代号</button>
+      <div class="cover-actions" id="paperList">
+        <button class="paper-btn hero-cta" data-mode="all">
+          <span class="cta-sheen" aria-hidden="true"></span>
+          <span class="cta-main">🔥 立刻开考（12 题全能摸底）</span>
+          <span class="cta-sub">点一下直进第 1 题 · 完卷颁布五维八级证书</span>
+        </button>
+
+        <div class="vol-pills">
+          <button class="paper-btn vol-pill" data-mode="vol1">
+            <span class="vp-ico">🧠</span>
+            <span class="vp-name">卷一 脑力</span>
+          </button>
+          <button class="paper-btn vol-pill" data-mode="vol2">
+            <span class="vp-ico">🗣️</span>
+            <span class="vp-name">卷二 方言</span>
+          </button>
+          <button class="paper-btn vol-pill" data-mode="vol3">
+            <span class="vp-ico">👁️</span>
+            <span class="vp-name">卷三 找茬</span>
+          </button>
+        </div>
       </div>
 
-      <div class="paper-list" id="paperList">
-        <button class="paper-btn featured" data-mode="all">
-          <div class="p-head">
-            <span class="p-name">🔥 全能三卷摸底联考（推荐）</span>
-            <span class="p-badge">12 题 · 极速出证</span>
-          </div>
-          <p class="p-desc">三卷精华随机组卷，含 1.8s 色字干扰、三杯换位追踪、6×6 找茬与方言脑洞。</p>
-        </button>
-
-        <button class="paper-btn" data-mode="vol1">
-          <div class="p-head">
-            <span class="p-name">卷一 · 脑力与动态眼力段位考</span>
-            <span class="p-badge">11 题 · 硬核烧脑</span>
-          </div>
-          <p class="p-desc">逆向逻辑陷阱 + 1.8s 动态 Stroop 色字流 + 复古茶杯高速换位追踪。</p>
-        </button>
-
-        <button class="paper-btn" data-mode="vol2">
-          <div class="p-head">
-            <span class="p-name">卷二 · 全国方言幽默八级考</span>
-            <span class="p-badge">11 题 · 各地烟火</span>
-          </div>
-          <p class="p-desc">川渝、粤语、东北、江浙沪、河南、陕西真实生活暗号，不靠猜全靠网感。</p>
-        </button>
-
-        <button class="paper-btn" data-mode="vol3">
-          <div class="p-head">
-            <span class="p-name">卷三 · 人类迷惑行为与眼力考</span>
-            <span class="p-badge">11 题 · 鹰眼反套路</span>
-          </div>
-          <p class="p-desc">6×6 形近字矩阵限时找茬 + 当代迷惑生活反套路灵魂抉择。</p>
-        </button>
+      <div class="cover-bottom">
+        <div class="name-card">
+          <label for="candidateName">准考证</label>
+          <input id="candidateName" type="text" maxlength="10" placeholder="输入大名或代号" value="胡同口观察员" />
+          <button class="icon-btn" id="btnRandName" title="随机换代号">🎲 换代号</button>
+        </div>
+        <p class="cover-foot" id="coverFoot">即点即考 · 完卷颁布八级证书与翻车档案</p>
       </div>
-
-      <p class="cover-foot" id="coverFoot">双击即玩 · 纯娱乐民间认证 · 集齐三卷红印解锁隐藏彩蛋称号</p>
     </section>
 
     <!-- 答题考场 -->
@@ -1048,10 +1152,10 @@ window.QUIZ_STUDIO = (() => {
       const m = btn.dataset.mode;
       if (p[m] != null) btn.appendChild(el('span', 'stamp-cleared', (p[m] >= 60 ? '已过·' : '已考·') + p[m] + '分'));
     });
-    const failTip = p.fails ? ` · 考场已第 ${p.fails} 次被收卷` : '';
+    const failTip = p.fails ? ` · 已收卷 ${p.fails} 次` : '';
     $('coverFoot').textContent = hasAllThree(p)
-      ? '🏆 隐藏彩蛋已解锁：三卷红印集齐 · 获封「民间考评院名誉副院长」' + failTip
-      : '🔥 默认开启高压考场（10s限时 + 三错当场收卷）' + failTip;
+      ? '🏆 三卷红印集齐 · 民间考评院名誉副院长' + failTip
+      : '集齐三卷红印解锁隐藏称号 · 完卷直出八级证书' + failTip;
     syncStrictBtn();
   }
   function syncStrictBtn() {

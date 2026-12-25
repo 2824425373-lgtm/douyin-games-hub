@@ -26,44 +26,51 @@ html, body {
   background: radial-gradient(circle at 50% 24%, #3c1c13 0%, #200e0a 56%, #120705 100%);
   color: var(--xuan-light);
   font-family: var(--serif);
+  touch-action: none;
+  overscroll-behavior: none;
 }
-body { display: flex; align-items: center; justify-content: center; padding: 6px; }
+body { display: flex; align-items: center; justify-content: center; padding: 4px; }
 .app-shell {
-  width: min(100vw - 12px, 444px);
-  height: min(100dvh - 12px, 820px);
+  width: min(100vw - 8px, 444px);
+  max-height: min(100dvh - 8px, 828px);
   display: flex; flex-direction: column; gap: 6px;
-  padding: 8px 9px;
+  padding: 7px 8px;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(58,26,18,0.94), rgba(29,13,10,0.97));
+  background: linear-gradient(180deg, rgba(58,26,18,0.95), rgba(29,13,10,0.98));
   border: 1.5px solid rgba(226,182,99,0.52);
   box-shadow: 0 20px 54px rgba(0,0,0,0.68), inset 0 0 0 1px rgba(255,227,158,0.14);
+  touch-action: none;
 }
 .palace-hud {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  padding: 5px 8px; border-radius: 10px;
+  padding: 5px 7px; border-radius: 10px;
   background: linear-gradient(180deg, rgba(84,36,23,0.88), rgba(45,19,13,0.92));
   border: 1px solid rgba(224,180,96,0.42);
 }
-.brand-plaque { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.brand-plaque { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .seal-mark {
-  width: 32px; height: 32px; flex: 0 0 32px; border-radius: 7px;
-  display: grid; place-items: center; font-size: 17px; font-weight: 900;
+  width: 30px; height: 30px; flex: 0 0 30px; border-radius: 7px;
+  display: grid; place-items: center; font-size: 16px; font-weight: 900;
   color: #fff4df; background: linear-gradient(145deg, #d84331, #8d1d14);
   border: 1px solid rgba(255,213,138,0.58);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.4);
 }
+.title-wrap { min-width: 0; overflow: hidden; }
 .title-wrap h1 {
-  font-size: 16px; letter-spacing: 2px; color: var(--gold-bright);
+  font-size: 15px; letter-spacing: 1.2px; color: var(--gold-bright);
   text-shadow: 0 1px 4px rgba(0,0,0,0.65); line-height: 1.15; white-space: nowrap;
 }
-.title-wrap p { font-size: 10px; color: rgba(244,225,186,0.74); letter-spacing: 0.5px; white-space: nowrap; }
-.score-cluster { display: flex; align-items: center; gap: 5px; }
+.title-wrap p {
+  font-size: 9.5px; color: rgba(244,225,186,0.78); letter-spacing: 0.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.score-cluster { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
 .stat-pill, .next-box {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 3px 7px; border-radius: 8px;
+  padding: 3px 6px; border-radius: 8px;
   background: rgba(20,9,7,0.58); border: 1px solid rgba(218,173,91,0.34);
 }
-.stat-pill { min-width: 60px; }
+.stat-pill { min-width: 50px; }
 .stat-best { border-color: rgba(245,216,139,0.5); }
 .stat-label { font-size: 9px; color: rgba(240,213,157,0.74); letter-spacing: 1px; line-height: 1.1; }
 .stat-num {
@@ -107,26 +114,29 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
 }
 
 .stage-wrap {
-  position: relative; flex: 1 1 auto; min-height: 0;
+  position: relative; flex: 0 1 auto; min-height: 0; width: 100%;
   display: flex; align-items: center; justify-content: center;
   border-radius: 12px; overflow: hidden;
+  touch-action: none;
 }
 #gameCanvas {
   display: block; max-width: 100%; max-height: 100%;
-  width: auto; height: 100%; aspect-ratio: 420 / 560;
+  width: 100%; height: auto; aspect-ratio: 420 / 560;
   touch-action: none; cursor: crosshair;
   border-radius: 12px;
   box-shadow: 0 12px 28px rgba(0,0,0,0.55);
 }
 .guide-toast {
-  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-  padding: 5px 13px; border-radius: 999px; pointer-events: none;
-  font-size: 12px; letter-spacing: 1px; white-space: nowrap;
-  color: var(--gold-bright); background: rgba(34,15,10,0.84);
-  border: 1px solid rgba(235,194,114,0.5);
-  transition: opacity 0.45s ease;
+  position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+  max-width: calc(100% - 16px);
+  padding: 6px 12px; border-radius: 999px; pointer-events: none;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap;
+  color: var(--gold-bright); background: rgba(28,12,8,0.9);
+  border: 1px solid rgba(245,210,126,0.68);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.42);
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
-.guide-toast.fade { opacity: 0; }
+.guide-toast.fade { opacity: 0; transform: translate(-50%, 6px); }
 .ultimate-banner {
   position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
   padding: 10px 22px; border-radius: 12px; text-align: center; pointer-events: none;
@@ -240,8 +250,8 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
   animation: palacePulse 1.35s ease-in-out infinite;
 }
 @keyframes palacePulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.024); }
+  0%, 100% { filter: brightness(1); box-shadow: 0 5px 16px rgba(102,21,15,0.48); }
+  50% { filter: brightness(1.08); box-shadow: 0 7px 24px rgba(214,68,42,0.72); }
 }
 .codex-card { max-height: 82dvh; display: flex; flex-direction: column; overflow: hidden; }
 .codex-head {
@@ -255,7 +265,7 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
   font-size: 12px; color: #fff5df; background: #6b2519; border: 1px solid #d4a14c;
 }
 .codex-grid {
-  overflow-y: auto; padding: 10px 12px 14px;
+  overflow-y: auto; touch-action: pan-y; padding: 10px 12px 14px;
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
 }
 .codex-item {
@@ -278,7 +288,7 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
       <div class="seal-mark">藏</div>
       <div class="title-wrap">
         <h1>古玩合成录</h1>
-        <p>故宫博古架 · 十一阶国宝合成</p>
+        <p>红木博古架 · 十一阶珍宝</p>
       </div>
     </div>
     <div class="score-cluster">
@@ -301,7 +311,7 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
 
   <main class="stage-wrap" id="stageWrap">
     <canvas id="gameCanvas" width="420" height="560"></canvas>
-    <div id="guideToast" class="guide-toast">左右拖动瞄准 · 松手落件 · 同阶相碰合珍宝</div>
+    <div id="guideToast" class="guide-toast">👆 左右拖动对准松手落宝，相同古玩合出鎏金九龙鼎！</div>
     <div id="ultimateBanner" class="ultimate-banner hidden">
       <span class="ub-sub">传国和氏璧 · 镇馆天成</span>
       <strong id="ubTitle">鎏金九龙鼎 现世！</strong>
@@ -621,6 +631,8 @@ const PHYS = Object.freeze({
 class AntiquePhysics {
   constructor(seed = 202605) {
     this.rngState = seed >>> 0;
+    this._merges = [];
+    this._seen = new Set();
     this.reset();
   }
 
@@ -765,12 +777,15 @@ class AntiquePhysics {
   }
 
   update(dt) {
-    const safeDt = Math.min(dt, 0.05);
+    const safeDt = Math.max(0, Math.min(dt, 0.05));
     this.acc += safeDt;
-    while (this.acc >= PHYS.fixedDt) {
+    let steps = 0;
+    while (this.acc >= PHYS.fixedDt && steps < 8) {
       this.step(PHYS.fixedDt);
       this.acc -= PHYS.fixedDt;
+      steps++;
     }
+    if (steps >= 8) this.acc = Math.min(this.acc, PHYS.fixedDt);
   }
 
   step(dt = PHYS.fixedDt) {
@@ -797,13 +812,19 @@ class AntiquePhysics {
       b.vx *= PHYS.linDamp;
       b.vy *= PHYS.linDamp;
       b.omega *= b.tier >= PHYS.highTierThreshold ? PHYS.highTierAngDamp : PHYS.angDamp;
+      if (Math.abs(b.vx) < 2.2 && Math.abs(b.vy) < 2.2 && Math.abs(b.omega) < 0.04) {
+        b.vx *= 0.94;
+        b.omega *= 0.92;
+      }
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.angle += b.omega * dt;
     }
 
-    const merges = [];
-    const seen = new Set();
+    const merges = this._merges;
+    const seen = this._seen;
+    merges.length = 0;
+    seen.clear();
     for (let pass = 0; pass < PHYS.substeps; pass++) {
       this._resolvePairs(pass === 0, merges, seen);
       for (let i = 0; i < this.bodies.length; i++) this._contain(this.bodies[i], pass === 0);
@@ -1419,6 +1440,7 @@ class BoguRenderer {
     this.canvas.width = BOARD.canvasW * this.dpr;
     this.canvas.height = BOARD.canvasH * this.dpr;
     this.xuanPattern = SpriteAtlas.createXuanPattern(this.ctx);
+    this._staticBackdrop = this._buildStaticBackdrop();
     this.particles = [];
     this.ripples = [];
     this.popups = [];
@@ -1460,6 +1482,7 @@ class BoguRenderer {
       text: label, life: 0, maxLife: ev.isUltimate ? 1.55 : 0.95,
       big: ev.isUltimate || ev.combo >= 2
     });
+    if (this.particles.length > 220) this.particles.splice(0, this.particles.length - 220);
     this.screenShake = Math.max(this.screenShake, ev.isUltimate ? 10 : Math.min(5.5, 1.4 + ev.tier * 0.42));
     if (ev.isUltimate) this.launchImperialFireworks();
   }
@@ -1539,8 +1562,14 @@ class BoguRenderer {
     ctx.restore();
   }
 
-  _drawCabinetBackdrop(ctx, nowSec) {
+  _buildStaticBackdrop() {
     const W = BOARD.canvasW, H = BOARD.canvasH;
+    const off = document.createElement("canvas");
+    off.width = Math.round(W * this.dpr);
+    off.height = Math.round(H * this.dpr);
+    const ctx = off.getContext("2d");
+    ctx.scale(this.dpr, this.dpr);
+
     // 红木背框底色
     const wood = ctx.createLinearGradient(0, 0, W, H);
     wood.addColorStop(0, "#4c1d13"); wood.addColorStop(0.5, "#32110b"); wood.addColorStop(1, "#220a06");
@@ -1572,7 +1601,13 @@ class BoguRenderer {
     ctx.moveTo(inX, inY + 188); ctx.lineTo(inX + inW * 0.34, inY + 188);
     ctx.moveTo(inX + inW * 0.64, inY + 312); ctx.lineTo(inX + inW, inY + 312);
     ctx.stroke();
+    ctx.restore();
+    return off;
+  }
 
+  _drawCabinetBackdrop(ctx, nowSec) {
+    const W = BOARD.canvasW, H = BOARD.canvasH;
+    ctx.drawImage(this._staticBackdrop, 0, 0, W, H);
     // 悬浮微光金尘
     for (let i = 0; i < this.motes.length; i++) {
       const m = this.motes[i];
@@ -1580,7 +1615,6 @@ class BoguRenderer {
       ctx.fillStyle = `rgba(214,162,64,${a})`;
       ctx.beginPath(); ctx.arc(m.x + Math.sin(nowSec + m.ph) * 4, m.y, m.r, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.restore();
   }
 
   _drawDangerLine(ctx, phys, nowSec) {
@@ -1656,11 +1690,13 @@ class BoguRenderer {
     if (sw.active) {
       ctx.fillStyle = "#d99f3c";
       ctx.beginPath(); ctx.arc(anchorX, BOARD.top + 3, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(168, 72, 28, 0.72)";
-      ctx.font = "bold 9.5px Songti SC, serif";
-      ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      const tagX = Math.min(BOARD.right - 32, anchorX + 8);
-      ctx.fillText("微摆", tagX, BOARD.top + 11);
+      ctx.fillStyle = "rgba(168, 72, 28, 0.78)";
+      ctx.font = "bold 10px Songti SC, serif";
+      const putLeft = anchorX + r + 32 > BOARD.right;
+      ctx.textAlign = putLeft ? "right" : "left";
+      ctx.textBaseline = "middle";
+      const tagX = putLeft ? (x - r - 6) : (x + r + 6);
+      ctx.fillText("微摆", tagX, BOARD.top + 13);
     }
     if (phys.dropCooldown <= 0.14) {
       const sp = SpriteAtlas.getSprite(tier);
@@ -1775,6 +1811,7 @@ class BoguRenderer {
   const $ = id => document.getElementById(id);
 
   const canvas = $("gameCanvas");
+  const stageWrap = $("stageWrap");
   const nextCanvas = $("nextCanvas");
   const chainBar = $("chainBar");
   const scoreVal = $("scoreVal");
@@ -1798,10 +1835,25 @@ class BoguRenderer {
   let save = loadSave();
   let runStartBest = save.highScore;
   let pointerDown = false;
-  let hasInteracted = false;
+  let activePointerId = null;
+  let dropsForGuide = 0;
+  let guideDismissed = false;
+  let cachedCanvasRect = null;
   let bannerTimer = 0;
   let lastFrame = performance.now();
   const chainNodes = [];
+
+  function fitCanvas() {
+    if (!stageWrap) return;
+    const shell = document.querySelector(".app-shell");
+    const availW = Math.max(240, stageWrap.clientWidth || (shell ? shell.clientWidth - 16 : 360));
+    const maxStageH = Math.max(300, Math.min(window.innerHeight - 196, 620));
+    const scale = Math.min(availW / BOARD.canvasW, maxStageH / BOARD.canvasH);
+    canvas.style.width = `${Math.floor(BOARD.canvasW * scale)}px`;
+    canvas.style.height = `${Math.floor(BOARD.canvasH * scale)}px`;
+    cachedCanvasRect = canvas.getBoundingClientRect();
+  }
+  window.addEventListener("resize", fitCanvas);
 
   function loadSave() {
     try {
@@ -1963,41 +2015,60 @@ class BoguRenderer {
   }
 
   function clientToLogicalX(clientX) {
-    const rect = canvas.getBoundingClientRect();
+    const rect = cachedCanvasRect || canvas.getBoundingClientRect();
     return ((clientX - rect.left) / rect.width) * BOARD.canvasW;
   }
 
   function markInteracted() {
-    if (!hasInteracted) {
-      hasInteracted = true;
-      guideToast.classList.add("fade");
-    }
     audio.ensure();
   }
 
+  function onDropSucceeded() {
+    if (!guideDismissed) {
+      dropsForGuide++;
+      if (dropsForGuide >= 2) {
+        guideDismissed = true;
+        guideToast.classList.add("fade");
+      }
+    }
+    syncHUD();
+  }
+
   canvas.addEventListener("pointerdown", e => {
+    e.preventDefault();
     if (phys.gameOver || !codexModal.classList.contains("hidden")) return;
+    if (activePointerId !== null && activePointerId !== e.pointerId) return;
     markInteracted();
+    cachedCanvasRect = canvas.getBoundingClientRect();
     pointerDown = true;
-    canvas.setPointerCapture(e.pointerId);
+    activePointerId = e.pointerId;
+    canvas.setPointerCapture?.(e.pointerId);
     phys.setAimX(clientToLogicalX(e.clientX));
   });
 
   canvas.addEventListener("pointermove", e => {
     if (phys.gameOver) return;
-    if (pointerDown || e.pointerType === "mouse") {
+    if (pointerDown && e.pointerId === activePointerId) {
+      e.preventDefault();
+      phys.setAimX(clientToLogicalX(e.clientX));
+    } else if (!pointerDown && e.pointerType === "mouse") {
       phys.setAimX(clientToLogicalX(e.clientX));
     }
   });
 
   canvas.addEventListener("pointerup", e => {
-    if (!pointerDown) return;
+    if (!pointerDown || e.pointerId !== activePointerId) return;
     pointerDown = false;
+    activePointerId = null;
     phys.setAimX(clientToLogicalX(e.clientX));
-    if (phys.drop()) syncHUD();
+    if (phys.drop()) onDropSucceeded();
   });
 
-  canvas.addEventListener("pointercancel", () => { pointerDown = false; });
+  canvas.addEventListener("pointercancel", e => {
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+    pointerDown = false;
+    activePointerId = null;
+  });
 
   window.addEventListener("keydown", e => {
     if (!codexModal.classList.contains("hidden")) return;
@@ -2010,7 +2081,7 @@ class BoguRenderer {
     if (e.key === "ArrowLeft" || e.key === "a") { markInteracted(); phys.setAimX(phys.aimX - 18); }
     else if (e.key === "ArrowRight" || e.key === "d") { markInteracted(); phys.setAimX(phys.aimX + 18); }
     else if (e.key === " " || e.key === "ArrowDown" || e.key === "Enter") {
-      e.preventDefault(); markInteracted(); if (phys.drop()) syncHUD();
+      e.preventDefault(); markInteracted(); if (phys.drop()) onDropSucceeded();
     }
   });
 
@@ -2085,9 +2156,9 @@ class BoguRenderer {
   }
 
   function frame(now) {
-    const dt = Math.min((now - lastFrame) / 1000, 0.05);
+    const dt = Math.max(0, Math.min((now - lastFrame) / 1000, 0.05));
     lastFrame = now;
-    if (codexModal.classList.contains("hidden")) {
+    if (!document.hidden && codexModal.classList.contains("hidden")) {
       phys.update(dt);
       handleEvents();
     }
@@ -2100,7 +2171,12 @@ class BoguRenderer {
     requestAnimationFrame(frame);
   }
 
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) lastFrame = performance.now();
+  });
+
   buildChainBar();
+  fitCanvas();
   syncHUD();
   requestAnimationFrame(frame);
 })();
