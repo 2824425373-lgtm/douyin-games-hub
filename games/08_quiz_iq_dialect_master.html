@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>脑洞与方言八级摸底考 · 全国非官方摸底联考</title>
+  <style>
+:root {
+  --desk: #191512;
+  --paper: #f6efe0;
+  --paper-deep: #eadec6;
+  --ink: #241c15;
+  --ink-soft: #645546;
+  --gold: #b88a34;
+  --gold-bright: #d8ae52;
+  --red: #c43127;
+  --red-deep: #961e17;
+  --jade: #1d7556;
+  --amber: #c96a1b;
+  --line: rgba(120, 92, 54, 0.24);
+  --shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 50% 18%, #342920 0%, #191512 72%);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Serif SC", sans-serif;
+}
+.desk-stage {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  padding: min(14px, 2vw);
+}
+.exam-shell {
+  position: relative; width: min(100%, 440px); height: min(100%, 840px);
+  aspect-ratio: 9 / 16; max-height: 100%;
+  background:
+    radial-gradient(circle at 82% 8%, rgba(216, 174, 82, 0.16), transparent 36%),
+    repeating-linear-gradient(0deg, rgba(120, 92, 54, 0.03) 0 1px, transparent 1px 28px),
+    linear-gradient(165deg, #faf4e8 0%, var(--paper) 55%, var(--paper-deep) 100%);
+  border: 2px solid var(--gold); border-radius: 14px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.exam-shell::before {
+  content: ""; position: absolute; inset: 6px; border: 1px solid rgba(184, 138, 52, 0.45);
+  border-radius: 9px; pointer-events: none; z-index: 2;
+}
+.seal-strip {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 22px; z-index: 3;
+  border-right: 1px dashed rgba(196, 49, 39, 0.42);
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+  background: rgba(184, 138, 52, 0.06);
+}
+.seal-strip span {
+  writing-mode: vertical-rl; font-size: 10px; letter-spacing: 5px;
+  color: rgba(196, 49, 39, 0.52); font-weight: 700;
+}
+.top-bar {
+  position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px 8px 30px; border-bottom: 1px solid var(--line);
+}
+.doc-code { font-size: 11px; font-weight: 700; color: var(--red); letter-spacing: 1px; }
+.top-actions { display: flex; gap: 6px; align-items: center; }
+.icon-btn {
+  border: 1px solid rgba(184, 138, 52, 0.6); background: rgba(255, 250, 240, 0.78);
+  color: var(--ink); border-radius: 999px; font-size: 11px; font-weight: 700;
+  padding: 4px 9px; cursor: pointer; transition: transform .12s, background .15s;
+}
+.icon-btn:active { transform: scale(0.94); }
+.screen {
+  position: relative; z-index: 4; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 12px 16px 16px 32px; display: none; flex-direction: column;
+}
+.screen.active { display: flex; animation: pageIn .24s ease-out; }
+.screen::-webkit-scrollbar { width: 4px; }
+.screen::-webkit-scrollbar-thumb { background: rgba(184, 138, 52, 0.4); border-radius: 4px; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes shakeBox { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+@keyframes stampSlam {
+  0% { opacity: 0; transform: scale(2.1) rotate(-24deg); }
+  70% { opacity: 1; transform: scale(0.92) rotate(-11deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-13deg); }
+}
+.shake { animation: shakeBox .26s ease; }
+
+/* Cover */
+.cover-hero {
+  position: relative; text-align: center; padding: 12px 10px 10px;
+  border: 1.5px double var(--gold); border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 252, 244, 0.76), rgba(238, 224, 195, 0.46));
+}
+.cover-tag {
+  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 2px;
+  color: #fff8eb; background: var(--red); padding: 2px 10px; border-radius: 2px;
+}
+.cover-title {
+  margin: 7px 0 4px; font-size: 24px; line-height: 1.2; font-weight: 900;
+  color: var(--ink); letter-spacing: 1px;
+}
+.cover-sub { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
+.name-card {
+  margin-top: 10px; display: flex; align-items: center; gap: 6px;
+  background: rgba(255, 252, 246, 0.85); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 8px;
+}
+.name-card label { font-size: 11px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+.name-card input {
+  flex: 1; min-width: 0; border: none; border-bottom: 1.5px solid var(--gold);
+  background: transparent; font-size: 13px; font-weight: 800; color: var(--ink);
+  padding: 2px 4px; outline: none; user-select: text;
+}
+.paper-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.paper-btn {
+  position: relative; width: 100%; text-align: left; cursor: pointer;
+  border: 1.5px solid rgba(184, 138, 52, 0.55); border-radius: 10px;
+  background: rgba(255, 251, 243, 0.88); padding: 10px 12px; color: var(--ink);
+  transition: transform .12s, border-color .15s, box-shadow .15s;
+}
+.paper-btn:hover { border-color: var(--red); box-shadow: 0 6px 14px rgba(100, 62, 20, 0.12); }
+.paper-btn:active { transform: scale(0.985); }
+.paper-btn.featured {
+  background: linear-gradient(135deg, #2b1e16 0%, #442b1d 100%);
+  border-color: var(--gold-bright); color: #fdf4df;
+}
+.paper-btn.featured .p-desc { color: #e2cfa9; }
+.p-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.p-name { font-size: 14px; font-weight: 900; }
+.p-badge {
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: rgba(196, 49, 39, 0.13); color: var(--red); white-space: nowrap;
+}
+.paper-btn.featured .p-badge { background: var(--gold-bright); color: #24160c; }
+.p-desc { margin: 4px 0 0; font-size: 11px; color: var(--ink-soft); line-height: 1.38; }
+.stamp-cleared {
+  position: absolute; right: 10px; bottom: 8px; font-size: 10px; font-weight: 900;
+  color: var(--red); border: 1.5px solid var(--red); padding: 1px 5px; border-radius: 3px;
+  transform: rotate(-8deg); opacity: 0.9;
+}
+.cover-foot {
+  margin-top: auto; padding-top: 8px; font-size: 10.5px; color: var(--ink-soft);
+  text-align: center; line-height: 1.45;
+}
+
+/* Quiz Stage */
+.quiz-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.q-pill {
+  font-size: 11px; font-weight: 800; color: #fffaf0; background: #2c2119;
+  padding: 3px 9px; border-radius: 4px;
+}
+.q-score { font-size: 12px; font-weight: 900; color: var(--red); }
+.omr-bar { display: flex; gap: 3px; margin-bottom: 10px; }
+.omr-slot {
+  flex: 1; height: 7px; border-radius: 2px; background: rgba(120, 92, 54, 0.2);
+  border: 1px solid rgba(120, 92, 54, 0.24); transition: background .2s;
+}
+.omr-slot.now { background: var(--gold-bright); border-color: var(--ink); }
+.omr-slot.hit { background: var(--jade); border-color: var(--jade); }
+.omr-slot.miss { background: var(--red); border-color: var(--red); }
+
+.q-card {
+  position: relative; background: rgba(255, 252, 245, 0.92);
+  border: 1.5px solid rgba(184, 138, 52, 0.58); border-radius: 10px;
+  padding: 12px; box-shadow: 0 5px 14px rgba(80, 56, 24, 0.08);
+}
+.q-tag-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.q-region {
+  font-size: 10.5px; font-weight: 800; color: var(--amber);
+  background: rgba(201, 106, 27, 0.12); padding: 2px 7px; border-radius: 4px;
+}
+.q-index { font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+.q-stem { margin: 0; font-size: 15.5px; line-height: 1.48; font-weight: 800; color: var(--ink); }
+.q-sub { margin: 6px 0 0; font-size: 12px; color: var(--ink-soft); line-height: 1.42; }
+
+.stamp-pop {
+  position: absolute; right: 10px; top: 8px; z-index: 6; pointer-events: none;
+  border: 2.5px solid var(--red); color: var(--red); border-radius: 50%;
+  width: 62px; height: 62px; display: none; flex-direction: column;
+  align-items: center; justify-content: center; font-weight: 900; font-size: 12px;
+  line-height: 1.1; background: rgba(250, 244, 232, 0.86); box-shadow: inset 0 0 0 2px rgba(196, 49, 39, 0.25);
+}
+.stamp-pop.show { display: flex; animation: stampSlam .24s cubic-bezier(.18,.89,.32,1.28) forwards; }
+.stamp-pop.ok { border-color: var(--jade); color: var(--jade); box-shadow: inset 0 0 0 2px rgba(29, 117, 86, 0.22); }
+
+/* Interactive widgets */
+.interactive-wrap { margin-top: 10px; }
+.options-list { display: flex; flex-direction: column; gap: 8px; }
+.opt-btn {
+  display: flex; align-items: flex-start; gap: 9px; width: 100%; text-align: left;
+  padding: 10px 11px; border-radius: 8px; cursor: pointer;
+  border: 1.5px solid rgba(120, 92, 54, 0.32); background: #fffdf7; color: var(--ink);
+  font-size: 13.5px; font-weight: 700; line-height: 1.38; transition: transform .1s, border-color .15s, background .15s;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--gold); background: #fff8e8; }
+.opt-btn:active:not(:disabled) { transform: scale(0.985); }
+.opt-key {
+  flex: none; width: 22px; height: 22px; border-radius: 5px; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 12px; font-weight: 900;
+  background: rgba(184, 138, 52, 0.2); color: #5a3c12;
+}
+.opt-btn.correct { border-color: var(--jade); background: rgba(29, 117, 86, 0.13); }
+.opt-btn.correct .opt-key { background: var(--jade); color: #fff; }
+.opt-btn.wrong { border-color: var(--red); background: rgba(196, 49, 39, 0.12); }
+.opt-btn.wrong .opt-key { background: var(--red); color: #fff; }
+
+.game-canvas-box {
+  position: relative; border-radius: 9px; overflow: hidden;
+  border: 1.5px solid var(--gold); background: #221a14;
+}
+.game-canvas-box canvas { display: block; width: 100%; height: auto; cursor: pointer; }
+.stroop-bar { height: 7px; background: rgba(255,255,255,0.14); width: 100%; }
+.stroop-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #e7c059, #d94336); transition: width 40ms linear; }
+.stroop-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 8px; }
+.stroop-btn {
+  padding: 10px 4px; border-radius: 8px; border: 1.5px solid rgba(120, 92, 54, 0.35);
+  background: #fffdf7; font-size: 14px; font-weight: 900; cursor: pointer;
+}
+.stroop-btn:active { transform: scale(0.94); }
+
+.grid-hud {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 6px; font-size: 12px; font-weight: 800; color: var(--red);
+}
+.hanzi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.hanzi-cell {
+  aspect-ratio: 1; border: 1.5px solid rgba(184, 138, 52, 0.45); border-radius: 6px;
+  background: #fffdf6; font-size: 20px; font-weight: 900; color: var(--ink);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: transform .08s, background .12s;
+}
+.hanzi-cell:active { transform: scale(0.9); }
+.hanzi-cell.bad { background: rgba(196, 49, 39, 0.16); color: rgba(36, 28, 21, 0.32); }
+.hanzi-cell.bingo { background: var(--jade); color: #fff; border-color: var(--jade); transform: scale(1.06); }
+
+/* Red pen roast panel */
+.roast-box {
+  margin-top: 10px; padding: 10px 12px; border-radius: 9px; display: none;
+  border-left: 4px solid var(--red); background: rgba(196, 49, 39, 0.08);
+}
+.roast-box.show { display: block; animation: pageIn .2s ease; }
+.roast-box.ok { border-left-color: var(--jade); background: rgba(29, 117, 86, 0.09); }
+.roast-head { font-size: 12px; font-weight: 900; color: var(--red); margin-bottom: 4px; }
+.roast-box.ok .roast-head { color: var(--jade); }
+.roast-text { margin: 0; font-size: 13px; line-height: 1.48; font-weight: 700; color: var(--ink); }
+.roast-note { margin: 5px 0 0; font-size: 11.5px; line-height: 1.42; color: var(--ink-soft); }
+.primary-btn {
+  margin-top: 10px; width: 100%; padding: 11px 14px; border: none; border-radius: 9px;
+  background: linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
+  color: #fff8ec; font-size: 14px; font-weight: 900; letter-spacing: 1px; cursor: pointer;
+  box-shadow: 0 6px 14px rgba(150, 30, 23, 0.28);
+}
+.primary-btn:active { transform: scale(0.985); }
+.secondary-btn {
+  width: 100%; padding: 9px 12px; border-radius: 9px; cursor: pointer;
+  border: 1.5px solid var(--gold); background: rgba(255, 251, 241, 0.88);
+  color: var(--ink); font-size: 13px; font-weight: 800;
+}
+
+/* Result & Certificate */
+.cert-preview-wrap {
+  border: 1.5px solid var(--gold); border-radius: 10px; overflow: hidden;
+  background: #231b15; box-shadow: 0 10px 24px rgba(45, 28, 12, 0.22);
+}
+.cert-preview-wrap img { display: block; width: 100%; height: auto; }
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.result-actions .primary-btn { margin-top: 0; grid-column: 1 / -1; }
+.save-tip { margin: 6px 0 0; text-align: center; font-size: 11px; color: var(--ink-soft); }
+  </style>
+</head>
+<body>
+<div class="desk-stage">
+  <main class="exam-shell" id="examShell">
+    <div class="seal-strip"><span>密 封 线 内 不 准 答 题 · 民 间 八 级 考 评 院</span></div>
+
+    <header class="top-bar">
+      <div class="doc-code" id="docCode">档案号 · ND8-2026</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnHome" style="display:none">返回大厅</button>
+        <button class="icon-btn" id="btnMute" title="开关音效">🔊 音效开</button>
+      </div>
+    </header>
+
+    <!-- 封面大厅 -->
+    <section class="screen active" id="screenCover">
+      <div class="cover-hero">
+        <span class="cover-tag">2026 全国非官方联考 · 三卷合一</span>
+        <h1 class="cover-title">脑洞与方言八级摸底考</h1>
+        <p class="cover-sub">红笔直批、绝不留情，考完当场颁布五维雷达认证证书与个人翻车档案。</p>
+      </div>
+
+      <div class="name-card">
+        <label for="candidateName">准考证姓名</label>
+        <input id="candidateName" type="text" maxlength="10" placeholder="输入大名或代号" value="胡同口观察员" />
+        <button class="icon-btn" id="btnRandName">🎲 换个代号</button>
+      </div>
+
+      <div class="paper-list" id="paperList">
+        <button class="paper-btn featured" data-mode="all">
+          <div class="p-head">
+            <span class="p-name">🔥 全能三卷摸底联考（推荐）</span>
+            <span class="p-badge">12 题 · 极速出证</span>
+          </div>
+          <p class="p-desc">三卷精华随机组卷，含 1.8s 色字干扰、三杯换位追踪、6×6 找茬与方言脑洞。</p>
+        </button>
+
+        <button class="paper-btn" data-mode="vol1">
+          <div class="p-head">
+            <span class="p-name">卷一 · 脑力与动态眼力段位考</span>
+            <span class="p-badge">11 题 · 硬核烧脑</span>
+          </div>
+          <p class="p-desc">逆向逻辑陷阱 + 1.8s 动态 Stroop 色字流 + 复古茶杯高速换位追踪。</p>
+        </button>
+
+        <button class="paper-btn" data-mode="vol2">
+          <div class="p-head">
+            <span class="p-name">卷二 · 全国方言幽默八级考</span>
+            <span class="p-badge">11 题 · 各地烟火</span>
+          </div>
+          <p class="p-desc">川渝、粤语、东北、江浙沪、河南、陕西真实生活暗号，不靠猜全靠网感。</p>
+        </button>
+
+        <button class="paper-btn" data-mode="vol3">
+          <div class="p-head">
+            <span class="p-name">卷三 · 人类迷惑行为与眼力考</span>
+            <span class="p-badge">11 题 · 鹰眼反套路</span>
+          </div>
+          <p class="p-desc">6×6 形近字矩阵限时找茬 + 当代迷惑生活反套路灵魂抉择。</p>
+        </button>
+      </div>
+
+      <p class="cover-foot" id="coverFoot">双击即玩 · 纯娱乐民间认证 · 集齐三卷红印解锁隐藏彩蛋称号</p>
+    </section>
+
+    <!-- 答题考场 -->
+    <section class="screen" id="screenQuiz">
+      <div class="quiz-meta">
+        <span class="q-pill" id="quizVolLabel">全能联考</span>
+        <span class="q-score" id="quizScore">当前 0 分</span>
+      </div>
+      <div class="omr-bar" id="omrBar"></div>
+
+      <article class="q-card" id="qCard">
+        <div class="stamp-pop" id="stampPop"><span id="stampTop">阅卷</span><span id="stampSub">神算</span></div>
+        <div class="q-tag-row">
+          <span class="q-region" id="qRegion">脑力摸底</span>
+          <span class="q-index" id="qIndex">第 1 / 12 题</span>
+        </div>
+        <h2 class="q-stem" id="qStem">题目加载中...</h2>
+        <p class="q-sub" id="qSub"></p>
+        <div class="interactive-wrap" id="interactiveWrap"></div>
+      </article>
+
+      <div class="roast-box" id="roastBox">
+        <div class="roast-head" id="roastHead">考官红笔眉批</div>
+        <p class="roast-text" id="roastText"></p>
+        <p class="roast-note" id="roastNote"></p>
+        <button class="primary-btn" id="btnNext">翻到下一题 →</button>
+      </div>
+    </section>
+
+    <!-- 认证证书结果页 -->
+    <section class="screen" id="screenResult">
+      <div class="cert-preview-wrap">
+        <img id="certImg" alt="全国非官方八级认证证书" />
+      </div>
+      <div class="result-actions">
+        <button class="primary-btn" id="btnSaveCert">💾 保存高清证书长图（发群炫耀）</button>
+        <button class="secondary-btn" id="btnRetry">🔁 再战本卷</button>
+        <button class="secondary-btn" id="btnBackHall">📚 换卷挑战</button>
+      </div>
+      <p class="save-tip">手机端也可直接长按上方证书保存相册 · 每次交卷自动记录翻车名场面</p>
+    </section>
+  </main>
+</div>
+  <script>
+window.QUIZ_DATA = {
+  nicknames: [
+    '胡同口观察员', '熬夜摸鱼冠军', '火锅底料鉴赏家', '地铁扶手侠',
+    '宵夜摊常驻代表', '外卖出餐盯梢员', '工位带薪思考家', '小区遛弯情报长',
+    '奶茶去冰坚定派', '周末赖床首席', '茶楼听风客', '反套路老油条'
+  ],
+  ranks: [
+    { min: 92, title: '特级人间清醒 · 八级满贯王', seal: '审定特优', verdict: '考官把红笔折了：这套卷子根本套不住你，建议直接来出题。' },
+    { min: 80, title: '八级老江湖 · 脑洞活地图', seal: '八级合格', verdict: '脑子转得比外卖骑手还快，各地暗号门儿清，属于饭桌控场核心。' },
+    { min: 66, title: '七级冲浪手 · 差口气封神', seal: '准八级', verdict: '大部分坑都躲过去了，偏偏在几个阴险弯道脚底打滑，再刷一局稳封神。' },
+    { min: 50, title: '六级潜力股 · 偶尔掉链子', seal: '及格过关', verdict: '实力时灵时不灵，全看当天咖啡浓度，不过翻车姿势倒挺有节目效果。' },
+    { min: 32, title: '四级乐子人 · 全靠手气蒙', seal: '建议复读', verdict: '你不是来做题的，你是来用身体替大伙排雷的，这份热心考官记下了。' },
+    { min: 0,  title: '荣誉气氛组 · 反向排雷王', seal: '重在参与', verdict: '能精准避开所有正确答案也算稀缺天赋，这张证书拿去发群绝对炸场。' }
+  ],
+  questions: [
+    // === 卷一：脑力与动态眼力段位考 (11题) ===
+    {
+      id: 'v1_1', vol: 'vol1', type: 'choice', dim: 'logic', tag: '逻辑反转', short: '夜跑超车算术坑',
+      stem: '小区夜跑最后一圈，你咬牙加速，刚刚超过了「倒数第二名」，此刻你排第几？',
+      sub: '别凭第一直觉秒选，脑子里画一下跑道。',
+      options: ['倒数第一名', '倒数第二名', '倒数第三名', '正数第二名'], ans: 1,
+      roastHit: '稳住了！脑子没被“超过”俩字带偏，夜跑圈算你一个清醒人。',
+      roastMiss: '哎哟，一听“超车”就自动加一档？你只是接替了人家倒数第二的位置呀！',
+      twistNote: '超掉倒数第二后，原来倒数第二落到你身后变成倒数第一——才怪，他身后原本还有个垫底老哥呢！'
+    },
+    {
+      id: 'v1_2', vol: 'vol1', type: 'stroop', dim: 'focus', tag: '1.8s色字流', short: '色字干扰·看墨色',
+      stem: '1.8秒色字抗干扰：只选【字体的墨色】，无视汉字本身的意思！',
+      sub: '连续 3 轮高压测试，每轮仅 1.8 秒，点错或超时都算翻车。',
+      mode: 'color', rounds: 3, timeLimit: 1800,
+      roastHit: '左右脑打架你居然还能稳稳拉偏架，这定力去抢演唱会票肯定稳！',
+      roastMiss: '眼看颜色、嘴念字义，手指头直接当场叛变，Stroop 效应拿捏得死死的。',
+      twistNote: '读字是人类练了十几年的自动化反射，强行刹车只认颜色最考验前额叶控制力。'
+    },
+    {
+      id: 'v1_3', vol: 'vol1', type: 'choice', dim: 'logic', tag: '外卖精算', short: '麻辣烫满减玄机',
+      stem: '一份麻辣烫 28 元、配送费 3 元。方案A：加一根 3 元烤肠凑「满30减8」；方案B：不加菜直接用「5元无门槛券」。实付谁更省？',
+      sub: '券与满减不可叠加，请算到账面最后一毛钱。',
+      options: ['方案A便宜2元', '方案B便宜2元', '两方案实付一模一样，但A白赚根烤肠', '方案A反而多花3元'], ans: 2,
+      roastHit: '外卖平台精算师见了你都得递烟，一根烤肠白嫖得理直气壮！',
+      roastMiss: '快掏出草稿纸！A是(28+3-8)+3=26，B是(28-5)+3=26，你刚白白放弃了一根烤肠！',
+      twistNote: '凑单只要门槛差额小于补贴增量，就是合法“薅烤肠”的最佳窗口。'
+    },
+    {
+      id: 'v1_4', vol: 'vol1', type: 'cups', dim: 'eye', tag: '三杯追踪', short: '青花茶杯初阶局',
+      stem: '动态眼力追踪：盯紧藏着【朱砂玉玺】的青花杯，6 轮换位后一指揪出！',
+      sub: '点击画面中的「开始洗杯」后请勿眨眼。',
+      swaps: 6, speed: 370, fake: false,
+      roastHit: '鹰眼锁定！茶杯甩出残影你都没跟丢，街头魔术师见了你连夜收摊。',
+      roastMiss: '空杯里只剩一条翻白眼的咸鱼……刚才是不是顺手眨了半秒眼？',
+      twistNote: '人眼盯单个运动目标时，眼神落点放在杯底中心比盯杯口更不容易被交叉轨迹晃晕。'
+    },
+    {
+      id: 'v1_5', vol: 'vol1', type: 'choice', dim: 'logic', tag: '物理逻辑', short: '三开关盲猜灯泡',
+      stem: '门外 3 个开关对应密室里 3 盏旧式白炽灯，你只能推门进去看一次，怎么一次分清全对应？',
+      sub: '别忘了白炽灯除了会亮，还有一个物理副产品。',
+      options: ['全打开，看谁灯丝最亮', '开1号两分钟后关掉，开2号立刻进门摸灯泡温度', '趴门缝听电流大小', '按坏3号看哪盏闪'], ans: 1,
+      roastHit: '通透！眼睛加手感双路破案，这才是正经烧脑选手。',
+      roastMiss: '光靠眼睛只有“亮/灭”两种状态，装不下三个开关，摸一下余温就破案啦！',
+      twistNote: '亮着的是2号，灭了但烫手的是1号，冰凉的是3号——经典信息论思路。'
+    },
+    {
+      id: 'v1_6', vol: 'vol1', type: 'choice', dim: 'wit', tag: '职场换算', short: '老板的十分钟',
+      stem: '周五 17:55 群里弹出通知「简单碰个头，就 10 分钟」。按现实时间流速，18:05 时会议室里大概率在？',
+      sub: '结合人类开会史做合理推断。',
+      options: ['已经散会全员到楼下吃串了', '刚调好投影仪信号，正准备讲第一页开场白', '已经发完红包宣布放假', '全体安静写完周报'], ans: 1,
+      roastHit: '一看就是久经会议室沙场的老兵，对“十分钟”的汇率烂熟于心。',
+      roastMiss: '天真了朋友，周五傍晚的“10分钟”往往指的是找转接头所花的时间。',
+      twistNote: '职场计量单位换算：1个“就十分钟” ≈ 找转接头 5 分钟 + 反复掰扯细节 40 分钟。'
+    },
+    {
+      id: 'v1_7', vol: 'vol1', type: 'stroop', dim: 'focus', tag: '1.8s反向流', short: '色字干扰·反向读字',
+      stem: '规则急转弯！这次 1.8 秒内只选【汉字本身的字义】，完全无视它花哨的颜色！',
+      sub: '刚习惯看颜色吧？脑子立刻切档，连闯 3 轮！',
+      mode: 'word', rounds: 3, timeLimit: 1800,
+      roastHit: '换挡丝滑得像双离合！上一题惯性完全没绊住你，抗干扰拉满。',
+      roastMiss: '肌肉记忆背刺成功！规则一反，手指头还停留在上一题的频道里。',
+      twistNote: '认知切换损耗是心理学里的硬茬，频繁变规则比单一难题更耗脑电。'
+    },
+    {
+      id: 'v1_8', vol: 'vol1', type: 'choice', dim: 'logic', tag: '必杀推理', short: '贴错标签的三果盒',
+      stem: '桌上三只密闭盒，标签【全部贴错】，分别写着「苹果」「橘子」「混装」。只许摸出 1 个水果，应摸哪盒才能立刻还原全部真相？',
+      sub: '抓住“全部贴错”这四个字狠狠推。',
+      options: ['写着「苹果」的盒子', '写着「橘子」的盒子', '写着「混装」的盒子', '只摸一个根本推不出来'], ans: 2,
+      roastHit: '漂亮！直捣“混装”命门，一步锁死三盒，逻辑锋利得能切水果。',
+      roastMiss: '摸“苹果”盒如果摸出橘子，那它既可能是纯橘子也可能是混装，信息卡死啦！',
+      twistNote: '写“混装”的必为纯种，摸出苹果它就是苹果盒，那写“橘子”的必是混装，剩下一盒必是橘子。'
+    },
+    {
+      id: 'v1_9', vol: 'vol1', type: 'cups', dim: 'eye', tag: '闪电三杯', short: '变速三杯地狱局',
+      stem: '进阶眼力修罗场：8 轮高速变速换位，中间藏着急停反拐，还跟得住吗？',
+      sub: '这轮杯速飙升，盯死玉玺那只杯！',
+      swaps: 8, speed: 265, fake: true,
+      roastHit: '这速度都能抓现行？你的动态视力怕是自带 120Hz 高刷屏！',
+      roastMiss: '杯子一变速，眼神直接甩飞到桌角，咸鱼再次笑纳你的盲猜。',
+      twistNote: '突然变速与折返是魔术师制造“视觉盲区”的看家绝活。'
+    },
+    {
+      id: 'v1_10', vol: 'vol1', type: 'choice', dim: 'logic', tag: '脑筋急转', short: '吹灭三根蜡烛',
+      stem: '停电夜桌上点了 10 根等长蜡烛，一阵穿堂风吹灭了 3 根。主人没再管它们，天亮后桌上还剩几根蜡烛？',
+      sub: '别急着做 10 减 3。',
+      options: ['7 根', '3 根', '10 根', '0 根'], ans: 1,
+      roastHit: '防坑雷达全开！那 7 根早烧成一滩蜡油了，保住命的反而是吹灭的 3 根。',
+      roastMiss: '10减3等于7？剩下那 7 根烧通宵早化没影儿啦，留到天亮的只有熄灭那 3 根！',
+      twistNote: '越像小学口算的题，文字背后越爱藏一个生活常识反杀。'
+    },
+    {
+      id: 'v1_11', vol: 'vol1', type: 'choice', dim: 'wit', tag: '生活博弈', short: '理发师的修一点点',
+      stem: '坐上理发椅，你想保住长度，只让发型师“稍微修一点点”。最防翻车的沟通暗号是？',
+      sub: '口头形容词在理发店普遍严重通胀。',
+      options: ['闭眼睡觉，用信任感化他', '用手指比出精确1厘米并声明绝不露额头', '猛夸他今天的耳环很时尚', '和他聊昨晚球赛分散火力'], ans: 1,
+      roastHit: '血泪换来的实战经验！在理发店，必须把“一点点”翻译成毫米级协议。',
+      roastMiss: '敢在理发店闭眼或聊嗨？睁开眼你可能直接喜提夏日清爽寸头套餐。',
+      twistNote: '人类语言三大黑洞：理发师的一点点、厨师的微辣、朋友的快到了。'
+    },
+
+    // === 卷二：全国方言幽默八级考 (11题) ===
+    {
+      id: 'v2_1', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '川渝暗号', short: '成都饭桌说牙尖',
+      stem: '成都老友边剥虾边笑：“莫听他摆龙门阵，那娃儿嘴皮子最【牙尖】了。” 这里说这人？',
+      sub: '川渝日常高频夸损两用词。',
+      options: ['门牙锋利啃骨头快', '爱打听八卦、嘴碎又机灵', '吃火锅只认特辣锅底', '去菜市场特别会砍价'], ans: 1,
+      roastHit: '巴适！一听就晓得你没少在春熙路茶馆里听人摆过龙门阵。',
+      roastMiss: '真以为人家门牙尖呐？在川渝，“牙尖”专指爱插嘴、爱嚼舌根又带点机灵劲儿！',
+      twistNote: '熟人之间说“你娃好牙尖”，往往带着调侃宠溺，并不是真吵架。'
+    },
+    {
+      id: 'v2_2', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '粤语茶楼', short: '广东人劝别搞搞震',
+      stem: '茶楼里两位损友互呛，广东朋友端起普洱笑劝：“算啦，唔好【搞搞震】，再讲就水洗都唔清。”「搞搞震」是指？',
+      sub: '粤语影视和生活里出镜率极高。',
+      options: ['冷气太足浑身哆嗦', '别瞎折腾、没事找事捣乱', '把茶壶摇晃均匀', '把手机切到震动静音'], ans: 1,
+      roastHit: '靓仔/靓女好醒目！茶楼暗号秒懂，这顿早茶凤爪归你垫底。',
+      roastMiss: '跟哆嗦半毛钱关系没有！“搞搞震，冇帮衬”就是专门形容瞎起哄捣乱还不干正事。',
+      twistNote: '原句常接“搞搞震，冇帮衬”，字面带画面感，语气轻松俏皮。'
+    },
+    {
+      id: 'v2_3', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '东北烟火', short: '沈阳哥们劝别整景',
+      stem: '东北发小来你家串门，看你忙着点香薰摆西餐盘，一把拉住：“咱俩处这老些年，快【别整景】了，整俩硬菜就得！” 他想说？',
+      sub: '透着一股实在劲儿的东北劝词。',
+      options: ['别修剪阳台的盆景了', '别弄虚头巴脑的排场，实在点', '别忙着构图拍大片了', '别把屋里沙发挪来挪去'], ans: 1,
+      roastHit: '妥了！这股实在劲儿你接得严丝合缝，锅包肉现在就能端上桌。',
+      roastMiss: '人家哪管你盆景呀！“整景”就是摆谱弄形式，老铁来家里就图个热乎自在！',
+      twistNote: '东北话里“整”字堪称宇宙动词，能替一百个动词，全靠后面宾语定乾坤。'
+    },
+    {
+      id: 'v2_4', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '江浙沪局', short: '上海同事夸拎得清',
+      stem: '项目收尾，上海搭档由衷赞你一句：“这次多亏有你，做事体真是【拎得清】！” 这其实是顶级夸奖，夸你？',
+      sub: '吴语区职场与社交金字招牌。',
+      options: ['搬重物力气大、手劲稳', '懂分寸知轻重、遇事通透明白', '工位桌面理得纤尘不染', 'AA制算钱精确到分'], ans: 1,
+      roastHit: '老灵光额！能被评价一句“拎得清”，在江浙沪社交场等于拿到金牌免检。',
+      roastMiss: '不是夸你手劲大拎塑料袋稳啊！“拎得清”指头脑清醒、懂人情分寸不糊涂。',
+      twistNote: '反义词叫“拎不清”，一正一反精准概括了职场沟通里的所有默契与灾难。'
+    },
+    {
+      id: 'v2_5', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '陕西关中', short: '西安催人克里马擦',
+      stem: '西安老友在面馆抢好座，发来语音：“油泼面马上上桌，你【克里马擦】滴，莫耽误！” 这四个字是在催你？',
+      sub: '听起来像外语，其实是纯正关中话。',
+      options: ['进门前先把鞋擦干净', '干脆利索麻溜快过来', '顺路带瓶冰峰汽水', '雨天路滑慢点走'], ans: 1,
+      roastHit: '美得很！一听“克里马擦”腿脚都跟着快了半拍，油泼面蒜瓣已备齐。',
+      roastMiss: '听岔成擦桌子啦？“克里马擦”是关中话“麻利痛快赶紧的”，自带加速音效！',
+      twistNote: '这词节奏感极强，据考与古代北方口语融合演变有关，念出来特别带劲。'
+    },
+    {
+      id: 'v2_6', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '河南老乡', short: '胡辣汤喝着怪得劲',
+      stem: '清早喝完一碗热气腾腾的郑州胡辣汤配油馍头，邻桌大叔舒坦叹一句：“啧，这汤喝着【怪得劲】，真中！”「怪得劲」意思是？',
+      sub: '中原方言里的“怪”字往往有妙用。',
+      options: ['味道古怪但挺解腻', '特别舒坦痛快、非常合适', '辣椒放多了太冲鼻', '喝完干重活有使不完的劲'], ans: 1,
+      roastHit: '中！太中了！连“怪=很/非常”这层中原副词精髓都拿捏得明明白白。',
+      roastMiss: '被“怪”字唬住啦？河南话里“怪好”“怪得劲”的“怪”等于“相当、特别”，不是奇怪！',
+      twistNote: '同样用法还有“怪带劲”“怪热乎”，透着中原人的爽朗直白。'
+    },
+    {
+      id: 'v2_7', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '川渝烟火', short: '重庆大姐说耙耳朵',
+      stem: '重庆大姐跟闺蜜喝茶，笑眯眯聊起老公：“我们屋头那个标准【耙耳朵】，下班买菜做饭全包。”「耙耳朵」形容？',
+      sub: '“耙”在川渝话里读 pā，指软糯温柔。',
+      options: ['耳垂又厚又软有福相', '脾气好、疼老婆听媳妇话的丈夫', '天天爱去采耳掏耳朵', '骑电驴耳朵怕吹风'], ans: 1,
+      roastHit: '懂行！川渝男人当“耙耳朵”从不觉得丢面子，反而当成宠妻荣誉勋章。',
+      roastMiss: '不是去采耳呀！“耙”意为软，形容对媳妇温柔体贴、不犟嘴的模范老公。',
+      twistNote: '川渝美食里“耙牛肉”“耙豌豆”的“耙”也是软烂入味的意思，一脉相承。'
+    },
+    {
+      id: 'v2_8', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '粤语职场', short: '广州老友食死猫',
+      stem: '广州朋友下班约你喝双皮奶，叹气说：“今日帮隔篱组【食咗只死猫】，冤枉到震！” 他今天惨遭什么？',
+      sub: '粤语形象比喻，打工人看了秒共鸣。',
+      options: ['点外卖吃到离谱黑暗料理', '莫名其妙替别人背了黑锅', '在小区喂流浪猫被抓伤', '加班太晚错过末班车'], ans: 1,
+      roastHit: '秒懂！打工人听见“食死猫”三字，后背直接泛起一阵同情凉风。',
+      roastMiss: '别真往吃的上面想啦！“食死猫”在粤语里专指蒙冤背黑锅，委屈值拉满。',
+      twistNote: '粤语还有很多动物职场梗，比如“蛇王”指偷懒摸鱼，“炒鱿鱼”早已风靡全国。'
+    },
+    {
+      id: 'v2_9', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '东北词典', short: '一词两用说埋汰',
+      stem: '辽宁发小先提醒你：“白鞋溅油啦，别瞎抹越擦越【埋汰】！” 转头又笑骂：“你别老当众【埋汰】我！” 这两处「埋汰」依次是？',
+      sub: '同一个词换个宾语，立马变味。',
+      options: ['先指脏乱，后指损人/数落打趣', '先指心疼，后指使劲夸奖', '两处都在说太客气见外', '两处都在吐槽人小气抠门'], ans: 0,
+      roastHit: '老铁段位八级往上走！东北话一词多义切换得丝毫不卡壳。',
+      roastMiss: '埋汰鞋是脏，埋汰人是寒碜损人！下次听见东北朋友这么说可别以为他在夸你哟。',
+      twistNote: '东北人互相“埋汰”通常是关系铁的标志，越熟嘴越损、事儿越帮忙。'
+    },
+    {
+      id: 'v2_10', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '江浙沪局', short: '开会有人淘浆糊',
+      stem: '杭州同事吐槽一场马拉松会议：“一说到谁牵头扛指标，那两位立马开始【淘浆糊】。” 他在吐槽这俩人？',
+      sub: '把画面想象成拿筷子搅一碗白米糊。',
+      options: ['趁机凑单点米糊甜品', '和稀泥打太极、把清白事搅浑推诿', '翻出半年前旧账激烈对吵', '主动请缨揽下所有硬骨头'], ans: 1,
+      roastHit: '精准破译！“淘浆糊”这词画面感太毒辣，一下就把甩锅术画活了。',
+      roastMiss: '真去点甜品倒省心了！“淘浆糊”就是和稀泥搅浑水，让谁都分不清责任归谁。',
+      twistNote: '吴语还有近亲词“捣糨糊”，形容不认真做事、蒙混过关同样传神。'
+    },
+    {
+      id: 'v2_11', vol: 'vol2', type: 'choice', dim: 'dialect', tag: '陕西关中', short: '关中干饭最高赞',
+      stem: '陕西朋友请你吃刚出炉的腊汁肉夹馍配凉皮，问你“咋样？” 想一句话把老板和朋友都夸到心坎里，选哪句？',
+      sub: '小心混进了一个表示“烦躁添乱”的反义雷词！',
+      options: ['这顿【咥美了】，味道【嘹咋咧】！', '老板，这凉皮拌得太【木乱】了！', '肉夹馍吃着真【克里马擦】！', '味道太【稀松】了，再来两个！'], ans: 0,
+      roastHit: '嘹咋咧！老板听完恨不得再给你多勺一筷子油泼辣子！',
+      roastMiss: '险些社死！“木乱”是烦乱难受，“稀松”是稀拉一般，夸饭好吃认准“咥美了+嘹咋咧”！',
+      twistNote: '“咥”读 dié，形容放开腮帮子痛快大吃，专配碳水快乐。'
+    },
+
+    // === 卷三：人类迷惑行为与眼力八级考 (11题) ===
+    {
+      id: 'v3_1', vol: 'vol3', type: 'grid', dim: 'eye', tag: '6×6找茬', short: '己字阵里揪出已',
+      stem: '6×6 鹰眼找茬：35 个「己」里混进了 1 个微微出头的「已」，8 秒内点出它！',
+      sub: '点错会扣 1 秒，放平呼吸扫行看！',
+      base: '己', odd: '已', timeLimit: 8000,
+      roastHit: '这眼力直接去古籍校对室上岗吧，半毫米出头都逃不过你的扫描仪！',
+      roastMiss: '盯三秒是不是已经不认识“己”字怎么写了？汉字语义饱和攻击生效！',
+      twistNote: '口诀：堵己、半已、满巳——认得快全靠不盯死单字，用余光扫轮廓缺口。'
+    },
+    {
+      id: 'v3_2', vol: 'vol3', type: 'choice', dim: 'wit', tag: '电量玄学', short: '20%电量焦虑症',
+      stem: '手机剩 1% 时常能奇迹般撑完半个视频；但电量刚掉到 20% 弹红框那一刻，当代人类最真实的反应是？',
+      sub: '请照着镜子诚实作答。',
+      options: ['内心毫无波澜用到黑屏', '瞬间拉响一级警报，满屋找线像在抢救病危手机', '把屏幕调到最亮测试极限', '立刻连打两局大型排位'], ans: 1,
+      roastHit: '太真实了，监控装你卧室了吧？19%的电看起来就像随时要失联。',
+      roastMiss: '嘴硬！说淡定的人往往包里偷偷揣着两万毫安的砖头充电宝。',
+      twistNote: '手机电量掉到红线不是手机没电，是现代人的精神血条开始闪烁。'
+    },
+    {
+      id: 'v3_3', vol: 'vol3', type: 'choice', dim: 'wit', tag: '友情译码', short: '朋友说已在路上',
+      stem: '约好 12 点吃饭，11:58 朋友发微信「已在路上了，马上到！」。据民间大数据，他此刻大概率？',
+      sub: '听语气别太实诚，结合过往鸽子史判断。',
+      options: ['已在店门口拿好号给你倒茶', '刚穿好一只鞋，甚至正在镜子前抓头发准备出门', '已经提前点好三个硬菜', '提前半小时到了隔壁书店'], ans: 1,
+      roastHit: '人间清醒！你已经把“在路上=在去往玄关的路上”刻进 DNA 了。',
+      roastMiss: '你一定没被爱鸽朋友饿到过，下次他喊“马上到”，建议你先点一盘花生米。',
+      twistNote: '区分真假在路上的绝招：直接问一句“你现在路过哪个红绿灯或站名？”'
+    },
+    {
+      id: 'v3_4', vol: 'vol3', type: 'grid', dim: 'eye', tag: '6×6找茬', short: '戊戌双胞胎大阵',
+      stem: '6×6 进阶找茬：满屏「戊」字里潜伏着 1 个腹中多了一横的「戌」，8 秒揪出！',
+      sub: '注意中间那一小短横，别被竖撇晃花眼！',
+      base: '戊', odd: '戌', timeLimit: 8000,
+      roastHit: '快准狠！满屏兵器横撇里一秒抓出那一横，这眼神不去当质检员亏了。',
+      roastMiss: '满屏幕都在跳舞了吧？“戊”空心、“戌”一横，一急全长得像亲兄弟。',
+      twistNote: '巧记口诀：横戌点戍戊中空，十字交叉就是戎。'
+    },
+    {
+      id: 'v3_5', vol: 'vol3', type: 'choice', dim: 'wit', tag: '驾车迷惑', short: '静音倒车玄学',
+      stem: '老司机进窄车位倒车入库，第一动作往往不是打方向盘，而是伸手把车载音乐调静音，背后真实逻辑是？',
+      sub: '几乎 90% 开过车的人都干过这事。',
+      options: ['怕音响震动把倒车镜晃歪', '潜意识觉得关掉声音能让眼睛看得更清楚、大脑省算力', '音响太耗油怕半路熄火', '担心路人听出自己爱听土味老歌'], ans: 1,
+      roastHit: '懂的都懂！音量每降一格，后视镜画质仿佛自动从 720P 升级到 4K！',
+      roastMiss: '其实大脑处理复杂空间判断时，确实会主动砍掉听觉带宽给视觉腾地方。',
+      twistNote: '认知负荷理论给这波迷惑行为正名了：静音真能帮人减少一点刮蹭概率！'
+    },
+    {
+      id: 'v3_6', vol: 'vol3', type: 'choice', dim: 'wit', tag: '超市魔咒', short: '买酱油推大车定律',
+      stem: '你本来只打算下楼买一瓶酱油，进超市却顺手推了辆大号购物车，半小时后结账时车里十有八九装着？',
+      sub: '别高估人类面对“第二件半价”时的意志力。',
+      options: ['孤单且坚定的那一瓶酱油', '特价抽纸、薯片、酸奶、拖鞋，唯独忘拿酱油', '一车健康绿叶菜和矿泉水', '五瓶不同年份的酱油'], ans: 1,
+      roastHit: '精准命中！走到单元门电梯口才猛拍大腿：完了，酱油没买！',
+      roastMiss: '真能只推一瓶酱油出超市的人，我愿称你为当代消费主义免疫体。',
+      twistNote: '超市大推车的物理空虚感，天生会诱惑大脑把它填满到看着顺眼为止。'
+    },
+    {
+      id: 'v3_7', vol: 'vol3', type: 'choice', dim: 'wit', tag: '熬夜悖论', short: '睡前再刷一条魔咒',
+      stem: '23:30 你起誓“刷完这条立刻睡觉”，偏偏这条视频无聊透顶。按人类真实作息，下一秒你会？',
+      sub: '睡前仪式感绝不允许烂尾。',
+      options: ['开心放下手机三秒入睡', '觉得“不能拿烂片收尾太亏了”，顺手又划了四十分钟', '写五百字长评教博主剪辑', '立刻起床背五十个单词'], ans: 1,
+      roastHit: '笑死，既怕太好看停不下来，又怕太难看不甘心，横竖都得熬到一点。',
+      roastMiss: '能因一条无聊视频果断息屏睡觉？请把你的自律分全网一半！',
+      twistNote: '心理学里这叫“收尾偏执”，如果这条极好看，你会因为兴奋继续再刷十条。'
+    },
+    {
+      id: 'v3_8', vol: 'vol3', type: 'grid', dim: 'eye', tag: '地狱找茬', short: '祟崇魔幻矩阵',
+      stem: '6×6 终极魔鬼阵：35 个「祟」（上出下示）里躲着 1 个「崇」（上山下宗），9 秒破阵！',
+      sub: '高密度笔画混战，揪出山字头那个！',
+      base: '祟', odd: '崇', timeLimit: 9000,
+      roastHit: '离谱！满屏笔画糊成毛线团你都能一击爆头，今日鹰眼 MVP 归你！',
+      roastMiss: '眼冒金星了吧？“祟”顶上是“出”，“崇”顶上是“山”，一排排看直让人晕字！',
+      twistNote: '日常打字最容易写混的一对双胞胎，认清顶上“出”和“山”永不再错。'
+    },
+    {
+      id: 'v3_9', vol: 'vol3', type: 'choice', dim: 'wit', tag: '干饭迷惑', short: '挑外卖半小时终局',
+      stem: '饿到发晕打开外卖，认真筛选 35 分钟、对比了 18 家新店图文和满减，最后大拇指坚定点下了？',
+      sub: '当代干饭人百试百灵的魔幻兜圈。',
+      options: ['新开业零差评的异域料理', '已经吃过 27 次、闭眼都能背出配菜的那家老店', '退出软件下厨做四菜一汤', '顿悟今晚顺便轻断食'], ans: 1,
+      roastHit: '哈哈哈！逛遍整条美食街只是为了确认：还是老相好猪脚饭/麻辣烫最稳妥！',
+      roastMiss: '饿极了的人类极度厌恶试错风险，翻半天新店只是给老店走个竞标过场。',
+      twistNote: '外卖软件上最耗时的从不是吃，而是给“吃老样子”找一个心安理得的仪式。'
+    },
+    {
+      id: 'v3_10', vol: 'vol3', type: 'choice', dim: 'wit', tag: '社恐本能', short: '陌生来电静默术',
+      stem: '手机突然震动，屏幕弹出一个没存备注的陌生号码。多数现代人的标准“非暴力应对流程”是？',
+      sub: '绝不直接挂断，也绝不轻易接通。',
+      options: ['零点三秒接起热情聊五分钟', '死死盯着屏幕等它自己响完，再去搜号码是谁', '立刻挂断并回拨质问', '开外放请全屋朋友一起听'], ans: 1,
+      roastHit: '标准教科书操作！直接挂显得我不礼貌，直接接又怕是推销，只有目送最体面。',
+      roastMiss: '秒接陌生来电的狠人现在全网已经是珍稀保护物种了，敬你是条汉子！',
+      twistNote: '如果真是要紧快递或急事，对方大概率会打第二遍或发短信——当代静默哲学。'
+    },
+    {
+      id: 'v3_11', vol: 'vol3', type: 'choice', dim: 'wit', tag: '饭桌博弈', short: '最后一块烤肉破局',
+      stem: '聚餐盘里只剩最后一块滋滋冒油的烤肉，全桌默默放下筷子互相客气。谁出手最帅、全场暗中叫好？',
+      sub: '打破东亚饭桌“最后一块肉僵局”的高情商解。',
+      options: ['趁大家聊天把盘子推给服务员收走', '大方喊一句“没人认领我就清盘不浪费啦”，三秒后爽快夹走', '拿公筷把那块肉劈成六碎渣', '假装去洗手间逃离现场'], ans: 1,
+      roastHit: '全场最佳清盘侠！既顾了大伙面子又不糟蹋好肉，饭桌有你才热闹。',
+      roastMiss: '把好端端一块烤肉让服务员收走可是大罪！大方报备再夹走，全桌反而松口气。',
+      twistNote: '大家其实都怕当第一个伸筷子的贪吃鬼，主动帮大伙终结僵局反而最受欢迎。'
+    }
+  ]
+};
+  </script>
+  <script>
+window.QUIZ_STUDIO = (() => {
+  let ctx = null;
+  let muted = false;
+
+  function ensureAudio() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function tone(freq, dur, type, vol, endFreq, delay) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t0 = ac.currentTime + (delay || 0);
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(vol || 0.14, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain); gain.connect(ac.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+
+  function noise(dur, vol, hp, delay) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const t0 = ac.currentTime + (delay || 0);
+    const buf = ac.createBuffer(1, Math.max(1, Math.floor(ac.sampleRate * dur)), ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.45));
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const filt = ac.createBiquadFilter();
+    filt.type = hp ? 'bandpass' : 'lowpass';
+    filt.frequency.setValueAtTime(hp || 900, t0);
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(vol || 0.12, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filt); filt.connect(gain); gain.connect(ac.destination);
+    src.start(t0);
+  }
+
+  const sfx = {
+    isMuted: () => muted,
+    toggleMute: () => { muted = !muted; return muted; },
+    page: () => { noise(0.11, 0.11, 1900, 0); tone(340, 0.06, 'triangle', 0.03, 520, 0.02); },
+    stamp: (ok) => {
+      tone(ok ? 135 : 112, 0.16, 'triangle', 0.24, 42, 0);
+      noise(0.08, 0.18, 420, 0);
+      if (ok) { tone(587, 0.12, 'sine', 0.11, 880, 0.06); tone(880, 0.18, 'triangle', 0.09, 1046, 0.13); }
+      else { tone(290, 0.18, 'sawtooth', 0.08, 145, 0.05); tone(190, 0.22, 'triangle', 0.09, 118, 0.14); }
+    },
+    cupClink: () => { tone(1180, 0.07, 'sine', 0.06, 980, 0); tone(1760, 0.05, 'triangle', 0.035, 1420, 0.01); },
+    tick: () => { tone(760, 0.04, 'square', 0.04, 620, 0); },
+    fanfare: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.24, 'triangle', 0.11, f * 1.01, i * 0.08));
+      noise(0.09, 0.14, 520, 0.34);
+      tone(120, 0.2, 'triangle', 0.22, 44, 0.34);
+    }
+  };
+
+  function wrapLines(c, text, maxW, maxLines) {
+    const out = [];
+    let line = '';
+    for (const ch of String(text || '')) {
+      if (c.measureText(line + ch).width > maxW && line) {
+        out.push(line);
+        line = ch;
+        if (out.length >= maxLines) break;
+      } else line += ch;
+    }
+    if (line && out.length < maxLines) out.push(line);
+    if (out.length === maxLines && out.join('').length < String(text).length) {
+      out[maxLines - 1] = out[maxLines - 1].slice(0, -1) + '…';
+    }
+    return out;
+  }
+
+  function drawRadar(c, cx, cy, R, dims) {
+    const labels = [
+      { k: 'logic', name: '逻辑脑洞' },
+      { k: 'eye', name: '眼力手速' },
+      { k: 'focus', name: '抗干扰力' },
+      { k: 'dialect', name: '方言网感' },
+      { k: 'wit', name: '反套路魂' }
+    ];
+    const N = 5;
+    c.save();
+    for (let lv = 1; lv <= 4; lv++) {
+      const r = (R * lv) / 4;
+      c.beginPath();
+      for (let i = 0; i < N; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / N;
+        const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+        i ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.closePath();
+      c.strokeStyle = lv === 4 ? 'rgba(184,138,52,0.75)' : 'rgba(120,92,54,0.22)';
+      c.lineWidth = lv === 4 ? 2 : 1;
+      c.stroke();
+    }
+    for (let i = 0; i < N; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / N;
+      c.beginPath();
+      c.moveTo(cx, cy);
+      c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R);
+      c.strokeStyle = 'rgba(120,92,54,0.25)';
+      c.lineWidth = 1;
+      c.stroke();
+    }
+    c.beginPath();
+    labels.forEach((it, i) => {
+      const val = Math.max(18, Math.min(100, dims[it.k] || 60)) / 100;
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / N;
+      const x = cx + Math.cos(a) * R * val, y = cy + Math.sin(a) * R * val;
+      i ? c.lineTo(x, y) : c.moveTo(x, y);
+    });
+    c.closePath();
+    c.fillStyle = 'rgba(196, 49, 39, 0.24)';
+    c.fill();
+    c.strokeStyle = '#c43127';
+    c.lineWidth = 3;
+    c.stroke();
+
+    labels.forEach((it, i) => {
+      const val = Math.max(18, Math.min(100, dims[it.k] || 60));
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / N;
+      const px = cx + Math.cos(a) * R * (val / 100), py = cy + Math.sin(a) * R * (val / 100);
+      c.beginPath(); c.arc(px, py, 5, 0, Math.PI * 2);
+      c.fillStyle = '#c43127'; c.fill();
+      c.strokeStyle = '#faf3e4'; c.lineWidth = 2; c.stroke();
+
+      const lx = cx + Math.cos(a) * (R + 36), ly = cy + Math.sin(a) * (R + 28);
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#241c15'; c.font = 'bold 21px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillText(it.name, lx, ly - 10);
+      c.fillStyle = '#c43127'; c.font = '900 19px "PingFang SC","Microsoft YaHei",sans-serif';
+      c.fillText(val + '分', lx, ly + 13);
+    });
+    c.restore();
+  }
+
+  function drawSeal(c, x, y, text, isPass) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(-0.22);
+    const col = isPass ? '#c43127' : '#a83622';
+    c.strokeStyle = col; c.fillStyle = col; c.globalAlpha = 0.88;
+    c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 62, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = 1.6; c.beginPath(); c.arc(0, 0, 53, 0, Math.PI * 2); c.stroke();
+    c.font = 'bold 14px "Microsoft YaHei",sans-serif'; c.textAlign = 'center';
+    c.fillText('民间八级考评院', 0, -25);
+    c.font = '900 24px "Microsoft YaHei",sans-serif';
+    c.fillText('★', 0, 2);
+    c.font = '900 19px "Microsoft YaHei",sans-serif';
+    c.fillText(text, 0, 29);
+    // 斑驳印泥质感（用宣纸底色轻点漏白，避免掏空底层纸纹）
+    c.fillStyle = 'rgba(248, 240, 224, 0.78)';
+    for (let i = 0; i < 32; i++) {
+      const rx = (Math.sin(i * 19.7) * 56), ry = (Math.cos(i * 13.3) * 56);
+      c.fillRect(rx, ry, 2.6, 2.6);
+    }
+    c.restore();
+  }
+
+  function renderCertificate(p) {
+    const W = 750, H = 1260;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+
+    const bg = c.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#fbf5e8'); bg.addColorStop(0.55, '#f3e9d4'); bg.addColorStop(1, '#e7d8ba');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+
+    // 防伪斜暗纹
+    c.save(); c.rotate(-0.28); c.fillStyle = 'rgba(184,138,52,0.065)';
+    c.font = 'bold 26px "Microsoft YaHei",sans-serif';
+    for (let y = -200; y < H + 300; y += 110) {
+      for (let x = -400; x < W + 300; x += 340) c.fillText('民间八级摸底认证 · 纯属整活', x, y);
+    }
+    c.restore();
+
+    // 双层烫金考卷边框
+    c.strokeStyle = '#b88a34'; c.lineWidth = 6; c.strokeRect(24, 24, W - 48, H - 48);
+    c.strokeStyle = 'rgba(184,138,52,0.65)'; c.lineWidth = 2; c.strokeRect(36, 36, W - 72, H - 72);
+    [[44, 44], [W - 44, 44], [44, H - 44], [W - 44, H - 44]].forEach(([x, y]) => {
+      c.fillStyle = '#b88a34'; c.fillRect(x - 6, y - 6, 12, 12);
+    });
+
+    // 红头档案馆抬头
+    c.fillStyle = '#c43127'; c.fillRect(195, 64, 360, 38);
+    c.fillStyle = '#fff8ea'; c.textAlign = 'center'; c.font = 'bold 20px "Microsoft YaHei",sans-serif';
+    c.fillText('全国非官方脑洞与方言考评院', W / 2, 90);
+
+    c.fillStyle = '#241c15'; c.font = '900 44px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.fillText('八级摸底认证证书', W / 2, 160);
+    c.fillStyle = '#73614e'; c.font = 'bold 19px "Microsoft YaHei",sans-serif';
+    c.fillText(`证书编号：${p.certNo}   ·   考卷：${p.modeLabel}`, W / 2, 198);
+
+    c.strokeStyle = 'rgba(184,138,52,0.55)'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(64, 218); c.lineTo(W - 64, 218); c.stroke();
+
+    // 考生与段位主框
+    c.fillStyle = 'rgba(255,252,245,0.82)'; c.fillRect(60, 236, W - 120, 178);
+    c.strokeStyle = 'rgba(184,138,52,0.5)'; c.strokeRect(60, 236, W - 120, 178);
+
+    c.textAlign = 'left'; c.fillStyle = '#6c5a46'; c.font = 'bold 21px "Microsoft YaHei",sans-serif';
+    c.fillText('兹证明考生：', 86, 278);
+    c.fillStyle = '#241c15'; c.font = '900 34px "Microsoft YaHei",sans-serif';
+    c.fillText(p.name, 222, 280, 316);
+    if (p.allThree) {
+      c.fillStyle = '#b88a34'; c.font = 'bold 18px "Microsoft YaHei",sans-serif';
+      c.fillText('★ 三卷满印成就达成', 86, 308);
+    }
+
+    c.fillStyle = '#c43127'; c.font = '900 32px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.fillText(p.rank.title, 86, 354, 446);
+    c.fillStyle = '#5c4b39'; c.font = 'bold 19px "Microsoft YaHei",sans-serif';
+    const vLines = wrapLines(c, p.rank.verdict, 455, 2);
+    vLines.forEach((ln, idx) => c.fillText(ln, 86, 385 + idx * 24));
+
+    drawSeal(c, W - 148, 326, p.rank.seal, p.score >= 50);
+
+    // 五维雷达图区
+    c.textAlign = 'center'; c.fillStyle = '#241c15'; c.font = '900 24px "Microsoft YaHei",sans-serif';
+    c.fillText('— 五维脑洞与网感雷达图 —', W / 2, 452);
+    drawRadar(c, W / 2, 636, 108, p.dims);
+
+    // 成绩四宫格
+    const stats = [
+      { k: '综合得分', v: p.score + ' 分' },
+      { k: '答对题数', v: `${p.hits}/${p.total}` },
+      { k: '平均眼速', v: p.avgSec + 's' },
+      { k: '击败考友', v: p.beatPct + '%' }
+    ];
+    stats.forEach((st, i) => {
+      const bx = 60 + i * 160, by = 786;
+      c.fillStyle = 'rgba(255,252,244,0.88)'; c.fillRect(bx, by, 148, 86);
+      c.strokeStyle = 'rgba(184,138,52,0.5)'; c.strokeRect(bx, by, 148, 86);
+      c.textAlign = 'center'; c.fillStyle = '#75624e'; c.font = 'bold 17px "Microsoft YaHei",sans-serif';
+      c.fillText(st.k, bx + 74, by + 30);
+      c.fillStyle = i === 0 ? '#c43127' : '#241c15'; c.font = '900 28px "Microsoft YaHei",sans-serif';
+      c.fillText(st.v, bx + 74, by + 67);
+    });
+
+    // 个人翻车名场面 / 高光红笔批注框
+    c.fillStyle = 'rgba(196,49,39,0.08)'; c.fillRect(60, 896, W - 120, 214);
+    c.fillStyle = '#c43127'; c.fillRect(60, 896, 10, 214);
+    c.strokeStyle = 'rgba(196,49,39,0.35)'; c.strokeRect(60, 896, W - 120, 214);
+
+    c.textAlign = 'left'; c.fillStyle = '#c43127'; c.font = '900 22px "Microsoft YaHei",sans-serif';
+    c.fillText(p.moment.header, 88, 932);
+    c.fillStyle = '#241c15'; c.font = 'bold 21px "Microsoft YaHei",sans-serif';
+    const qLines = wrapLines(c, p.moment.title, W - 185, 2);
+    qLines.forEach((ln, idx) => c.fillText(ln, 88, 968 + idx * 28));
+    c.fillStyle = '#7d201a'; c.font = 'bold 20px "Microsoft YaHei",sans-serif';
+    const rLines = wrapLines(c, '红笔批语：' + p.moment.roast, W - 185, 3);
+    rLines.forEach((ln, idx) => c.fillText(ln, 88, 1030 + idx * 27));
+
+    // 底栏印记与条码风装饰
+    c.textAlign = 'left'; c.fillStyle = '#6f5d4b'; c.font = 'bold 17px "Microsoft YaHei",sans-serif';
+    c.fillText(`签发日期：${p.dateStr}`, 64, 1162);
+    c.fillText('长按保存证书，拉朋友来卷一局看谁先翻车！', 64, 1192);
+    for (let i = 0; i < 24; i++) {
+      c.fillStyle = '#241c15';
+      const w = (i % 3 === 0 ? 4 : 2);
+      c.fillRect(W - 188 + i * 5.2, 1142, w, 54);
+    }
+    return cv.toDataURL('image/png');
+  }
+
+  return { sfx, renderCertificate };
+})();
+  </script>
+  <script>
+(() => {
+  const DATA = window.QUIZ_DATA;
+  const { sfx, renderCertificate } = window.QUIZ_STUDIO;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const STORE_KEY = 'nd8_exam_progress_v1';
+  const VOL_LABELS = { all: '全能三卷联考', vol1: '卷一·脑力眼力', vol2: '卷二·全国方言', vol3: '卷三·迷惑找茬' };
+  const COLORS = [{ k: '红', hex: '#eb4435' }, { k: '蓝', hex: '#3d8bff' }, { k: '绿', hex: '#24b572' }, { k: '黄', hex: '#f0b628' }];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  let state = { mode: 'all', paper: [], idx: 0, hits: 0, records: [], qStart: 0, locked: false, certUrl: '' };
+  let activeRaf = 0, activeTimers = [];
+  const clearAsync = () => { if (activeRaf) { cancelAnimationFrame(activeRaf); activeRaf = 0; } activeTimers.forEach((id) => { clearTimeout(id); clearInterval(id); }); activeTimers = []; };
+  const later = (fn, ms) => { const id = setTimeout(fn, ms); activeTimers.push(id); return id; };
+  const loadProg = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } };
+  const saveProg = (patch) => { const cur = Object.assign(loadProg(), patch); try { localStorage.setItem(STORE_KEY, JSON.stringify(cur)); } catch (_) {} return cur; };
+  const hasAllThree = (p) => Boolean(p.vol1 != null && p.vol2 != null && p.vol3 != null);
+  const pulseShake = () => { $('qCard').classList.remove('shake'); void $('qCard').offsetWidth; $('qCard').classList.add('shake'); };
+
+  function showScreen(id) {
+    clearAsync();
+    ['screenCover', 'screenQuiz', 'screenResult'].forEach((s) => $(s).classList.toggle('active', s === id));
+    $('btnHome').style.display = id === 'screenCover' ? 'none' : 'inline-block'; $(id).scrollTop = 0;
+  }
+  function refreshHall() {
+    const p = loadProg();
+    if (p.name && !$('candidateName').value.trim()) $('candidateName').value = p.name;
+    document.querySelectorAll('.paper-btn').forEach((btn) => {
+      const old = btn.querySelector('.stamp-cleared'); if (old) old.remove();
+      const m = btn.dataset.mode;
+      if (p[m] != null) btn.appendChild(el('span', 'stamp-cleared', (p[m] >= 60 ? '已过·' : '已考·') + p[m] + '分'));
+    });
+    $('coverFoot').textContent = hasAllThree(p) ? '🏆 隐藏彩蛋已解锁：三卷红印集齐 · 获封「民间考评院名誉副院长」' : '双击即玩 · 纯娱乐民间认证 · 集齐三卷红印解锁隐藏彩蛋称号';
+  }
+  function buildPaper(mode) {
+    const qs = DATA.questions; if (mode !== 'all') return qs.filter((q) => q.vol === mode);
+    const v1 = qs.filter((q) => q.vol === 'vol1'), v2 = qs.filter((q) => q.vol === 'vol2'), v3 = qs.filter((q) => q.vol === 'vol3');
+    const s1 = shuffle(v1.filter((q) => q.type === 'stroop'))[0], c1 = shuffle(v1.filter((q) => q.type === 'cups'))[0];
+    const q1 = shuffle(v1.filter((q) => q.type === 'choice')).slice(0, 2);
+    const seen = new Set(), q2 = [];
+    for (const it of shuffle(v2)) if (!seen.has(it.tag) && q2.length < 4) { seen.add(it.tag); q2.push(it); }
+    const g3 = shuffle(v3.filter((q) => q.type === 'grid'))[0], q3 = shuffle(v3.filter((q) => q.type === 'choice')).slice(0, 3);
+    return [q1[0], q2[0], s1, q3[0], q2[1], g3, q1[1], q3[1], c1, q2[2], q3[2], q2[3]];
+  }
+  function startExam(mode) {
+    const name = $('candidateName').value.trim() || DATA.nicknames[0];
+    $('candidateName').value = name; saveProg({ name }); sfx.page();
+    state = { mode, paper: buildPaper(mode), idx: 0, hits: 0, records: [], qStart: 0, locked: false, certUrl: '' };
+    $('docCode').textContent = '档案号 · ND8-' + Math.floor(1000 + Math.random() * 9000);
+    $('quizVolLabel').textContent = VOL_LABELS[mode]; showScreen('screenQuiz'); renderQuestion();
+  }
+  function renderOmr() {
+    const bar = $('omrBar'); bar.innerHTML = '';
+    state.paper.forEach((_, i) => { const r = state.records[i]; bar.appendChild(el('div', 'omr-slot' + (r ? (r.hit ? ' hit' : ' miss') : (i === state.idx ? ' now' : '')))); });
+  }
+  function renderQuestion() {
+    clearAsync(); const q = state.paper[state.idx]; state.locked = false; state.qStart = performance.now();
+    $('quizScore').textContent = '当前 ' + Math.round((state.hits / state.paper.length) * 100) + ' 分';
+    $('qRegion').textContent = q.tag; $('qIndex').textContent = `第 ${state.idx + 1} / ${state.paper.length} 题`;
+    $('qStem').textContent = q.stem; $('qSub').textContent = q.sub || '';
+    $('qCard').classList.remove('shake'); $('stampPop').className = 'stamp-pop'; $('roastBox').className = 'roast-box';
+    $('btnNext').textContent = state.idx === state.paper.length - 1 ? '颁布八级认证证书 →' : '翻到下一题 →';
+    renderOmr(); const wrap = $('interactiveWrap'); wrap.innerHTML = '';
+    ({ choice: mountChoice, stroop: mountStroop, cups: mountCups, grid: mountGrid })[q.type](q, wrap);
+    $('screenQuiz').scrollTop = 0;
+  }
+
+  function mountChoice(q, wrap) {
+    const list = el('div', 'options-list');
+    q.options.forEach((txt, i) => {
+      const btn = el('button', 'opt-btn');
+      btn.innerHTML = `<span class="opt-key">${'ABCD'[i]}</span><span>${txt}</span>`;
+      btn.onclick = () => {
+        if (state.locked) return;
+        const ok = i === q.ans;
+        list.querySelectorAll('.opt-btn').forEach((b, bi) => { b.disabled = true; if (bi === q.ans) b.classList.add('correct'); else if (bi === i && !ok) b.classList.add('wrong'); });
+        settle(ok);
+      };
+      list.appendChild(btn);
+    });
+    wrap.appendChild(list);
+  }
+
+  function mountStroop(q, wrap) {
+    const box = el('div', 'game-canvas-box'), cv = el('canvas'), bar = el('div', 'stroop-bar'), fill = el('div', 'stroop-fill'), pad = el('div', 'stroop-pad');
+    cv.width = 380; cv.height = 176; bar.appendChild(fill); box.append(cv, bar);
+    const btns = COLORS.map((col, idx) => { const b = el('button', 'stroop-btn', col.k); b.disabled = true; b.onclick = () => onPick(idx); pad.appendChild(b); return b; });
+    wrap.append(box, pad);
+    const c = cv.getContext('2d'), tip = q.mode === 'color' ? '只选【字体墨色】· 别读字！' : '只选【汉字字义】· 别看色！';
+    let started = false, round = 0, wIdx = 0, cIdx = 1, last = '', t0 = 0;
+    const draw = (txt, hex, sub, sc) => {
+      c.fillStyle = '#221a14'; c.fillRect(0, 0, 380, 176); c.strokeStyle = 'rgba(216,174,82,0.3)'; c.strokeRect(8, 8, 364, 160);
+      c.font = 'bold 13px "Microsoft YaHei",sans-serif'; c.textAlign = 'left'; c.fillStyle = '#d8ae52'; c.fillText(tip, 18, 30);
+      c.textAlign = 'right'; c.fillStyle = '#f6efe0'; c.fillText(sub, 362, 30);
+      c.save(); c.translate(190, 108); c.scale(sc || 1, sc || 1); c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = hex; c.font = '900 72px "PingFang SC","Microsoft YaHei",sans-serif'; c.fillText(txt, 0, 0); c.restore();
+    };
+    const nextRound = () => {
+      round++; let w, col;
+      do { w = Math.floor(Math.random() * 4); col = Math.floor(Math.random() * 4); } while (w === col || `${w}-${col}` === last);
+      wIdx = w; cIdx = col; last = `${w}-${col}`; t0 = performance.now(); btns.forEach((b) => { b.disabled = false; });
+      const loop = (now) => {
+        if (state.locked) return;
+        const left = Math.max(0, q.timeLimit - (now - t0));
+        fill.style.width = ((left / q.timeLimit) * 100) + '%';
+        draw(COLORS[wIdx].k, COLORS[cIdx].hex, `第 ${round}/${q.rounds} 轮 · ${(left / 1000).toFixed(2)}s`, 0.78 + Math.min(1, (now - t0) / 110) * 0.22);
+        if (left <= 0) { btns.forEach((b) => { b.disabled = true; }); draw('超时', '#eb4435', '反应慢半拍', 0.72); settle(false); return; }
+        activeRaf = requestAnimationFrame(loop);
+      };
+      activeRaf = requestAnimationFrame(loop);
+    };
+    function onPick(idx) {
+      if (!started || state.locked) return;
+      cancelAnimationFrame(activeRaf); activeRaf = 0;
+      const ans = q.mode === 'color' ? cIdx : wIdx;
+      if (idx === ans) {
+        sfx.tick();
+        if (round >= q.rounds) { btns.forEach((b) => { b.disabled = true; }); draw('稳拿', '#24b572', '3 轮全破', 0.72); settle(true); } else nextRound();
+      } else { btns.forEach((b) => { b.disabled = true; }); draw('翻车', '#eb4435', `正解：${COLORS[ans].k}`, 0.72); settle(false); }
+    }
+    cv.onclick = () => { if (!started && !state.locked) { started = true; state.qStart = performance.now(); sfx.page(); nextRound(); } };
+    c.fillStyle = '#221a14'; c.fillRect(0, 0, 380, 176); c.strokeStyle = 'rgba(216,174,82,0.42)'; c.strokeRect(8, 8, 364, 160);
+    c.textAlign = 'center'; c.fillStyle = '#f6efe0'; c.font = 'bold 15px "Microsoft YaHei",sans-serif'; c.fillText(tip, 190, 56);
+    c.fillStyle = '#c43127'; c.fillRect(92, 82, 196, 46); c.strokeStyle = '#e7c059'; c.lineWidth = 2; c.strokeRect(92, 82, 196, 46);
+    c.fillStyle = '#fff8eb'; c.font = '900 16px "Microsoft YaHei",sans-serif'; c.fillText('▶ 点此开测 1.8s 色字流', 190, 111);
+  }
+
+  function mountCups(q, wrap) {
+    const box = el('div', 'game-canvas-box'), cv = el('canvas'); cv.width = 380; cv.height = 212; box.appendChild(cv); wrap.appendChild(box);
+    const c = cv.getContext('2d'), SLOTS = [74, 190, 306], Y0 = 148, ball = Math.floor(Math.random() * 3);
+    const cups = [0, 1, 2].map((id) => ({ id, slot: id, x: SLOTS[id], y: Y0, lift: id === ball ? 56 : 0 }));
+    let phase = 'ready';
+    const drawItem = (x, isSeal) => {
+      c.save(); c.translate(x, Y0 - 3);
+      if (isSeal) {
+        c.fillStyle = '#c43127'; c.fillRect(-15, -14, 30, 26); c.fillStyle = '#d8ae52'; c.fillRect(-7, -22, 14, 9);
+        c.strokeStyle = '#f6efe0'; c.lineWidth = 1.5; c.strokeRect(-12, -11, 24, 20);
+        c.fillStyle = '#fff8eb'; c.font = '900 11px "Microsoft YaHei",sans-serif'; c.textAlign = 'center'; c.fillText('八级', 0, 3);
+      } else {
+        c.fillStyle = '#9aa7b2'; c.beginPath(); c.ellipse(-2, 0, 19, 9, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(14, 0); c.lineTo(25, -8); c.lineTo(25, 8); c.closePath(); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(-10, -2, 4, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#191512'; c.beginPath(); c.arc(-10, -4, 1.8, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+    };
+    const drawCup = (x, y, lift) => {
+      c.save(); c.fillStyle = 'rgba(0,0,0,0.34)'; c.beginPath(); c.ellipse(x, y + 12, 34, 9, 0, 0, Math.PI * 2); c.fill();
+      const cy = y - lift, g = c.createLinearGradient(x - 32, cy - 64, x + 32, cy);
+      g.addColorStop(0, '#fdfbf4'); g.addColorStop(0.6, '#ece5d3'); g.addColorStop(1, '#cfc3ab'); c.fillStyle = g;
+      c.beginPath(); c.moveTo(x - 24, cy - 58); c.lineTo(x + 24, cy - 58); c.lineTo(x + 34, cy + 6); c.lineTo(x - 34, cy + 6); c.closePath(); c.fill();
+      c.strokeStyle = '#25528d'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 26, cy - 44); c.lineTo(x + 26, cy - 44); c.moveTo(x - 31, cy - 10); c.lineTo(x + 31, cy - 10); c.stroke();
+      c.fillStyle = '#25528d'; c.beginPath(); c.arc(x, cy - 27, 8, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fdfbf4'; c.beginPath(); c.arc(x, cy - 27, 3.5, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#b88a34'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x - 34, cy + 6); c.lineTo(x + 34, cy + 6); c.stroke(); c.restore();
+    };
+    const render = (banner) => {
+      c.fillStyle = '#251c15'; c.fillRect(0, 0, 380, 212); c.fillStyle = '#33261c'; c.fillRect(10, 128, 360, 74);
+      c.strokeStyle = 'rgba(216,174,82,0.38)'; c.strokeRect(8, 8, 364, 196);
+      c.textAlign = 'center'; c.fillStyle = '#f4dfb0'; c.font = 'bold 14px "Microsoft YaHei",sans-serif'; c.fillText(banner, 190, 32);
+      cups.slice().sort((a, b) => a.y - b.y).forEach((cp) => { if (cp.lift > 8 && (cp.id === ball || phase === 'reveal')) drawItem(cp.x, cp.id === ball); drawCup(cp.x, cp.y, cp.lift); });
+    };
+    const anim = (dur, step, done) => { const t0 = performance.now(); const tick = (now) => { const p = Math.min(1, (now - t0) / dur); step(p); if (p < 1) activeRaf = requestAnimationFrame(tick); else done(); }; activeRaf = requestAnimationFrame(tick); };
+    const runSwaps = (left) => {
+      if (left <= 0) { phase = 'pick'; render('👆 点出藏着【朱砂玉玺】的青花杯！'); return; }
+      const i = Math.floor(Math.random() * 3), j = (i + 1 + Math.floor(Math.random() * 2)) % 3;
+      const a = cups.find((cp) => cp.slot === i), b = cups.find((cp) => cp.slot === j), ax0 = SLOTS[i], bx0 = SLOTS[j], fake = q.fake && (left === 5 || left === 2);
+      sfx.cupClink();
+      anim(q.speed, (p) => {
+        const e = fake ? Math.sin(p * Math.PI) * 0.46 : (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
+        a.x = ax0 + (bx0 - ax0) * e; a.y = Y0 - Math.sin(e * Math.PI) * 32; b.x = bx0 + (ax0 - bx0) * e; b.y = Y0 + Math.sin(e * Math.PI) * 26;
+        render(`高速洗杯中… 剩 ${left} 轮，盯死别眨眼！`);
+      }, () => { if (!fake) { a.slot = j; b.slot = i; } a.x = SLOTS[a.slot]; b.x = SLOTS[b.slot]; a.y = Y0; b.y = Y0; runSwaps(left - 1); });
+    };
+    cv.onclick = (ev) => {
+      if (state.locked) return;
+      if (phase === 'ready') {
+        phase = 'lower'; state.qStart = performance.now(); sfx.page();
+        anim(300, (p) => { cups[ball].lift = 56 * (1 - p); render('扣杯封印，准备起手…'); }, () => { phase = 'shuffle'; runSwaps(q.swaps); });
+      } else if (phase === 'pick') {
+        const rect = cv.getBoundingClientRect(), cx = (ev.clientX - rect.left) * (380 / rect.width);
+        const hitCup = cups.reduce((best, cp) => Math.abs(cp.x - cx) < Math.abs(best.x - cx) ? cp : best, cups[0]);
+        phase = 'reveal'; sfx.cupClink();
+        anim(280, (p) => { cups.forEach((cp) => { cp.lift = 54 * p; }); render(hitCup.id === ball ? '🎯 一指揪出玉玺！' : '🐟 空杯暴击：翻白眼咸鱼一条'); }, () => settle(hitCup.id === ball));
+      }
+    };
+    render('▶ 记住玉玺位置，点击画面开始洗杯');
+  }
+
+  function mountGrid(q, wrap) {
+    const hud = el('div', 'grid-hud');
+    hud.innerHTML = `<span>目标：揪出 1 个「${q.odd}」</span><span id="gridTimer">${(q.timeLimit / 1000).toFixed(2)}s</span>`;
+    const btnStart = el('button', 'primary-btn', `🔍 准备好了，亮出 6×6「${q.base}/${q.odd}」字阵！`);
+    wrap.append(hud, btnStart);
+    btnStart.onclick = () => {
+      btnStart.remove(); sfx.page(); state.qStart = performance.now();
+      const grid = el('div', 'hanzi-grid'), oddIdx = Math.floor(Math.random() * 36), cells = []; let penalty = 0;
+      for (let i = 0; i < 36; i++) {
+        const c = el('button', 'hanzi-cell', i === oddIdx ? q.odd : q.base);
+        c.onclick = () => {
+          if (state.locked) return;
+          if (i === oddIdx) { c.classList.add('bingo'); settle(true); }
+          else if (!c.classList.contains('bad')) { c.classList.add('bad'); penalty += 1000; sfx.tick(); pulseShake(); }
+        };
+        cells.push(c); grid.appendChild(c);
+      }
+      wrap.appendChild(grid);
+      const t0 = performance.now();
+      const tick = (now) => {
+        if (state.locked) return;
+        const left = Math.max(0, q.timeLimit - (now - t0) - penalty), tEl = $('gridTimer');
+        if (tEl) tEl.textContent = (left / 1000).toFixed(2) + 's';
+        if (left <= 0) { cells[oddIdx].classList.add('bingo'); settle(false); return; }
+        activeRaf = requestAnimationFrame(tick);
+      };
+      activeRaf = requestAnimationFrame(tick);
+    };
+  }
+
+  function settle(hit) {
+    if (state.locked) return;
+    state.locked = true; clearAsync();
+    const q = state.paper[state.idx], usedSec = Math.max(0.4, (performance.now() - state.qStart) / 1000);
+    if (hit) state.hits++;
+    state.records.push({ q, hit, usedSec }); sfx.stamp(hit); renderOmr();
+    $('quizScore').textContent = '当前 ' + Math.round((state.hits / state.paper.length) * 100) + ' 分';
+    const sp = $('stampPop'); $('stampTop').textContent = hit ? '阅卷' : '翻车'; $('stampSub').textContent = hit ? '神算' : '惨烈';
+    sp.className = 'stamp-pop' + (hit ? ' ok' : ''); void sp.offsetWidth; sp.classList.add('show');
+    if (!hit) pulseShake();
+    later(() => {
+      $('roastBox').className = 'roast-box show' + (hit ? ' ok' : '');
+      $('roastHead').textContent = hit ? '✅ 考官绿笔赞叹' : '❌ 考官红笔无情眉批';
+      $('roastText').textContent = hit ? q.roastHit : q.roastMiss; $('roastNote').textContent = '🧠 破案补刀：' + q.twistNote;
+      $('screenQuiz').scrollTo({ top: $('screenQuiz').scrollHeight, behavior: 'smooth' });
+    }, 280);
+  }
+  function finishExam() {
+    const total = state.paper.length, score = Math.round((state.hits / total) * 100);
+    const avgSec = (state.records.reduce((s, r) => s + r.usedSec, 0) / total).toFixed(1), beatPct = clamp(Math.round(score * 0.91 + 7), 8, 99), dims = {};
+    ['logic', 'eye', 'focus', 'dialect', 'wit'].forEach((k) => {
+      const arr = state.records.filter((r) => r.q.dim === k);
+      dims[k] = arr.length ? Math.round(28 + (arr.filter((r) => r.hit).length / arr.length) * 72) : clamp(Math.round(score * 0.84 + 12), 36, 88);
+    });
+    const prev = loadProg(), prog = saveProg({ [state.mode]: Math.max(prev[state.mode] || 0, score) });
+    const rank = DATA.ranks.find((r) => score >= r.min) || DATA.ranks[DATA.ranks.length - 1], misses = state.records.filter((r) => !r.hit);
+    const pick = misses.length ? (misses.find((r) => r.q.type !== 'choice') || misses[0]) : (state.records.find((r) => r.q.type !== 'choice') || state.records[0]);
+    const moment = misses.length ? { header: '📌 本场头号翻车名场面', title: `【${pick.q.short}】${pick.q.stem}`, roast: pick.q.roastMiss } : { header: '🏆 本场满分封神高光时刻', title: `【${pick.q.short}】全卷零失误通关`, roast: pick.q.roastHit };
+    const d = new Date(), dateStr = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    state.certUrl = renderCertificate({
+      name: $('candidateName').value.trim() || DATA.nicknames[0], certNo: $('docCode').textContent.replace('档案号 · ', ''),
+      modeLabel: VOL_LABELS[state.mode], allThree: hasAllThree(prog), rank, dims, score, hits: state.hits, total, avgSec, beatPct, moment, dateStr
+    });
+    $('certImg').src = state.certUrl; sfx.fanfare(); showScreen('screenResult');
+  }
+  $('btnRandName').onclick = () => { sfx.tick(); const cur = $('candidateName').value.trim(), pool = DATA.nicknames.filter((n) => n !== cur); $('candidateName').value = pool[Math.floor(Math.random() * pool.length)]; };
+  $('btnMute').onclick = () => { $('btnMute').textContent = sfx.toggleMute() ? '🔇 音效关' : '🔊 音效开'; };
+  $('btnHome').onclick = $('btnBackHall').onclick = () => { sfx.page(); refreshHall(); showScreen('screenCover'); };
+  $('btnRetry').onclick = () => startExam(state.mode);
+  $('btnNext').onclick = () => { sfx.page(); if (state.idx < state.paper.length - 1) { state.idx++; renderQuestion(); } else finishExam(); };
+  $('btnSaveCert').onclick = () => { if (!state.certUrl) return; sfx.tick(); const a = el('a'); a.href = state.certUrl; a.download = `脑洞与方言八级认证证书_${($('candidateName').value.trim() || '考生')}.png`; document.body.appendChild(a); a.click(); a.remove(); };
+  document.querySelectorAll('.paper-btn').forEach((btn) => { btn.onclick = () => startExam(btn.dataset.mode); });
+  refreshHall();
+})();
+  </script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

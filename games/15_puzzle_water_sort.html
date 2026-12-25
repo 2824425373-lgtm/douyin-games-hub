@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>琉璃调色：极简倒水排序</title>
+<style>
+:root {
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "NSimSun", Georgia, serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+[data-theme="paper"] {
+  --page-bg: #d9cebc;
+  --stage-bg: linear-gradient(180deg, #f5efe2 0%, #eae0cd 55%, #dfd2bc 100%);
+  --ink: #2b231b;
+  --ink-soft: #6f6152;
+  --gold: #a97b38;
+  --gold-soft: rgba(169, 123, 56, 0.16);
+  --seal: #b8382c;
+  --seal-glow: rgba(184, 56, 44, 0.28);
+  --card-bg: rgba(251, 247, 239, 0.92);
+  --card-border: rgba(138, 108, 66, 0.26);
+  --pill-bg: rgba(255, 251, 244, 0.72);
+  --pill-border: rgba(122, 96, 61, 0.22);
+  --dock-bg: rgba(248, 242, 230, 0.84);
+  --shadow-soft: 0 12px 32px rgba(58, 42, 22, 0.14);
+}
+
+[data-theme="twilight"] {
+  --page-bg: #0a0c15;
+  --stage-bg: linear-gradient(180deg, #121526 0%, #1a1b30 52%, #131222 100%);
+  --ink: #f4ece0;
+  --ink-soft: #a7a0b8;
+  --gold: #e4b86a;
+  --gold-soft: rgba(228, 184, 106, 0.18);
+  --seal: #d84b3c;
+  --seal-glow: rgba(216, 75, 60, 0.36);
+  --card-bg: rgba(24, 24, 42, 0.93);
+  --card-border: rgba(228, 184, 106, 0.28);
+  --pill-bg: rgba(34, 34, 58, 0.72);
+  --pill-border: rgba(228, 184, 106, 0.24);
+  --dock-bg: rgba(24, 24, 42, 0.82);
+  --shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--page-bg); color: var(--ink); font-family: var(--font-sans);
+  transition: background 0.35s ease, color 0.35s ease;
+}
+
+#app {
+  width: 100%; height: 100dvh; display: flex; align-items: center; justify-content: center;
+}
+
+#stage-wrap {
+  position: relative; width: 100%; height: 100%; max-width: 460px; max-height: 920px;
+  background: var(--stage-bg); overflow: hidden; box-shadow: var(--shadow-soft);
+}
+
+@media (min-width: 500px) {
+  #stage-wrap { height: min(96dvh, 880px); border-radius: 24px; border: 1px solid var(--pill-border); }
+}
+
+#game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+#hud {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: calc(12px + var(--safe-top)) 14px calc(14px + var(--safe-bot));
+}
+
+.hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hud-top > * { pointer-events: auto; }
+
+.level-pill {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+  border-radius: 999px; background: var(--pill-bg); border: 1px solid var(--pill-border);
+  backdrop-filter: blur(10px); color: var(--ink); cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.level-pill:active { transform: scale(0.96); }
+.level-num {
+  font-family: var(--font-serif); font-weight: 700; font-size: 14px;
+  color: var(--gold); letter-spacing: 1px; font-variant-numeric: tabular-nums;
+}
+.level-name { font-family: var(--font-serif); font-size: 13px; letter-spacing: 1.2px; }
+.level-caret { font-size: 10px; opacity: 0.65; }
+
+.hud-actions { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--pill-border);
+  background: var(--pill-bg); color: var(--ink); font-size: 14px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  backdrop-filter: blur(10px); transition: transform 0.15s ease, background 0.2s ease;
+}
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+
+.hud-sub {
+  margin-top: 8px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4px; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+.sub-left { display: flex; align-items: center; gap: 8px; }
+.mystery-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px;
+  border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+  background: var(--seal-glow); color: var(--seal); border: 1px solid var(--seal);
+}
+.mystery-badge.hidden { display: none; }
+
+.toast {
+  align-self: center; margin-bottom: 10px; padding: 7px 15px; border-radius: 999px;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  font-size: 12px; color: var(--ink); letter-spacing: 0.6px; box-shadow: var(--shadow-soft);
+  opacity: 0; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.dock {
+  pointer-events: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  padding: 8px; border-radius: 18px; background: var(--dock-bg);
+  border: 1px solid var(--pill-border); backdrop-filter: blur(12px);
+}
+.tool-btn {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px; border-radius: 12px; border: 1px solid transparent;
+  background: transparent; color: var(--ink); cursor: pointer;
+  transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.tool-btn:hover { background: var(--gold-soft); }
+.tool-btn:active { transform: scale(0.94); }
+.tool-btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
+.tool-btn.pulse { border-color: var(--seal); animation: pulseGlow 1.2s ease-in-out infinite; }
+.tool-ico { font-size: 18px; line-height: 1; }
+.tool-lbl { font-size: 11px; letter-spacing: 0.6px; color: var(--ink-soft); }
+.tool-badge {
+  position: absolute; top: 3px; right: 8px; min-width: 17px; height: 17px; padding: 0 4px;
+  border-radius: 999px; background: var(--gold); color: #fff; font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
+}
+.tool-badge.empty { display: none; }
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--seal-glow); }
+  50% { box-shadow: 0 0 0 7px rgba(184, 56, 44, 0); }
+}
+
+.overlay {
+  position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(12, 10, 14, 0.48); backdrop-filter: blur(6px);
+  transition: opacity 0.25s ease;
+}
+.overlay.hidden { opacity: 0; pointer-events: none; }
+
+.card {
+  width: 100%; max-width: 360px; padding: 22px 20px 18px; border-radius: 22px;
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-soft); text-align: center;
+}
+.eyebrow {
+  display: inline-block; font-size: 11px; letter-spacing: 2.5px; color: var(--gold);
+  margin-bottom: 6px; font-weight: 600;
+}
+.seal-stamp {
+  width: 66px; height: 66px; margin: 4px auto 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e65b4c, var(--seal) 68%, #7d1d14);
+  color: #fde9c8; font-family: var(--font-serif); font-size: 24px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid rgba(253, 233, 200, 0.55); box-shadow: 0 8px 20px var(--seal-glow);
+  transform: rotate(-8deg);
+}
+.card-title { margin: 0 0 6px; font-family: var(--font-serif); font-size: 22px; letter-spacing: 2px; }
+.card-sub { margin: 0 0 14px; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+}
+.stat-box {
+  padding: 8px 6px; border-radius: 12px; background: var(--gold-soft);
+  border: 1px solid var(--pill-border);
+}
+.stat-box span { display: block; font-size: 10px; color: var(--ink-soft); margin-bottom: 2px; }
+.stat-box strong { font-size: 16px; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+.btn-row { display: flex; gap: 10px; }
+.btn-primary, .btn-ghost {
+  flex: 1; padding: 11px 14px; border-radius: 14px; font-size: 14px; font-weight: 600;
+  letter-spacing: 1px; cursor: pointer; transition: transform 0.14s ease;
+}
+.btn-primary {
+  border: none; color: #fffaf0;
+  background: linear-gradient(135deg, var(--seal), #96271d);
+  box-shadow: 0 6px 16px var(--seal-glow);
+}
+.btn-ghost {
+  border: 1px solid var(--card-border); background: transparent; color: var(--ink);
+}
+.btn-primary:active, .btn-ghost:active { transform: scale(0.96); }
+
+.level-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  max-height: 54dvh; overflow-y: auto; padding: 4px 2px 14px; margin-bottom: 6px;
+}
+.lvl-cell {
+  position: relative; aspect-ratio: 1; border-radius: 12px;
+  border: 1px solid var(--pill-border); background: var(--pill-bg);
+  color: var(--ink); font-family: var(--font-serif); font-size: 14px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.14s ease, border-color 0.2s ease;
+}
+.lvl-cell:active { transform: scale(0.93); }
+.lvl-cell.current { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+.lvl-cell.cleared::after {
+  content: "印"; position: absolute; top: 3px; right: 4px; font-size: 9px;
+  color: var(--seal); font-weight: 700;
+}
+.lvl-cell.mystery { border-style: dashed; border-color: var(--seal); }
+.lvl-cell small { font-family: var(--font-sans); font-size: 9px; font-weight: 500; opacity: 0.65; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage-wrap">
+    <canvas id="game-canvas"></canvas>
+    <div id="hud">
+      <div>
+        <div class="hud-top">
+          <button class="level-pill" id="btn-levels" aria-label="选择关卡">
+            <span class="level-num" id="hud-lvl-num">第 01 关</span>
+            <span class="level-name" id="hud-lvl-name">初试青瓷</span>
+            <span class="level-caret">▾</span>
+          </button>
+          <div class="hud-actions">
+            <button class="icon-btn" id="btn-pattern" title="切换色弱暗纹" aria-label="切换暗纹">纹</button>
+            <button class="icon-btn" id="btn-theme" title="切换昼夜主题" aria-label="切换主题">☾</button>
+            <button class="icon-btn" id="btn-mute" title="音效开关" aria-label="音效开关">🔊</button>
+          </div>
+        </div>
+        <div class="hud-sub">
+          <div class="sub-left">
+            <span id="hud-progress">已封 0/3 瓶 · 步数 0</span>
+            <span class="mystery-badge hidden" id="hud-mystery">雾面盲盒</span>
+          </div>
+          <span>琉璃工坊</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;">
+        <div class="toast" id="toast"></div>
+        <div class="dock">
+          <button class="tool-btn" id="btn-undo" aria-label="撤回">
+            <span class="tool-badge empty" id="badge-undo">0</span>
+            <span class="tool-ico">↶</span>
+            <span class="tool-lbl">撤回</span>
+          </button>
+          <button class="tool-btn" id="btn-hint" aria-label="智能提示">
+            <span class="tool-ico">✦</span>
+            <span class="tool-lbl">提示</span>
+          </button>
+          <button class="tool-btn" id="btn-add" aria-label="增加空瓶">
+            <span class="tool-badge" id="badge-add">1</span>
+            <span class="tool-ico">＋</span>
+            <span class="tool-lbl">空瓶</span>
+          </button>
+          <button class="tool-btn" id="btn-restart" aria-label="重开本关">
+            <span class="tool-ico">↻</span>
+            <span class="tool-lbl">重开</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="win-overlay">
+      <div class="card">
+        <span class="eyebrow">GLAZE WORKSHOP · SEALED</span>
+        <div class="seal-stamp">封</div>
+        <h2 class="card-title" id="win-title">琉璃大成</h2>
+        <p class="card-sub" id="win-sub">色泽澄明如镜，全数入窑封存。</p>
+        <div class="stats-row">
+          <div class="stat-box"><span>步数</span><strong id="win-moves">0</strong></div>
+          <div class="stat-box"><span>蜡封</span><strong id="win-seals">3 瓶</strong></div>
+          <div class="stat-box"><span>借瓶</span><strong id="win-extra">零借瓶</strong></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-ghost" id="btn-replay">再调一局</button>
+          <button class="btn-primary" id="btn-next">下一窑关</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="level-overlay">
+      <div class="card">
+        <span class="eyebrow">三十窑关 · 渐进调色</span>
+        <h2 class="card-title">琉璃谱录</h2>
+        <p class="card-sub">3 色初试至 9 色高阶 · 第 10/20/30 关为雾面盲盒瓶</p>
+        <div class="level-grid" id="level-grid"></div>
+        <button class="btn-ghost" id="btn-close-levels" style="width:100%">返回桌台</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const CAPACITY = 4;
+
+const PALETTE = [
+  { id: 0, name: '孔雀青', dark: '#096870', body: '#16a3aa', light: '#99f5f2', pattern: 'waves', tone: 523.25 },
+  { id: 1, name: '朱砂红', dark: '#8f2018', body: '#db4437', light: '#ffb8aa', pattern: 'diamond', tone: 587.33 },
+  { id: 2, name: '石黄鎏金', dark: '#9e6708', body: '#e8b028', light: '#fff0a8', pattern: 'dots', tone: 659.25 },
+  { id: 3, name: '黛紫', dark: '#482475', body: '#8452bf', light: '#e3caff', pattern: 'diagonal', tone: 783.99 },
+  { id: 4, name: '天青', dark: '#2a6b94', body: '#5eb0dd', light: '#d6f4ff', pattern: 'chevron', tone: 880.0 },
+  { id: 5, name: '珊瑚粉', dark: '#ab3d53', body: '#f07b92', light: '#ffdbe3', pattern: 'rings', tone: 1046.5 },
+  { id: 6, name: '松烟绿', dark: '#17593b', body: '#34996a', light: '#b4f2cf', pattern: 'vertical', tone: 1174.66 },
+  { id: 7, name: '月白靛蓝', dark: '#1f3173', body: '#4763c7', light: '#c9d8ff', pattern: 'lattice', tone: 1318.51 },
+  { id: 8, name: '琥珀橙', dark: '#a3470a', body: '#ec7f26', light: '#ffd7ab', pattern: 'scales', tone: 1567.98 },
+  { id: 9, name: '胭脂梅', dark: '#7a1545', body: '#c43578', light: '#ffc2df', pattern: 'cross', tone: 1760.0 }
+];
+
+const LEVEL_SPECS = [
+  { n: 3, mix: 10, name: '初试青瓷', offset: 0 },
+  { n: 3, mix: 14, name: '丹砂映翠', offset: 1 },
+  { n: 4, mix: 18, name: '四艺流彩', offset: 0 },
+  { n: 4, mix: 24, name: '黛紫听雨', offset: 2 },
+  { n: 4, mix: 30, name: '天青入窑', offset: 4 },
+  { n: 5, mix: 28, name: '五色斑斓', offset: 0 },
+  { n: 5, mix: 34, name: '珊瑚晓雾', offset: 1 },
+  { n: 5, mix: 40, name: '松烟浮翠', offset: 2 },
+  { n: 5, mix: 46, name: '琉璃初成', offset: 4 },
+  { n: 5, mix: 36, name: '雾影盲盒·壹', offset: 5, mystery: true },
+  { n: 6, mix: 42, name: '六韵调香', offset: 0 },
+  { n: 6, mix: 48, name: '月白靛影', offset: 1 },
+  { n: 6, mix: 54, name: '琥珀流光', offset: 2 },
+  { n: 6, mix: 60, name: '釉色生花', offset: 3 },
+  { n: 7, mix: 52, name: '七宝琉璃', offset: 0 },
+  { n: 7, mix: 58, name: '胭脂点梅', offset: 3 },
+  { n: 7, mix: 64, name: '浮光掠影', offset: 1 },
+  { n: 7, mix: 70, name: '千峰翠色', offset: 2 },
+  { n: 7, mix: 76, name: '霁蓝微澜', offset: 0 },
+  { n: 6, mix: 50, name: '雾影盲盒·贰', offset: 4, mystery: true },
+  { n: 8, mix: 66, name: '八方来仪', offset: 0 },
+  { n: 8, mix: 74, name: '金石为开', offset: 1 },
+  { n: 8, mix: 82, name: '霜华映墨', offset: 2 },
+  { n: 8, mix: 90, name: '流霞醉月', offset: 0 },
+  { n: 8, mix: 98, name: '青鸾衔珠', offset: 1 },
+  { n: 9, mix: 86, name: '九霄云釉', offset: 0 },
+  { n: 9, mix: 96, name: '瑶池琼浆', offset: 1 },
+  { n: 9, mix: 108, name: '百窑争艳', offset: 0 },
+  { n: 9, mix: 120, name: '天工开物', offset: 1 },
+  { n: 9, mix: 100, name: '雾影盲盒·终', offset: 0, mystery: true }
+];
+
+function createRng(seed) {
+  let s = (seed >>> 0) || 1;
+  return () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function isBottleSolved(b) {
+  return b.length === CAPACITY && b[0] === b[1] && b[1] === b[2] && b[2] === b[3];
+}
+
+function isBottlePure(b) {
+  if (!b.length) return true;
+  for (let i = 1; i < b.length; i++) if (b[i] !== b[0]) return false;
+  return true;
+}
+
+function topRunLength(b) {
+  if (!b.length) return 0;
+  const top = b[b.length - 1];
+  let count = 1;
+  for (let i = b.length - 2; i >= 0 && b[i] === top; i--) count++;
+  return count;
+}
+
+function canPour(src, dst) {
+  if (!src.length || dst.length >= CAPACITY || isBottleSolved(src)) return false;
+  return dst.length === 0 || dst[dst.length - 1] === src[src.length - 1];
+}
+
+function pourAmount(src, dst) {
+  return canPour(src, dst) ? Math.min(topRunLength(src), CAPACITY - dst.length) : 0;
+}
+
+function isWin(bottles) {
+  for (let i = 0; i < bottles.length; i++) {
+    if (bottles[i].length > 0 && !isBottleSolved(bottles[i])) return false;
+  }
+  return true;
+}
+
+function hasProductiveMove(bottles) {
+  for (let i = 0; i < bottles.length; i++) {
+    if (!bottles[i].length || isBottleSolved(bottles[i])) continue;
+    const pureSrc = isBottlePure(bottles[i]);
+    for (let j = 0; j < bottles.length; j++) {
+      if (i === j || !canPour(bottles[i], bottles[j])) continue;
+      if (pureSrc && bottles[j].length === 0) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+function cloneBottles(bottles) {
+  return bottles.map((b) => b.slice());
+}
+
+function reverseShuffleAttempt(colors, mixSteps, seed) {
+  const rng = createRng(seed);
+  const n = colors.length;
+  const bs = colors.map((c) => [c, c, c, c]);
+  bs.push([], []);
+
+  for (let s = 0; s < mixSteps; s++) {
+    const cands = [];
+    for (let i = 0; i < bs.length; i++) {
+      const b = bs[i];
+      if (!b.length) continue;
+      const run = topRunLength(b);
+      const pure = run === b.length;
+      if (run < 2 && !pure) continue;
+      const maxK = pure ? run : run - 1;
+      const c = b[b.length - 1];
+      for (let j = 0; j < bs.length; j++) {
+        if (i === j) continue;
+        const d = bs[j];
+        if (d.length >= CAPACITY) continue;
+        if (d.length > 0 && d[d.length - 1] === c) continue;
+        const k = Math.min(maxK, CAPACITY - d.length, rng() < 0.65 ? 1 : 2);
+        if (k < 1) continue;
+        if (k < run || (pure && k === run && d.length > 0) || (d.length === 0 && !pure) || (pure && k < run && d.length === 0)) {
+          cands.push([i, j, k]);
+        }
+      }
+    }
+    if (!cands.length) break;
+    const pick = cands[(rng() * cands.length) | 0];
+    for (let m = 0; m < pick[2]; m++) bs[pick[1]].push(bs[pick[0]].pop());
+  }
+
+  const pool = [];
+  for (let i = 0; i < bs.length; i++) {
+    for (let k = 0; k < bs[i].length; k++) pool.push(bs[i][k]);
+  }
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(pool.slice(i * CAPACITY, (i + 1) * CAPACITY));
+  for (let i = 0; i < n; i++) {
+    if (isBottleSolved(out[i])) {
+      const other = (i + 1) % n;
+      const tmp = out[i][CAPACITY - 1];
+      out[i][CAPACITY - 1] = out[other][0];
+      out[other][0] = tmp;
+    }
+  }
+  const extraSwaps = Math.max(0, Math.floor(mixSteps * 0.22));
+  for (let s = 0; s < extraSwaps; s++) {
+    const a = (rng() * n) | 0;
+    const b = (a + 1 + ((rng() * (n - 1)) | 0)) % n;
+    const ia = (rng() * CAPACITY) | 0;
+    const ib = (rng() * CAPACITY) | 0;
+    const t = out[a][ia]; out[a][ia] = out[b][ib]; out[b][ib] = t;
+  }
+  for (let i = 0; i < n; i++) if (isBottleSolved(out[i])) return null;
+  out.push([], []);
+  return out;
+}
+
+const LEVEL_CACHE = new Map();
+
+function getLevel(index) {
+  const idx = ((index % LEVEL_SPECS.length) + LEVEL_SPECS.length) % LEVEL_SPECS.length;
+  if (LEVEL_CACHE.has(idx)) {
+    const c = LEVEL_CACHE.get(idx);
+    return { ...c, bottles: cloneBottles(c.bottles) };
+  }
+  const spec = LEVEL_SPECS[idx];
+  const colors = [];
+  for (let i = 0; i < spec.n; i++) colors.push((spec.offset + i) % PALETTE.length);
+  const minPar = idx >= 3 ? spec.n * 2 + 2 : spec.n + 1;
+  for (let attempt = 0; attempt < 48; attempt++) {
+    const seed = (idx + 1) * 7919 + attempt * 104729 + spec.n * 313;
+    const bottles = reverseShuffleAttempt(colors, spec.mix, seed);
+    if (!bottles) continue;
+    const sol = solveBoard(bottles, 18000);
+    if (sol && sol.length >= minPar) {
+      const built = {
+        index: idx, number: idx + 1, name: spec.name,
+        colorCount: spec.n, mystery: !!spec.mystery,
+        bottles, parMoves: sol.length
+      };
+      LEVEL_CACHE.set(idx, built);
+      return { ...built, bottles: cloneBottles(built.bottles) };
+    }
+  }
+  throw new Error('Failed to generate solvable level ' + (idx + 1));
+}
+
+
+function canonicalKey(bottles) {
+  return bottles.map((b) => b.join(',')).sort().join('|');
+}
+
+function heuristic(bottles) {
+  let score = 0;
+  for (let i = 0; i < bottles.length; i++) {
+    const b = bottles[i];
+    if (!b.length) { score -= 1.4; continue; }
+    if (isBottleSolved(b)) { score -= 12; continue; }
+    let baseRun = 1;
+    while (baseRun < b.length && b[baseRun] === b[0]) baseRun++;
+    score -= baseRun * 2.1;
+    for (let k = 1; k < b.length; k++) {
+      if (b[k] !== b[k - 1]) score += 4.2;
+    }
+  }
+  return score;
+}
+
+function solveBoard(startBottles, maxNodes = 24000) {
+  if (isWin(startBottles)) return [];
+  const start = cloneBottles(startBottles);
+  const visited = new Set([canonicalKey(start)]);
+  const heap = [{ f: heuristic(start), g: 0, state: start, path: [] }];
+
+  const push = (node) => {
+    heap.push(node);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p].f <= heap[i].f) break;
+      const t = heap[p]; heap[p] = heap[i]; heap[i] = t;
+      i = p;
+    }
+  };
+
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0;
+      while (true) {
+        const l = i * 2 + 1, r = l + 1;
+        let m = i;
+        if (l < heap.length && heap[l].f < heap[m].f) m = l;
+        if (r < heap.length && heap[r].f < heap[m].f) m = r;
+        if (m === i) break;
+        const t = heap[i]; heap[i] = heap[m]; heap[m] = t;
+        i = m;
+      }
+    }
+    return top;
+  };
+
+  let expanded = 0;
+  while (heap.length && expanded < maxNodes) {
+    const cur = pop();
+    expanded++;
+    const bs = cur.state;
+    for (let i = 0; i < bs.length; i++) {
+      const src = bs[i];
+      if (!src.length || isBottleSolved(src)) continue;
+      const pureSrc = isBottlePure(src);
+      const run = topRunLength(src);
+      let usedEmpty = false;
+      for (let j = 0; j < bs.length; j++) {
+        if (i === j) continue;
+        const dst = bs[j];
+        if (!canPour(src, dst)) continue;
+        if (dst.length === 0) {
+          if (pureSrc || usedEmpty) continue;
+          usedEmpty = true;
+        }
+        const amt = Math.min(run, CAPACITY - dst.length);
+        const next = cloneBottles(bs);
+        for (let k = 0; k < amt; k++) next[j].push(next[i].pop());
+        if (isWin(next)) return cur.path.concat([[i, j]]);
+        const key = canonicalKey(next);
+        if (visited.has(key)) continue;
+        visited.add(key);
+        const ng = cur.g + 1;
+        const bonus = (isBottleSolved(next[j]) ? -6 : 0) + (amt === run ? -1.2 : 1.5);
+        push({
+          f: heuristic(next) + ng * 0.35 + bonus,
+          g: ng, state: next, path: cur.path.concat([[i, j]])
+        });
+      }
+    }
+  }
+  return null;
+}
+
+
+class GlazeAudio {
+  constructor() {
+    this.ctx = null;
+    this.noiseBuf = null;
+    this.muted = false;
+  }
+
+  unlock() {
+    if (typeof window === 'undefined') return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!this.ctx) {
+      this.ctx = new AC();
+      const len = Math.floor(this.ctx.sampleRate * 1.4);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let prev = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        prev = prev * 0.45 + w * 0.55;
+        data[i] = prev;
+      }
+      this.noiseBuf = buf;
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  }
+
+  setMuted(m) { this.muted = !!m; }
+  isMuted() { return this.muted; }
+
+  tone(freq, dur, vol = 0.08, type = 'sine', delay = 0, slideTo = null) {
+    if (this.muted) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.012, dur * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  playSelect(colorTone = 660) {
+    this.tone(1240, 0.075, 0.055, 'sine', 0, 1420);
+    this.tone(2980, 0.045, 0.022, 'sine', 0);
+    this.tone(colorTone * 0.75, 0.11, 0.032, 'triangle', 0.01);
+  }
+
+  playDeselect() {
+    this.tone(680, 0.07, 0.04, 'sine', 0, 510);
+    this.tone(1520, 0.04, 0.015, 'sine', 0);
+  }
+
+  playInvalid() {
+    this.tone(240, 0.095, 0.06, 'triangle', 0, 175);
+    this.tone(360, 0.06, 0.03, 'sine', 0.02, 260);
+  }
+
+  playPour(startFill, endFill, duration, colorTone = 660) {
+    if (this.muted) return;
+    const ctx = this.unlock();
+    if (!ctx || !this.noiseBuf) return;
+    const now = ctx.currentTime;
+    const dur = Math.max(0.24, duration);
+
+    // 1. Filtered liquid flow with upward pitch resonance as bottle fills
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    src.loop = true;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.setValueAtTime(6.2, now);
+    const fStart = 350 + startFill * 155;
+    const fEnd = 460 + endFill * 215;
+    bp.frequency.setValueAtTime(fStart, now);
+    bp.frequency.exponentialRampToValueAtTime(fEnd, now + dur);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.085, now + 0.045);
+    g.gain.setValueAtTime(0.08, now + Math.max(0.06, dur - 0.07));
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.02);
+
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(ctx.destination);
+    src.start(now);
+    src.stop(now + dur + 0.04);
+
+    // 2. Rising-pitch ASMR water glug / bubble droplets
+    const drops = Math.max(5, Math.min(14, Math.round(dur * 18)));
+    for (let i = 0; i < drops; i++) {
+      const u = (i + 0.35) / drops;
+      const levelNow = startFill + (endFill - startFill) * u;
+      const baseHz = 330 + levelNow * 175 + ((i * 37) % 41) - 20;
+      const dt = 0.03 + u * (dur - 0.06);
+      this.tone(baseHz, 0.052, 0.048, 'sine', dt, baseHz * 1.46);
+    }
+
+    // 3. Subtle mineral resonance sheen
+    this.tone(colorTone * 0.5, dur * 0.85, 0.016, 'sine', 0.04, colorTone * 0.56);
+  }
+
+  playSeal(colorTone = 660) {
+    if (this.muted) return;
+    const ctx = this.unlock();
+    if (!ctx) return;
+    // Wooden cork snug pop
+    this.tone(265, 0.075, 0.085, 'sine', 0, 108);
+    this.tone(920, 0.035, 0.035, 'triangle', 0.01, 540);
+    // Ancient bronze chime & windbell pentatonic shimmer
+    const ratios = [1, 1.25, 1.5, 2.0];
+    const root = Math.min(880, Math.max(440, colorTone));
+    ratios.forEach((r, idx) => {
+      const f = root * r;
+      const d = 0.065 + idx * 0.055;
+      this.tone(f, 0.72, 0.052 / (1 + idx * 0.14), 'sine', d);
+      this.tone(f * 2.756, 0.38, 0.015 / (1 + idx * 0.2), 'sine', d);
+    });
+  }
+
+  playReveal() {
+    this.tone(784, 0.24, 0.042, 'sine', 0, 880);
+    this.tone(1174.66, 0.34, 0.036, 'sine', 0.06);
+    this.tone(1567.98, 0.38, 0.024, 'sine', 0.11);
+  }
+
+  playUndo() {
+    this.tone(540, 0.085, 0.045, 'sine', 0, 410);
+  }
+
+  playAddBottle() {
+    this.tone(660, 0.14, 0.048, 'sine', 0);
+    this.tone(990, 0.22, 0.042, 'sine', 0.06);
+    this.tone(1320, 0.28, 0.028, 'sine', 0.12);
+  }
+
+  playHint() {
+    this.tone(880, 0.18, 0.04, 'sine', 0);
+    this.tone(1174.66, 0.24, 0.035, 'sine', 0.08);
+  }
+
+  playWin() {
+    const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1318.51];
+    notes.forEach((f, i) => {
+      const d = i * 0.08;
+      this.tone(f, 0.85, 0.052, 'sine', d);
+      this.tone(f * 2.75, 0.42, 0.014, 'sine', d + 0.01);
+    });
+  }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { GlazeAudio };
+}
+
+
+function traceBottlePath(ctx, w, h, inset = 0) {
+  const hw = w * 0.5 - inset, hh = h * 0.5 - inset;
+  const neckW = Math.max(6, w * 0.23 - inset * 0.65);
+  const lipW = Math.max(8, w * 0.29 - inset * 0.65);
+  const lipY = -hh + (inset ? 2 : 0);
+  const neckBot = -hh + h * 0.21;
+  const shY = -hh + h * 0.31;
+  const botR = Math.max(8, hw * 0.78);
+  ctx.beginPath();
+  ctx.moveTo(-lipW, lipY);
+  ctx.quadraticCurveTo(-neckW * 1.08, lipY + h * 0.04, -neckW, lipY + h * 0.075);
+  ctx.lineTo(-neckW, neckBot);
+  ctx.bezierCurveTo(-neckW, shY - h * 0.03, -hw, shY - h * 0.04, -hw, shY + h * 0.04);
+  ctx.lineTo(-hw, hh - botR);
+  ctx.quadraticCurveTo(-hw, hh, -hw + botR, hh);
+  ctx.lineTo(hw - botR, hh);
+  ctx.quadraticCurveTo(hw, hh, hw, hh - botR);
+  ctx.lineTo(hw, shY + h * 0.04);
+  ctx.bezierCurveTo(hw, shY - h * 0.04, neckW, shY - h * 0.03, neckW, neckBot);
+  ctx.lineTo(neckW, lipY + h * 0.075);
+  ctx.quadraticCurveTo(neckW * 1.08, lipY + h * 0.04, lipW, lipY);
+  ctx.closePath();
+}
+
+function drawGlazePattern(ctx, kind, x, y, w, h, bright) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.strokeStyle = bright ? 'rgba(90,56,8,0.25)' : 'rgba(255,255,255,0.24)';
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = 1.1;
+  if (kind === 'waves') {
+    for (let py = y + 5; py < y + h + 4; py += 8) {
+      ctx.beginPath();
+      for (let px = x - 2; px <= x + w + 2; px += 6) {
+        const wy = py + Math.sin((px - x) * 0.35) * 2.1;
+        px === x - 2 ? ctx.moveTo(px, wy) : ctx.lineTo(px, wy);
+      }
+      ctx.stroke();
+    }
+  } else if (kind === 'diamond') {
+    for (let py = y + 6; py < y + h; py += 11) {
+      for (let px = x + 6; px < x + w; px += 11) {
+        ctx.beginPath();
+        ctx.moveTo(px, py - 3.2); ctx.lineTo(px + 3.2, py);
+        ctx.lineTo(px, py + 3.2); ctx.lineTo(px - 3.2, py);
+        ctx.closePath(); ctx.stroke();
+      }
+    }
+  } else if (kind === 'dots') {
+    for (let py = y + 5; py < y + h; py += 9) {
+      for (let px = x + 5 + ((py / 9) % 2 ? 4 : 0); px < x + w; px += 9) {
+        ctx.beginPath(); ctx.arc(px, py, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  } else if (kind === 'diagonal') {
+    for (let px = x - h; px < x + w + h; px += 8) {
+      ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px + h, y + h); ctx.stroke();
+    }
+  } else if (kind === 'chevron') {
+    for (let py = y + 6; py < y + h + 4; py += 8) {
+      ctx.beginPath();
+      for (let px = x; px <= x + w + 8; px += 8) {
+        ctx.moveTo(px - 4, py + 2.5); ctx.lineTo(px, py - 2.5); ctx.lineTo(px + 4, py + 2.5);
+      }
+      ctx.stroke();
+    }
+  } else if (kind === 'rings') {
+    for (let py = y + 6; py < y + h; py += 11) {
+      for (let px = x + 6; px < x + w; px += 11) {
+        ctx.beginPath(); ctx.arc(px, py, 3.1, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+  } else if (kind === 'vertical') {
+    for (let px = x + 5; px < x + w; px += 7) {
+      ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px, y + h); ctx.stroke();
+    }
+  } else if (kind === 'lattice') {
+    for (let px = x + 6; px < x + w; px += 10) { ctx.beginPath(); ctx.moveTo(px, y); ctx.lineTo(px, y + h); ctx.stroke(); }
+    for (let py = y + 6; py < y + h; py += 10) { ctx.beginPath(); ctx.moveTo(x, py); ctx.lineTo(x + w, py); ctx.stroke(); }
+  } else if (kind === 'scales') {
+    for (let py = y + 6; py < y + h + 6; py += 8) {
+      for (let px = x + ((py / 8) % 2 ? 0 : 5); px < x + w + 6; px += 10) {
+        ctx.beginPath(); ctx.arc(px, py, 4.5, Math.PI, 0); ctx.stroke();
+      }
+    }
+  } else if (kind === 'cross') {
+    for (let py = y + 6; py < y + h; py += 11) {
+      for (let px = x + 6; px < x + w; px += 11) {
+        ctx.beginPath();
+        ctx.moveTo(px - 2.6, py); ctx.lineTo(px + 2.6, py);
+        ctx.moveTo(px, py - 2.6); ctx.lineTo(px, py + 2.6);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawGlassHighlights(ctx, w, h, isDark) {
+  ctx.save();
+  traceBottlePath(ctx, w, h, 0);
+  ctx.strokeStyle = isDark ? 'rgba(220,235,255,0.44)' : 'rgba(98,82,60,0.38)';
+  ctx.lineWidth = 1.45;
+  ctx.stroke();
+
+  // Left broad crystal specular ribbon
+  const specL = ctx.createLinearGradient(-w * 0.36, -h * 0.2, -w * 0.16, h * 0.35);
+  specL.addColorStop(0, 'rgba(255,255,255,0.54)');
+  specL.addColorStop(0.5, 'rgba(255,255,255,0.16)');
+  specL.addColorStop(1, 'rgba(255,255,255,0.04)');
+  ctx.fillStyle = specL;
+  ctx.beginPath();
+  ctx.roundRect(-w * 0.37, -h * 0.14, w * 0.13, h * 0.54, w * 0.06);
+  ctx.fill();
+
+  // Right crisp catchlight + thick blown glass bottom cushion refraction
+  ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.32)' : 'rgba(255,255,255,0.72)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.34, -h * 0.11); ctx.lineTo(w * 0.34, h * 0.36);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, h * 0.44, w * 0.32, 0.25 * Math.PI, 0.75 * Math.PI);
+  ctx.strokeStyle = isDark ? 'rgba(220,238,255,0.36)' : 'rgba(255,255,255,0.78)';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Flared lip double refraction rim
+  ctx.strokeStyle = isDark ? 'rgba(240,248,255,0.65)' : 'rgba(255,255,255,0.88)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(0, -h * 0.5 + 1, w * 0.28, 3.2, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawWaxStopper(ctx, w, h, sealProg) {
+  if (sealProg <= 0.01) return;
+  const p = Math.min(1, sealProg);
+  const easeOut = 1 - Math.pow(1 - p, 3);
+  const dropY = (1 - easeOut) * -24;
+  ctx.save();
+  ctx.translate(0, dropY);
+  ctx.globalAlpha = Math.min(1, p * 1.4);
+  const cw = w * 0.21;
+  // Carved walnut wood cork seated in slender neck
+  const wg = ctx.createLinearGradient(-cw, 0, cw, 0);
+  wg.addColorStop(0, '#5a361d'); wg.addColorStop(0.45, '#9b673c'); wg.addColorStop(1, '#4c2b15');
+  ctx.fillStyle = wg;
+  ctx.beginPath(); ctx.roundRect(-cw, -h * 0.54, cw * 2, h * 0.15, 3); ctx.fill();
+  // Glossy cinnabar-red wax seal with organic drips
+  const wx = ctx.createRadialGradient(-cw * 0.3, -h * 0.55, 2, 0, -h * 0.51, cw * 1.6);
+  wx.addColorStop(0, '#f26b5b'); wx.addColorStop(0.55, '#c43628'); wx.addColorStop(1, '#7a1911');
+  ctx.fillStyle = wx;
+  ctx.beginPath(); ctx.ellipse(0, -h * 0.525, cw * 1.28, 6.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cw * 0.65, -h * 0.49, 3.1, 0, Math.PI * 2);
+  ctx.arc(-cw * 0.55, -h * 0.50, 2.3, 0, Math.PI * 2);
+  ctx.fill();
+  // Embossed golden workshop stamp ring
+  ctx.strokeStyle = 'rgba(255,226,158,0.8)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.ellipse(0, -h * 0.525, cw * 0.72, 3.1, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+
+class GlazeRenderer {
+  constructor() {
+    this.texCache = {};
+    this.motes = Array.from({ length: 16 }, (_, i) => ({
+      x: ((i * 73 + 19) % 100) / 100, y: ((i * 41 + 11) % 100) / 100,
+      r: 1.1 + (i % 3) * 0.75, s: 0.25 + (i % 5) * 0.09, p: i * 1.3
+    }));
+  }
+
+  getBgPattern(ctx, theme) {
+    if (this.texCache[theme]) return this.texCache[theme];
+    const off = document.createElement('canvas');
+    off.width = off.height = 128;
+    const g = off.getContext('2d');
+    if (theme === 'paper') {
+      for (let i = 0; i < 160; i++) {
+        g.fillStyle = i % 2 ? 'rgba(130,104,70,0.035)' : 'rgba(255,252,245,0.06)';
+        g.fillRect((i * 53) % 128, (i * 97) % 128, 2 + (i % 7), 1);
+      }
+      g.strokeStyle = 'rgba(140,112,75,0.045)'; g.lineWidth = 0.8;
+      for (let i = 0; i < 22; i++) {
+        const x = (i * 37) % 128, y = (i * 61) % 128;
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - 2, x + 12, y + 1); g.stroke();
+      }
+    } else {
+      for (let i = 0; i < 140; i++) {
+        g.fillStyle = i % 3 ? 'rgba(255,235,190,0.028)' : 'rgba(130,150,230,0.03)';
+        g.fillRect((i * 47) % 128, (i * 83) % 128, 1.5, 1.5);
+      }
+    }
+    const pat = ctx.createPattern(off, 'repeat');
+    this.texCache[theme] = pat;
+    return pat;
+  }
+
+  computeLayout(count, width, height) {
+    const topSafe = 104, botSafe = 114;
+    const usableH = Math.max(260, height - topSafe - botSafe);
+    const rows = count <= 5 ? [count] : [Math.ceil(count / 2), Math.floor(count / 2)];
+    const maxCols = Math.max(...rows);
+    const padX = 18, gapX = maxCols >= 6 ? 10 : 14;
+    const maxW = (width - padX * 2 - gapX * (maxCols - 1)) / maxCols;
+    const rowH = rows.length === 1 ? usableH * 0.68 : usableH * 0.45;
+    const bw = Math.max(40, Math.min(68, maxW, rowH * 0.37));
+    const bh = bw * 2.55;
+    const slots = [], shelves = [];
+    rows.forEach((cols, rIdx) => {
+      const totalW = cols * bw + (cols - 1) * gapX;
+      const startX = (width - totalW) * 0.5 + bw * 0.5;
+      const cy = rows.length === 1 ? topSafe + usableH * 0.52 : topSafe + usableH * (rIdx === 0 ? 0.28 : 0.74);
+      shelves.push({ y: cy + bh * 0.52, w: Math.min(width - 28, totalW + 34), x: width * 0.5 });
+      for (let c = 0; c < cols; c++) slots.push({ x: startX + c * (bw + gapX), y: cy, w: bw, h: bh });
+    });
+    return { slots, shelves, bw, bh };
+  }
+
+  drawBottle(ctx, pose, bottle, opts) {
+    const { x, y, w, h, angle = 0, lift = 0, shake = 0, slosh = 0, fillDelta = 0, topColorOverride = null } = pose;
+    const { theme, time, selected, hintRole, showPatterns, sealProg = 0, hiddenCount = 0, idx = 0 } = opts;
+    const isDark = theme === 'twilight';
+
+    ctx.save();
+    const shScale = Math.max(0.55, 1 - lift / 90);
+    ctx.fillStyle = isDark ? 'rgba(0,0,0,0.42)' : 'rgba(65,45,22,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(x + shake, y + h * 0.51 + lift * 0.08, w * 0.44 * shScale, 5.5 * shScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(x + shake, y - lift);
+    ctx.rotate(angle);
+
+    if (selected || hintRole) {
+      const pulse = 0.65 + 0.35 * Math.sin(time * 5.2);
+      ctx.save();
+      traceBottlePath(ctx, w + 10, h + 10, 0);
+      ctx.strokeStyle = hintRole === 'from' ? `rgba(235,176,58,${0.82 * pulse})`
+        : hintRole === 'to' ? `rgba(22,186,160,${0.82 * pulse})`
+        : isDark ? `rgba(235,196,120,${0.66 * pulse})` : `rgba(184,125,46,${0.62 * pulse})`;
+      ctx.lineWidth = 3.2; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    traceBottlePath(ctx, w, h, 0);
+    const glassBg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+    glassBg.addColorStop(0, isDark ? 'rgba(180,205,245,0.16)' : 'rgba(140,120,95,0.12)');
+    glassBg.addColorStop(0.22, isDark ? 'rgba(255,255,255,0.11)' : 'rgba(255,255,255,0.34)');
+    glassBg.addColorStop(0.55, isDark ? 'rgba(150,170,220,0.04)' : 'rgba(255,255,255,0.10)');
+    glassBg.addColorStop(0.88, isDark ? 'rgba(255,255,255,0.13)' : 'rgba(255,255,255,0.32)');
+    glassBg.addColorStop(1, isDark ? 'rgba(160,185,235,0.18)' : 'rgba(120,100,75,0.16)');
+    ctx.fillStyle = glassBg; ctx.fill();
+
+    const liqBot = h * 0.47, liqTopMax = -h * 0.14;
+    const layerH = (liqBot - liqTopMax) / CAPACITY;
+    const effLen = Math.max(0, bottle.length + fillDelta);
+
+    if (effLen > 0.01) {
+      ctx.save();
+      traceBottlePath(ctx, w, h, 3.2);
+      ctx.clip();
+      const whole = Math.floor(effLen), frac = effLen - whole;
+      const totalLayers = frac > 0.005 ? whole + 1 : whole;
+      const waveAmp = 1.6 + Math.min(3.6, Math.abs(slosh) * 8);
+
+      for (let k = 0; k < totalLayers; k++) {
+        const cId = k < bottle.length ? bottle[k] : (topColorOverride ?? bottle[bottle.length - 1] ?? 0);
+        const pal = PALETTE[cId] || PALETTE[0];
+        const isTop = k === totalLayers - 1;
+        const hRatio = isTop && frac > 0.005 ? frac : 1;
+        const yBot = liqBot - k * layerH + 1;
+        const yTop = liqBot - (k + hRatio) * layerH;
+        const veiled = k < hiddenCount;
+
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.62, yBot);
+        if (isTop) {
+          const tiltShift = Math.sin(angle) * w * 0.28 + slosh * w * 0.22;
+          const w1 = Math.sin(time * 4.4 + idx * 1.7) * waveAmp;
+          const w2 = Math.cos(time * 3.8 + idx * 2.1) * waveAmp;
+          ctx.lineTo(-w * 0.62, yTop + tiltShift);
+          ctx.bezierCurveTo(-w * 0.2, yTop + w1 + 2.5, w * 0.2, yTop - w2 + 2.5, w * 0.62, yTop - tiltShift);
+        } else {
+          ctx.lineTo(-w * 0.62, yTop); ctx.lineTo(w * 0.62, yTop);
+        }
+        ctx.lineTo(w * 0.62, yBot); ctx.closePath();
+
+        if (veiled) {
+          const fg = ctx.createLinearGradient(-w * 0.5, yTop, w * 0.5, yBot);
+          fg.addColorStop(0, isDark ? '#3a4258' : '#b7b3a8');
+          fg.addColorStop(0.45, isDark ? '#58637d' : '#d6d2c7');
+          fg.addColorStop(1, isDark ? '#343c50' : '#aba69a');
+          ctx.fillStyle = fg; ctx.fill();
+          ctx.fillStyle = isDark ? 'rgba(235,240,255,0.48)' : 'rgba(72,62,50,0.45)';
+          ctx.font = `700 ${Math.round(w * 0.28)}px serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('？', 0, (yTop + yBot) * 0.5);
+        } else {
+          const lg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+          lg.addColorStop(0, pal.dark); lg.addColorStop(0.24, pal.body);
+          lg.addColorStop(0.42, pal.light); lg.addColorStop(0.68, pal.body); lg.addColorStop(1, pal.dark);
+          ctx.fillStyle = lg; ctx.fill();
+          if (showPatterns) drawGlazePattern(ctx, pal.pattern, -w * 0.5, yTop, w, yBot - yTop, cId === 2);
+          if (isTop) { ctx.strokeStyle = pal.light; ctx.lineWidth = 1.8; ctx.stroke(); }
+        }
+      }
+
+      const topSurfaceY = liqBot - effLen * layerH;
+      ctx.fillStyle = 'rgba(255,255,255,0.34)';
+      for (let b = 0; b < 4; b++) {
+        const prog = (time * (0.22 + b * 0.07) + idx * 0.37 + b * 0.29) % 1;
+        const by = liqBot - prog * (liqBot - topSurfaceY - 4);
+        const bx = Math.sin(time * 2.2 + b * 2.4 + idx) * (w * 0.25);
+        if (by > topSurfaceY + 3 && by < liqBot - 3) {
+          ctx.beginPath(); ctx.arc(bx, by, 1.2 + (b % 2) * 0.9, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    drawGlassHighlights(ctx, w, h, isDark);
+    drawWaxStopper(ctx, w, h, sealProg);
+    ctx.restore();
+  }
+
+  render(ctx, w, h, state) {
+    const { theme, time, layout, bottles, selected, anim, hint, particles, seals, hidden, lifts, shakes, showPatterns } = state;
+    const isDark = theme === 'twilight';
+    ctx.clearRect(0, 0, w, h);
+
+    const pat = this.getBgPattern(ctx, theme);
+    if (pat) { ctx.fillStyle = pat; ctx.fillRect(0, 0, w, h); }
+    const rad = ctx.createRadialGradient(w * 0.5, h * 0.44, 20, w * 0.5, h * 0.46, Math.max(w, h) * 0.62);
+    rad.addColorStop(0, isDark ? 'rgba(228,184,106,0.11)' : 'rgba(255,252,240,0.48)');
+    rad.addColorStop(1, isDark ? 'rgba(8,9,18,0.45)' : 'rgba(135,108,72,0.12)');
+    ctx.fillStyle = rad; ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = isDark ? 'rgba(240,210,145,0.22)' : 'rgba(182,136,68,0.20)';
+    for (const m of this.motes) {
+      const mx = (m.x + Math.sin(time * m.s + m.p) * 0.03) * w;
+      const my = ((m.y - time * 0.012 * m.s) % 1 + 1) % 1 * h;
+      ctx.beginPath(); ctx.arc(mx, my, m.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    for (const sh of layout.shelves) {
+      const sg = ctx.createLinearGradient(0, sh.y - 3, 0, sh.y + 8);
+      sg.addColorStop(0, isDark ? 'rgba(228,184,106,0.26)' : 'rgba(154,116,68,0.34)');
+      sg.addColorStop(0.45, isDark ? 'rgba(42,36,58,0.68)' : 'rgba(126,92,52,0.22)');
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.roundRect(sh.x - sh.w * 0.5, sh.y - 3, sh.w, 10, 5); ctx.fill();
+    }
+
+    const activeFrom = anim ? anim.from : -1;
+    for (let i = 0; i < bottles.length; i++) {
+      if (i === activeFrom) continue;
+      const s = layout.slots[i];
+      if (!s) continue;
+      let fillDelta = 0, slosh = 0, topOverride = null;
+      if (anim && anim.to === i && anim.phase === 'pour') {
+        fillDelta = anim.amount * anim.pourT;
+        slosh = Math.sin(time * 22) * 0.26 * (1 - anim.pourT * 0.35);
+        topOverride = anim.color;
+      }
+      const shakeOff = shakes[i] ? Math.sin(shakes[i] * 34) * shakes[i] * 7 : 0;
+      const hintRole = hint ? (hint.from === i ? 'from' : hint.to === i ? 'to' : null) : null;
+      this.drawBottle(ctx, { x: s.x, y: s.y, w: s.w, h: s.h, lift: lifts[i] || 0, shake: shakeOff, slosh, fillDelta, topColorOverride: topOverride }, bottles[i], {
+        theme, time, selected: selected === i, hintRole, showPatterns, sealProg: seals[i] || 0, hiddenCount: hidden[i] || 0, idx: i
+      });
+    }
+
+    if (anim && layout.slots[anim.from] && layout.slots[anim.to]) {
+      const sf = layout.slots[anim.from], st = layout.slots[anim.to];
+      const pal = PALETTE[anim.color] || PALETTE[0];
+      if (anim.phase === 'pour') {
+        const surfY = st.y + st.h * 0.47 - ((bottles[anim.to].length + anim.amount * anim.pourT) / CAPACITY) * (st.h * 0.61);
+        const ctrlX = st.x + anim.side * 1.5;
+        const ctrlY = anim.lipY + 2;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = pal.body; ctx.lineWidth = Math.max(4.6, sf.w * 0.12);
+        ctx.beginPath(); ctx.moveTo(anim.lipX, anim.lipY); ctx.quadraticCurveTo(ctrlX, ctrlY, st.x, surfY); ctx.stroke();
+        ctx.strokeStyle = pal.light; ctx.lineWidth = Math.max(1.8, sf.w * 0.045);
+        ctx.beginPath(); ctx.moveTo(anim.lipX, anim.lipY); ctx.quadraticCurveTo(ctrlX, ctrlY, st.x, surfY); ctx.stroke();
+        const ripR = 5 + ((time * 28) % 10);
+        ctx.strokeStyle = pal.light; ctx.globalAlpha = 0.72 * (1 - (ripR - 5) / 10); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(st.x, surfY, ripR, ripR * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      this.drawBottle(ctx, {
+        x: anim.x, y: anim.y, w: sf.w, h: sf.h, angle: anim.angle,
+        lift: 0, slosh: anim.phase === 'pour' ? 0.35 : 0, fillDelta: anim.srcDelta
+      }, bottles[anim.from], {
+        theme, time, selected: false, hintRole: null, showPatterns, sealProg: 0, hiddenCount: hidden[anim.from] || 0, idx: anim.from
+      });
+    }
+
+    if (hint && layout.slots[hint.from] && layout.slots[hint.to]) {
+      const a = layout.slots[hint.from], b = layout.slots[hint.to];
+      const my = Math.min(a.y, b.y) - a.h * 0.68;
+      ctx.save();
+      ctx.strokeStyle = isDark ? 'rgba(235,190,104,0.88)' : 'rgba(184,116,32,0.88)';
+      ctx.lineWidth = 2.4; ctx.setLineDash([6, 5]); ctx.lineDashOffset = -time * 28;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y - a.h * 0.56); ctx.quadraticCurveTo((a.x + b.x) * 0.5, my, b.x, b.y - b.h * 0.58); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath(); ctx.arc(b.x, b.y - b.h * 0.58, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    for (const p of particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+      if (p.shape === 'gold') ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+      else { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+}
+
+
+class GlazeEngine {
+  constructor(canvas, ui) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.ui = ui;
+    this.audio = new GlazeAudio();
+    this.renderer = new GlazeRenderer();
+    this.theme = 'paper';
+    this.showPatterns = true;
+    this.levelIndex = 0;
+    this.cleared = new Set();
+    this.bottles = []; this.hidden = []; this.seals = [];
+    this.lifts = []; this.shakes = []; this.history = [];
+    this.extraUsed = false; this.selected = -1; this.hint = null;
+    this.anim = null; this.particles = []; this.moves = 0; this.time = 0;
+    this.w = 390; this.h = 760;
+    this.layout = { slots: [], shelves: [], bw: 54, bh: 138 };
+    this.toastTimer = null;
+    this.loadProgress();
+  }
+
+  loadProgress() {
+    try {
+      const d = JSON.parse(localStorage.getItem('glaze_water_sort_v1') || 'null');
+      if (!d) return;
+      if (d.theme === 'twilight' || d.theme === 'paper') this.theme = d.theme;
+      if (typeof d.patterns === 'boolean') this.showPatterns = d.patterns;
+      if (Array.isArray(d.cleared)) this.cleared = new Set(d.cleared);
+      if (typeof d.level === 'number') this.levelIndex = Math.max(0, Math.min(LEVEL_SPECS.length - 1, d.level));
+    } catch (_) {}
+  }
+
+  saveProgress() {
+    try {
+      localStorage.setItem('glaze_water_sort_v1', JSON.stringify({
+        theme: this.theme, patterns: this.showPatterns,
+        cleared: Array.from(this.cleared), level: this.levelIndex
+      }));
+    } catch (_) {}
+  }
+
+  applyTheme(theme) {
+    this.theme = theme;
+    if (typeof document !== 'undefined') document.documentElement.setAttribute('data-theme', theme);
+    this.ui.btnTheme.textContent = theme === 'paper' ? '☾' : '☀';
+    this.ui.btnTheme.title = theme === 'paper' ? '切换暮光琉璃橱窗' : '切换宣纸晴窗';
+    this.saveProgress();
+  }
+
+  resize() {
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.w = Math.max(300, rect.width); this.h = Math.max(480, rect.height);
+    this.canvas.width = Math.round(this.w * dpr); this.canvas.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.layout = this.renderer.computeLayout(this.bottles.length || 5, this.w, this.h);
+  }
+
+  loadLevel(idx) {
+    const lvl = getLevel(idx);
+    this.levelIndex = lvl.index; this.levelData = lvl;
+    this.bottles = cloneBottles(lvl.bottles);
+    this.hidden = this.bottles.map((b) => (lvl.mystery && b.length > 1 ? b.length - 1 : 0));
+    this.seals = this.bottles.map((b) => (isBottleSolved(b) ? 1 : 0));
+    this.lifts = this.bottles.map(() => 0); this.shakes = this.bottles.map(() => 0);
+    this.history = []; this.extraUsed = false; this.selected = -1;
+    this.hint = null; this.anim = null; this.particles = []; this.moves = 0;
+    this.layout = this.renderer.computeLayout(this.bottles.length, this.w, this.h);
+    this.ui.winOverlay.classList.add('hidden'); this.ui.levelOverlay.classList.add('hidden');
+    this.syncHud(); this.saveProgress();
+    if (lvl.mystery) this.showToast('雾面盲盒关：倾倒顶层色后揭晓神秘琉璃');
+    else if (lvl.index === 0) this.showToast('轻触琉璃瓶选中，再点目标瓶注入同色琉璃');
+  }
+
+  showToast(msg, ms = 2400) {
+    this.ui.toast.textContent = msg;
+    this.ui.toast.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.ui.toast.classList.remove('show'), ms);
+  }
+
+  syncHud() {
+    const lvl = this.levelData;
+    this.ui.lvlNum.textContent = `第 ${String(lvl.number).padStart(2, '0')} 关`;
+    this.ui.lvlName.textContent = lvl.name;
+    this.ui.mysteryBadge.classList.toggle('hidden', !lvl.mystery);
+    const sealed = this.bottles.filter(isBottleSolved).length;
+    this.ui.subProgress.textContent = `已封 ${sealed}/${lvl.colorCount} 瓶 · 步数 ${this.moves}`;
+    this.ui.undoBadge.textContent = String(this.history.length);
+    this.ui.undoBadge.classList.toggle('empty', this.history.length === 0);
+    this.ui.btnUndo.disabled = this.history.length === 0 || !!this.anim;
+    this.ui.btnAdd.disabled = this.extraUsed || !!this.anim;
+    this.ui.addBadge.textContent = this.extraUsed ? '0' : '1';
+    this.ui.addBadge.classList.toggle('empty', this.extraUsed);
+    const stuck = !this.anim && !isWin(this.bottles) && !hasProductiveMove(this.bottles);
+    this.ui.btnUndo.classList.toggle('pulse', stuck);
+    this.ui.btnAdd.classList.toggle('pulse', stuck && !this.extraUsed);
+    if (stuck) this.showToast('琉璃已凝，可轻点「撤回」或「+空瓶」破局', 3200);
+  }
+
+  spawnGoldBurst(x, y, count = 26) {
+    const colors = ['#ffd978', '#f2b84b', '#fff4cc', '#e35b48', '#ffffff'];
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const sp = 55 + Math.random() * 140;
+      this.particles.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 55, g: 230,
+        r: 2.2 + Math.random() * 2.8, rot: Math.random() * 6, vrot: (Math.random() - 0.5) * 9,
+        life: 0.75 + Math.random() * 0.55, maxLife: 1.25, color: colors[i % colors.length],
+        shape: i % 3 ? 'gold' : 'dot'
+      });
+    }
+  }
+
+  spawnSplash(x, y, color) {
+    for (let i = 0; i < 2; i++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 8, y, vx: (Math.random() - 0.5) * 42,
+        vy: -28 - Math.random() * 35, g: 240, r: 1.6 + Math.random() * 1.4,
+        rot: 0, vrot: 0, life: 0.28 + Math.random() * 0.14, maxLife: 0.42, color, shape: 'dot'
+      });
+    }
+  }
+
+  startPour(from, to) {
+    const amount = pourAmount(this.bottles[from], this.bottles[to]);
+    if (amount <= 0) {
+      this.audio.playInvalid(); this.shakes[to] = 0.7; this.selected = -1; return false;
+    }
+    const color = this.bottles[from][this.bottles[from].length - 1];
+    const sf = this.layout.slots[from], st = this.layout.slots[to];
+    const side = st.x < this.w * 0.26 ? 1 : (st.x > this.w * 0.74 ? -1 : (sf.x <= st.x ? -1 : 1));
+    const pourDur = 0.28 + amount * 0.11;
+    const tiltMax = -side * 1.15;
+    const lipOff = sf.h * 0.49;
+    const anchorX = st.x + side * 12;
+    const anchorY = st.y - st.h * 0.59;
+    this.history.push({
+      from, to, src: this.bottles[from].slice(), dst: this.bottles[to].slice(),
+      hFrom: this.hidden[from], hTo: this.hidden[to], moves: this.moves
+    });
+    this.hint = null; this.selected = -1;
+    const startY = sf.y - (this.lifts[from] || 0);
+    this.anim = {
+      from, to, amount, color, side, tiltMax, lipOff, anchorX, anchorY, startY,
+      phase: 'approach', t: 0, pourT: 0, approachDur: 0.19, pourDur, returnDur: 0.19,
+      x: sf.x, y: startY, angle: 0, srcDelta: 0,
+      targetX: anchorX - Math.sin(tiltMax) * lipOff, targetY: anchorY + Math.cos(tiltMax) * lipOff,
+      lipX: anchorX, lipY: anchorY, audioStarted: false
+    };
+    this.lifts[from] = 0; this.syncHud(); return true;
+  }
+
+  commitPour(a) {
+    for (let k = 0; k < a.amount; k++) this.bottles[a.to].push(this.bottles[a.from].pop());
+    this.moves++;
+    const srcLen = this.bottles[a.from].length;
+    if (this.hidden[a.from] > 0 && this.hidden[a.from] >= srcLen) {
+      this.hidden[a.from] = Math.max(0, srcLen - 1);
+      if (srcLen > 0) {
+        this.audio.playReveal();
+        const s = this.layout.slots[a.from];
+        if (s) this.spawnGoldBurst(s.x, s.y, 12);
+      }
+    }
+    if (isBottleSolved(this.bottles[a.to])) {
+      this.seals[a.to] = 0.02;
+      this.audio.playSeal((PALETTE[a.color] || PALETTE[0]).tone);
+      const st = this.layout.slots[a.to];
+      if (st) this.spawnGoldBurst(st.x, st.y - st.h * 0.36, 30);
+    }
+  }
+
+  finishAnim() {
+    this.anim = null; this.syncHud();
+    if (isWin(this.bottles)) {
+      this.cleared.add(this.levelIndex); this.saveProgress();
+      this.audio.playWin();
+      this.spawnGoldBurst(this.w * 0.5, this.h * 0.36, 48);
+      setTimeout(() => this.openWinModal(), 520);
+    }
+  }
+
+  openWinModal() {
+    const lvl = this.levelData;
+    this.ui.winTitle.textContent = `${lvl.name} · 琉璃大成`;
+    this.ui.winSub.textContent = lvl.mystery ? '迷雾散尽，全瓶纯色朱蜡封缄！' : '色泽澄明如镜，全数入窑封存。';
+    this.ui.winMoves.textContent = String(this.moves);
+    this.ui.winSeals.textContent = `${lvl.colorCount} 瓶`;
+    this.ui.winExtra.textContent = this.extraUsed ? '借瓶 1' : '零借瓶';
+    this.ui.btnNext.textContent = this.levelIndex + 1 < LEVEL_SPECS.length ? '下一窑关' : '重温第一关';
+    this.ui.winOverlay.classList.remove('hidden');
+  }
+
+  undo() {
+    if (this.anim || !this.history.length) return false;
+    const h = this.history.pop();
+    this.bottles[h.from] = h.src; this.bottles[h.to] = h.dst;
+    this.hidden[h.from] = h.hFrom; this.hidden[h.to] = h.hTo;
+    this.seals[h.to] = isBottleSolved(h.dst) ? 1 : 0;
+    this.moves = h.moves; this.selected = -1; this.hint = null;
+    this.audio.playUndo(); this.syncHud(); return true;
+  }
+
+  addExtraBottle() {
+    if (this.anim || this.extraUsed) return false;
+    this.extraUsed = true;
+    this.bottles.push([]); this.hidden.push(0); this.seals.push(0);
+    this.lifts.push(0); this.shakes.push(0);
+    this.selected = -1; this.hint = null;
+    this.layout = this.renderer.computeLayout(this.bottles.length, this.w, this.h);
+    this.audio.playAddBottle();
+    const s = this.layout.slots[this.bottles.length - 1];
+    if (s) this.spawnGoldBurst(s.x, s.y, 16);
+    this.showToast('已添一只空琉璃瓶，从容破局');
+    this.syncHud(); return true;
+  }
+
+  requestHint() {
+    if (this.anim || isWin(this.bottles)) return null;
+    const sol = solveBoard(this.bottles, 22000);
+    if (sol && sol.length) {
+      this.hint = { from: sol[0][0], to: sol[0][1] };
+      this.selected = -1; this.audio.playHint();
+      this.showToast(`建议将第 ${sol[0][0] + 1} 瓶注入第 ${sol[0][1] + 1} 瓶`, 2200);
+      return this.hint;
+    }
+    this.audio.playInvalid();
+    this.showToast('当前局面暂无解，可点「撤回」或「+空瓶」', 2800);
+    return null;
+  }
+
+  handleTap(px, py) {
+    if (this.anim || !this.ui.winOverlay.classList.contains('hidden')) return;
+    this.audio.unlock();
+    let hit = -1;
+    for (let i = 0; i < this.layout.slots.length; i++) {
+      const s = this.layout.slots[i];
+      if (Math.abs(px - s.x) <= s.w * 0.68 && Math.abs(py - s.y) <= s.h * 0.62) { hit = i; break; }
+    }
+    if (hit < 0) { if (this.selected >= 0) { this.selected = -1; this.audio.playDeselect(); } return; }
+    if (this.selected === -1) {
+      const b = this.bottles[hit];
+      if (!b.length || isBottleSolved(b)) { this.audio.playInvalid(); this.shakes[hit] = 0.65; return; }
+      this.selected = hit;
+      this.audio.playSelect((PALETTE[b[b.length - 1]] || PALETTE[0]).tone);
+    } else if (this.selected === hit) {
+      this.selected = -1; this.audio.playDeselect();
+    } else if (!this.startPour(this.selected, hit)) {
+      const b = this.bottles[hit];
+      if (b.length && !isBottleSolved(b)) {
+        this.selected = hit;
+        this.audio.playSelect((PALETTE[b[b.length - 1]] || PALETTE[0]).tone);
+      }
+    }
+  }
+
+  update(dt) {
+    this.time += dt;
+    const kLerp = Math.min(1, dt * 16);
+    for (let i = 0; i < this.bottles.length; i++) {
+      if (this.seals[i] > 0 && this.seals[i] < 1) this.seals[i] = Math.min(1, this.seals[i] + dt * 4.4);
+      const tgt = this.selected === i ? 18 : 0;
+      this.lifts[i] = (this.lifts[i] || 0) + (tgt - (this.lifts[i] || 0)) * kLerp;
+      if (this.shakes[i] > 0) this.shakes[i] = Math.max(0, this.shakes[i] - dt * 2.8);
+    }
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+      p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vrot * dt;
+    }
+    if (this.anim) {
+      const a = this.anim, sf = this.layout.slots[a.from], st = this.layout.slots[a.to];
+      const ease = (u) => u * u * (3 - 2 * u);
+      a.t += dt;
+      if (a.phase === 'approach') {
+        const u = Math.min(1, a.t / a.approachDur), e = ease(u);
+        a.x = sf.x + (a.targetX - sf.x) * e;
+        a.y = a.startY + (a.targetY - a.startY) * e - Math.sin(u * Math.PI) * 26;
+        a.angle = a.tiltMax * e;
+        if (u >= 1) { a.phase = 'pour'; a.t = 0; }
+      } else if (a.phase === 'pour') {
+        if (!a.audioStarted) {
+          a.audioStarted = true;
+          const f0 = this.bottles[a.to].length;
+          this.audio.playPour(f0, f0 + a.amount, a.pourDur, (PALETTE[a.color] || PALETTE[0]).tone);
+        }
+        const u = Math.min(1, a.t / a.pourDur);
+        a.pourT = u; a.srcDelta = -a.amount * u; a.angle = a.tiltMax * (1 + u * 0.11);
+        a.x = a.anchorX - Math.sin(a.angle) * a.lipOff;
+        a.y = a.anchorY + Math.cos(a.angle) * a.lipOff;
+        a.lipX = a.anchorX; a.lipY = a.anchorY;
+        if (Math.random() < 0.45) {
+          const surfY = st.y + st.h * 0.47 - ((this.bottles[a.to].length + a.amount * u) / CAPACITY) * (st.h * 0.61);
+          this.spawnSplash(st.x, surfY, (PALETTE[a.color] || PALETTE[0]).light);
+        }
+        if (u >= 1) { a.retX = a.x; a.retY = a.y; a.retAngle = a.angle; this.commitPour(a); a.phase = 'return'; a.t = 0; a.srcDelta = 0; }
+      } else if (a.phase === 'return') {
+        const u = Math.min(1, a.t / a.returnDur), e = ease(u);
+        a.x = a.retX + (sf.x - a.retX) * e;
+        a.y = a.retY + (sf.y - a.retY) * e - Math.sin(u * Math.PI) * 18;
+        a.angle = a.retAngle * (1 - e);
+        if (u >= 1) this.finishAnim();
+      }
+    }
+    this.renderer.render(this.ctx, this.w, this.h, {
+      theme: this.theme, time: this.time, layout: this.layout, bottles: this.bottles,
+      selected: this.selected, anim: this.anim, hint: this.hint, particles: this.particles,
+      seals: this.seals, hidden: this.hidden, lifts: this.lifts, shakes: this.shakes, showPatterns: this.showPatterns
+    });
+  }
+}
+
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    const $ = (id) => document.getElementById(id);
+    const ui = {
+      lvlBtn: $('btn-levels'), lvlNum: $('hud-lvl-num'), lvlName: $('hud-lvl-name'),
+      mysteryBadge: $('hud-mystery'), subProgress: $('hud-progress'), toast: $('toast'),
+      btnTheme: $('btn-theme'), btnPat: $('btn-pattern'), btnMute: $('btn-mute'),
+      btnUndo: $('btn-undo'), undoBadge: $('badge-undo'), btnHint: $('btn-hint'),
+      btnAdd: $('btn-add'), addBadge: $('badge-add'), btnRestart: $('btn-restart'),
+      winOverlay: $('win-overlay'), winTitle: $('win-title'), winSub: $('win-sub'),
+      winMoves: $('win-moves'), winSeals: $('win-seals'), winExtra: $('win-extra'),
+      btnNext: $('btn-next'), btnReplay: $('btn-replay'),
+      levelOverlay: $('level-overlay'), levelGrid: $('level-grid'), btnCloseLvls: $('btn-close-levels')
+    };
+    const canvas = $('game-canvas');
+    const engine = new GlazeEngine(canvas, ui);
+    engine.applyTheme(engine.theme);
+    ui.btnPat.classList.toggle('active', engine.showPatterns);
+    engine.resize();
+    engine.loadLevel(engine.levelIndex);
+    window.addEventListener('resize', () => engine.resize());
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const r = canvas.getBoundingClientRect();
+      engine.handleTap(e.clientX - r.left, e.clientY - r.top);
+    });
+    ui.btnTheme.addEventListener('click', () => engine.applyTheme(engine.theme === 'paper' ? 'twilight' : 'paper'));
+    ui.btnPat.addEventListener('click', () => {
+      engine.showPatterns = !engine.showPatterns;
+      ui.btnPat.classList.toggle('active', engine.showPatterns);
+      engine.saveProgress();
+      engine.showToast(engine.showPatterns ? '已开启琉璃暗纹（色弱友好）' : '已切换纯净琉璃质感');
+    });
+    ui.btnMute.addEventListener('click', () => {
+      engine.audio.setMuted(!engine.audio.isMuted());
+      ui.btnMute.textContent = engine.audio.isMuted() ? '🔇' : '🔊';
+    });
+    ui.btnUndo.addEventListener('click', () => engine.undo());
+    ui.btnHint.addEventListener('click', () => engine.requestHint());
+    ui.btnAdd.addEventListener('click', () => engine.addExtraBottle());
+    ui.btnRestart.addEventListener('click', () => engine.loadLevel(engine.levelIndex));
+    ui.btnNext.addEventListener('click', () => engine.loadLevel((engine.levelIndex + 1) % LEVEL_SPECS.length));
+    ui.btnReplay.addEventListener('click', () => engine.loadLevel(engine.levelIndex));
+    ui.lvlBtn.addEventListener('click', () => {
+      ui.levelGrid.innerHTML = '';
+      LEVEL_SPECS.forEach((spec, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'lvl-cell' + (idx === engine.levelIndex ? ' current' : '')
+          + (engine.cleared.has(idx) ? ' cleared' : '') + (spec.mystery ? ' mystery' : '');
+        btn.innerHTML = `${idx + 1}<small>${spec.mystery ? '盲盒' : spec.n + '色'}</small>`;
+        btn.addEventListener('click', () => engine.loadLevel(idx));
+        ui.levelGrid.appendChild(btn);
+      });
+      ui.levelOverlay.classList.remove('hidden');
+    });
+    ui.btnCloseLvls.addEventListener('click', () => ui.levelOverlay.classList.add('hidden'));
+    ui.levelOverlay.addEventListener('click', (e) => {
+      if (e.target === ui.levelOverlay) ui.levelOverlay.classList.add('hidden');
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'z' || e.key === 'Z') engine.undo();
+      else if (e.key === 'h' || e.key === 'H') engine.requestHint();
+      else if (e.key === 'r' || e.key === 'R') engine.loadLevel(engine.levelIndex);
+      else if (e.key === 't' || e.key === 'T') engine.applyTheme(engine.theme === 'paper' ? 'twilight' : 'paper');
+    });
+
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      engine.update(dt);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+</script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

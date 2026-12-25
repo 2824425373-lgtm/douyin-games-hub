@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>拧螺丝大师：亚克力拆板解谜</title>
+  <style>
+:root {
+  --bg-outer: #e5e1d8;
+  --bg-glow: #f5f2eb;
+  --shell-bg: #efece5;
+  --shell-border: #d5cfc4;
+  --ink: #2c2925;
+  --ink-soft: #756e65;
+  --card-bg: rgba(255, 253, 249, 0.86);
+  --accent: #22b99e;
+  --accent-deep: #158773;
+  --pink: #ec588c;
+  --amber: #ee9b1e;
+  --shadow-soft: 0 12px 32px rgba(45, 38, 28, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 24%, var(--bg-glow) 0%, var(--bg-outer) 78%);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-shell {
+  position: relative;
+  width: min(100vw, 440px);
+  height: min(100vh, 100dvh, 860px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #f4f1ea 0%, #e9e4db 100%);
+  border: 1px solid var(--shell-border);
+  border-radius: 26px;
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  overflow: hidden;
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+}
+
+.hud-top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.92), rgba(244, 240, 233, 0.45));
+  border-bottom: 1px solid rgba(130, 120, 105, 0.12);
+}
+
+.level-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  border: 1px solid rgba(110, 100, 88, 0.16);
+  box-shadow: 0 2px 6px rgba(45, 38, 28, 0.06);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.level-pill:active { transform: scale(0.96); }
+
+.lv-badge {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3c3832, #5b554c);
+  color: #fffdf9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.stat-chip {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(110, 100, 88, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-chip strong { color: var(--ink); }
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(110, 100, 88, 0.16);
+  background: var(--card-bg);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(45, 38, 28, 0.06);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.icon-btn:active { transform: scale(0.92); }
+.icon-btn.muted { opacity: 0.55; }
+
+.stage-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.toast-banner {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translate(-50%, -14px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(44, 41, 37, 0.9);
+  color: #fffdf8;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 6px 18px rgba(32, 26, 18, 0.22);
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 8;
+}
+
+.toast-banner.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toast-banner.warn { background: rgba(196, 59, 98, 0.94); }
+.toast-banner.good { background: rgba(24, 146, 122, 0.94); }
+
+.tool-dock {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 8px 14px 14px;
+  background: linear-gradient(0deg, rgba(255, 253, 248, 0.92), rgba(235, 230, 221, 0.55));
+  border-top: 1px solid rgba(130, 120, 105, 0.12);
+}
+
+.tool-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 10px;
+  border-radius: 15px;
+  border: 1px solid rgba(110, 100, 88, 0.18);
+  background: linear-gradient(180deg, #ffffff 0%, #f3efe7 100%);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #d5cfc3, 0 5px 12px rgba(45, 38, 28, 0.08);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.16s ease;
+}
+
+.tool-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #d5cfc3, 0 2px 6px rgba(45, 38, 28, 0.08);
+}
+
+.tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: 0 1px 0 #dcd7cc;
+}
+
+.tool-btn.active-extra {
+  border-color: rgba(34, 185, 158, 0.45);
+  background: linear-gradient(180deg, #effcf9 0%, #dcf7f0 100%);
+  color: var(--accent-deep);
+}
+
+.tool-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(44, 41, 37, 0.08);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.tool-btn.active-extra .tool-tag {
+  background: rgba(34, 185, 158, 0.18);
+  color: var(--accent-deep);
+}
+
+.modal-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 30, 26, 0.42);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.modal-mask.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 344px;
+  padding: 22px 20px 18px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffefb 0%, #f3efe7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 20px 44px rgba(25, 20, 14, 0.26);
+  text-align: center;
+}
+
+.modal-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: var(--ink-soft); line-height: 1.5; margin-bottom: 16px; }
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.btn-primary, .btn-secondary {
+  width: 100%;
+  height: 44px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.12s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #25c5a8, #199c85);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(25, 156, 133, 0.3);
+}
+
+.btn-secondary {
+  background: #eae5dc;
+  color: var(--ink);
+  border: 1px solid rgba(110, 100, 88, 0.16);
+}
+
+.btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.lv-cell {
+  height: 52px;
+  border-radius: 13px;
+  border: 1px solid rgba(110, 100, 88, 0.18);
+  background: #fffdf9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.lv-cell span { font-size: 10px; font-weight: 600; color: var(--ink-soft); }
+.lv-cell.cleared { background: #e8faf5; border-color: rgba(34, 185, 158, 0.4); color: var(--accent-deep); }
+.lv-cell.current { background: #3c3832; color: #fff; border-color: #3c3832; }
+.lv-cell.current span { color: rgba(255, 255, 255, 0.78); }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="hud-top">
+      <button id="levelPill" class="level-pill" type="button" title="切换关卡">
+        <span id="lvBadge" class="lv-badge">第 1/12 关</span>
+        <span id="lvName" class="lv-name">初试锋芒</span>
+      </button>
+      <div class="hud-right">
+        <div class="stat-chip">余钉 <strong id="remainCount">6</strong></div>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="切换音效">🔊</button>
+      </div>
+    </header>
+
+    <section class="stage-wrap">
+      <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+      <canvas id="gameCanvas" width="420" height="620"></canvas>
+    </section>
+
+    <footer class="tool-dock">
+      <button id="undoBtn" class="tool-btn" type="button">
+        <span>↩ 撤回</span>
+      </button>
+      <button id="extraBtn" class="tool-btn" type="button">
+        <span>＋暂存孔</span>
+        <span id="extraTag" class="tool-tag">免费1次</span>
+      </button>
+      <button id="restartBtn" class="tool-btn" type="button">
+        <span>↻ 重置</span>
+      </button>
+    </footer>
+
+    <div id="winModal" class="modal-mask">
+      <div class="modal-card">
+        <div class="modal-title">✨ 拆板清仓成功！</div>
+        <p id="winSub" class="modal-sub"></p>
+        <div class="modal-actions">
+          <button id="nextBtn" class="btn-primary" type="button">挑战下一关</button>
+          <button id="replayWinBtn" class="btn-secondary" type="button">重玩本关</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stuckModal" class="modal-mask">
+      <div class="modal-card">
+        <div class="modal-title">🔩 暂存孔已满</div>
+        <p class="modal-sub">当前暂存孔与上方同色盒都已无路可接，免费使用局内工具立刻破局！</p>
+        <div class="modal-actions">
+          <button id="stuckUndoBtn" class="btn-primary" type="button">↩ 免费撤回一步</button>
+          <button id="stuckExtraBtn" class="btn-secondary" type="button">＋ 临时多开 1 个暂存孔</button>
+          <button id="stuckRestartBtn" class="btn-secondary" type="button">↻ 重置本关</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="levelModal" class="modal-mask">
+      <div class="modal-card">
+        <div class="modal-title">精选 12 关工坊</div>
+        <p class="modal-sub">全部关卡经无头求解器验证 100% 零道具可通关</p>
+        <div id="levelGrid" class="level-grid"></div>
+        <button id="closeLevelBtn" class="btn-secondary" type="button">返回当前关卡</button>
+      </div>
+    </div>
+  </main>
+  <script>
+(() => {
+
+  'use strict';
+
+  // === audio.js ===
+// Zero-external-asset Web Audio synthesizer for Screw Master
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.noiseBuf = null;
+    this.muted = false;
+  }
+
+  ensure() {
+    if (this.muted) return null;
+    if (typeof window === 'undefined') return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!this.ctx) {
+      this.ctx = new AC();
+      const len = Math.floor(this.ctx.sampleRate * 0.45);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let prev = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        data[i] = (w - prev * 0.45) * 0.7;
+        prev = w;
+      }
+      this.noiseBuf = buf;
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  // Metallic ratchet "滋咔滋咔" screw unscrewing
+  playScrew() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const steps = [1180, 1540, 1980, 2520];
+    steps.forEach((freq, i) => {
+      const t = now + i * 0.032;
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(freq, t);
+      bp.Q.value = 4.2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.16, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+      src.connect(bp).connect(g).connect(ctx.destination);
+      src.start(t);
+      src.stop(t + 0.032);
+
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq * 1.15, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.024);
+      const og = ctx.createGain();
+      og.gain.setValueAtTime(0.045, t);
+      og.gain.exponentialRampToValueAtTime(0.0008, t + 0.026);
+      osc.connect(og).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.028);
+    });
+  }
+
+  // Soft dull tap when clicking an occluded screw
+  playBlocked() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.exponentialRampToValueAtTime(115, now + 0.09);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
+  }
+
+  // Subtle acrylic creak when plate starts pendulum swinging
+  playSwing() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(480, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.045, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  }
+
+  // Crisp glassy acrylic plate falling chime + slide
+  playDrop() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const freqs = [880, 1318.5, 2093];
+    freqs.forEach((f, idx) => {
+      const t = now + idx * 0.045;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.96, t + 0.22);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.09 / (idx + 1), t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.25);
+    });
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2200, now + 0.04);
+    bp.frequency.exponentialRampToValueAtTime(750, now + 0.26);
+    bp.Q.value = 2.4;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.06, now + 0.04);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    src.connect(bp).connect(ng).connect(ctx.destination);
+    src.start(now + 0.04);
+    src.stop(now + 0.29);
+  }
+
+  // Snap into top box slot (pitch rises 1 -> 2 -> 3)
+  playBoxSlot(slotCount) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [587.33, 698.46, 880];
+    const base = notes[Math.min(2, Math.max(0, slotCount - 1))];
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.03, now + 0.08);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.11, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  }
+
+  // Light mechanical tap when landing in buffer hole
+  playBuffer() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(290, now + 0.06);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.08, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  // Triplet box packed "叮咚" chord (scales up with combo)
+  playBoxPack(combo = 1) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const shift = Math.pow(2, Math.min(combo - 1, 5) * 2 / 12);
+    const chord = [523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((f, idx) => {
+      const t = now + idx * 0.055;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f * shift, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.12, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.34);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+  }
+
+  playTool() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 783.99].forEach((f, i) => {
+      const t = now + i * 0.05;
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.15);
+    });
+  }
+
+  playWin() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      const t = now + i * 0.075;
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.13, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.46);
+    });
+  }
+}
+
+  // === physics.js ===
+// Headless 2D acrylic plate geometry, pendulum/falling physics, occlusion & solver
+
+const SCREW_R = 14.5;
+const HOLE_R = 10.5;
+const PLAY_GRAVITY = 1750;
+
+function makeRect(w, h) {
+  const hw = w / 2, hh = h / 2;
+  return [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+}
+
+function makeRegPoly(sides, r, rot = -Math.PI / 2) {
+  const pts = [];
+  for (let i = 0; i < sides; i++) {
+    const a = rot + (i * Math.PI * 2) / sides;
+    pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+  }
+  return pts;
+}
+
+function makeStar(points, rOut, rIn, rot = -Math.PI / 2) {
+  const pts = [];
+  for (let i = 0; i < points * 2; i++) {
+    const a = rot + (i * Math.PI) / points;
+    const r = i % 2 === 0 ? rOut : rIn;
+    pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+  }
+  return pts;
+}
+
+function makeGear(teeth, rOut, rRoot, rot = 0) {
+  const pts = [];
+  const step = (Math.PI * 2) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = rot + i * step;
+    const a1 = a0 + step * 0.18;
+    const a2 = a0 + step * 0.44;
+    const a3 = a0 + step * 0.62;
+    pts.push([Math.cos(a0) * rRoot, Math.sin(a0) * rRoot]);
+    pts.push([Math.cos(a1) * rOut, Math.sin(a1) * rOut]);
+    pts.push([Math.cos(a2) * rOut, Math.sin(a2) * rOut]);
+    pts.push([Math.cos(a3) * rRoot, Math.sin(a3) * rRoot]);
+  }
+  return pts;
+}
+
+function makeTrapezoid(topW, botW, h) {
+  return [[-topW / 2, -h / 2], [topW / 2, -h / 2], [botW / 2, h / 2], [-botW / 2, h / 2]];
+}
+
+function makeLPlate(w, h, t) {
+  const hw = w / 2, hh = h / 2;
+  return [[-hw, -hh], [-hw + t, -hh], [-hw + t, hh - t], [hw, hh - t], [hw, hh], [-hw, hh]];
+}
+
+function makeChevron(w, h, thick) {
+  const hw = w / 2, hh = h / 2;
+  return [[0, -hh], [hw, hh - thick], [hw, hh], [0, -hh + thick * 1.45], [-hw, hh], [-hw, hh - thick]];
+}
+
+function computeCentroid(pts) {
+  let a2 = 0, cx = 0, cy = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[(i + 1) % pts.length];
+    const cross = x0 * y1 - x1 * y0;
+    a2 += cross;
+    cx += (x0 + x1) * cross;
+    cy += (y0 + y1) * cross;
+  }
+  if (Math.abs(a2) < 1e-6) return { cx: 0, cy: 0 };
+  return { cx: cx / (3 * a2), cy: cy / (3 * a2) };
+}
+
+function localToWorld(plate, lx, ly) {
+  const c = Math.cos(plate.angle), s = Math.sin(plate.angle);
+  return { x: plate.x + lx * c - ly * s, y: plate.y + lx * s + ly * c };
+}
+
+function worldToLocal(plate, wx, wy) {
+  const dx = wx - plate.x, dy = wy - plate.y;
+  const c = Math.cos(plate.angle), s = Math.sin(plate.angle);
+  return { x: dx * c + dy * s, y: -dx * s + dy * c };
+}
+
+function pointInPolygon(px, py, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1];
+    const xj = pts[j][0], yj = pts[j][1];
+    const intersect = (yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function distToPolyEdges(px, py, pts) {
+  let minD2 = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[(i + 1) % pts.length];
+    const vx = x2 - x1, vy = y2 - y1;
+    const len2 = vx * vx + vy * vy || 1;
+    const t = Math.max(0, Math.min(1, ((px - x1) * vx + (py - y1) * vy) / len2));
+    const dx = px - (x1 + t * vx), dy = py - (y1 + t * vy);
+    const d2 = dx * dx + dy * dy;
+    if (d2 < minD2) minD2 = d2;
+  }
+  return Math.sqrt(minD2);
+}
+
+function pointCoveredByPlate(plate, wx, wy, pad = 4) {
+  const lp = worldToLocal(plate, wx, wy);
+  if (lp.x * lp.x + lp.y * lp.y > (plate.boundR + pad) * (plate.boundR + pad)) return false;
+  if (pointInPolygon(lp.x, lp.y, plate.pts)) return true;
+  return pad > 0 && distToPolyEdges(lp.x, lp.y, plate.pts) <= pad;
+}
+
+function getBlockingPlate(screw, plates) {
+  let top = null;
+  for (const p of plates) {
+    if (p.id === screw.plateId || p.layer <= screw.layer) continue;
+    if (p.state === 'falling' || p.gone) continue;
+    if (pointCoveredByPlate(p, screw.x, screw.y, 4)) {
+      if (!top || p.layer > top.layer) top = p;
+    }
+  }
+  return top;
+}
+
+function computeEquilibriumTransform(plate, pivotScrew) {
+  const d = Math.hypot(pivotScrew.lx, pivotScrew.ly);
+  if (d < 2) return { x: plate.x0, y: plate.y0, angle: plate.angle0 };
+  const localComAngle = Math.atan2(-pivotScrew.ly, -pivotScrew.lx);
+  const angle = Math.PI / 2 - localComAngle;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return {
+    angle,
+    x: pivotScrew.x - (pivotScrew.lx * c - pivotScrew.ly * s),
+    y: pivotScrew.y - (pivotScrew.lx * s + pivotScrew.ly * c),
+  };
+}
+
+function buildLevelState(levelDef) {
+  const plates = [];
+  const screws = [];
+  levelDef.plates.forEach((pd, idx) => {
+    const rawPts = pd.pts;
+    const { cx, cy } = computeCentroid(rawPts);
+    const pts = rawPts.map(([px, py]) => [px - cx, py - cy]);
+    let boundR = 0;
+    for (const [px, py] of pts) boundR = Math.max(boundR, Math.hypot(px, py));
+    const c0 = Math.cos(pd.angle || 0), s0 = Math.sin(pd.angle || 0);
+    const wx0 = pd.x + cx * c0 - cy * s0;
+    const wy0 = pd.y + cx * s0 + cy * c0;
+    const plate = {
+      id: idx,
+      layer: pd.layer,
+      tint: pd.tint,
+      cornerR: pd.cornerR ?? 10,
+      pts,
+      boundR,
+      kSq: Math.max(360, boundR * boundR * 0.22),
+      x0: wx0, y0: wy0, angle0: pd.angle || 0,
+      x: wx0, y: wy0, angle: pd.angle || 0,
+      vx: 0, vy: 0, omega: 0,
+      state: 'fixed',
+      pivotScrewId: -1,
+      holes: [],
+      screwIds: [],
+      shake: 0, wobble: 0, alpha: 1, gone: false,
+    };
+    pd.screws.forEach((sd) => {
+      const lx = sd.lx - cx, ly = sd.ly - cy;
+      const wp = localToWorld(plate, lx, ly);
+      const sid = screws.length;
+      screws.push({
+        id: sid, plateId: idx, layer: pd.layer, color: sd.color,
+        lx, ly, x: wp.x, y: wp.y,
+        removed: false, shake: 0, spin: (sid * 0.9) % (Math.PI * 2),
+      });
+      plate.holes.push({ lx, ly });
+      plate.screwIds.push(sid);
+    });
+    plates.push(plate);
+  });
+  return { plates, screws };
+}
+
+function updatePlateAfterUnscrew(plate, screws, removedScrew) {
+  const alive = plate.screwIds.filter((id) => !screws[id].removed);
+  if (alive.length >= 2) {
+    plate.wobble = 1;
+    return 'fixed';
+  }
+  if (alive.length === 1) {
+    const pv = screws[alive[0]];
+    plate.state = 'swinging';
+    plate.pivotScrewId = pv.id;
+    const c = Math.cos(plate.angle), s = Math.sin(plate.angle);
+    const rx = -(pv.lx * c - pv.ly * s);
+    const ry = -(pv.lx * s + pv.ly * c);
+    // Perturb unstable inverted equilibrium so it reliably tips over
+    if (Math.abs(rx) < 8 && ry < 0) {
+      plate.omega = (removedScrew && removedScrew.x >= pv.x ? -2.2 : 2.2);
+    } else if (Math.abs(rx) < 8) {
+      plate.omega = (plate.id % 2 === 0 ? 1.5 : -1.5);
+    }
+    return 'swinging';
+  }
+  // 0 screws left -> release and fall
+  let vx = (plate.x < 210 ? -42 : 42) + ((plate.id % 3) - 1) * 24;
+  let vy = -70;
+  if (plate.state === 'swinging' && plate.pivotScrewId >= 0) {
+    const pv = screws[plate.pivotScrewId];
+    const rx = plate.x - pv.x, ry = plate.y - pv.y;
+    vx += -plate.omega * ry * 0.45;
+    vy += plate.omega * rx * 0.45;
+  }
+  plate.state = 'falling';
+  plate.pivotScrewId = -1;
+  plate.vx = vx;
+  plate.vy = vy;
+  plate.omega = (plate.omega || 0) + (plate.id % 2 === 0 ? 2.4 : -2.4);
+  return 'falling';
+}
+
+function stepPlatesPhysics(plates, screws, dt) {
+  const clamped = Math.min(dt, 0.04);
+  const sub = 2, h = clamped / sub;
+  for (const p of plates) {
+    if (p.shake > 0) p.shake = Math.max(0, p.shake - clamped * 4.5);
+    if (p.wobble > 0) p.wobble = Math.max(0, p.wobble - clamped * 3.8);
+    if (p.gone) continue;
+    if (p.state === 'swinging' && p.pivotScrewId >= 0) {
+      const pv = screws[p.pivotScrewId];
+      const denom = Math.max(420, p.kSq + pv.lx * pv.lx + pv.ly * pv.ly);
+      for (let s = 0; s < sub; s++) {
+        const ca = Math.cos(p.angle), sa = Math.sin(p.angle);
+        const rx = -(pv.lx * ca - pv.ly * sa);
+        const alpha = (PLAY_GRAVITY * rx) / denom - 2.35 * p.omega;
+        p.omega += alpha * h;
+        p.angle += p.omega * h;
+        const cn = Math.cos(p.angle), sn = Math.sin(p.angle);
+        p.x = pv.x - (pv.lx * cn - pv.ly * sn);
+        p.y = pv.y - (pv.lx * sn + pv.ly * cn);
+      }
+    } else if (p.state === 'falling') {
+      p.vy += 1850 * clamped;
+      p.x += p.vx * clamped;
+      p.y += p.vy * clamped;
+      p.angle += p.omega * clamped;
+      if (p.y > 540) p.alpha = Math.max(0, 1 - (p.y - 540) / 115);
+      if (p.y > 760) p.gone = true;
+    }
+  }
+}
+
+// Headless state-space solver verifying 100% solvability without tools
+function solveLevel(levelDef, bufferCap = 5, maxStates = 45000) {
+  const { plates, screws } = buildLevelState(levelDef);
+  const N = screws.length;
+  const fullMask = (1 << N) - 1;
+  const q = levelDef.boxQueue;
+  const initBoxes = [q[0] ? [q[0], 0] : null, q[1] ? [q[1], 0] : null];
+  const initQIdx = Math.min(2, q.length);
+
+  function getUnblocked(mask) {
+    const dynPlates = plates.map((p) => {
+      const alive = p.screwIds.filter((id) => !(mask & (1 << id)));
+      if (alive.length === 0) return { ...p, state: 'falling', gone: true };
+      if (alive.length === 1) {
+        const eq = computeEquilibriumTransform(p, screws[alive[0]]);
+        return { ...p, x: eq.x, y: eq.y, angle: eq.angle, state: 'swinging', gone: false };
+      }
+      return { ...p, x: p.x0, y: p.y0, angle: p.angle0, state: 'fixed', gone: false };
+    });
+    const out = [];
+    for (let i = 0; i < N; i++) {
+      if (mask & (1 << i)) continue;
+      if (!getBlockingPlate(screws[i], dynPlates)) out.push(i);
+    }
+    return out;
+  }
+
+  function settleState(b0, b1, qIdx, buf) {
+    const boxes = [b0 ? [...b0] : null, b1 ? [...b1] : null];
+    const nb = [...buf];
+    let qi = qIdx;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 0; i < 2; i++) {
+        if (boxes[i] && boxes[i][1] >= 3) {
+          boxes[i] = qi < q.length ? [q[qi++], 0] : null;
+          changed = true;
+        }
+      }
+      for (let bi = nb.length - 1; bi >= 0; bi--) {
+        const c = nb[bi];
+        const slot = boxes.findIndex((b) => b && b[0] === c && b[1] < 3);
+        if (slot >= 0) {
+          nb.splice(bi, 1);
+          boxes[slot][1]++;
+          changed = true;
+        }
+      }
+    }
+    nb.sort();
+    return { b0: boxes[0], b1: boxes[1], qIdx: qi, buf: nb };
+  }
+
+  const visited = new Set();
+  const buckets = new Map();
+  let bestScore = -1e9;
+  const push = (node) => {
+    const key = `${node.mask}|${node.b0 ? node.b0.join(':') : '-'}|${node.b1 ? node.b1.join(':') : '-'}|${node.qIdx}|${node.buf.join(',')}`;
+    if (visited.has(key)) return;
+    visited.add(key);
+    const sc = node.removed * 40 + node.qIdx * 35 - node.buf.length * 16;
+    if (!buckets.has(sc)) buckets.set(sc, []);
+    buckets.get(sc).push(node);
+    if (sc > bestScore) bestScore = sc;
+  };
+  push({ mask: 0, removed: 0, b0: initBoxes[0], b1: initBoxes[1], qIdx: initQIdx, buf: [], moves: [], maxBuf: 0 });
+  let explored = 0;
+  while (buckets.size > 0 && explored < maxStates) {
+    while (buckets.size > 0 && !buckets.has(bestScore)) bestScore--;
+    if (!buckets.has(bestScore)) break;
+    const arr = buckets.get(bestScore);
+    const cur = arr.pop();
+    if (arr.length === 0) buckets.delete(bestScore);
+    explored++;
+    if (cur.mask === fullMask) {
+      return { solvable: true, moves: cur.moves, maxBuf: cur.maxBuf, explored };
+    }
+    const avail = getUnblocked(cur.mask);
+    for (const sid of avail) {
+      const c = screws[sid].color;
+      let b0 = cur.b0 ? [...cur.b0] : null;
+      let b1 = cur.b1 ? [...cur.b1] : null;
+      const buf = [...cur.buf];
+      if (b0 && b0[0] === c && b0[1] < 3) b0[1]++;
+      else if (b1 && b1[0] === c && b1[1] < 3) b1[1]++;
+      else if (buf.length < bufferCap) buf.push(c);
+      else continue;
+      const next = settleState(b0, b1, cur.qIdx, buf);
+      push({
+        mask: cur.mask | (1 << sid), removed: cur.removed + 1,
+        b0: next.b0, b1: next.b1, qIdx: next.qIdx, buf: next.buf,
+        moves: [...cur.moves, sid], maxBuf: Math.max(cur.maxBuf, buf.length),
+      });
+    }
+  }
+  return { solvable: false, moves: [], maxBuf: bufferCap, explored };
+}
+
+  // === levels.js ===
+const COLOR_KEYS = ['pink', 'mint', 'amber', 'blue', 'violet'];
+
+const COLORS = {
+  pink: {
+    name: '琉璃粉',
+    plateFill: ['rgba(248, 134, 174, 0.56)', 'rgba(229, 86, 138, 0.70)'],
+    plateRim: 'rgba(202, 54, 108, 0.85)',
+    plateEdge: 'rgba(255, 224, 236, 0.86)',
+    plateThick: 'rgba(182, 42, 92, 0.58)',
+    screwLight: '#FFB6D0', screwMain: '#EC588C', screwDeep: '#A92756',
+    boxFill: '#FCE7EF', boxBorder: '#E56693', boxHead: '#EA568B',
+  },
+  mint: {
+    name: '薄荷青',
+    plateFill: ['rgba(78, 214, 189, 0.54)', 'rgba(28, 178, 152, 0.68)'],
+    plateRim: 'rgba(20, 142, 121, 0.85)',
+    plateEdge: 'rgba(210, 253, 245, 0.86)',
+    plateThick: 'rgba(14, 120, 102, 0.56)',
+    screwLight: '#A5F6E7', screwMain: '#22B99E', screwDeep: '#0E7966',
+    boxFill: '#E2F8F3', boxBorder: '#2BB99F', boxHead: '#1FB297',
+  },
+  amber: {
+    name: '琥珀黄',
+    plateFill: ['rgba(252, 192, 86, 0.56)', 'rgba(235, 151, 24, 0.70)'],
+    plateRim: 'rgba(196, 118, 10, 0.85)',
+    plateEdge: 'rgba(255, 240, 200, 0.88)',
+    plateThick: 'rgba(168, 98, 6, 0.56)',
+    screwLight: '#FFE3A3', screwMain: '#EE9B1E', screwDeep: '#A96404',
+    boxFill: '#FEF4DF', boxBorder: '#E59A29', boxHead: '#E79419',
+  },
+  blue: {
+    name: '雾霾蓝',
+    plateFill: ['rgba(116, 166, 245, 0.55)', 'rgba(72, 126, 224, 0.70)'],
+    plateRim: 'rgba(50, 96, 188, 0.85)',
+    plateEdge: 'rgba(218, 234, 255, 0.86)',
+    plateThick: 'rgba(38, 78, 160, 0.58)',
+    screwLight: '#BDD6FF', screwMain: '#4F84E3', screwDeep: '#2751A0',
+    boxFill: '#E9F1FE', boxBorder: '#5B8CE5', boxHead: '#4B80E0',
+  },
+  violet: {
+    name: '香芋紫',
+    plateFill: ['rgba(176, 138, 244, 0.56)', 'rgba(134, 92, 222, 0.70)'],
+    plateRim: 'rgba(104, 62, 186, 0.85)',
+    plateEdge: 'rgba(236, 224, 255, 0.86)',
+    plateThick: 'rgba(84, 48, 158, 0.58)',
+    screwLight: '#DCC6FF', screwMain: '#9062E2', screwDeep: '#5C32A6',
+    boxFill: '#F2ECFE', boxBorder: '#976CE5', boxHead: '#895AE0',
+  },
+};
+
+const P = 'pink', M = 'mint', A = 'amber', B = 'blue', V = 'violet';
+const s = (lx, ly, color) => ({ lx, ly, color });
+
+const LEVELS = [
+  // Lv 1: 3 plates, 6 screws (3P, 3M) — crisp pendulum reveal intro
+  {
+    id: 1, name: '初试锋芒', tag: '入门 3 板',
+    boxQueue: [P, M],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 400, angle: 0, cornerR: 16, pts: makeRect(170, 170), screws: [s(0, -48, M), s(0, 48, M)] },
+      { layer: 1, tint: M, x: 210, y: 352, angle: 0, cornerR: 16, pts: makeRect(224, 56), screws: [s(-76, 0, P), s(76, 0, P)] },
+      { layer: 2, tint: P, x: 210, y: 448, angle: 0, cornerR: 16, pts: makeRect(224, 56), screws: [s(-76, 0, P), s(76, 0, M)] },
+    ],
+  },
+  // Lv 2: 4 plates cross hatch, 9 screws (3P, 3M, 3A)
+  {
+    id: 2, name: '交叉叠影', tag: '十字叠板',
+    boxQueue: [A, P, M],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 396, angle: 0, cornerR: 14, pts: makeRegPoly(6, 110, 0), screws: [s(0, -64, A), s(-44, 44, A), s(44, 44, A)] },
+      { layer: 1, tint: A, x: 210, y: 334, angle: 0, cornerR: 14, pts: makeRect(232, 52), screws: [s(-84, 0, P), s(84, 0, M)] },
+      { layer: 2, tint: M, x: 210, y: 442, angle: 0, cornerR: 14, pts: makeRect(232, 52), screws: [s(-86, 0, M), s(86, 0, P)] },
+      { layer: 3, tint: P, x: 210, y: 396, angle: 0, cornerR: 14, pts: makeRect(58, 212), screws: [s(0, -14, M), s(0, 82, P)] },
+    ],
+  },
+  // Lv 3: 4 plates pendulum showcase, 9 screws (3P, 3M, 3B)
+  {
+    id: 3, name: '钟摆巧解', tag: '单钉露孔',
+    boxQueue: [M, B, P],
+    plates: [
+      { layer: 0, tint: V, x: 210, y: 404, angle: 0, cornerR: 12, pts: makeRegPoly(8, 108, Math.PI / 8), screws: [s(0, -52, M), s(-58, 42, B), s(58, 42, M)] },
+      { layer: 1, tint: P, x: 210, y: 352, angle: 0, cornerR: 15, pts: makeRect(236, 52), screws: [s(-86, 0, P), s(86, 0, P)] },
+      { layer: 2, tint: M, x: 144, y: 442, angle: 0.22, cornerR: 14, pts: makeRect(138, 50), screws: [s(-42, 0, B), s(42, 0, P)] },
+      { layer: 3, tint: A, x: 276, y: 442, angle: -0.22, cornerR: 14, pts: makeRect(138, 50), screws: [s(-42, 0, M), s(42, 0, B)] },
+    ],
+  },
+  // Lv 4: 5 geometric prism plates, 12 screws (3P, 3M, 3A, 3B)
+  {
+    id: 4, name: '棱镜三角', tag: '几何叠角',
+    boxQueue: [M, A, B, P],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 408, angle: 0, cornerR: 12, pts: makeRect(216, 176), screws: [s(-74, -56, M), s(74, -56, M), s(0, 56, P)] },
+      { layer: 1, tint: P, x: 210, y: 376, angle: 0, cornerR: 10, pts: makeRegPoly(3, 108, -Math.PI / 2), screws: [s(0, -46, A), s(-52, 26, B), s(52, 26, A)] },
+      { layer: 2, tint: A, x: 138, y: 354, angle: 0.48, cornerR: 12, pts: makeRect(140, 46), screws: [s(-44, 0, B), s(44, 0, P)] },
+      { layer: 3, tint: M, x: 282, y: 354, angle: -0.48, cornerR: 12, pts: makeRect(140, 46), screws: [s(-44, 0, A), s(44, 0, B)] },
+      { layer: 4, tint: V, x: 210, y: 468, angle: 0, cornerR: 12, pts: makeTrapezoid(144, 214, 54), screws: [s(-66, 4, P), s(66, 4, M)] },
+    ],
+  },
+  // Lv 5: 5 plates twin mechanical gears, 12 screws (3P, 3M, 3A, 3B)
+  {
+    id: 5, name: '双轮咬合', tag: '机械齿轮Ⅰ',
+    boxQueue: [A, M, P, B],
+    plates: [
+      { layer: 0, tint: A, x: 146, y: 402, angle: 0, cornerR: 4, pts: makeGear(8, 86, 68, 0), screws: [s(-36, 0, A), s(30, -28, A), s(26, 32, M)] },
+      { layer: 1, tint: B, x: 274, y: 402, angle: 0.39, cornerR: 4, pts: makeGear(8, 86, 68, 0), screws: [s(-30, -28, M), s(36, 0, A), s(-26, 32, M)] },
+      { layer: 2, tint: P, x: 210, y: 344, angle: 0, cornerR: 14, pts: makeRect(236, 48), screws: [s(-86, 0, B), s(86, 0, P)] },
+      { layer: 3, tint: M, x: 210, y: 460, angle: 0, cornerR: 14, pts: makeRect(236, 48), screws: [s(-86, 0, P), s(86, 0, B)] },
+      { layer: 4, tint: V, x: 210, y: 402, angle: 0, cornerR: 10, pts: makeRegPoly(4, 72, 0), screws: [s(0, -34, B), s(0, 34, P)] },
+    ],
+  },
+  // Lv 6: 6 plates star & hex medallion, 15 screws (6P, 3M, 3A, 3B)
+  {
+    id: 6, name: '琉璃六芒', tag: '星形叠板',
+    boxQueue: [A, B, P, M, P],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 396, angle: 0, cornerR: 12, pts: makeRegPoly(6, 124, Math.PI / 6), screws: [s(0, -86, P), s(-50, 50, A), s(50, 50, A)] },
+      { layer: 1, tint: A, x: 210, y: 396, angle: 0, cornerR: 6, pts: makeStar(6, 122, 74, Math.PI / 6), screws: [s(-68, -40, B), s(68, -40, B), s(0, 82, P)] },
+      { layer: 2, tint: M, x: 136, y: 346, angle: -0.52, cornerR: 12, pts: makeRect(138, 46), screws: [s(-44, 0, M), s(44, 0, P)] },
+      { layer: 3, tint: V, x: 284, y: 346, angle: 0.52, cornerR: 12, pts: makeRect(138, 46), screws: [s(-44, 0, P), s(44, 0, M)] },
+      { layer: 4, tint: P, x: 210, y: 446, angle: 0, cornerR: 14, pts: makeRect(244, 48), screws: [s(-92, 0, B), s(0, 0, A), s(92, 0, P)] },
+      { layer: 5, tint: B, x: 210, y: 386, angle: 0, cornerR: 12, pts: makeRect(114, 54), screws: [s(-32, 0, P), s(32, 0, M)] },
+    ],
+  },
+  // Lv 7: 6 plates 3-tier louver chevrons, 15 screws (3P, 3M, 3A, 3B, 3V)
+  {
+    id: 7, name: '阶梯百叶', tag: '三层压板',
+    boxQueue: [P, B, M, A, V],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 404, angle: 0, cornerR: 14, pts: makeRect(252, 224), screws: [s(-58, -42, P), s(58, -42, P), s(0, 16, P)] },
+      { layer: 1, tint: M, x: 210, y: 472, angle: 0, cornerR: 10, pts: makeChevron(244, 86, 40), screws: [s(-90, 16, B), s(0, -16, B), s(90, 16, M)] },
+      { layer: 2, tint: A, x: 210, y: 404, angle: 0, cornerR: 10, pts: makeChevron(244, 86, 40), screws: [s(-90, 16, M), s(90, 16, B)] },
+      { layer: 3, tint: P, x: 210, y: 336, angle: 0, cornerR: 10, pts: makeChevron(244, 86, 40), screws: [s(-90, 16, A), s(0, -16, V), s(90, 16, A)] },
+      { layer: 4, tint: V, x: 152, y: 404, angle: 0, cornerR: 12, pts: makeRect(48, 206), screws: [s(0, -82, V), s(0, 82, M)] },
+      { layer: 5, tint: B, x: 268, y: 404, angle: 0, cornerR: 12, pts: makeRect(48, 206), screws: [s(0, -82, A), s(0, 82, V)] },
+    ],
+  },
+  // Lv 8: 7 plates twin 10-tooth gears & rods, 18 screws (3P, 6M, 3A, 3B, 3V)
+  {
+    id: 8, name: '精密连杆', tag: '机械齿轮Ⅱ',
+    boxQueue: [A, B, M, V, P, M],
+    plates: [
+      { layer: 0, tint: V, x: 144, y: 356, angle: 0, cornerR: 4, pts: makeGear(10, 84, 68, 0), screws: [s(-42, 16, A), s(-14, -44, M), s(36, 22, M)] },
+      { layer: 1, tint: A, x: 276, y: 444, angle: 0.31, cornerR: 4, pts: makeGear(10, 84, 68, 0), screws: [s(-32, -28, A), s(-20, 42, M), s(40, 18, A)] },
+      { layer: 2, tint: B, x: 278, y: 344, angle: 0, cornerR: 12, pts: makeRegPoly(6, 72, 0), screws: [s(-36, 10, B), s(38, -22, B)] },
+      { layer: 3, tint: P, x: 142, y: 454, angle: 0, cornerR: 12, pts: makeRegPoly(6, 72, 0), screws: [s(-34, -22, B), s(34, 22, M)] },
+      { layer: 4, tint: M, x: 210, y: 400, angle: 0.54, cornerR: 14, pts: makeRect(246, 48), screws: [s(-88, 0, P), s(0, 0, V), s(88, 0, P)] },
+      { layer: 5, tint: P, x: 210, y: 400, angle: -0.54, cornerR: 14, pts: makeRect(246, 48), screws: [s(-88, 0, M), s(88, 0, V)] },
+      { layer: 6, tint: B, x: 210, y: 304, angle: 0, cornerR: 12, pts: makeTrapezoid(168, 124, 52), screws: [s(-46, 0, M), s(0, 0, P), s(46, 0, V)] },
+    ],
+  },
+  // Lv 9: 7 radial diamond kaleidoscope plates, 18 screws (3P, 3M, 6A, 3B, 3V)
+  {
+    id: 9, name: '菱格万花筒', tag: '五色对称',
+    boxQueue: [A, M, V, B, P, A],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 396, angle: 0, cornerR: 12, pts: makeRegPoly(4, 142, 0), screws: [s(0, -98, A), s(-62, 48, A), s(62, 48, A)] },
+      { layer: 1, tint: V, x: 210, y: 486, angle: 0, cornerR: 12, pts: makeTrapezoid(156, 236, 60), screws: [s(-82, 8, M), s(0, 8, A), s(82, 8, M)] },
+      { layer: 2, tint: M, x: 142, y: 342, angle: -0.78, cornerR: 12, pts: makeRect(138, 48), screws: [s(-44, 0, V), s(44, 0, B)] },
+      { layer: 3, tint: A, x: 278, y: 342, angle: 0.78, cornerR: 12, pts: makeRect(138, 48), screws: [s(-44, 0, B), s(44, 0, V)] },
+      { layer: 4, tint: P, x: 142, y: 446, angle: 0.78, cornerR: 12, pts: makeRect(138, 48), screws: [s(-44, 0, A), s(44, 0, M)] },
+      { layer: 5, tint: B, x: 278, y: 446, angle: -0.78, cornerR: 12, pts: makeRect(138, 48), screws: [s(-44, 0, V), s(44, 0, A)] },
+      { layer: 6, tint: A, x: 210, y: 392, angle: 0, cornerR: 10, pts: makeRegPoly(4, 78, 0), screws: [s(-38, 0, P), s(0, -38, P), s(38, 0, P), s(0, 38, B)] },
+    ],
+  },
+  // Lv 10: 8 plates octagonal star ring, 21 screws (6P, 3M, 3A, 6B, 3V)
+  {
+    id: 10, name: '极光星环', tag: '双星阵法',
+    boxQueue: [A, V, P, B, M, P, B],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 398, angle: 0, cornerR: 12, pts: makeRegPoly(8, 138, Math.PI / 8), screws: [s(-96, 22, B), s(100, -18, B), s(0, 100, B)] },
+      { layer: 1, tint: V, x: 146, y: 356, angle: 0, cornerR: 6, pts: makeStar(5, 82, 48, -Math.PI / 2), screws: [s(0, -34, P), s(-30, 18, A), s(30, 18, P)] },
+      { layer: 2, tint: A, x: 274, y: 438, angle: 0, cornerR: 6, pts: makeStar(5, 82, 48, Math.PI / 2), screws: [s(-30, -18, A), s(30, -18, P), s(0, 34, A)] },
+      { layer: 3, tint: M, x: 274, y: 352, angle: 0, cornerR: 12, pts: makeRegPoly(6, 70, 0), screws: [s(-28, 22, V), s(32, -20, V)] },
+      { layer: 4, tint: P, x: 146, y: 446, angle: 0, cornerR: 12, pts: makeRegPoly(6, 70, 0), screws: [s(-32, 18, M), s(28, -18, V)] },
+      { layer: 5, tint: B, x: 210, y: 294, angle: 0, cornerR: 12, pts: makeRect(244, 46), screws: [s(-92, 0, B), s(0, 0, P), s(92, 0, M)] },
+      { layer: 6, tint: A, x: 210, y: 498, angle: 0, cornerR: 12, pts: makeRect(244, 46), screws: [s(-92, 0, P), s(92, 0, M)] },
+      { layer: 7, tint: M, x: 210, y: 398, angle: 0, cornerR: 12, pts: makeRect(184, 50), screws: [s(-62, 0, B), s(0, 0, P), s(62, 0, B)] },
+    ],
+  },
+  // Lv 11: 8 plates triple clockwork gear tower, 21 screws (3P, 6M, 3A, 3B, 6V)
+  {
+    id: 11, name: '钟表机芯', tag: '三层齿轮塔',
+    boxQueue: [B, P, M, V, A, M, V],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 400, angle: 0, cornerR: 4, pts: makeGear(12, 136, 118, 0), screws: [s(0, -56, V), s(-72, 72, V), s(72, 72, V)] },
+      { layer: 1, tint: A, x: 144, y: 364, angle: 0.2, cornerR: 4, pts: makeGear(8, 76, 60, 0), screws: [s(-36, -12, M), s(34, -18, B)] },
+      { layer: 2, tint: P, x: 276, y: 364, angle: -0.2, cornerR: 4, pts: makeGear(8, 76, 60, 0), screws: [s(-26, -34, B), s(42, -16, M)] },
+      { layer: 3, tint: M, x: 210, y: 472, angle: 0, cornerR: 4, pts: makeGear(8, 74, 58, 0.2), screws: [s(-34, 24, M), s(34, 24, P)] },
+      { layer: 4, tint: V, x: 142, y: 416, angle: 0, cornerR: 10, pts: makeLPlate(116, 128, 42), screws: [s(-36, -24, P), s(-36, 40, M), s(34, 40, P)] },
+      { layer: 5, tint: B, x: 278, y: 416, angle: Math.PI, cornerR: 10, pts: makeLPlate(116, 128, 42), screws: [s(-36, -24, A), s(-36, 40, B), s(34, 40, A)] },
+      { layer: 6, tint: A, x: 210, y: 308, angle: 0, cornerR: 12, pts: makeRect(236, 46), screws: [s(-88, 0, V), s(0, 0, M), s(88, 0, A)] },
+      { layer: 7, tint: P, x: 210, y: 404, angle: 0, cornerR: 12, pts: makeRect(178, 48), screws: [s(-60, 0, V), s(0, 0, V), s(60, 0, M)] },
+    ],
+  },
+  // Lv 12: 9 plates grand master workshop, 24 screws (6P, 6M, 3A, 6B, 3V)
+  {
+    id: 12, name: '终极工坊', tag: '大师压轴',
+    boxQueue: [V, A, M, B, P, M, B, P],
+    plates: [
+      { layer: 0, tint: B, x: 210, y: 398, angle: 0, cornerR: 12, pts: makeRect(264, 248), screws: [s(-104, -96, P), s(104, -96, P), s(0, 56, P)] },
+      { layer: 1, tint: V, x: 140, y: 356, angle: 0, cornerR: 4, pts: makeGear(8, 76, 60, 0), screws: [s(-36, -12, M), s(20, -28, B)] },
+      { layer: 2, tint: A, x: 280, y: 440, angle: 0.35, cornerR: 4, pts: makeGear(8, 76, 60, 0), screws: [s(-20, 28, B), s(36, 12, M)] },
+      { layer: 3, tint: M, x: 278, y: 344, angle: 0, cornerR: 10, pts: makeRegPoly(6, 70, 0), screws: [s(-24, -18, M), s(32, 16, B)] },
+      { layer: 4, tint: P, x: 142, y: 452, angle: 0, cornerR: 10, pts: makeRegPoly(6, 70, 0), screws: [s(-32, -16, B), s(24, 18, M)] },
+      { layer: 5, tint: A, x: 210, y: 398, angle: 0, cornerR: 6, pts: makeStar(6, 118, 72, Math.PI / 6), screws: [s(0, -64, V), s(-68, 42, V), s(68, 42, V)] },
+      { layer: 6, tint: B, x: 210, y: 300, angle: 0, cornerR: 12, pts: makeTrapezoid(228, 174, 48), screws: [s(-74, 0, P), s(0, 0, A), s(74, 0, B)] },
+      { layer: 7, tint: M, x: 210, y: 496, angle: 0, cornerR: 12, pts: makeTrapezoid(174, 228, 48), screws: [s(-74, 0, M), s(0, 0, A), s(74, 0, P)] },
+      { layer: 8, tint: P, x: 210, y: 398, angle: 0, cornerR: 14, pts: makeRect(236, 54), screws: [s(-90, 0, B), s(-30, 0, P), s(30, 0, M), s(90, 0, A)] },
+    ],
+  },
+];
+
+  // === render.js ===
+const CANVAS_W = 420;
+const CANVAS_H = 620;
+
+function getBoxRect(slotIdx) {
+  return { x: slotIdx === 0 ? 16 : 164, y: 14, w: 136, h: 80 };
+}
+
+function getBoxHolePos(slotIdx, holeIdx) {
+  const r = getBoxRect(slotIdx);
+  return { x: r.x + 28 + holeIdx * 40, y: r.y + 50 };
+}
+
+function getBufferHolePos(idx, cap) {
+  const span = cap >= 6 ? 56 : 64;
+  const startX = 210 - ((cap - 1) * span) / 2;
+  return { x: startX + idx * span, y: 150 };
+}
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function tracePolyPath(ctx, pts, radius) {
+  const n = pts.length;
+  if (radius <= 1 || n > 14) {
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < n; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    return;
+  }
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+    const v1x = p0[0] - p1[0], v1y = p0[1] - p1[1];
+    const v2x = p2[0] - p1[0], v2y = p2[1] - p1[1];
+    const l1 = Math.hypot(v1x, v1y) || 1, l2 = Math.hypot(v2x, v2y) || 1;
+    const r = Math.min(radius, l1 * 0.34, l2 * 0.34);
+    const sx = p1[0] + (v1x / l1) * r, sy = p1[1] + (v1y / l1) * r;
+    const ex = p1[0] + (v2x / l2) * r, ey = p1[1] + (v2y / l2) * r;
+    if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    ctx.quadraticCurveTo(p1[0], p1[1], ex, ey);
+  }
+  ctx.closePath();
+}
+
+class GameRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.grainPattern = this.buildGrainPattern();
+  }
+
+  buildGrainPattern() {
+    if (typeof document === 'undefined') return null;
+    const off = document.createElement('canvas');
+    off.width = 96; off.height = 96;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(96, 96);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 128 + ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 28;
+      img.data[i] = v; img.data[i + 1] = v - 2; img.data[i + 2] = v - 5; img.data[i + 3] = 10;
+    }
+    octx.putImageData(img, 0, 0);
+    return this.ctx.createPattern(off, 'repeat');
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const w = Math.round(CANVAS_W * dpr), h = Math.round(CANVAS_H * dpr);
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w; this.canvas.height = h;
+    }
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  render(state) {
+    this.resize();
+    const ctx = this.ctx;
+    ctx.save();
+    if (state.screenShake > 0.01) {
+      const m = state.screenShake * 4.5;
+      ctx.translate(Math.sin(state.time * 52) * m, Math.cos(state.time * 43) * m);
+    }
+    const bg = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
+    bg.addColorStop(0, '#f3f0e9');
+    bg.addColorStop(1, '#e6e0d6');
+    ctx.fillStyle = bg;
+    ctx.fillRect(-10, -10, CANVAS_W + 20, CANVAS_H + 20);
+    if (this.grainPattern) { ctx.fillStyle = this.grainPattern; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H); }
+
+    this.drawBoxes(ctx, state);
+    this.drawBuffer(ctx, state);
+    this.drawWorkbench(ctx, state);
+    this.drawLayers(ctx, state);
+    this.drawFlyingScrews(ctx, state);
+    this.drawParticles(ctx, state);
+    this.drawPopups(ctx, state);
+    ctx.restore();
+  }
+
+  drawBoxes(ctx, state) {
+    for (let i = 0; i < 2; i++) {
+      const r = getBoxRect(i);
+      roundRectPath(ctx, r.x, r.y, r.w, r.h, 16);
+      ctx.fillStyle = 'rgba(130, 122, 110, 0.12)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(130, 122, 110, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const box = state.boxes[i];
+      if (!box) {
+        ctx.fillStyle = '#9b9388';
+        ctx.font = '700 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('已清空', r.x + r.w / 2, r.y + r.h / 2 + 4);
+        continue;
+      }
+      const pal = COLORS[box.color];
+      ctx.save();
+      const enterEase = 1 - Math.pow(1 - box.enter, 3);
+      let dy = (1 - enterEase) * -26;
+      let alpha = Math.min(1, enterEase * 1.4);
+      let scale = 0.92 + enterEase * 0.08;
+      if (box.packing) {
+        const pt = Math.min(1, box.packTimer / 0.34);
+        dy = pt < 0.35 ? -pt * 12 : -4 - Math.pow((pt - 0.35) / 0.65, 2) * 56;
+        alpha = pt < 0.45 ? 1 : Math.max(0, 1 - (pt - 0.45) / 0.55);
+        scale = pt < 0.35 ? 1 + pt * 0.14 : 1.05 - (pt - 0.35) * 0.2;
+      }
+      ctx.globalAlpha = alpha;
+      ctx.translate(r.x + r.w / 2, r.y + r.h / 2 + dy);
+      ctx.scale(scale, scale);
+      ctx.translate(-r.w / 2, -r.h / 2);
+
+      ctx.shadowColor = 'rgba(42, 35, 26, 0.12)';
+      ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+      roundRectPath(ctx, 0, 0, r.w, r.h, 15);
+      ctx.fillStyle = pal.boxFill;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = pal.boxBorder;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Top colored header strip
+      ctx.save();
+      roundRectPath(ctx, 1, 1, r.w - 2, 23, 13);
+      ctx.fillStyle = pal.boxHead;
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${pal.name}盒 ${box.visualSlots}/3`, r.w / 2, 16);
+      ctx.restore();
+
+      for (let h = 0; h < 3; h++) {
+        const hx = 28 + h * 40, hy = 50;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 14, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(44, 38, 30, 0.11)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        if (h < box.visualSlots) {
+          this.drawScrew(ctx, hx, hy, box.color, 0.4 + h * 0.5, 0.84, false, 0);
+        }
+      }
+      if (box.packing) {
+        roundRectPath(ctx, 3, 25, r.w - 6, r.h - 28, 11);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+        ctx.fill();
+        ctx.fillStyle = pal.screwDeep;
+        ctx.font = '800 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('啪嗒装箱!', r.w / 2, 55);
+      }
+      ctx.restore();
+    }
+
+    // Next box queue card
+    const qx = 314, qy = 14, qw = 90, qh = 80;
+    roundRectPath(ctx, qx, qy, qw, qh, 15);
+    ctx.fillStyle = 'rgba(255, 253, 248, 0.84)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(130, 120, 108, 0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = '#756e65';
+    ctx.font = '700 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`待补 ${state.boxQueue.length} 盒`, qx + qw / 2, qy + 18);
+    if (state.boxQueue.length === 0) {
+      ctx.fillStyle = '#1f9e86';
+      ctx.font = '700 12px sans-serif';
+      ctx.fillText('末班盒', qx + qw / 2, qy + 52);
+    } else {
+      const preview = state.boxQueue.slice(0, 2);
+      preview.forEach((c, idx) => {
+        const pal = COLORS[c];
+        const bw = idx === 0 ? 64 : 52, bh = idx === 0 ? 22 : 16;
+        const bx = qx + (qw - bw) / 2, by = qy + (idx === 0 ? 28 : 54);
+        roundRectPath(ctx, bx, by, bw, bh, 7);
+        ctx.fillStyle = pal.boxHead;
+        ctx.globalAlpha = idx === 0 ? 1 : 0.65;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        if (idx === 0) {
+          ctx.fillStyle = '#fff';
+          ctx.font = '700 10px sans-serif';
+          ctx.fillText(pal.name, qx + qw / 2, by + 14.5);
+        }
+      });
+    }
+  }
+
+  drawBuffer(ctx, state) {
+    const shakeX = state.bufferShake > 0 ? Math.sin(state.time * 65) * state.bufferShake * 6 : 0;
+    ctx.save();
+    ctx.translate(shakeX, 0);
+    roundRectPath(ctx, 16, 108, 388, 70, 18);
+    const barBg = ctx.createLinearGradient(0, 108, 0, 178);
+    barBg.addColorStop(0, '#e3ded5');
+    barBg.addColorStop(1, '#ede8e0');
+    ctx.fillStyle = barBg;
+    ctx.fill();
+    ctx.strokeStyle = state.buffer.length >= state.bufferCap ? 'rgba(220, 62, 104, 0.65)' : 'rgba(120, 112, 100, 0.24)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#756e65';
+    ctx.font = '700 10px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('临时暂存孔', 30, 124);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = state.buffer.length >= state.bufferCap ? '#c93860' : '#756e65';
+    ctx.fillText(`${state.buffer.length} / ${state.bufferCap}`, 390, 124);
+
+    for (let i = 0; i < state.bufferCap; i++) {
+      const pos = getBufferHolePos(i, state.bufferCap);
+      const isExtra = i === 5;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, 16, 0, Math.PI * 2);
+      ctx.fillStyle = '#d3cdc2';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y + 1, 13.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#c5beb2';
+      ctx.fill();
+      ctx.strokeStyle = isExtra ? '#22b99e' : 'rgba(255, 255, 255, 0.78)';
+      ctx.lineWidth = isExtra ? 1.8 : 1.3;
+      if (isExtra) ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const item = state.buffer[i];
+      if (item && item.arrived) {
+        this.drawScrew(ctx, pos.x, pos.y, item.color, 0.8 + i * 0.4, 0.86, false, 0);
+      }
+    }
+    ctx.restore();
+  }
+
+  drawWorkbench(ctx, state) {
+    const x = 14, y = 190, w = 392, h = 416;
+    roundRectPath(ctx, x, y, w, h, 22);
+    const deck = ctx.createRadialGradient(210, 385, 24, 210, 398, 250);
+    deck.addColorStop(0, '#f4f1ea');
+    deck.addColorStop(1, '#e1dcd2');
+    ctx.fillStyle = deck;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(115, 106, 94, 0.25)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Subtle pegboard micro-dot matrix
+    ctx.fillStyle = 'rgba(110, 102, 90, 0.13)';
+    for (let gx = x + 26; gx <= x + w - 24; gx += 24) {
+      for (let gy = y + 26; gy <= y + h - 24; gy += 24) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    // 4 industrial corner rivets
+    [[x + 18, y + 18], [x + w - 18, y + 18], [x + 18, y + h - 18], [x + w - 18, y + h - 18]].forEach(([rx, ry]) => {
+      ctx.beginPath();
+      ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#cbc4b8';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    // Threaded workbench mounting sockets for every screw
+    for (const sc of state.screws) {
+      ctx.beginPath();
+      ctx.arc(sc.x, sc.y, 9.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(92, 84, 74, 0.14)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  drawLayers(ctx, state) {
+    const ordered = [...state.plates].sort((a, b) => a.layer - b.layer);
+    for (const p of ordered) {
+      if (!p.gone) this.drawAcrylicPlate(ctx, p, state.time);
+      for (const sid of p.screwIds) {
+        const sc = state.screws[sid];
+        if (sc.removed) continue;
+        const blocked = !!getBlockingPlate(sc, state.plates);
+        this.drawScrew(ctx, sc.x, sc.y, sc.color, sc.spin, 1, blocked, sc.shake, state.time);
+      }
+    }
+  }
+
+  drawAcrylicPlate(ctx, p, time) {
+    const pal = COLORS[p.tint];
+    const shakeDx = p.shake > 0 ? Math.sin(time * 72) * p.shake * 4.5 : 0;
+    const wobAngle = p.wobble > 0 ? Math.sin(p.wobble * Math.PI * 4) * p.wobble * 0.045 : 0;
+
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    // 3D acrylic slab thickness extrusion (shifted +3.5px downward in screen space)
+    ctx.save();
+    ctx.translate(p.x + shakeDx, p.y + 3.8);
+    ctx.rotate(p.angle + wobAngle);
+    ctx.shadowColor = `rgba(38, 32, 24, ${0.15 + Math.min(0.1, p.layer * 0.015)})`;
+    ctx.shadowBlur = 10 + p.layer * 1.4;
+    ctx.shadowOffsetY = 4 + p.layer * 0.8;
+    ctx.beginPath();
+    tracePolyPath(ctx, p.pts, p.cornerR);
+    for (const h of p.holes) { ctx.moveTo(h.lx + HOLE_R, h.ly); ctx.arc(h.lx, h.ly, HOLE_R, 0, Math.PI * 2); }
+    ctx.fillStyle = pal.plateThick;
+    ctx.fill('evenodd');
+    ctx.restore();
+
+    // Main frosted translucent acrylic face
+    ctx.translate(p.x + shakeDx, p.y);
+    ctx.rotate(p.angle + wobAngle);
+    ctx.beginPath();
+    tracePolyPath(ctx, p.pts, p.cornerR);
+    for (const h of p.holes) { ctx.moveTo(h.lx + HOLE_R, h.ly); ctx.arc(h.lx, h.ly, HOLE_R, 0, Math.PI * 2); }
+    const grad = ctx.createLinearGradient(-p.boundR, -p.boundR, p.boundR, p.boundR);
+    grad.addColorStop(0, pal.plateFill[0]);
+    grad.addColorStop(1, pal.plateFill[1]);
+    ctx.fillStyle = grad;
+    ctx.fill('evenodd');
+
+    // Diagonal glass specular sheen clipped inside plate
+    ctx.save();
+    ctx.clip('evenodd');
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.beginPath();
+    ctx.moveTo(-p.boundR * 1.2, -p.boundR * 0.45);
+    ctx.lineTo(p.boundR * 0.45, -p.boundR * 1.2);
+    ctx.lineTo(p.boundR * 0.95, -p.boundR * 1.2);
+    ctx.lineTo(-p.boundR * 1.2, p.boundR * 0.05);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Outer glass rim + inner specular highlight
+    ctx.beginPath();
+    tracePolyPath(ctx, p.pts, p.cornerR);
+    ctx.strokeStyle = p.shake > 0 ? '#ffffff' : pal.plateRim;
+    ctx.lineWidth = p.shake > 0 ? 3 : 1.7;
+    ctx.stroke();
+    ctx.strokeStyle = pal.plateEdge;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Drilled hole inner bevel highlights
+    for (const h of p.holes) {
+      ctx.beginPath();
+      ctx.arc(h.lx, h.ly, HOLE_R, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawScrew(ctx, x, y, color, spin, scale = 1, blocked = false, shake = 0, time = 0) {
+    const pal = COLORS[color];
+    const dx = shake > 0 ? Math.sin(time * 80) * shake * 4 : 0;
+    const r = SCREW_R * scale;
+    ctx.save();
+    ctx.translate(x + dx, y);
+    if (blocked) ctx.globalAlpha = 0.72;
+
+    // Subtle flange contact shadow
+    ctx.beginPath();
+    ctx.arc(0, 2.2 * scale, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(32, 26, 20, 0.24)';
+    ctx.fill();
+
+    // Machined metallic outer bezel
+    const rimGrad = ctx.createLinearGradient(-r, -r, r, r);
+    rimGrad.addColorStop(0, '#ffffff');
+    rimGrad.addColorStop(0.5, '#d6d2cb');
+    rimGrad.addColorStop(1, '#7a746c');
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = rimGrad;
+    ctx.fill();
+
+    // Colored anodized dome
+    const domeGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 0.86);
+    domeGrad.addColorStop(0, pal.screwLight);
+    domeGrad.addColorStop(0.52, pal.screwMain);
+    domeGrad.addColorStop(1, pal.screwDeep);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+    ctx.fillStyle = domeGrad;
+    ctx.fill();
+
+    // Rotating Phillips cross slot (+)
+    ctx.rotate(spin);
+    const arm = r * 0.54, thick = Math.max(2.6, r * 0.24);
+    ctx.fillStyle = 'rgba(32, 24, 20, 0.45)';
+    roundRectPath(ctx, -arm, -thick / 2, arm * 2, thick, thick / 2);
+    ctx.fill();
+    roundRectPath(ctx, -thick / 2, -arm, thick, arm * 2, thick / 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawFlyingScrews(ctx, state) {
+    for (const f of state.flying) {
+      this.drawScrew(ctx, f.x, f.y, f.color, f.spin, f.scale, false, 0, state.time);
+    }
+  }
+
+  drawParticles(ctx, state) {
+    for (const pt of state.particles) {
+      const a = Math.max(0, 1 - pt.age / pt.life);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(pt.rot);
+      ctx.fillStyle = pt.color;
+      if (pt.shape === 'diamond') {
+        ctx.beginPath();
+        ctx.moveTo(0, -pt.size); ctx.lineTo(pt.size * 0.7, 0);
+        ctx.lineTo(0, pt.size); ctx.lineTo(-pt.size * 0.7, 0);
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, pt.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  drawPopups(ctx, state) {
+    for (const pop of state.popups) {
+      const a = Math.max(0, 1 - pop.age / pop.life);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = '800 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(255, 253, 248, 0.92)';
+      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.restore();
+    }
+  }
+}
+
+  // === engine.js ===
+const STORAGE_KEY = 'screw_master_cleared_v1';
+
+class ScrewMasterEngine {
+  constructor() {
+    this.canvas = document.getElementById('gameCanvas');
+    this.renderer = new GameRenderer(this.canvas);
+    this.sound = new SoundEngine();
+    this.cleared = this.loadCleared();
+    this.levelIdx = 0;
+    this.nextBoxId = 1;
+    this.toastTimer = 0;
+    this.lastTime = performance.now();
+    this.dom = this.queryDom();
+    this.bindUI();
+    this.fitCanvas();
+    window.addEventListener('resize', () => this.fitCanvas());
+    this.loadLevel(0);
+    requestAnimationFrame((t) => this.loop(t));
+  }
+
+  queryDom() {
+    const ids = [
+      'levelPill', 'lvBadge', 'lvName', 'remainCount', 'muteBtn', 'toastBanner',
+      'undoBtn', 'extraBtn', 'extraTag', 'restartBtn', 'winModal', 'winSub',
+      'nextBtn', 'replayWinBtn', 'stuckModal', 'stuckUndoBtn', 'stuckExtraBtn',
+      'stuckRestartBtn', 'levelModal', 'levelGrid', 'closeLevelBtn',
+    ];
+    return Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+  }
+
+  fitCanvas() {
+    const wrap = this.canvas.parentElement;
+    if (!wrap) return;
+    const r = wrap.getBoundingClientRect();
+    const sc = Math.max(0.4, Math.min((r.width - 8) / CANVAS_W, (r.height - 8) / CANVAS_H));
+    this.canvas.style.width = `${Math.floor(CANVAS_W * sc)}px`;
+    this.canvas.style.height = `${Math.floor(CANVAS_H * sc)}px`;
+  }
+
+  loadCleared() {
+    try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch { return new Set(); }
+  }
+
+  saveCleared() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...this.cleared])); } catch {}
+  }
+
+  bindUI() {
+    const d = this.dom;
+    this.canvas.addEventListener('pointerdown', (e) => this.onCanvasTap(e));
+    d.levelPill.addEventListener('click', () => this.openLevelModal());
+    d.closeLevelBtn.addEventListener('click', () => this.closeModals());
+    d.muteBtn.addEventListener('click', () => {
+      const m = this.sound.toggleMute();
+      d.muteBtn.textContent = m ? '🔇' : '🔊';
+      d.muteBtn.classList.toggle('muted', m);
+    });
+    d.undoBtn.addEventListener('click', () => this.undo());
+    d.extraBtn.addEventListener('click', () => this.activateExtraSlot());
+    d.restartBtn.addEventListener('click', () => { this.sound.playTool(); this.loadLevel(this.levelIdx); });
+    d.nextBtn.addEventListener('click', () => this.loadLevel((this.levelIdx + 1) % LEVELS.length));
+    d.replayWinBtn.addEventListener('click', () => this.loadLevel(this.levelIdx));
+    d.stuckUndoBtn.addEventListener('click', () => { this.closeModals(); this.undo(); });
+    d.stuckExtraBtn.addEventListener('click', () => { this.closeModals(); this.activateExtraSlot(); });
+    d.stuckRestartBtn.addEventListener('click', () => { this.closeModals(); this.loadLevel(this.levelIdx); });
+  }
+
+  makeBox(color, entered = false) {
+    return { id: this.nextBoxId++, color, slots: 0, visualSlots: 0, packing: false, packTimer: 0, enter: entered ? 1 : 0 };
+  }
+
+  loadLevel(idx) {
+    this.closeModals();
+    this.levelIdx = idx;
+    const def = LEVELS[idx];
+    const { plates, screws } = buildLevelState(def);
+    const q = [...def.boxQueue];
+    this.state = {
+      levelDef: def, plates, screws,
+      boxes: [q.length ? this.makeBox(q.shift(), true) : null, q.length ? this.makeBox(q.shift(), true) : null],
+      boxQueue: q, buffer: [], bufferCap: 5, extraUsed: false,
+      flying: [], particles: [], popups: [], history: [],
+      moves: 0, combo: 0, time: 0, screenShake: 0, bufferShake: 0, status: 'playing',
+    };
+    this.dom.lvBadge.textContent = `第 ${def.id}/${LEVELS.length} 关`;
+    this.dom.lvName.textContent = `${def.name} · ${def.tag}`;
+    this.syncHUD();
+    if (idx === 0) this.showToast('点击表层螺丝拧出，凑齐顶部同色3颗自动装箱！', 'good', 2.8);
+    else if (idx === 2) this.showToast('技巧：拔剩1颗螺丝，亚克力板会重力垂摆露底孔！', 'good', 2.6);
+  }
+
+  syncHUD() {
+    const st = this.state, d = this.dom;
+    d.remainCount.textContent = String(st.screws.filter((s) => !s.removed).length);
+    d.undoBtn.disabled = st.history.length === 0 || st.status === 'won';
+    d.extraBtn.disabled = st.extraUsed || st.status === 'won';
+    d.extraBtn.classList.toggle('active-extra', st.extraUsed);
+    d.extraTag.textContent = st.extraUsed ? '已开6孔' : '免费1次';
+  }
+
+  showToast(msg, kind = '', sec = 1.6) {
+    this.dom.toastBanner.textContent = msg;
+    this.dom.toastBanner.className = `toast-banner show ${kind}`;
+    this.toastTimer = sec;
+  }
+
+  closeModals() {
+    [this.dom.winModal, this.dom.stuckModal, this.dom.levelModal].forEach((m) => m.classList.remove('open'));
+  }
+
+  openLevelModal() {
+    const grid = this.dom.levelGrid;
+    grid.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'lv-cell' + (i === this.levelIdx ? ' current' : this.cleared.has(lv.id) ? ' cleared' : '');
+      btn.innerHTML = `${lv.id}<span>${this.cleared.has(lv.id) ? '已通关' : lv.name.slice(0, 4)}</span>`;
+      btn.addEventListener('click', () => { this.sound.playTool(); this.loadLevel(i); });
+      grid.appendChild(btn);
+    });
+    this.dom.levelModal.classList.add('open');
+  }
+
+  pushSnapshot() {
+    const st = this.state;
+    st.history.push({
+      removed: st.screws.map((s) => s.removed),
+      boxes: st.boxes.map((b) => (b ? { color: b.color, slots: b.slots } : null)),
+      boxQueue: [...st.boxQueue],
+      buffer: st.buffer.map((b) => b.color),
+      moves: st.moves,
+    });
+    if (st.history.length > 30) st.history.shift();
+  }
+
+  undo() {
+    const st = this.state;
+    if (!st.history.length) return;
+    const snap = st.history.pop();
+    this.sound.playTool();
+    st.flying = []; st.status = 'playing'; st.combo = 0; st.moves = snap.moves;
+    st.screws.forEach((sc, i) => { sc.removed = snap.removed[i]; sc.shake = 0; });
+    st.plates.forEach((p) => {
+      const alive = p.screwIds.filter((id) => !st.screws[id].removed);
+      p.gone = false; p.alpha = 1; p.vx = 0; p.vy = 0; p.omega = 0; p.shake = 0; p.wobble = 0;
+      if (alive.length >= 2) { p.state = 'fixed'; p.pivotScrewId = -1; p.x = p.x0; p.y = p.y0; p.angle = p.angle0; }
+      else if (alive.length === 1) {
+        const eq = computeEquilibriumTransform(p, st.screws[alive[0]]);
+        p.state = 'swinging'; p.pivotScrewId = alive[0]; p.x = eq.x; p.y = eq.y; p.angle = eq.angle;
+      } else { p.state = 'falling'; p.gone = true; }
+    });
+    st.boxQueue = [...snap.boxQueue];
+    st.boxes = snap.boxes.map((b) => {
+      if (!b) return null;
+      if (b.slots >= 3) return st.boxQueue.length ? this.makeBox(st.boxQueue.shift(), true) : null;
+      const nb = this.makeBox(b.color, true); nb.slots = b.slots; nb.visualSlots = b.slots; return nb;
+    });
+    st.buffer = snap.buffer.map((color, i) => ({ id: `u_${Date.now()}_${i}`, color, arrived: true }));
+    this.drainBufferToBoxes();
+    this.syncHUD();
+    this.showToast('已撤回上一步', '', 1.2);
+  }
+
+  activateExtraSlot() {
+    const st = this.state;
+    if (st.extraUsed || st.status === 'won') return;
+    st.extraUsed = true; st.bufferCap = 6; st.status = 'playing';
+    this.sound.playTool(); this.syncHUD();
+    this.showToast('临时多开 1 个暂存孔（共 6 槽）！', 'good', 1.9);
+  }
+
+  onCanvasTap(e) {
+    const st = this.state;
+    if (st.status !== 'playing') return;
+    this.sound.ensure();
+    const rect = this.canvas.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * CANVAS_W;
+    const py = ((e.clientY - rect.top) / rect.height) * CANVAS_H;
+
+    let hit = null, best = -1e9;
+    for (const sc of st.screws) {
+      if (sc.removed) continue;
+      const d = Math.hypot(sc.x - px, sc.y - py);
+      if (d <= 25 && sc.layer * 100 - d > best) { best = sc.layer * 100 - d; hit = sc; }
+    }
+    if (!hit) return;
+
+    const blocker = getBlockingPlate(hit, st.plates);
+    if (blocker) {
+      hit.shake = 1; blocker.shake = 1; this.sound.playBlocked();
+      this.showToast('先拆上层压板！', 'warn', 1.3);
+      return;
+    }
+
+    const boxIdx = st.boxes.findIndex((b) => b && !b.packing && b.color === hit.color && b.slots < 3);
+    if (boxIdx < 0 && st.buffer.length >= st.bufferCap) {
+      st.bufferShake = 1; this.sound.playBlocked();
+      this.showToast('暂存孔已满！优先拧上方同色螺丝', 'warn', 1.6);
+      this.checkEndState();
+      return;
+    }
+
+    this.pushSnapshot();
+    hit.removed = true; st.moves++;
+    const plate = st.plates[hit.plateId];
+    const mode = updatePlateAfterUnscrew(plate, st.screws, hit);
+    this.sound.playScrew();
+    this.emitBurst(hit.x, hit.y, COLORS[hit.color].screwLight, 7, 'dot', 80);
+    if (mode === 'swinging') this.sound.playSwing();
+    else if (mode === 'falling') {
+      this.sound.playDrop(); st.screenShake = 0.85;
+      this.emitBurst(plate.x, plate.y, COLORS[plate.tint].plateEdge, 12, 'diamond', 110);
+      st.popups.push({ x: plate.x, y: Math.min(plate.y, 490), text: '拆板!', color: COLORS[plate.tint].plateRim, age: 0, life: 0.85 });
+    }
+
+    if (boxIdx >= 0) {
+      const box = st.boxes[boxIdx], dest = getBoxHolePos(boxIdx, box.slots++);
+      this.launchScrew(hit.x, hit.y, dest.x, dest.y, hit.color, hit.spin, { kind: 'box', boxId: box.id }, 0);
+    } else {
+      const bufId = `b_${hit.id}_${st.moves}`;
+      st.buffer.push({ id: bufId, color: hit.color, arrived: false });
+      const dest = getBufferHolePos(st.buffer.length - 1, st.bufferCap);
+      this.launchScrew(hit.x, hit.y, dest.x, dest.y, hit.color, hit.spin, { kind: 'buffer', bufId }, 0);
+    }
+    this.syncHUD();
+  }
+
+  launchScrew(sx, sy, tx, ty, color, spin, target, delay) {
+    this.state.flying.push({ sx, sy, tx, ty, x: sx, y: sy, color, spin, target, delay, t: 0, liftDur: delay > 0 ? 0.04 : 0.19, flyDur: 0.27, scale: 1 });
+  }
+
+  drainBufferToBoxes() {
+    const st = this.state;
+    let stagger = 0;
+    for (let i = 0; i < st.buffer.length; ) {
+      const item = st.buffer[i];
+      if (!item.arrived) { i++; continue; }
+      const bi = st.boxes.findIndex((b) => b && !b.packing && b.color === item.color && b.slots < 3);
+      if (bi < 0) { i++; continue; }
+      const from = getBufferHolePos(i, st.bufferCap);
+      st.buffer.splice(i, 1);
+      const box = st.boxes[bi], dest = getBoxHolePos(bi, box.slots++);
+      this.launchScrew(from.x, from.y, dest.x, dest.y, item.color, 0.5, { kind: 'box', boxId: box.id }, stagger);
+      stagger += 0.055;
+    }
+  }
+
+  emitBurst(x, y, color, count, shape, speed) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = speed * (0.45 + Math.random() * 0.75);
+      this.state.particles.push({
+        x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 25,
+        size: shape === 'diamond' ? 3.5 + Math.random() * 3 : 2.2 + Math.random() * 2,
+        age: 0, life: shape === 'diamond' ? 0.58 : 0.34,
+        color: i % 3 === 0 ? '#ffffff' : color, shape, rot: a, vrot: shape === 'diamond' ? 6 : 0,
+      });
+    }
+  }
+
+  checkEndState() {
+    const st = this.state;
+    if (st.status !== 'playing' || st.flying.length > 0 || st.boxes.some((b) => b && b.packing)) return;
+    const rem = st.screws.filter((s) => !s.removed);
+    if (rem.length === 0 && st.boxQueue.length === 0 && st.boxes.every((b) => !b)) {
+      st.status = 'won'; this.cleared.add(st.levelDef.id); this.saveCleared(); this.sound.playWin();
+      this.dom.winSub.textContent = `第 ${st.levelDef.id} 关「${st.levelDef.name}」全部拆板清仓！共用 ${st.moves} 步。`;
+      this.dom.nextBtn.textContent = this.levelIdx < LEVELS.length - 1 ? '挑战下一关' : '重温第 1 关';
+      this.dom.winModal.classList.add('open'); this.syncHUD(); return;
+    }
+    if (st.buffer.length >= st.bufferCap) {
+      const open = new Set(st.boxes.filter((b) => b && !b.packing && b.slots < 3).map((b) => b.color));
+      if (!rem.some((s) => open.has(s.color) && !getBlockingPlate(s, st.plates))) {
+        st.status = 'stuck';
+        this.dom.stuckExtraBtn.style.display = st.extraUsed ? 'none' : 'block';
+        this.dom.stuckModal.classList.add('open');
+      }
+    }
+  }
+
+  update(dt) {
+    const st = this.state;
+    st.time += dt;
+    st.screenShake = Math.max(0, st.screenShake - dt * 3.8);
+    st.bufferShake = Math.max(0, st.bufferShake - dt * 4.2);
+    if (this.toastTimer > 0 && (this.toastTimer -= dt) <= 0) this.dom.toastBanner.classList.remove('show');
+    for (const sc of st.screws) if (sc.shake > 0) sc.shake = Math.max(0, sc.shake - dt * 4.6);
+    stepPlatesPhysics(st.plates, st.screws, dt);
+
+    for (let i = 0; i < 2; i++) {
+      const b = st.boxes[i];
+      if (!b) continue;
+      if (b.enter < 1) b.enter = Math.min(1, b.enter + dt * 4.4);
+      if (b.packing && (b.packTimer += dt) >= 0.34) {
+        st.boxes[i] = st.boxQueue.length ? this.makeBox(st.boxQueue.shift(), false) : null;
+        this.drainBufferToBoxes();
+      }
+    }
+    for (let i = st.flying.length - 1; i >= 0; i--) {
+      const f = st.flying[i];
+      if (f.delay > 0) { f.delay -= dt; continue; }
+      f.t += dt;
+      if (f.t < f.liftDur) {
+        const p = f.t / f.liftDur;
+        f.x = f.sx; f.y = f.sy - Math.sin(p * Math.PI * 0.5) * 18; f.spin += dt * 26; f.scale = 1 + Math.sin(p * Math.PI * 0.5) * 0.22;
+      } else {
+        const p = Math.min(1, (f.t - f.liftDur) / f.flyDur), e = 1 - Math.pow(1 - p, 3);
+        const mx = (f.sx + f.tx) / 2, my = Math.min(f.sy - 18, f.ty) - 42;
+        f.x = (1 - e) * (1 - e) * f.sx + 2 * (1 - e) * e * mx + e * e * f.tx;
+        f.y = (1 - e) * (1 - e) * (f.sy - 18) + 2 * (1 - e) * e * my + e * e * f.ty;
+        f.spin += dt * 10; f.scale = 1.22 - e * 0.36;
+        if (p >= 1) { st.flying.splice(i, 1); this.onScrewLanded(f); }
+      }
+    }
+    for (let i = st.particles.length - 1; i >= 0; i--) {
+      const pt = st.particles[i];
+      pt.age += dt; pt.vy += 260 * dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.rot += pt.vrot * dt;
+      if (pt.age >= pt.life) st.particles.splice(i, 1);
+    }
+    for (let i = st.popups.length - 1; i >= 0; i--) {
+      const pop = st.popups[i];
+      pop.age += dt; pop.y -= 36 * dt;
+      if (pop.age >= pop.life) st.popups.splice(i, 1);
+    }
+    this.checkEndState();
+  }
+
+  onScrewLanded(f) {
+    const st = this.state;
+    if (f.target.kind === 'box') {
+      const si = st.boxes.findIndex((b) => b && b.id === f.target.boxId);
+      if (si >= 0) {
+        const b = st.boxes[si];
+        b.visualSlots = Math.min(3, b.visualSlots + 1);
+        this.sound.playBoxSlot(b.visualSlots);
+        if (b.visualSlots === 3 && !b.packing) {
+          b.packing = true; b.packTimer = 0; st.combo++;
+          this.sound.playBoxPack(st.combo);
+          const r = getBoxRect(si);
+          this.emitBurst(r.x + r.w / 2, r.y + r.h / 2, COLORS[b.color].boxHead, 16, 'diamond', 145);
+          st.popups.push({ x: r.x + r.w / 2, y: r.y + 42, text: st.combo > 1 ? `连消 ×${st.combo}!` : '装箱 +3!', color: COLORS[b.color].screwDeep, age: 0, life: 0.9 });
+        }
+      }
+    } else {
+      const item = st.buffer.find((b) => b.id === f.target.bufId);
+      if (item) item.arrived = true;
+      st.combo = 0; this.sound.playBuffer(); this.drainBufferToBoxes();
+    }
+    this.syncHUD();
+  }
+
+  loop(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
+    this.lastTime = now;
+    this.update(dt);
+    this.renderer.render(this.state);
+    requestAnimationFrame((t) => this.loop(t));
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('DOMContentLoaded', () => { new ScrewMasterEngine(); });
+}
+
+})();
+  </script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

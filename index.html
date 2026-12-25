@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>手机互动游戏试玩大厅 · 24款全屏即玩</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #141a26;
+    --line: rgba(255,255,255,0.09);
+    --text: #f3f6fb;
+    --muted: #9aa7bd;
+    --gold: #f0bc68;
+    --cyan: #35e2cf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: radial-gradient(circle at 20% 0%, #1a263a 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100dvh;
+    overscroll-behavior-y: contain;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 12px calc(36px + env(safe-area-inset-bottom)); }
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line);
+  }
+  .top h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.3px; }
+  .top p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .qr-btn {
+    flex-shrink: 0; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(240,188,104,0.42);
+    background: rgba(240,188,104,0.14); color: #ffe3ae; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11,15,23,0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: 10px 0 8px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .tabs {
+    display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    background: var(--panel); color: var(--muted); border: 1px solid var(--line); cursor: pointer;
+  }
+  .tab.active { background: rgba(53,226,207,0.16); color: #9bfaf0; border-color: rgba(53,226,207,0.45); }
+  .search {
+    width: 100%; margin-top: 6px; padding: 9px 12px; border-radius: 10px;
+    background: #0f141e; border: 1px solid var(--line); color: var(--text); font-size: 13px; outline: none;
+  }
+  .search:focus { border-color: var(--cyan); }
+
+  .featured-tip {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: #ffe2ad; margin: 4px 0 10px; padding: 8px 11px;
+    border-radius: 10px; background: rgba(240,188,104,0.1); border: 1px solid rgba(240,188,104,0.24);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+  @media (min-width: 960px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+
+  .card {
+    display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    transition: transform .14s ease, border-color .14s ease;
+  }
+  .card.is-featured { border-color: rgba(240,188,104,0.42); box-shadow: 0 0 0 1px rgba(240,188,104,0.12) inset; }
+  .card:active { transform: scale(0.98); }
+  .card:hover { border-color: rgba(53,226,207,0.46); }
+  .thumb { width: 100%; aspect-ratio: 9 / 11.5; background: #090d14; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .body { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; }
+  .cat { color: var(--cyan); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { color: var(--gold); font-weight: 700; flex-shrink: 0; }
+  .card h3 { font-size: 14px; font-weight: 800; line-height: 1.3; }
+  .card p { font-size: 11.5px; color: var(--muted); line-height: 1.45; flex: 1; }
+  .play-pill {
+    margin-top: 4px; text-align: center; padding: 7px 0; border-radius: 9px;
+    background: linear-gradient(135deg, #27d9c6, #17a59a); color: #051c19;
+    font-size: 12.5px; font-weight: 800;
+  }
+  .card.is-featured .play-pill { background: linear-gradient(135deg, #f3c474, #d5913c); color: #221304; }
+
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.84); display: none;
+    align-items: center; justify-content: center; padding: 18px; z-index: 99;
+  }
+  .modal.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 360px; background: #141b28; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 18px; padding: 18px; text-align: center;
+  }
+  .modal-box h3 { font-size: 17px; margin-bottom: 6px; }
+  .modal-box p { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+  .modal-qr {
+    width: 240px; height: 240px; margin: 0 auto 12px; background: #fff; padding: 12px;
+    border-radius: 14px; display: block; image-rendering: pixelated;
+  }
+  .modal-url {
+    font-size: 11.5px; color: #9bfaf0; word-break: break-all; background: rgba(0,0,0,0.3);
+    padding: 8px; border-radius: 8px; margin-bottom: 12px;
+  }
+  .close-btn {
+    width: 100%; padding: 10px; border-radius: 10px; border: none;
+    background: #27d9c6; color: #051c19; font-weight: 800; font-size: 14px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>🎮 手机竖屏试玩总站（24 款）</h1>
+      <p>点任意游戏全屏直接玩 · 左侧浮标「‹ 大厅」随时切回</p>
+    </div>
+    <button class="qr-btn" id="btnQr">📱 扫码分享</button>
+  </header>
+
+  <div class="sticky-bar">
+    <div class="tabs" id="catTabs">
+      <button class="tab active" data-cat="all">全部 (24)</button><button class="tab" data-cat="life">📜 古风人生 (4)</button><button class="tab" data-cat="gate">🔥 广告打枪 (3)</button><button class="tab" data-cat="tactics">♟️ 微战棋 (2)</button><button class="tab" data-cat="physics">💥 炮战弹弓 (2)</button><button class="tab" data-cat="reflex">⚡ 单指极限 (6)</button><button class="tab" data-cat="puzzle">🧩 考试益智 (7)</button>
+    </div>
+    <input id="searchBox" class="search" type="search" placeholder="搜索游戏名或玩法（如：大唐 / 拧螺丝 / 弹弓 / 钢琴）..." />
+  </div>
+
+  <div class="featured-tip">
+    <span>✨ 全线已适配手机满屏手势 · 零登录点开即玩</span>
+    <span>共 24 款</span>
+  </div>
+
+  <main class="grid" id="grid">
+    
+    <a class="card is-featured" href="games/00a_life_tang_keju.html" data-cat="life" data-q="大唐浮生科举录 盛唐八大家世 · 94条科举官场与西市事件 · 18枚朱砂结局印 📜 古风人生">
+      <div class="thumb">
+        <img src="thumbs/00a_life_tang_keju.jpg" alt="大唐浮生科举录" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">📜 古风人生</span>
+          <span class="badge">★ 旗舰</span>
+        </div>
+        <h3>大唐浮生科举录</h3>
+        <p>盛唐八大家世 · 94条科举官场与西市事件 · 18枚朱砂结局印</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card is-featured" href="games/00b_life_song_bianjing.html" data-cat="life" data-q="大宋汴京浮生记 北宋汴京宣纸长卷 · 105条糊名科举与商帮事件 · 18枚宋版朱印 📜 古风人生">
+      <div class="thumb">
+        <img src="thumbs/00b_life_song_bianjing.jpg" alt="大宋汴京浮生记" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">📜 古风人生</span>
+          <span class="badge">★ 旗舰</span>
+        </div>
+        <h3>大宋汴京浮生记</h3>
+        <p>北宋汴京宣纸长卷 · 105条糊名科举与商帮事件 · 18枚宋版朱印</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/01_gate_neon_mecha.html" data-cat="gate" data-q="霓虹防线：火线增员 红门射穿翻蓝暴涨百人军团，6阶激光进化迎战机甲 🔥 广告打枪">
+      <div class="thumb">
+        <img src="thumbs/01_gate_neon_mecha.jpg" alt="霓虹防线：火线增员" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🔥 广告打枪</span>
+          <span class="badge">#01</span>
+        </div>
+        <h3>霓虹防线：火线增员</h3>
+        <p>红门射穿翻蓝暴涨百人军团，6阶激光进化迎战机甲</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/02_gate_iron_bridge.html" data-cat="gate" data-q="铁桥突围：绝境枪手 黄昏铁桥硬派枪战，6阶重火器配空中炮艇扫射 🔥 广告打枪">
+      <div class="thumb">
+        <img src="thumbs/02_gate_iron_bridge.jpg" alt="铁桥突围：绝境枪手" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🔥 广告打枪</span>
+          <span class="badge">#02</span>
+        </div>
+        <h3>铁桥突围：绝境枪手</h3>
+        <p>黄昏铁桥硬派枪战，6阶重火器配空中炮艇扫射</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/03_gate_magic_legion.html" data-cat="gate" data-q="万箭齐发：圣光军团 云端圣城古桥冲锋，净化诅咒紫门 + 圣光箭雨清屏 🔥 广告打枪">
+      <div class="thumb">
+        <img src="thumbs/03_gate_magic_legion.jpg" alt="万箭齐发：圣光军团" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🔥 广告打枪</span>
+          <span class="badge">#03</span>
+        </div>
+        <h3>万箭齐发：圣光军团</h3>
+        <p>云端圣城古桥冲锋，净化诅咒紫门 + 圣光箭雨清屏</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/04_tactics_thirteen_moves.html" data-cat="tactics" data-q="破阵十三策 宣纸工笔 6×7 古代兵法 10 关残局，推敌沉江与借刀杀人 ♟️ 微战棋">
+      <div class="thumb">
+        <img src="thumbs/04_tactics_thirteen_moves.jpg" alt="破阵十三策" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">♟️ 微战棋</span>
+          <span class="badge">#04</span>
+        </div>
+        <h3>破阵十三策</h3>
+        <p>宣纸工笔 6×7 古代兵法 10 关残局，推敌沉江与借刀杀人</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/05_tactics_sky_isle.html" data-cat="tactics" data-q="绝境弈局：浮岛推落 7×8 云海浮空岛微战棋，巨拳推崖与勾爪拉敌互殴 ♟️ 微战棋">
+      <div class="thumb">
+        <img src="thumbs/05_tactics_sky_isle.jpg" alt="绝境弈局：浮岛推落" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">♟️ 微战棋</span>
+          <span class="badge">#05</span>
+        </div>
+        <h3>绝境弈局：浮岛推落</h3>
+        <p>7×8 云海浮空岛微战棋，巨拳推崖与勾爪拉敌互殴</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/06_worms_puff_island.html" data-cat="physics" data-q="噗噗岛大炮战 百战天虫像素地形炸坑炮战，7把喜剧武器 + 6座特色岛 💥 炮战弹弓">
+      <div class="thumb">
+        <img src="thumbs/06_worms_puff_island.jpg" alt="噗噗岛大炮战" style="object-position:center" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">💥 炮战弹弓</span>
+          <span class="badge">#06</span>
+        </div>
+        <h3>噗噗岛大炮战</h3>
+        <p>百战天虫像素地形炸坑炮战，7把喜剧武器 + 6座特色岛</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/07_slingshot_round_birds.html" data-cat="physics" data-q="圆滚滚弹弓团 手绘童话弹弓拆楼，5只二段技能小鸟 + 10座物理城堡 💥 炮战弹弓">
+      <div class="thumb">
+        <img src="thumbs/07_slingshot_round_birds.jpg" alt="圆滚滚弹弓团" style="object-position:center" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">💥 炮战弹弓</span>
+          <span class="badge">#07</span>
+        </div>
+        <h3>圆滚滚弹弓团</h3>
+        <p>手绘童话弹弓拆楼，5只二段技能小鸟 + 10座物理城堡</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/08_quiz_iq_dialect_master.html" data-cat="puzzle" data-q="脑洞与方言八级考 脑洞陷阱 + 全国方言暗号 + 找茬测眼力，当场发五维证书 🧩 考试益智">
+      <div class="thumb">
+        <img src="thumbs/08_quiz_iq_dialect_master.jpg" alt="脑洞与方言八级考" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🧩 考试益智</span>
+          <span class="badge">#08</span>
+        </div>
+        <h3>脑洞与方言八级考</h3>
+        <p>脑洞陷阱 + 全国方言暗号 + 找茬测眼力，当场发五维证书</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/09_reflex_knife_core.html" data-cat="reflex" data-q="星核破界：见缝插针 20关变速反转星核 + 每5关奇观boss + 8款免费飞针 ⚡ 单指极限">
+      <div class="thumb">
+        <img src="thumbs/09_reflex_knife_core.jpg" alt="星核破界：见缝插针" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">⚡ 单指极限</span>
+          <span class="badge">#09</span>
+        </div>
+        <h3>星核破界：见缝插针</h3>
+        <p>20关变速反转星核 + 每5关奇观Boss + 8款免费飞针</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/10_reflex_none_die.html" data-cat="reflex" data-q="分身狂奔：不能死 新海诚黄昏多道分身跑酷，2道至5道修罗场 0.1秒秒重开 ⚡ 单指极限">
+      <div class="thumb">
+        <img src="thumbs/10_reflex_none_die.jpg" alt="分身狂奔：不能死" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">⚡ 单指极限</span>
+          <span class="badge">#10</span>
+        </div>
+        <h3>分身狂奔：不能死</h3>
+        <p>新海诚黄昏多道分身跑酷，2道至5道修罗场 0.1秒秒重开</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/11_reflex_trap_fox.html" data-cat="reflex" data-q="围住赤狐：步步惊心 江南竹林 11×11 青石六角围堵，会绕路兜圈的小赤狐 ⚡ 单指极限">
+      <div class="thumb">
+        <img src="thumbs/11_reflex_trap_fox.jpg" alt="围住赤狐：步步惊心" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">⚡ 单指极限</span>
+          <span class="badge">#11</span>
+        </div>
+        <h3>围住赤狐：步步惊心</h3>
+        <p>江南竹林 11×11 青石六角围堵，会绕路兜圈的小赤狐</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/12_reflex_ocd_relief.html" data-cat="reflex" data-q="强迫症极限解压 30秒连闯清红点、扶歪画、解乱线、齐彩虹墙领鉴定书 ⚡ 单指极限">
+      <div class="thumb">
+        <img src="thumbs/12_reflex_ocd_relief.jpg" alt="强迫症极限解压" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">⚡ 单指极限</span>
+          <span class="badge">#12</span>
+        </div>
+        <h3>强迫症极限解压</h3>
+        <p>30秒连闯清红点、扶歪画、解乱线、齐彩虹墙领鉴定书</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/13_reflex_piano_tiles.html" data-cat="reflex" data-q="霓虹钢琴块音游 真旋律钢琴合成 4 轨音游，《卡农》《野蜂飞舞》等6首名曲 ⚡ 单指极限">
+      <div class="thumb">
+        <img src="thumbs/13_reflex_piano_tiles.jpg" alt="霓虹钢琴块音游" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">⚡ 单指极限</span>
+          <span class="badge">#13</span>
+        </div>
+        <h3>霓虹钢琴块音游</h3>
+        <p>真旋律钢琴合成 4 轨音游，《卡农》《野蜂飞舞》等6首名曲</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/14_puzzle_screw_master.html" data-cat="puzzle" data-q="拧螺丝大师 磨砂彩色亚克力拆板解谜，真实单钉钟摆下垂，12关全可解 🧩 考试益智">
+      <div class="thumb">
+        <img src="thumbs/14_puzzle_screw_master.jpg" alt="拧螺丝大师" style="object-position:center" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🧩 考试益智</span>
+          <span class="badge">#14</span>
+        </div>
+        <h3>拧螺丝大师</h3>
+        <p>磨砂彩色亚克力拆板解谜，真实单钉钟摆下垂，12关全可解</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/15_puzzle_water_sort.html" data-cat="puzzle" data-q="琉璃调色：倒水排序 东方琉璃工坊 30 关零死局倒水，蜡封瓶塞配升调水声 🧩 考试益智">
+      <div class="thumb">
+        <img src="thumbs/15_puzzle_water_sort.jpg" alt="琉璃调色：倒水排序" style="object-position:center" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🧩 考试益智</span>
+          <span class="badge">#15</span>
+        </div>
+        <h3>琉璃调色：倒水排序</h3>
+        <p>东方琉璃工坊 30 关零死局倒水，蜡封瓶塞配升调水声</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/16_puzzle_sand_tetris.html" data-cat="puzzle" data-q="流沙俄罗斯消除 像素彩沙落底塌成沙堆，同色左右贯通触发电光大塌方 🧩 考试益智">
+      <div class="thumb">
+        <img src="thumbs/16_puzzle_sand_tetris.jpg" alt="流沙俄罗斯消除" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🧩 考试益智</span>
+          <span class="badge">#16</span>
+        </div>
+        <h3>流沙俄罗斯消除</h3>
+        <p>像素彩沙落底塌成沙堆，同色左右贯通触发电光大塌方</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/17_puzzle_antique_merge.html" data-cat="puzzle" data-q="古玩合成录：大西瓜 故宫博古架国风合成，铜钱至鎏金九龙鼎 11 阶国宝滚动合成 🧩 考试益智">
+      <div class="thumb">
+        <img src="thumbs/17_puzzle_antique_merge.jpg" alt="古玩合成录：大西瓜" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🧩 考试益智</span>
+          <span class="badge">#17</span>
+        </div>
+        <h3>古玩合成录：大西瓜</h3>
+        <p>故宫博古架国风合成，铜钱至鎏金九龙鼎 11 阶国宝滚动合成</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/18_puzzle_hanzi_stroke.html" data-cat="puzzle" data-q="墨韵汉字与一笔画 宣纸水墨双模式 30 关：移笔拆字拼诗 + 一笔画古建窗花 🧩 考试益智">
+      <div class="thumb">
+        <img src="thumbs/18_puzzle_hanzi_stroke.jpg" alt="墨韵汉字与一笔画" style="object-position:center" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🧩 考试益智</span>
+          <span class="badge">#18</span>
+        </div>
+        <h3>墨韵汉字与一笔画</h3>
+        <p>宣纸水墨双模式 30 关：移笔拆字拼诗 + 一笔画古建窗花</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/19_puzzle_pull_pin_alchemy.html" data-cat="puzzle" data-q="拔插销救险实验室 蒸汽古堡 12 关水火岩浆玄武岩搭桥、引火驱怪与点石成金 🧩 考试益智">
+      <div class="thumb">
+        <img src="thumbs/19_puzzle_pull_pin_alchemy.jpg" alt="拔插销救险实验室" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">🧩 考试益智</span>
+          <span class="badge">#19</span>
+        </div>
+        <h3>拔插销救险实验室</h3>
+        <p>蒸汽古堡 12 关水火岩浆玄武岩搭桥、引火驱怪与点石成金</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/20_reflex_aurora_color_hop.html" data-cat="reflex" data-q="极光色环跳 极夜星空单指色环升空，8种旋转机关 + 3秒彩虹撞碎冲刺 ⚡ 单指极限">
+      <div class="thumb">
+        <img src="thumbs/20_reflex_aurora_color_hop.jpg" alt="极光色环跳" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">⚡ 单指极限</span>
+          <span class="badge">#20</span>
+        </div>
+        <h3>极光色环跳</h3>
+        <p>极夜星空单指色环升空，8种旋转机关 + 3秒彩虹撞碎冲刺</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/21_life_jiangnan_merchant.html" data-cat="life" data-q="江南商帮浮生录 徽州茶商/苏杭丝绸/景德镇窑/运河漕帮 60 条商海纪年 📜 古风人生">
+      <div class="thumb">
+        <img src="thumbs/21_life_jiangnan_merchant.jpg" alt="江南商帮浮生录" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">📜 古风人生</span>
+          <span class="badge">#21</span>
+        </div>
+        <h3>江南商帮浮生录</h3>
+        <p>徽州茶商/苏杭丝绸/景德镇窑/运河漕帮 60 条商海纪年</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+    <a class="card" href="games/22_life_jianghu_sword.html" data-cat="life" data-q="江湖剑客浮生录 墨竹寒潭 4 大江湖出身 58 条烟火奇遇与 12 枚朱砂剑印 📜 古风人生">
+      <div class="thumb">
+        <img src="thumbs/22_life_jianghu_sword.jpg" alt="江湖剑客浮生录" />
+      </div>
+      <div class="body">
+        <div class="meta">
+          <span class="cat">📜 古风人生</span>
+          <span class="badge">#22</span>
+        </div>
+        <h3>江湖剑客浮生录</h3>
+        <p>墨竹寒潭 4 大江湖出身 58 条烟火奇遇与 12 枚朱砂剑印</p>
+        <div class="play-pill">▶ 点击试玩</div>
+      </div>
+    </a>
+  </main>
+</div>
+
+<div class="modal" id="qrModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-box">
+    <h3>📱 手机扫码打开全部 24 款</h3>
+    <p>微信、手机自带相机、抖音扫一扫均可 0.2 秒识别直开</p>
+    <img class="modal-qr" src="qr-github.png" alt="手机试玩二维码" />
+    <div class="modal-url">https://2824425373-lgtm.github.io/douyin-games-hub/</div>
+    <button class="close-btn" onclick="document.getElementById('qrModal').classList.remove('open')">关闭</button>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('#catTabs .tab');
+  const cards = document.querySelectorAll('#grid .card');
+  const search = document.getElementById('searchBox');
+  let curCat = 'all';
+  function filter() {
+    const q = search.value.trim().toLowerCase();
+    cards.forEach((c) => {
+      const okCat = curCat === 'all' || c.dataset.cat === curCat;
+      const okQ = !q || c.dataset.q.includes(q);
+      c.style.display = (okCat && okQ) ? '' : 'none';
+    });
+  }
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    tabs.forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    curCat = b.dataset.cat;
+    filter();
+  }));
+  search.addEventListener('input', filter);
+  document.getElementById('btnQr').addEventListener('click', () => {
+    document.getElementById('qrModal').classList.add('open');
+  });
+</script>
+</body>
+</html>

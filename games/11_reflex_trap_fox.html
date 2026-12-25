@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>围住赤狐：步步惊心 · 江南竹林11×11六角棋局</title>
+  <style>
+:root {
+  --bg: #f4efe1; --bg2: #dde4d5; --card: rgba(252,250,242,0.9);
+  --ink: #22342c; --muted: #5d7268; --accent: #c93d2b; --accent2: #2f7a53;
+  --gold: #cf8f1e; --border: rgba(38,68,54,0.16);
+  --shadow: 0 10px 28px rgba(24,46,36,0.12);
+  --pill-bg: rgba(255,253,246,0.86); --danger: #d43828;
+}
+body.theme-dusk {
+  --bg: #1c2c29; --bg2: #111c1a; --card: rgba(28,44,40,0.92);
+  --ink: #e8efe7; --muted: #98b2a5; --accent: #e05c43; --accent2: #58b87e;
+  --gold: #f0b849; --border: rgba(154,210,178,0.18);
+  --shadow: 0 12px 30px rgba(0,0,0,0.38);
+  --pill-bg: rgba(34,54,49,0.88); --danger: #f06050;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  font-family: "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background: radial-gradient(circle at 50% 15%, var(--bg) 0%, var(--bg2) 100%);
+  color: var(--ink); touch-action: manipulation;
+}
+.app {
+  width: 100%; max-width: 446px; height: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  position: relative;
+}
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 2px; }
+.brand { display: flex; flex-direction: column; line-height: 1.15; }
+.brand h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 0.8px; display: flex; align-items: center; gap: 6px; }
+.seal-mini {
+  display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 6px;
+  border-radius: 5px; background: var(--accent); color: #fff; letter-spacing: 0.5px;
+}
+.brand .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.top-actions { display: flex; gap: 6px; }
+.chip-btn {
+  border: 1px solid var(--border); background: var(--pill-bg); color: var(--ink);
+  border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 700;
+  cursor: pointer; transition: transform .12s ease; backdrop-filter: blur(6px);
+}
+.chip-btn:active { transform: scale(0.94); }
+.hud-strip {
+  display: grid; grid-template-columns: 0.95fr 1.05fr 1fr 1.1fr; gap: 6px; margin-top: 7px;
+}
+.stat-box {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 5px 6px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+}
+.stat-box .k { font-size: 10px; color: var(--muted); display: block; }
+.stat-box .v { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; }
+.stat-box.alert .v { color: var(--danger); animation: pulseTxt 0.75s ease infinite; }
+.stat-box.safe .v { color: var(--accent2); }
+@keyframes pulseTxt { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+.mode-tabs {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px;
+  background: rgba(34,60,48,0.08); padding: 4px; border-radius: 12px;
+}
+.mode-tab {
+  border: none; background: transparent; color: var(--muted); font-size: 12px;
+  font-weight: 800; padding: 6px 4px; border-radius: 9px; cursor: pointer; transition: all .18s;
+}
+.mode-tab.active { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.09); }
+.puzzle-bar {
+  display: none; gap: 5px; margin-top: 6px; overflow-x: auto; padding: 2px 1px 4px;
+  scrollbar-width: none;
+}
+.puzzle-bar::-webkit-scrollbar { display: none; }
+.puzzle-bar.show { display: flex; }
+.pz-pill {
+  flex: 0 0 auto; border: 1px solid var(--border); background: var(--pill-bg); color: var(--ink);
+  border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.pz-pill.active { background: var(--accent2); color: #fff; border-color: transparent; }
+.stage-wrap {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; position: relative; margin: 5px 0;
+}
+.board-frame {
+  width: 100%; max-width: 416px; flex: 1; min-height: 220px; position: relative;
+  border-radius: 20px; background: var(--card); border: 1.5px solid var(--border);
+  box-shadow: var(--shadow); overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+#boardCanvas { width: 100%; height: 100%; display: block; cursor: pointer; }
+.mood-banner {
+  margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted);
+  background: var(--pill-bg); border: 1px solid var(--border); padding: 5px 12px;
+  border-radius: 999px; max-width: 98%; text-align: center; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; transition: color .2s, border-color .2s;
+}
+.mood-banner.danger { color: var(--danger); border-color: rgba(212,56,40,0.4); }
+.mood-banner.trapped { color: var(--accent2); border-color: rgba(47,122,83,0.4); }
+.dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-bottom: 2px; }
+.dock-btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--ink);
+  border-radius: 13px; padding: 9px 4px; font-size: 12px; font-weight: 800;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform .12s, opacity .15s;
+}
+.dock-btn:active { transform: scale(0.95); }
+.dock-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+.dock-btn.hint { border-color: rgba(207,143,30,0.45); color: var(--gold); }
+.dock-btn.primary { background: var(--accent2); color: #fff; border-color: transparent; }
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(14,22,19,0.66); backdrop-filter: blur(5px);
+  display: none; align-items: center; justify-content: center; padding: 14px; z-index: 30;
+}
+.modal-mask.show { display: flex; animation: fadeIn .22s ease; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.result-card {
+  width: 100%; max-width: 372px; max-height: 92vh; overflow-y: auto;
+  background: var(--bg); border: 1.5px solid var(--border); border-radius: 22px;
+  padding: 15px; box-shadow: 0 20px 50px rgba(0,0,0,0.36); position: relative; text-align: center;
+}
+.stamp {
+  position: absolute; top: 14px; right: 16px; width: 52px; height: 52px;
+  border: 2.5px solid var(--accent); border-radius: 10px; color: var(--accent);
+  display: flex; align-items: center; justify-content: center; font-weight: 900;
+  font-size: 14px; transform: rotate(12deg); opacity: 0.9; pointer-events: none;
+}
+.res-title { margin: 2px 0 4px; font-size: 20px; font-weight: 900; }
+.res-rank {
+  display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px;
+  font-weight: 800; background: rgba(47,122,83,0.14); color: var(--accent2); margin-bottom: 6px;
+}
+.res-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
+.poster-wrap {
+  width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+  background: #f5efe0; box-shadow: 0 6px 18px rgba(0,0,0,0.12); margin-bottom: 10px;
+}
+.poster-wrap img { width: 100%; display: block; height: auto; }
+.res-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.res-btns .full { grid-column: 1 / -1; }
+.toast {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(0.92);
+  background: rgba(20,34,28,0.9); color: #fff; padding: 9px 16px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s; z-index: 40;
+}
+.toast.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <h1>围住赤狐 <span class="seal-mini">11×11竹阵</span></h1>
+        <span class="sub">江南青石六角庭院 · 会绕路兜圈的聪明小赤狐</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnTheme" class="chip-btn" type="button">晨竹</button>
+        <button id="btnMute" class="chip-btn" type="button">古筝</button>
+      </div>
+    </header>
+
+    <section class="hud-strip" aria-label="对局数据">
+      <div class="stat-box"><span class="k">已落青竹</span><span id="statSteps" class="v">0</span></div>
+      <div id="dangerBox" class="stat-box"><span class="k">逃生距离</span><span id="statDanger" class="v">5 步</span></div>
+      <div class="stat-box"><span class="k">最佳纪录</span><span id="statBest" class="v">--</span></div>
+      <div class="stat-box"><span class="k">当前竹阵</span><span id="statBoard" class="v">#0000</span></div>
+    </section>
+
+    <nav class="mode-tabs" aria-label="玩法模式">
+      <button class="mode-tab active" data-mode="classic" type="button">经典开局</button>
+      <button class="mode-tab" data-mode="puzzles" type="button">奇门残局(8)</button>
+      <button class="mode-tab" data-mode="twin" type="button">双狐协逃</button>
+    </nav>
+
+    <div id="puzzleBar" class="puzzle-bar" aria-label="奇门残局选择"></div>
+
+    <main class="stage-wrap">
+      <div class="board-frame">
+        <canvas id="boardCanvas" aria-label="11乘11六边形江南竹林棋盘"></canvas>
+      </div>
+      <div id="moodBanner" class="mood-banner">点青石空位立青竹，截断小赤狐的 11×11 最短逃生路！</div>
+    </main>
+
+    <footer class="dock">
+      <button id="btnUndo" class="dock-btn" type="button" disabled>悔棋 (2)</button>
+      <button id="btnHint" class="dock-btn hint" type="button">观星 (1)</button>
+      <button id="btnReset" class="dock-btn" type="button">重开本局</button>
+      <button id="btnNext" class="dock-btn primary" type="button">换新竹阵</button>
+    </footer>
+  </div>
+
+  <div id="resultMask" class="modal-mask" role="dialog" aria-modal="true">
+    <div class="result-card">
+      <div id="resStamp" class="stamp">封神</div>
+      <h2 id="resTitle" class="res-title">8 步青竹封阵！</h2>
+      <div id="resRank" class="res-rank">【六角棋圣】</div>
+      <p id="resMeta" class="res-meta"></p>
+      <div class="poster-wrap"><img id="posterImg" alt="步数战绩鉴定卡" /></div>
+      <div class="res-btns">
+        <button id="btnSaveCard" class="dock-btn primary full" type="button">导出高清战绩鉴定卡 (PNG)</button>
+        <button id="btnResAgain" class="dock-btn" type="button">重战本阵</button>
+        <button id="btnResNext" class="dock-btn" type="button">换新阵再战</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+/* === src/bfs_ai.js === */
+(function (root) {
+  'use strict';
+  const SIZE = 11;
+  const TOTAL = SIZE * SIZE;
+  const CENTER = { r: 5, c: 5 };
+  const EVEN_DIRS = [[0, -1], [0, 1], [-1, -1], [-1, 0], [1, -1], [1, 0]];
+  const ODD_DIRS = [[0, -1], [0, 1], [-1, 0], [-1, 1], [1, 0], [1, 1]];
+
+  function isBorder(r, c) {
+    return r === 0 || r === SIZE - 1 || c === 0 || c === SIZE - 1;
+  }
+
+  function inBounds(r, c) {
+    return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  }
+
+  const NBR_IDX = Array.from({ length: TOTAL }, (_, idx) => {
+    const r = (idx / SIZE) | 0, c = idx % SIZE;
+    const dirs = (r & 1) ? ODD_DIRS : EVEN_DIRS;
+    const arr = [];
+    for (let i = 0; i < 6; i++) {
+      const nr = r + dirs[i][0], nc = c + dirs[i][1];
+      if (inBounds(nr, nc)) arr.push(nr * SIZE + nc);
+    }
+    return arr;
+  });
+
+  const BORDER_MASK = new Uint8Array(TOTAL);
+  for (let i = 0; i < TOTAL; i++) {
+    if (isBorder((i / SIZE) | 0, i % SIZE)) BORDER_MASK[i] = 1;
+  }
+
+  function mulberry32(seed) {
+    let a = (seed >>> 0) || 0x9e3779b9;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function todayKey(dateObj) {
+    const d = dateObj || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}${m}${day}`;
+  }
+
+  function seedFromKey(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str);
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) || 1337;
+  }
+
+  function neighbors(r, c) {
+    const list = NBR_IDX[r * SIZE + c];
+    const out = new Array(list.length);
+    for (let i = 0; i < list.length; i++) {
+      out[i] = { r: (list[i] / SIZE) | 0, c: list[i] % SIZE };
+    }
+    return out;
+  }
+
+  function cloneGrid(grid) {
+    return grid.map((row) => row.slice());
+  }
+
+  function makeBlockedMask(grid, blockedList) {
+    const mask = new Uint8Array(TOTAL);
+    for (let r = 0; r < SIZE; r++) {
+      const row = grid[r];
+      for (let c = 0; c < SIZE; c++) if (row[c] !== 0) mask[r * SIZE + c] = 1;
+    }
+    if (blockedList) {
+      for (let i = 0; i < blockedList.length; i++) {
+        mask[blockedList[i].r * SIZE + blockedList[i].c] = 1;
+      }
+    }
+    return mask;
+  }
+
+  const INF = 999;
+  const _q = new Int16Array(TOTAL);
+
+  function computeFieldFlat(grid, blockedList) {
+    const mask = makeBlockedMask(grid, blockedList);
+    const dist = new Int16Array(TOTAL).fill(INF);
+    const routes = new Int32Array(TOTAL);
+    let tail = 0;
+    for (let i = 0; i < TOTAL; i++) {
+      if (BORDER_MASK[i] && !mask[i]) {
+        dist[i] = 0;
+        routes[i] = 1;
+        _q[tail++] = i;
+      }
+    }
+    for (let head = 0; head < tail; head++) {
+      const cur = _q[head], d = dist[cur], ns = NBR_IDX[cur];
+      for (let i = 0; i < ns.length; i++) {
+        const nxt = ns[i];
+        if (mask[nxt]) continue;
+        if (dist[nxt] === INF) {
+          dist[nxt] = d + 1;
+          routes[nxt] = routes[cur];
+          _q[tail++] = nxt;
+        } else if (dist[nxt] === d + 1) {
+          const sum = routes[nxt] + routes[cur];
+          routes[nxt] = sum > 9999 ? 9999 : sum;
+        }
+      }
+    }
+    return { dist, routes, mask };
+  }
+
+  function computeDistanceField(grid, blockedList) {
+    const f = computeFieldFlat(grid, blockedList);
+    const dist = Array.from({ length: SIZE }, (_, r) =>
+      Array.from({ length: SIZE }, (_, c) => {
+        const v = f.dist[r * SIZE + c];
+        return v >= INF ? Infinity : v;
+      })
+    );
+    const routes = Array.from({ length: SIZE }, (_, r) =>
+      Array.from({ length: SIZE }, (_, c) => f.routes[r * SIZE + c])
+    );
+    return { dist, routes };
+  }
+
+  function degreeFlat(mask, idx) {
+    let deg = 0;
+    const ns = NBR_IDX[idx];
+    for (let i = 0; i < ns.length; i++) if (!mask[ns[i]]) deg++;
+    return deg;
+  }
+
+  function degree(grid, r, c, blockedList) {
+    return degreeFlat(makeBlockedMask(grid, blockedList), r * SIZE + c);
+  }
+
+  function countComponentSize(grid, start, blockedList) {
+    const mask = makeBlockedMask(grid, blockedList);
+    const seen = new Uint8Array(TOTAL);
+    const sIdx = start.r * SIZE + start.c;
+    seen[sIdx] = 1;
+    let tail = 0;
+    _q[tail++] = sIdx;
+    for (let h = 0; h < tail; h++) {
+      const ns = NBR_IDX[_q[h]];
+      for (let i = 0; i < ns.length; i++) {
+        const nxt = ns[i];
+        if (!seen[nxt] && !mask[nxt]) {
+          seen[nxt] = 1;
+          _q[tail++] = nxt;
+        }
+      }
+    }
+    return tail;
+  }
+
+  function findThreatExits(grid, fox, minDist, blockedList) {
+    if (!Number.isFinite(minDist) || minDist > 2) return [];
+    const mask = makeBlockedMask(grid, blockedList);
+    const seen = new Uint8Array(TOTAL);
+    const sIdx = fox.r * SIZE + fox.c;
+    const q = [sIdx, 0], exits = [];
+    seen[sIdx] = 1;
+    for (let h = 0; h < q.length; h += 2) {
+      const cur = q[h], d = q[h + 1];
+      if (d > minDist) continue;
+      if (d === minDist && BORDER_MASK[cur]) {
+        exits.push({ r: (cur / SIZE) | 0, c: cur % SIZE });
+        continue;
+      }
+      const ns = NBR_IDX[cur];
+      for (let i = 0; i < ns.length; i++) {
+        const nxt = ns[i];
+        if (!seen[nxt] && !mask[nxt]) {
+          seen[nxt] = 1;
+          q.push(nxt, d + 1);
+        }
+      }
+    }
+    return exits;
+  }
+
+  function chooseFoxMove(grid, fox, opts) {
+    const o = typeof opts === 'function' ? { rng: opts } : (opts || {});
+    const rng = o.rng || Math.random;
+    const blocked = o.otherFoxes || [];
+    const { dist, routes, mask } = computeFieldFlat(grid, blocked);
+    const fIdx = fox.r * SIZE + fox.c;
+    const openNs = NBR_IDX[fIdx].filter((nxt) => !mask[nxt]);
+    if (openNs.length === 0) {
+      return { status: 'trapped_win', to: null, minDist: Infinity, isEnclosed: true, threatExits: [] };
+    }
+    let minD = INF;
+    for (let i = 0; i < openNs.length; i++) {
+      if (dist[openNs[i]] < minD) minD = dist[openNs[i]];
+    }
+    const isEnclosed = minD >= INF;
+    const pool = isEnclosed ? openNs : openNs.filter((n) => dist[n] === minD);
+    let bestIdx = pool[0], bestScore = -1e9;
+    for (let i = 0; i < pool.length; i++) {
+      const cand = pool[i];
+      const deg1 = degreeFlat(mask, cand);
+      let deg2 = 0;
+      const n2 = NBR_IDX[cand];
+      for (let j = 0; j < n2.length; j++) {
+        const w = n2[j];
+        if (mask[w] || w === fIdx) continue;
+        if (isEnclosed || dist[w] <= dist[cand]) deg2 += degreeFlat(mask, w);
+      }
+      const routeScore = isEnclosed ? (deg1 === 0 ? -45 : 0) : 14 * Math.min(routes[cand], 60);
+      const score = routeScore + 5 * deg1 + 1.6 * deg2 + rng() * 0.12;
+      if (score > bestScore) { bestScore = score; bestIdx = cand; }
+    }
+    const best = { r: (bestIdx / SIZE) | 0, c: bestIdx % SIZE };
+    if (!isEnclosed && BORDER_MASK[bestIdx]) {
+      return { status: 'escaped', to: best, minDist: 0, isEnclosed: false, threatExits: [best] };
+    }
+    const nextMin = isEnclosed ? Infinity : dist[bestIdx];
+    const threatExits = !isEnclosed ? findThreatExits(grid, best, nextMin, blocked) : [];
+    return { status: isEnclosed ? 'enclosed' : 'chase', to: best, minDist: nextMin, isEnclosed, threatExits };
+  }
+
+  function generateFairBoard(seedInput) {
+    const baseSeed = typeof seedInput === 'number' ? (seedInput >>> 0) : seedFromKey(seedInput);
+    const rng = mulberry32(baseSeed);
+    const cIdx = CENTER.r * SIZE + CENTER.c;
+    const centerNbrs = new Set(NBR_IDX[cIdx]);
+    for (let attempt = 0; attempt < 260; attempt++) {
+      const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+      const obsTarget = 9 + Math.floor(rng() * 6);
+      let placed = 0, centerAdj = 0, borderObs = 0, tries = 0;
+      const quads = [0, 0, 0, 0];
+      while (placed < obsTarget && tries < 360) {
+        tries++;
+        const r = Math.floor(rng() * SIZE), c = Math.floor(rng() * SIZE);
+        const idx = r * SIZE + c;
+        if (idx === cIdx || grid[r][c] !== 0) continue;
+        if ((r === 0 || r === 10) && (c === 0 || c === 10)) continue;
+        if (centerNbrs.has(idx) && centerAdj >= 2) continue;
+        if (BORDER_MASK[idx] && borderObs >= 4) continue;
+        const q = (r >= 5 ? 2 : 0) + (c >= 5 ? 1 : 0);
+        if (quads[q] >= 4) continue;
+        grid[r][c] = 1; placed++; quads[q]++;
+        if (centerNbrs.has(idx)) centerAdj++;
+        if (BORDER_MASK[idx]) borderObs++;
+      }
+      if (quads[0] < 2 || quads[1] < 2 || quads[2] < 2 || quads[3] < 2) continue;
+      const { dist, routes } = computeFieldFlat(grid);
+      const ns = NBR_IDX[cIdx];
+      let openDirs = 0;
+      for (let i = 0; i < ns.length; i++) if (dist[ns[i]] === 4) openDirs++;
+      if (dist[cIdx] === 5 && openDirs >= 3 && routes[cIdx] >= 6 && routes[cIdx] <= 48) {
+        return { grid, foxes: [{ r: CENTER.r, c: CENTER.c, id: 0 }], obsCount: placed, openDirs, minEscape: 5, seed: baseSeed };
+      }
+    }
+    const fb = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+    [[1,3],[1,7],[2,2],[2,8],[3,5],[4,2],[4,8],[6,2],[6,8],[7,4],[8,3],[8,7],[9,5]].forEach(([r, c]) => { fb[r][c] = 1; });
+    return { grid: fb, foxes: [{ r: CENTER.r, c: CENTER.c, id: 0 }], obsCount: 13, openDirs: 4, minEscape: 5, seed: baseSeed };
+  }
+
+  function generateTwinBoard(seedInput) {
+    const baseSeed = typeof seedInput === 'number' ? (seedInput >>> 0) : seedFromKey(seedInput);
+    const rng = mulberry32(baseSeed ^ 0x51a7c3);
+    const startFoxes = [{ r: 5, c: 4, id: 0 }, { r: 5, c: 6, id: 1 }];
+    const forbid = new Set([5 * SIZE + 4, 5 * SIZE + 6, 5 * SIZE + 5]);
+    const ringCells = [];
+    for (let r = 1; r <= 9; r++) {
+      for (let c = 1; c <= 9; c++) {
+        const ring = Math.max(Math.abs(r - 5), Math.abs(c - 5));
+        if (ring === 3 || ring === 4) ringCells.push([r, c]);
+      }
+    }
+    for (let attempt = 0; attempt < 240; attempt++) {
+      const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+      const pool = ringCells.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      const obsTarget = 24 + Math.floor(rng() * 5);
+      let placed = 0;
+      for (let i = 0; i < pool.length && placed < obsTarget; i++) {
+        const [r, c] = pool[i];
+        if (!forbid.has(r * SIZE + c) && grid[r][c] === 0) { grid[r][c] = 1; placed++; }
+      }
+      const f0 = computeFieldFlat(grid, [startFoxes[1]]);
+      const f1 = computeFieldFlat(grid, [startFoxes[0]]);
+      const i0 = 5 * SIZE + 4, i1 = 5 * SIZE + 6;
+      if (f0.dist[i0] >= 5 && f0.dist[i0] <= 8 && f1.dist[i1] >= 5 && f1.dist[i1] <= 8 && f0.routes[i0] <= 10 && f1.routes[i1] <= 10) {
+        return { grid, foxes: startFoxes.map((f) => ({ ...f })), obsCount: placed, minEscape: Math.min(f0.dist[i0], f1.dist[i1]), seed: baseSeed };
+      }
+    }
+    const fb = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+    [[1,2],[1,3],[1,5],[1,7],[1,8],[2,1],[2,8],[3,1],[3,9],[4,1],[4,9],[6,1],[6,9],[7,1],[7,9],[8,2],[8,8],[9,2],[9,3],[9,5],[9,7],[9,8],[2,4],[8,6]].forEach(([r, c]) => { fb[r][c] = 1; });
+    return { grid: fb, foxes: startFoxes.map((f) => ({ ...f })), obsCount: 24, minEscape: 5, seed: baseSeed };
+  }
+
+  const api = {
+    SIZE, TOTAL, CENTER, NBR_IDX, BORDER_MASK, INF, mulberry32, todayKey, seedFromKey,
+    isBorder, inBounds, neighbors, cloneGrid, degree, computeFieldFlat,
+    computeDistanceField, countComponentSize, findThreatExits, chooseFoxMove,
+    generateFairBoard, generateTwinBoard
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FoxCore = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/levels.js === */
+(function (root) {
+  'use strict';
+  const Core = (typeof module !== 'undefined' && module.exports) ? require('./bfs_ai.js') : root.FoxCore;
+  const SIZE = Core.SIZE;
+
+  function recommendBlock(grid, foxes, activeIdx) {
+    const foxSet = new Set(foxes.map((f) => f.r * SIZE + f.c));
+    const act = activeIdx || 0;
+    const baseFields = foxes.map((f, idx) => {
+      const others = foxes.filter((_, j) => j !== idx);
+      const fld = Core.computeFieldFlat(grid, others);
+      const fIdx = f.r * SIZE + f.c;
+      const open = Core.NBR_IDX[fIdx].filter((n) => !fld.mask[n]).length;
+      return { fld, dist: fld.dist[fIdx], routes: fld.routes[fIdx], open, others };
+    });
+
+    // If all foxes are already enclosed, tighten the closest fox's direct open neighbor
+    const allEnclosed = baseFields.every((b) => b.dist >= Core.INF);
+    if (allEnclosed) {
+      let best = null, bestS = -1e9;
+      for (let i = 0; i < foxes.length; i++) {
+        const f = foxes[i], fIdx = f.r * SIZE + f.c, fld = baseFields[i].fld;
+        for (const nIdx of Core.NBR_IDX[fIdx]) {
+          if (fld.mask[nIdx]) continue;
+          const r = (nIdx / SIZE) | 0, c = nIdx % SIZE;
+          let deg = 0;
+          for (const w of Core.NBR_IDX[nIdx]) if (!fld.mask[w]) deg++;
+          const sc = (i === act ? 30 : 0) + deg * 12 + (baseFields[i].open === 1 ? 500 : 0);
+          if (sc > bestS) { bestS = sc; best = { r, c }; }
+        }
+      }
+      if (best) return best;
+    }
+
+    // Focus search on tactical cells (within 3 steps of foxes, on shortest paths, or bridging walls)
+    const urgentIdx = foxes.reduce((b, _, i) => (baseFields[i].dist < baseFields[b].dist ? i : b), act);
+    let bestCell = null, bestScore = -1e12;
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const idx = r * SIZE + c;
+        if (grid[r][c] !== 0 || foxSet.has(idx)) continue;
+        let adjWalls = 0;
+        for (const n of Core.NBR_IDX[idx]) if (grid[(n / SIZE) | 0][n % SIZE] === 1) adjWalls++;
+
+        grid[r][c] = 1;
+        let score = 0, allTrapped = true;
+        for (let i = 0; i < foxes.length; i++) {
+          const f = foxes[i], base = baseFields[i];
+          const fIdx = f.r * SIZE + f.c;
+          const fld = Core.computeFieldFlat(grid, base.others);
+          const nd = fld.dist[fIdx], nr = fld.routes[fIdx];
+          const open = Core.NBR_IDX[fIdx].filter((n) => !fld.mask[n]).length;
+          if (open > 0) allTrapped = false;
+          const w = (i === act ? 1.45 : 1.0) * (i === urgentIdx ? 1.5 : 1.0);
+
+          if (open === 0 && base.open > 0) score += 45000 * w;
+          if (nd >= Core.INF) {
+            if (base.dist < Core.INF) {
+              const comp = Core.countComponentSize(grid, f, base.others);
+              score += (32000 - comp * 14) * w;
+            } else {
+              score += (base.open - open) * 260 * w;
+            }
+          } else {
+            // Look 1 ply ahead: where does the fox actually jump after this placement?
+            const reply = Core.chooseFoxMove(grid, f, { otherFoxes: base.others, rng: () => 0.5 });
+            if (reply.status === 'escaped') {
+              score -= 22000 * w;
+            } else {
+              const rd = reply.minDist >= Core.INF ? 14 : reply.minDist;
+              const rIdx = reply.to.r * SIZE + reply.to.c;
+              const rr = fld.routes[rIdx];
+              if (base.dist === 1 && nd > 1) score += 18000 * w;
+              if (base.dist === 2 && rd >= 2) score += 4200 * w;
+              score += (nd - base.dist) * 1400 * w;
+              score += (rd - (base.dist - 1)) * 1250 * w;
+              score += (base.routes - nr) * 32 * w;
+              score -= rr * 14 * w;
+              // Prefer cutting the fox's active escape cone at radius 1.5..2.8 + chaining bamboo walls
+              const dFox = Math.hypot(r - f.r, c - f.c);
+              if (Core.BORDER_MASK[idx] && base.dist <= 2 && dFox <= 2.4) score += 220 * w;
+            }
+          }
+        }
+        if (allTrapped) score += 160000;
+        grid[r][c] = 0;
+        if (score > bestScore) { bestScore = score; bestCell = { r, c }; }
+      }
+    }
+    return bestCell;
+  }
+
+  function createUndoStack(maxUndos) {
+    const items = [];
+    let used = 0;
+    const limit = maxUndos == null ? 2 : maxUndos;
+    return {
+      push(snap) {
+        items.push({
+          grid: Core.cloneGrid(snap.grid),
+          foxes: snap.foxes.map((f) => ({ ...f })),
+          activeFox: snap.activeFox || 0,
+          steps: snap.steps
+        });
+      },
+      canUndo() { return items.length > 0 && used < limit; },
+      pop() { if (!this.canUndo()) return null; used++; return items.pop(); },
+      usedCount() { return used; },
+      remaining() { return Math.max(0, limit - used); },
+      reset() { items.length = 0; used = 0; }
+    };
+  }
+
+  function getRankInfo(won, steps, mode, puzzle) {
+    if (!won) {
+      return {
+        tier: 'F', medal: '惜败', stamp: '脱逃',
+        title: mode === 'twin' ? '双狐扬尘而去' : '赤狐一跃出林',
+        tip: '赤狐顺着最短竹隙溜出庭院，抢占外围要道再围一局！'
+      };
+    }
+    if (mode === 'puzzles' && puzzle) {
+      if (steps <= puzzle.goldPar) {
+        return { tier: 'S', medal: '金章', stamp: '金章', title: `${puzzle.name} · 奇门破阵宗师`, tip: `仅用 ${steps} 步（金章线 ≤${puzzle.goldPar} 步），封阵如神！` };
+      }
+      if (steps <= puzzle.silverPar) {
+        return { tier: 'A', medal: '银章', stamp: '银章', title: `${puzzle.name} · 竹林妙手`, tip: `${steps} 步合围成功，距金章仅差 ${steps - puzzle.goldPar} 步！` };
+      }
+      return { tier: 'B', medal: '铜章', stamp: '破阵', title: `${puzzle.name} · 稳守成围`, tip: `${steps} 步困住赤狐，换个落子次序冲击金章！` };
+    }
+    if (mode === 'twin') {
+      if (steps <= 16) return { tier: 'S', medal: '金章', stamp: '双封', title: '御狐双绝 · 竹院棋圣', tip: '一子控双线，两只灵狐竟无一脱身！' };
+      if (steps <= 22) return { tier: 'A', medal: '银章', stamp: '妙算', title: '左右逢源 · 天罗谋士', tip: '双线布防稳如磐石，高阶奇谋！' };
+      return { tier: 'B', medal: '铜章', stamp: '合围', title: '步步紧逼 · 终锁双狐', tip: '双狐齐遛之下依旧力挽狂澜，赞！' };
+    }
+    if (steps <= 10) return { tier: 'S', medal: '金章', stamp: '封神', title: '六角棋圣 · 赤狐绝望封阵', tip: '步步算尽的最短几何锁喉，评论区直接贴图封神！' };
+    if (steps <= 14) return { tier: 'A', medal: '银章', stamp: '妙算', title: '天罗地网 · 竹林谋士', tip: '预判封口行云流水，离棋圣仅差一步之遥！' };
+    if (steps <= 19) return { tier: 'B', medal: '铜章', stamp: '巧手', title: '步步为营 · 江南棋客', tip: '稳扎稳打围死赤狐，试试提早断绝斜角远路！' };
+    return { tier: 'C', medal: '通关', stamp: '险胜', title: '苦战合围 · 压哨封林', tip: '虽费周折，终究没让小赤狐逃出竹院！' };
+  }
+
+  const PUZZLES = [
+    {
+      id: 1, name: '一·青竹初试', tag: '截断斜隙', goldPar: 10, silverPar: 14,
+      fox: { r: 5, c: 5 },
+      stones: [[1,3],[1,4],[1,5],[2,2],[2,6],[3,2],[4,1],[4,8],[6,2],[6,8],[7,7],[8,4],[8,5],[8,6]]
+    },
+    {
+      id: 2, name: '二·双扉漏月', tag: '先封窄门', goldPar: 11, silverPar: 15,
+      fox: { r: 5, c: 5 },
+      stones: [[1,2],[2,2],[3,2],[4,2],[6,2],[7,2],[8,2],[1,8],[2,8],[3,8],[4,8],[6,8],[7,8],[8,8],[2,5],[8,5]]
+    },
+    {
+      id: 3, name: '三·三岔迷津', tag: '弃近守远', goldPar: 10, silverPar: 14,
+      fox: { r: 5, c: 5 },
+      stones: [[1,5],[2,5],[3,5],[5,2],[6,3],[7,2],[5,8],[6,7],[7,8],[2,2],[2,8],[8,4],[8,6],[9,5]]
+    },
+    {
+      id: 4, name: '四·斜风细雨', tag: '急截西廊', goldPar: 10, silverPar: 14,
+      fox: { r: 5, c: 4 },
+      stones: [[1,1],[2,2],[3,3],[2,6],[3,7],[4,7],[6,7],[7,6],[8,5],[8,3],[7,1],[6,1],[3,1],[9,4]]
+    },
+    {
+      id: 5, name: '五·八卦虚门', tag: '虚实四口', goldPar: 11, silverPar: 15,
+      fox: { r: 5, c: 5 },
+      stones: [[2,3],[2,4],[2,6],[2,7],[3,2],[4,2],[6,2],[7,2],[3,8],[4,8],[6,8],[7,8],[8,3],[8,4],[8,6],[8,7]]
+    },
+    {
+      id: 6, name: '六·雁行竹坞', tag: '连环错位', goldPar: 11, silverPar: 15,
+      fox: { r: 4, c: 6 },
+      stones: [[1,4],[1,7],[2,3],[2,8],[3,2],[4,2],[5,3],[6,4],[6,8],[7,5],[7,7],[8,6],[3,9],[5,9]]
+    },
+    {
+      id: 7, name: '七·九曲惊鸿', tag: '疏林远围', goldPar: 12, silverPar: 16,
+      fox: { r: 5, c: 5 },
+      stones: [[1,2],[1,7],[2,5],[3,1],[3,8],[5,2],[5,8],[7,1],[7,7],[8,4],[9,2],[9,8]]
+    },
+    {
+      id: 8, name: '八·天罗残局', tag: '宗师终阵', goldPar: 13, silverPar: 17,
+      fox: { r: 5, c: 5 },
+      stones: [[1,4],[1,7],[2,2],[3,8],[4,2],[5,8],[7,2],[7,7],[8,4],[9,6],[2,5],[8,6]]
+    }
+  ];
+
+  function buildPuzzleBoard(index) {
+    const p = PUZZLES[Math.max(0, Math.min(PUZZLES.length - 1, index))];
+    const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+    for (let i = 0; i < p.stones.length; i++) {
+      const [r, c] = p.stones[i];
+      if (Core.inBounds(r, c) && !(r === p.fox.r && c === p.fox.c)) grid[r][c] = 1;
+    }
+    return { grid, foxes: [{ r: p.fox.r, c: p.fox.c, id: 0 }], puzzle: p };
+  }
+
+  const STORAGE_KEY = 'trap_fox_jiangnan_v2';
+  function loadProgress() {
+    try {
+      const raw = typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { classicBest: null, twinBest: null, puzzles: {} };
+  }
+
+  function saveProgress(prog) {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(prog));
+    } catch (_) {}
+  }
+
+  const api = { PUZZLES, buildPuzzleBoard, recommendBlock, createUndoStack, getRankInfo, loadProgress, saveProgress };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FoxLevels = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/audio.js === */
+(function (root) {
+  'use strict';
+  const PENTA = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+
+  function createAudio() {
+    let ctx = null;
+    let muted = false;
+
+    function ensure() {
+      if (muted || typeof window === 'undefined') return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function noiseBurst(freq, q, dur, gainVal, delay) {
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime + (delay || 0);
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
+      }
+      const src = c.createBufferSource();
+      const flt = c.createBiquadFilter();
+      const g = c.createGain();
+      src.buffer = buf;
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(freq, t);
+      flt.Q.setValueAtTime(q, t);
+      g.gain.setValueAtTime(gainVal, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(c.destination);
+      src.start(t);
+    }
+
+    function playGuzheng(freq, dur, gainVal, delay, bendRatio) {
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime + (delay || 0);
+      const d = dur || 0.55;
+      const amp = gainVal || 0.13;
+      const osc1 = c.createOscillator();
+      const osc2 = c.createOscillator();
+      const g1 = c.createGain();
+      const g2 = c.createGain();
+      osc1.type = 'triangle';
+      osc2.type = 'sine';
+      const startF = bendRatio ? freq * bendRatio : freq;
+      osc1.frequency.setValueAtTime(startF, t);
+      osc2.frequency.setValueAtTime(startF * 2, t);
+      if (bendRatio) {
+        osc1.frequency.exponentialRampToValueAtTime(freq, t + 0.055);
+        osc2.frequency.exponentialRampToValueAtTime(freq * 2, t + 0.055);
+      }
+      g1.gain.setValueAtTime(0.0001, t);
+      g1.gain.linearRampToValueAtTime(amp, t + 0.006);
+      g1.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.linearRampToValueAtTime(amp * 0.36, t + 0.004);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.58);
+      osc1.connect(g1); g1.connect(c.destination);
+      osc2.connect(g2); g2.connect(c.destination);
+      osc1.start(t); osc1.stop(t + d + 0.02);
+      osc2.start(t); osc2.stop(t + d + 0.02);
+      noiseBurst(freq * 3.1, 3.5, 0.018, amp * 0.45, delay || 0);
+    }
+
+    function toneGlide(f0, f1, f2, dur, type, amp, delay) {
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime + (delay || 0);
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.45);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(amp, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.015);
+    }
+
+    return {
+      unlock() { ensure(); },
+      setMuted(v) { muted = !!v; },
+      isMuted() { return muted; },
+      playPlace(stepCount) {
+        const c = ensure();
+        if (!c) return;
+        const n = stepCount || 0;
+        noiseBurst(2200, 2.2, 0.026, 0.28, 0);
+        toneGlide(520, 260, 210, 0.075, 'sine', 0.17, 0);
+        toneGlide(1320, 840, 680, 0.028, 'triangle', 0.08, 0.003);
+        const note = PENTA[5 + (n % 5)];
+        playGuzheng(note, 0.24, 0.055, 0.012, 0.985);
+      },
+      playFoxYip(mood) {
+        if (mood === 'panic') {
+          toneGlide(760, 1180, 720, 0.085, 'sine', 0.1, 0);
+          toneGlide(860, 1320, 780, 0.09, 'triangle', 0.085, 0.09);
+        } else if (mood === 'escape') {
+          toneGlide(620, 980, 780, 0.08, 'sine', 0.11, 0);
+          toneGlide(720, 1140, 880, 0.09, 'sine', 0.1, 0.09);
+          toneGlide(840, 1340, 960, 0.12, 'triangle', 0.09, 0.18);
+        } else if (mood === 'trapped') {
+          toneGlide(820, 560, 420, 0.18, 'sine', 0.1, 0);
+        } else {
+          toneGlide(580, 920, 690, 0.095, 'sine', 0.085, 0);
+        }
+      },
+      playEnclosed() {
+        noiseBurst(960, 3.6, 0.03, 0.2, 0);
+        toneGlide(360, 310, 290, 0.14, 'sine', 0.18, 0);
+        playGuzheng(523.25, 0.45, 0.11, 0.04, 0.96);
+        playGuzheng(659.25, 0.52, 0.11, 0.11, 1.0);
+      },
+      playHint() {
+        playGuzheng(587.33, 0.42, 0.1, 0, 0.95);
+        playGuzheng(880.0, 0.55, 0.11, 0.08, 1.0);
+        playGuzheng(1046.5, 0.65, 0.09, 0.17, 1.0);
+      },
+      playUndo() {
+        noiseBurst(1100, 2.8, 0.022, 0.14, 0);
+        toneGlide(440, 340, 290, 0.09, 'triangle', 0.11, 0);
+      },
+      playTab() {
+        playGuzheng(659.25, 0.22, 0.075, 0, 0.98);
+      },
+      playWin() {
+        const notes = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => playGuzheng(f, 0.72, 0.125, i * 0.068, i === 6 ? 0.95 : 1.0));
+      },
+      playLose() {
+        this.playFoxYip('escape');
+        const notes = [440.0, 392.0, 329.63, 261.63];
+        notes.forEach((f, i) => playGuzheng(f, 0.42, 0.095, 0.14 + i * 0.095, 1.02));
+      }
+    };
+  }
+
+  const api = { createAudio };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FoxAudio = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/fx.js === */
+(function (root) {
+  'use strict';
+
+  function createFX() {
+    const particles = [];
+    const rings = [];
+    const stoneAnims = new Map();
+
+    function clear() {
+      particles.length = 0;
+      rings.length = 0;
+      stoneAnims.clear();
+    }
+
+    function addStoneAnim(key) {
+      stoneAnims.set(key, { age: 0 });
+    }
+
+    function spawnPlace(x, y) {
+      rings.push({ x, y, r0: 6, r1: 28, lw: 2.2, age: 0, life: 0.34, color: 'rgba(66,144,96,ALPHA)' });
+      const colors = ['#4da66c', '#76c58b', '#9ab09f', '#d9e3d2'];
+      for (let i = 0; i < 10; i++) {
+        const ang = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+        const spd = 28 + Math.random() * 48;
+        particles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 16,
+          g: 120, size: 2.2 + Math.random() * 2.4, rot: ang, vr: (Math.random() - 0.5) * 6,
+          age: 0, life: 0.42 + Math.random() * 0.2, color: colors[i % colors.length], leaf: i % 2 === 0
+        });
+      }
+    }
+
+    function spawnHopDust(x, y, panicked) {
+      const colors = panicked ? ['#6cc4f5', '#f2d29b', '#fff5e4'] : ['#d9ccb8', '#b8c4b4', '#fff5e4'];
+      for (let i = 0; i < 7; i++) {
+        const ang = Math.PI + (Math.random() - 0.5) * Math.PI;
+        const spd = 18 + Math.random() * 34;
+        particles.push({
+          x, y: y + 6, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 10,
+          g: 60, size: 2 + Math.random() * 2, rot: 0, vr: 0,
+          age: 0, life: 0.32 + Math.random() * 0.16, color: colors[i % colors.length], leaf: false
+        });
+      }
+    }
+
+    function spawnEnclosedHalo(x, y) {
+      rings.push({ x, y, r0: 10, r1: 58, lw: 3, age: 0, life: 0.62, color: 'rgba(52,148,104,ALPHA)' });
+      rings.push({ x, y, r0: 14, r1: 42, lw: 2, age: 0, life: 0.48, color: 'rgba(232,178,58,ALPHA)' });
+    }
+
+    function spawnWinFireworks(centers) {
+      const cols = ['#49a86c', '#7fd196', '#eab63e', '#df5a34', '#f7e6a8'];
+      centers.forEach((pt, idx) => {
+        rings.push({ x: pt.x, y: pt.y, r0: 12, r1: 92, lw: 3.6, age: -idx * 0.08, life: 0.95, color: 'rgba(56,160,104,ALPHA)' });
+        rings.push({ x: pt.x, y: pt.y, r0: 8, r1: 68, lw: 2.5, age: -idx * 0.08 - 0.1, life: 0.82, color: 'rgba(238,180,54,ALPHA)' });
+        for (let i = 0; i < 34; i++) {
+          const ang = (Math.PI * 2 * i) / 34 + Math.random() * 0.25;
+          const spd = 48 + Math.random() * 115;
+          particles.push({
+            x: pt.x, y: pt.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 42,
+            g: 135, size: 3 + Math.random() * 3.2, rot: ang, vr: (Math.random() - 0.5) * 9,
+            age: 0, life: 0.95 + Math.random() * 0.55, color: cols[i % cols.length], leaf: i % 3 !== 0
+          });
+        }
+      });
+    }
+
+    function update(dt) {
+      for (const [k, v] of stoneAnims.entries()) {
+        v.age += dt;
+        if (v.age > 0.22) stoneAnims.delete(k);
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        rings[i].age += dt;
+        if (rings[i].age >= rings[i].life) rings.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.age += dt;
+        if (p.age >= p.life) { particles.splice(i, 1); continue; }
+        p.vy += p.g * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+      }
+    }
+
+    return { particles, rings, stoneAnims, clear, addStoneAnim, spawnPlace, spawnHopDust, spawnEnclosedHalo, spawnWinFireworks, update };
+  }
+
+  const api = { createFX };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FoxFX = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/render_fox.js === */
+(function (root) {
+  'use strict';
+
+  function cellHash(r, c) {
+    return ((r * 37 + c * 73) ^ (r * 13 + c * 29)) & 255;
+  }
+
+  function drawBambooStake(ctx, x, y, R, r, c, scale, dark) {
+    const h = cellHash(r, c);
+    const isRock = (h % 3 === 0);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = dark ? 'rgba(8,16,14,0.42)' : 'rgba(22,40,32,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(1.5, R * 0.42, R * 0.58, R * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (isRock) {
+      const grad = ctx.createLinearGradient(-R * 0.5, -R * 0.5, R * 0.5, R * 0.45);
+      grad.addColorStop(0, dark ? '#6e7f7c' : '#96a5a0');
+      grad.addColorStop(0.55, dark ? '#4d5d5c' : '#6f807c');
+      grad.addColorStop(1, dark ? '#344141' : '#4d5d5a');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = dark ? '#202b2a' : '#354440';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.56, R * 0.34);
+      ctx.quadraticCurveTo(-R * 0.62, -R * 0.14, -R * 0.24, -R * 0.48);
+      ctx.quadraticCurveTo(R * 0.08, -R * 0.64, R * 0.38, -R * 0.28);
+      ctx.quadraticCurveTo(R * 0.64, R * 0.02, R * 0.52, R * 0.36);
+      ctx.quadraticCurveTo(0, R * 0.5, -R * 0.56, R * 0.34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = dark ? 'rgba(90,152,102,0.72)' : 'rgba(82,145,86,0.78)';
+      ctx.beginPath();
+      ctx.ellipse(-R * 0.18, -R * 0.26, R * 0.22, R * 0.12, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.24)';
+      ctx.beginPath();
+      ctx.ellipse(R * 0.1, -R * 0.24, R * 0.16, R * 0.08, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const culms = [
+        { ox: -R * 0.24, h: R * 1.05, w: R * 0.23, tilt: -0.07 },
+        { ox: R * 0.24, h: R * 0.96, w: R * 0.22, tilt: 0.08 },
+        { ox: 0, h: R * 1.18, w: R * 0.26, tilt: ((h % 5) - 2) * 0.02 }
+      ];
+      for (let i = 0; i < culms.length; i++) {
+        const b = culms[i];
+        ctx.save();
+        ctx.translate(b.ox, R * 0.36);
+        ctx.rotate(b.tilt);
+        const bg = ctx.createLinearGradient(-b.w * 0.5, 0, b.w * 0.5, 0);
+        bg.addColorStop(0, dark ? '#2d684a' : '#3a7d56');
+        bg.addColorStop(0.45, dark ? '#58a878' : '#74bf8c');
+        bg.addColorStop(1, dark ? '#25553d' : '#2f6b49');
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = dark ? '#183828' : '#214d34';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(-b.w * 0.5, -b.h, b.w, b.h, b.w * 0.32);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = dark ? 'rgba(210,245,215,0.45)' : 'rgba(232,250,230,0.65)';
+        ctx.lineWidth = 1.2;
+        [-0.36, -0.7].forEach((frac) => {
+          ctx.beginPath();
+          ctx.moveTo(-b.w * 0.52, b.h * frac);
+          ctx.lineTo(b.w * 0.52, b.h * frac);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+      ctx.strokeStyle = dark ? '#c49d62' : '#b48747';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.4, R * 0.02);
+      ctx.quadraticCurveTo(0, R * 0.14, R * 0.4, R * 0.02);
+      ctx.stroke();
+
+      ctx.fillStyle = dark ? '#6cc788' : '#4ca468';
+      ctx.beginPath();
+      ctx.ellipse(R * 0.34, -R * 0.52, R * 0.24, R * 0.09, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-R * 0.32, -R * 0.44, R * 0.2, R * 0.08, 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawFox(ctx, x, y, R, state) {
+    const t = state.time || 0;
+    const mood = state.mood || 'idle';
+    const facing = state.facing < 0 ? -1 : 1;
+    const hopArc = state.hopArc || 0;
+    const sx = state.sx || 1;
+    const sy = state.sy || 1;
+    const isPartner = state.variant === 1;
+    const activeTurn = !!state.activeTurn;
+    const panicked = mood === 'enclosed' || mood === 'trapped_win';
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    if (activeTurn && mood !== 'trapped_win') {
+      const pulse = 0.72 + Math.sin(t * 5.2) * 0.22;
+      ctx.strokeStyle = isPartner ? `rgba(232,146,54,${0.55 * pulse})` : `rgba(218,74,44,${0.55 * pulse})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, R * 0.36, R * 0.72, R * 0.42, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const shScale = Math.max(0.5, 1 - hopArc * 0.022);
+    ctx.fillStyle = 'rgba(20,30,26,0.24)';
+    ctx.beginPath();
+    ctx.ellipse(0, R * 0.44, R * 0.56 * shScale, R * 0.24 * shScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const spinX = mood === 'enclosed' ? Math.cos(t * 9.5) * R * 0.16 : 0;
+    const spinY = mood === 'enclosed' ? Math.sin(t * 9.5) * R * 0.08 : 0;
+    const drawFace = mood === 'enclosed' ? (Math.sin(t * 4.8) >= 0 ? 1 : -1) : facing;
+    const bob = mood === 'trapped_win' ? Math.sin(t * 2.5) * 1.0 : Math.sin(t * (panicked ? 10 : 4.2)) * (panicked ? 1.8 : 1.5);
+    const tilt = mood === 'enclosed' ? Math.sin(t * 12) * 0.22 : (mood === 'smug' || mood === 'idle' ? Math.sin(t * 2.1) * 0.12 : 0);
+
+    ctx.translate(spinX, -hopArc + bob + spinY);
+    ctx.scale(drawFace * sx, sy);
+
+    const coatMain = isPartner ? '#e58632' : '#d9532b';
+    const coatDark = isPartner ? '#b95c16' : '#a83319';
+    const cream = '#fff5e4';
+    const ink = '#232024';
+
+    // Fluffy swaying ink tail
+    const tailWag = Math.sin(t * (panicked ? 15 : 5.2)) * (panicked ? 0.34 : 0.22);
+    ctx.save();
+    ctx.translate(-R * 0.38, R * 0.12);
+    ctx.rotate(-0.45 + tailWag);
+    ctx.fillStyle = coatMain;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-R * 0.62, -R * 0.24, -R * 0.56, -R * 0.68);
+    ctx.quadraticCurveTo(-R * 0.16, -R * 0.56, R * 0.04, -R * 0.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = cream;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.44, -R * 0.42);
+    ctx.quadraticCurveTo(-R * 0.6, -R * 0.64, -R * 0.54, -R * 0.72);
+    ctx.quadraticCurveTo(-R * 0.28, -R * 0.62, -R * 0.28, -R * 0.36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Torso
+    ctx.fillStyle = coatMain;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(0, R * 0.18, R * 0.42, R * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cream chest fluff
+    ctx.fillStyle = cream;
+    ctx.beginPath();
+    ctx.ellipse(R * 0.1, R * 0.22, R * 0.24, R * 0.22, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Partner silk collar + bell
+    if (isPartner) {
+      ctx.strokeStyle = '#c42e2e';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(R * 0.04, R * 0.02, R * 0.28, 0.35, 2.35);
+      ctx.stroke();
+      ctx.fillStyle = '#f2c94c';
+      ctx.beginPath();
+      ctx.arc(R * 0.16, R * 0.24, R * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Head group with tilt
+    ctx.save();
+    ctx.translate(R * 0.05, -R * 0.24);
+    ctx.rotate(tilt);
+
+    // Ears (perk up / twitch / fold back when panicked)
+    const earTwitch = Math.sin(t * 7.5 + (isPartner ? 2 : 0)) > 0.88 ? 0.18 : 0;
+    const earFold = panicked ? 0.58 : (mood === 'danger' ? -0.14 : 0);
+    [[-R * 0.28, -0.25 - earFold - earTwitch], [R * 0.22, 0.24 + earFold]].forEach(([ex, rot], idx) => {
+      ctx.save();
+      ctx.translate(ex, -R * 0.26);
+      ctx.rotate(rot);
+      ctx.fillStyle = coatMain;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.18, R * 0.08);
+      ctx.lineTo(0, -R * 0.48);
+      ctx.lineTo(R * 0.18, R * 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.09, -R * 0.22);
+      ctx.lineTo(0, -R * 0.48);
+      ctx.lineTo(R * 0.09, -R * 0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f7d8c6';
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.09, R * 0.03);
+      ctx.lineTo(0, -R * 0.2);
+      ctx.lineTo(R * 0.09, R * 0.03);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Fox head diamond-oval
+    ctx.fillStyle = coatMain;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.48, -R * 0.02);
+    ctx.quadraticCurveTo(-R * 0.44, -R * 0.42, 0, -R * 0.42);
+    ctx.quadraticCurveTo(R * 0.46, -R * 0.42, R * 0.5, 0);
+    ctx.quadraticCurveTo(R * 0.36, R * 0.32, R * 0.04, R * 0.34);
+    ctx.quadraticCurveTo(-R * 0.38, R * 0.32, -R * 0.48, -R * 0.02);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Cream cheeks
+    ctx.fillStyle = cream;
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.45, R * 0.02);
+    ctx.quadraticCurveTo(-R * 0.14, -R * 0.02, R * 0.04, R * 0.1);
+    ctx.quadraticCurveTo(R * 0.24, -R * 0.02, R * 0.48, R * 0.02);
+    ctx.quadraticCurveTo(R * 0.34, R * 0.32, R * 0.04, R * 0.33);
+    ctx.quadraticCurveTo(-R * 0.34, R * 0.32, -R * 0.45, R * 0.02);
+    ctx.closePath();
+    ctx.fill();
+
+    // Eyes & expression
+    const blink = !panicked && ((t * 0.72 + (isPartner ? 0.4 : 0)) % 3.4) > 3.24;
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    if (panicked) {
+      // Flustered >< eyes
+      [[-R * 0.16, 1], [R * 0.24, -1]].forEach(([ex, dir]) => {
+        ctx.beginPath();
+        ctx.moveTo(ex - dir * R * 0.09, -R * 0.12);
+        ctx.lineTo(ex + dir * R * 0.05, -R * 0.04);
+        ctx.lineTo(ex - dir * R * 0.09, R * 0.04);
+        ctx.stroke();
+      });
+      // Paws covering cheeks in panic!
+      ctx.fillStyle = coatDark;
+      ctx.beginPath();
+      ctx.ellipse(-R * 0.22, R * 0.16, R * 0.15, R * 0.12, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(R * 0.28, R * 0.16, R * 0.15, R * 0.12, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (blink || mood === 'smug') {
+      // Happy / smug curved crescent eyes
+      [-R * 0.16, R * 0.24].forEach((ex) => {
+        ctx.beginPath();
+        ctx.arc(ex, -R * 0.03, R * 0.1, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+      });
+    } else {
+      [-R * 0.16, R * 0.24].forEach((ex) => {
+        ctx.beginPath();
+        ctx.arc(ex, -R * 0.06, R * 0.095, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(ex + R * 0.03, -R * 0.09, R * 0.036, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ink;
+      });
+    }
+
+    // Little black nose + mouth
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.ellipse(R * 0.06, R * 0.1, R * 0.07, R * 0.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (!panicked) {
+      ctx.beginPath();
+      ctx.arc(R * 0.06, R * 0.14, R * 0.09, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+    }
+
+    // Sweat drop + dizzy orbit swirl / bamboo seal halo when cornered/trapped
+    if (panicked) {
+      const dropY = -R * 0.26 + ((t * 24) % (R * 0.35));
+      ctx.fillStyle = '#5bb8f5';
+      ctx.beginPath();
+      ctx.moveTo(R * 0.44, dropY - R * 0.12);
+      ctx.quadraticCurveTo(R * 0.54, dropY + R * 0.06, R * 0.44, dropY + R * 0.08);
+      ctx.quadraticCurveTo(R * 0.34, dropY + R * 0.06, R * 0.44, dropY - R * 0.12);
+      ctx.fill();
+      ctx.strokeStyle = mood === 'trapped_win' ? '#eab63e' : '#58b87e';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, -R * 0.62, R * 0.34, R * 0.11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      const dotA = t * 7.5;
+      ctx.fillStyle = '#eab63e';
+      ctx.beginPath();
+      ctx.arc(Math.cos(dotA) * R * 0.34, -R * 0.62 + Math.sin(dotA) * R * 0.11, R * 0.07, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  const api = { drawBambooStake, drawFox, cellHash };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FoxArt = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/render.js === */
+(function (root) {
+  'use strict';
+  const Core = root.FoxCore;
+  const Art = root.FoxArt;
+  const SQRT3 = Math.sqrt(3);
+
+  function createRenderer(canvas) {
+    const ctx = canvas.getContext('2d');
+    let width = 360, height = 350, dpr = 1;
+    let R = 16, hexW = 28, ox = 20, oy = 20;
+    const leaves = Array.from({ length: 14 }, (_, i) => ({
+      x: (i * 0.077 + 0.05) % 1,
+      y: (i * 0.13 + 0.1) % 1,
+      vx: 0.012 + (i % 4) * 0.004,
+      vy: 0.018 + (i % 3) * 0.006,
+      rot: i * 0.9,
+      vr: (i % 2 ? 1 : -1) * (0.4 + (i % 3) * 0.22),
+      size: 6 + (i % 4) * 2.2,
+      alpha: 0.22 + (i % 3) * 0.1
+    }));
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(260, Math.round(rect.width || 360));
+      height = Math.max(240, Math.round(rect.height || 340));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const padX = 12, padY = 14;
+      const rFromW = (width - padX * 2) / (11.5 * SQRT3);
+      const rFromH = (height - padY * 2) / 17.4;
+      R = Math.max(10, Math.min(rFromW, rFromH));
+      hexW = SQRT3 * R;
+      const totalW = 11.5 * hexW;
+      const totalH = 17 * R;
+      ox = (width - totalW) * 0.5 + hexW * 0.5;
+      oy = (height - totalH) * 0.5 + R;
+    }
+
+    function cellCenter(r, c) {
+      return {
+        x: ox + c * hexW + ((r & 1) ? hexW * 0.5 : 0),
+        y: oy + r * (1.5 * R)
+      };
+    }
+
+    function pickCell(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const px = (clientX - rect.left) * (width / Math.max(1, rect.width));
+      const py = (clientY - rect.top) * (height / Math.max(1, rect.height));
+      let best = null, bestD2 = (R * 1.05) * (R * 1.05);
+      for (let r = 0; r < Core.SIZE; r++) {
+        for (let c = 0; c < Core.SIZE; c++) {
+          const p = cellCenter(r, c);
+          const dx = px - p.x, dy = py - p.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) { bestD2 = d2; best = { r, c }; }
+        }
+      }
+      return best;
+    }
+
+    function hexPath(x, y, rad) {
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i - Math.PI / 6;
+        const hx = x + rad * Math.cos(ang);
+        const hy = y + rad * Math.sin(ang);
+        if (i === 0) ctx.moveTo(hx, hy);
+        else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+    }
+
+    function drawBackdrop(time, dark) {
+      const g = ctx.createRadialGradient(width * 0.32, height * 0.16, 12, width * 0.5, height * 0.55, Math.max(width, height) * 0.82);
+      if (dark) {
+        g.addColorStop(0, '#223531');
+        g.addColorStop(0.58, '#172624');
+        g.addColorStop(1, '#101a19');
+      } else {
+        g.addColorStop(0, '#f5f1e4');
+        g.addColorStop(0.58, '#e8e5d5');
+        g.addColorStop(1, '#d7dfd2');
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, width, height);
+
+      // Swaying corner ink bamboo silhouettes
+      ctx.save();
+      ctx.strokeStyle = dark ? 'rgba(116,188,142,0.12)' : 'rgba(54,98,74,0.12)';
+      ctx.fillStyle = dark ? 'rgba(116,188,142,0.12)' : 'rgba(54,98,74,0.13)';
+      const sway = Math.sin(time * 0.85) * 6;
+      [
+        [14, height, 28 + sway, -10, 4],
+        [34, height, 52 + sway * 0.7, 25, 2.5],
+        [width - 18, height, width - 34 + sway * 0.8, 0, 3.5]
+      ].forEach(([x0, y0, x1, y1, lw]) => {
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo((x0 + x1) * 0.5, (y0 + y1) * 0.55, x1, y1);
+        ctx.stroke();
+      });
+      [[26 + sway * 0.5, 42, -0.5], [50 + sway * 0.5, 58, 0.25], [width - 36 + sway * 0.5, 44, -2.5], [width - 52 + sway * 0.5, 70, -2.9]].forEach(([lx, ly, rot]) => {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 18, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function drawTiles(state, time, dark) {
+      const threatSet = new Set((state.threatExits || []).map((e) => e.r * Core.SIZE + e.c));
+      const hint = state.hintCell;
+      const hover = state.hoverCell;
+      for (let r = 0; r < Core.SIZE; r++) {
+        for (let c = 0; c < Core.SIZE; c++) {
+          const p = cellCenter(r, c);
+          const border = Core.isBorder(r, c);
+          const hash = Art.cellHash(r, c);
+          const innerR = R * 0.91;
+
+          hexPath(p.x, p.y + 1.5, innerR);
+          ctx.fillStyle = dark ? 'rgba(6,12,11,0.38)' : 'rgba(42,60,52,0.14)';
+          ctx.fill();
+
+          hexPath(p.x, p.y, innerR);
+          if (dark) {
+            ctx.fillStyle = border ? '#283e39' : ((hash & 1) ? '#2f4942' : '#2b433d');
+            ctx.strokeStyle = border ? 'rgba(130,192,158,0.28)' : 'rgba(165,212,188,0.15)';
+          } else {
+            ctx.fillStyle = border ? '#d8dfd0' : ((hash & 1) ? '#e5eadc' : '#dde4d5');
+            ctx.strokeStyle = border ? 'rgba(58,96,74,0.34)' : 'rgba(62,88,74,0.22)';
+          }
+          ctx.lineWidth = border ? 1.2 : 0.95;
+          ctx.fill();
+          ctx.stroke();
+
+          // Subtle celadon moss tuft on corners
+          if ((hash % 5) === 0 && state.grid[r][c] === 0) {
+            ctx.fillStyle = dark ? 'rgba(84,162,110,0.26)' : 'rgba(74,136,84,0.22)';
+            ctx.beginPath();
+            ctx.arc(p.x - innerR * 0.34, p.y + innerR * 0.32, innerR * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Threat border exit pulsing glow
+          if (threatSet.has(r * Core.SIZE + c) && state.grid[r][c] === 0) {
+            const pulse = 0.55 + Math.sin(time * 7.5) * 0.35;
+            hexPath(p.x, p.y, innerR * 0.92);
+            ctx.fillStyle = `rgba(218,62,48,${0.18 * pulse})`;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(218,62,48,${0.82 * pulse})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          // Stargazing hint highlight
+          if (hint && hint.r === r && hint.c === c && state.grid[r][c] === 0) {
+            const pulse = 0.72 + Math.sin(time * 6) * 0.25;
+            hexPath(p.x, p.y, innerR * 0.95);
+            ctx.fillStyle = `rgba(240,194,68,${0.28 * pulse})`;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(232,168,36,${0.95 * pulse})`;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+            ctx.fillStyle = '#e89d1c';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, R * 0.22 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Hover preview ring
+          if (hover && hover.r === r && hover.c === c && state.grid[r][c] === 0) {
+            hexPath(p.x, p.y, innerR * 0.88);
+            ctx.strokeStyle = dark ? 'rgba(130,224,164,0.72)' : 'rgba(46,126,82,0.68)';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function drawAmbientLeaves(dt, dark) {
+      ctx.save();
+      for (let i = 0; i < leaves.length; i++) {
+        const lf = leaves[i];
+        lf.x += lf.vx * dt;
+        lf.y += lf.vy * dt;
+        lf.rot += lf.vr * dt;
+        if (lf.x > 1.08) lf.x = -0.06;
+        if (lf.y > 1.08) { lf.y = -0.06; lf.x = (lf.x + 0.37) % 1; }
+        ctx.save();
+        ctx.translate(lf.x * width, lf.y * height);
+        ctx.rotate(lf.rot);
+        ctx.fillStyle = dark ? `rgba(128,204,148,${lf.alpha})` : `rgba(66,134,86,${lf.alpha})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, lf.size, lf.size * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawEffects(state) {
+      const rings = state.rings || [];
+      for (let i = 0; i < rings.length; i++) {
+        const rg = rings[i];
+        const a = Math.max(0, 1 - rg.age / rg.life);
+        const rad = rg.r0 + (rg.r1 - rg.r0) * (1 - a * a);
+        ctx.save();
+        ctx.strokeStyle = rg.color.replace('ALPHA', (a * 0.82).toFixed(3));
+        ctx.lineWidth = rg.lw * (0.5 + a * 0.5);
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const pts = state.particles || [];
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const a = Math.max(0, 1 - p.age / p.life);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot || 0);
+        ctx.fillStyle = p.color;
+        if (p.leaf) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 1.5, p.size * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function render(state, dt) {
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const dark = state.theme === 'dusk';
+      const time = state.time || 0;
+      drawBackdrop(time, dark);
+      drawTiles(state, time, dark);
+
+      // Draw row by row for authentic 2.5D bamboo / fox depth overlap
+      for (let r = 0; r < Core.SIZE; r++) {
+        for (let c = 0; c < Core.SIZE; c++) {
+          if (state.grid[r][c] === 1) {
+            const p = cellCenter(r, c);
+            const key = r * Core.SIZE + c;
+            const anim = state.stoneAnims && state.stoneAnims.get(key);
+            let sc = 1;
+            if (anim) {
+              const u = Math.min(1, anim.age / 0.16);
+              sc = u < 0.65 ? (1.28 - 0.36 * (u / 0.65)) : (0.92 + 0.08 * ((u - 0.65) / 0.35));
+            }
+            Art.drawBambooStake(ctx, p.x, p.y, R, r, c, sc, dark);
+          }
+        }
+        for (let i = 0; i < state.foxVisuals.length; i++) {
+          const fv = state.foxVisuals[i];
+          const sr = Math.max(0, Math.min(Core.SIZE - 1, Math.round(fv.sortRow)));
+          if (sr === r) {
+            Art.drawFox(ctx, fv.x, fv.y, R, {
+              time,
+              mood: fv.mood,
+              facing: fv.facing,
+              hopArc: fv.hopArc,
+              sx: fv.sx,
+              sy: fv.sy,
+              variant: fv.id,
+              activeTurn: state.mode === 'twin' && state.activeFox === fv.id && state.phase === 'playing'
+            });
+          }
+        }
+      }
+
+      drawEffects(state);
+      drawAmbientLeaves(dt, dark);
+      ctx.restore();
+    }
+
+    return { resize, cellCenter, pickCell, render, getRadius: () => R };
+  }
+
+  const api = { createRenderer };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FoxRender = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/poster.js === */
+(function (root) {
+  'use strict';
+  const Core = root.FoxCore;
+  const SQRT3 = Math.sqrt(3);
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function hexPath(ctx, x, y, rad) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      const px = x + rad * Math.cos(a), py = y + rad * Math.sin(a);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
+
+  function drawMiniBoard(ctx, bx, by, bw, bh, grid, foxes, won) {
+    ctx.save();
+    roundRectPath(ctx, bx, by, bw, bh, 22);
+    ctx.fillStyle = '#ece8da';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(48,80,62,0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const R = Math.min((bw - 44) / (11.5 * SQRT3), (bh - 42) / 17.2);
+    const hexW = SQRT3 * R;
+    const ox = bx + (bw - 11.5 * hexW) * 0.5 + hexW * 0.5;
+    const oy = by + (bh - 17 * R) * 0.5 + R;
+    const foxMap = new Map(foxes.map((f) => [f.r * Core.SIZE + f.c, f]));
+
+    for (let r = 0; r < Core.SIZE; r++) {
+      for (let c = 0; c < Core.SIZE; c++) {
+        const x = ox + c * hexW + ((r & 1) ? hexW * 0.5 : 0);
+        const y = oy + r * 1.5 * R;
+        const border = Core.isBorder(r, c);
+        hexPath(ctx, x, y, R * 0.9);
+        ctx.fillStyle = grid[r][c] === 1 ? '#3e845b' : (border ? '#d6decb' : '#e4eadc');
+        ctx.fill();
+        ctx.strokeStyle = grid[r][c] === 1 ? '#28593d' : 'rgba(54,82,66,0.22)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        if (grid[r][c] === 1) {
+          ctx.fillStyle = '#74c28c';
+          ctx.beginPath();
+          ctx.arc(x - R * 0.14, y - R * 0.14, R * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const f = foxMap.get(r * Core.SIZE + c);
+        if (f) {
+          if (won) {
+            ctx.strokeStyle = '#e5a92e';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(x, y, R * 0.85, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = f.id === 1 ? '#e58632' : '#d9532b';
+          ctx.beginPath();
+          ctx.arc(x, y, R * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff5e4';
+          ctx.beginPath();
+          ctx.arc(x, y + R * 0.14, R * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function generatePoster(info) {
+    const W = 750, H = 1000;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#f7f2e4');
+    bg.addColorStop(0.55, '#ede7d5');
+    bg.addColorStop(1, '#dce3d5');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle ink bamboo corner ornament
+    ctx.save();
+    ctx.strokeStyle = 'rgba(48,96,68,0.14)';
+    ctx.fillStyle = 'rgba(48,96,68,0.14)';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.moveTo(46, 260); ctx.quadraticCurveTo(60, 120, 86, 16); ctx.stroke();
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(W - 48, H - 20); ctx.quadraticCurveTo(W - 72, H - 150, W - 40, H - 280); ctx.stroke();
+    [[88, 72, -0.5], [116, 102, 0.25], [W - 76, H - 210, -2.5]].forEach(([lx, ly, rot]) => {
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(rot);
+      ctx.beginPath(); ctx.ellipse(0, 0, 34, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+    ctx.restore();
+
+    // Double Jiangnan scroll frame
+    roundRectPath(ctx, 24, 24, W - 48, H - 48, 28);
+    ctx.strokeStyle = 'rgba(46,82,62,0.34)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    roundRectPath(ctx, 36, 36, W - 72, H - 72, 20);
+    ctx.strokeStyle = 'rgba(46,82,62,0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Header
+    ctx.fillStyle = '#24352e';
+    ctx.font = '900 40px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('围住赤狐 · 步步惊心', 64, 104);
+
+    ctx.fillStyle = '#5c7268';
+    ctx.font = '700 22px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(info.modeLabel, 66, 144);
+
+    // Vermilion seal stamp
+    ctx.save();
+    ctx.translate(W - 118, 108);
+    ctx.rotate(0.16);
+    roundRectPath(ctx, -46, -46, 92, 92, 14);
+    ctx.fillStyle = info.won ? 'rgba(201,56,42,0.1)' : 'rgba(92,102,108,0.1)';
+    ctx.fill();
+    ctx.strokeStyle = info.won ? '#c9382a' : '#687478';
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+    ctx.fillStyle = info.won ? '#c9382a' : '#687478';
+    ctx.font = '900 32px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(info.rank.stamp, 0, 2);
+    ctx.restore();
+
+    // Big objective step display
+    ctx.textAlign = 'center';
+    ctx.fillStyle = info.won ? '#256946' : '#c9382a';
+    ctx.font = '900 94px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(info.won ? `${info.steps} 步封阵` : `第 ${info.steps} 步脱逃`, W / 2, 258);
+
+    // Rank pill
+    roundRectPath(ctx, W / 2 - 220, 286, 440, 52, 26);
+    ctx.fillStyle = info.won ? 'rgba(46,122,78,0.13)' : 'rgba(201,56,42,0.12)';
+    ctx.fill();
+    ctx.fillStyle = info.won ? '#256946' : '#c9382a';
+    ctx.font = '800 25px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(`【${info.rank.title}】`, W / 2, 321);
+
+    // Real objective metrics strip (zero fake percentages)
+    const stats = [
+      { k: '棋局编号', v: info.boardTag },
+      { k: '初始竹桩', v: `${info.initStones} 枚` },
+      { k: '悔棋 / 观星', v: `${info.undoUsed} / ${info.hintUsed}` }
+    ];
+    const sw = 198, gap = 18, sx0 = (W - (sw * 3 + gap * 2)) / 2;
+    stats.forEach((st, i) => {
+      const sx = sx0 + i * (sw + gap);
+      roundRectPath(ctx, sx, 360, sw, 78, 16);
+      ctx.fillStyle = 'rgba(255,253,247,0.85)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(48,80,62,0.15)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#687a70';
+      ctx.font = '600 18px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(st.k, sx + sw / 2, 389);
+      ctx.fillStyle = '#24352e';
+      ctx.font = '800 24px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(st.v, sx + sw / 2, 424);
+    });
+
+    // Final 11x11 courtyard snapshot
+    drawMiniBoard(ctx, 64, 462, W - 128, 396, info.grid, info.foxes, info.won);
+
+    // Bottom taunt footer
+    ctx.fillStyle = '#33463d';
+    ctx.font = '700 23px "PingFang SC","Microsoft YaHei",sans-serif';
+    const foot = info.won
+      ? `11×11 江南竹阵我仅用 ${info.steps} 步封住赤狐，敢不敢少走一步接战？`
+      : '这只水墨小赤狐太狡猾了！谁能帮我在江南竹林彻底围住它？';
+    ctx.fillText(foot, W / 2, 906);
+
+    ctx.fillStyle = '#73857c';
+    ctx.font = '600 18px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('11×11 六角竹院 · 真实客观步数鉴定 · 长按保存晒图战书', W / 2, 946);
+
+    return cv.toDataURL('image/png');
+  }
+
+  const api = { generatePoster };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FoxPoster = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === src/engine.js === */
+(function () {
+  'use strict';
+  const Core = window.FoxCore;
+  const Lv = window.FoxLevels;
+  const Audio = window.FoxAudio.createAudio();
+  const FX = window.FoxFX.createFX();
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('boardCanvas');
+  const renderer = window.FoxRender.createRenderer(canvas);
+  const undoStack = Lv.createUndoStack(2);
+  const progress = Lv.loadProgress();
+
+  const state = {
+    mode: 'classic', theme: 'day', puzzleIdx: 0, seedNum: Core.seedFromKey(Core.todayKey()),
+    boardTag: '#' + Core.todayKey().slice(4), grid: [], foxes: [], foxVisuals: [],
+    activeFox: 0, steps: 0, initStones: 0, hintsLeft: 1, hintUsed: 0, hintCell: null,
+    hoverCell: null, threatExits: [], phase: 'playing', time: 0, hopAnim: null,
+    enclosedNotified: new Set(), lastPosterUrl: '', paused: false
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+  }
+
+  function syncFoxVisuals() {
+    state.foxVisuals = state.foxes.map((f) => {
+      const p = renderer.cellCenter(f.r, f.c);
+      return { id: f.id, x: p.x, y: p.y, sortRow: f.r, facing: f.id === 1 ? -1 : 1, hopArc: 0, sx: 1, sy: 1, mood: 'idle', landTimer: 0 };
+    });
+  }
+
+  function refreshAnalysis() {
+    let minEsc = Infinity;
+    const threats = [];
+    let allEnclosed = true;
+    state.foxes.forEach((f, idx) => {
+      const others = state.foxes.filter((_, j) => j !== idx);
+      const fld = Core.computeDistanceField(state.grid, others);
+      const d = fld.dist[f.r][f.c];
+      const oSet = new Set(others.map((x) => x.r * Core.SIZE + x.c));
+      const open = Core.neighbors(f.r, f.c).filter((n) => state.grid[n.r][n.c] === 0 && !oSet.has(n.r * Core.SIZE + n.c)).length;
+      const fv = state.foxVisuals[idx];
+      if (d < minEsc) minEsc = d;
+      if (Number.isFinite(d)) {
+        allEnclosed = false;
+        if (d <= 2) threats.push(...Core.findThreatExits(state.grid, f, d, others));
+        if (fv) fv.mood = d <= 2 ? 'danger' : (state.steps > 0 ? 'smug' : 'idle');
+      } else {
+        if (fv) fv.mood = open === 0 ? 'trapped_win' : 'enclosed';
+      }
+    });
+    state.threatExits = threats;
+    return { minEsc, allEnclosed };
+  }
+
+  function updateHUD() {
+    const { minEsc, allEnclosed } = refreshAnalysis();
+    $('statSteps').textContent = state.steps;
+    $('statDanger').textContent = Number.isFinite(minEsc) ? `${minEsc} 步` : '已合围';
+    const dBox = $('dangerBox');
+    dBox.classList.toggle('alert', Number.isFinite(minEsc) && minEsc <= 2);
+    dBox.classList.toggle('safe', allEnclosed);
+
+    let bestTxt = '--';
+    if (state.mode === 'classic' && progress.classicBest != null) bestTxt = `${progress.classicBest} 步`;
+    else if (state.mode === 'twin' && progress.twinBest != null) bestTxt = `${progress.twinBest} 步`;
+    else if (state.mode === 'puzzles') {
+      const rec = progress.puzzles[state.puzzleIdx + 1];
+      bestTxt = rec ? `${rec} 步` : `金≤${Lv.PUZZLES[state.puzzleIdx].goldPar}`;
+    }
+    $('statBest').textContent = bestTxt;
+    $('statBoard').textContent = state.boardTag;
+
+    const ban = $('moodBanner');
+    ban.className = 'mood-banner';
+    if (state.phase === 'won') {
+      ban.classList.add('trapped');
+      ban.textContent = `青竹封阵大捷！仅用 ${state.steps} 步彻底困住水墨赤狐`;
+    } else if (state.phase === 'lost') {
+      ban.classList.add('danger');
+      ban.textContent = '糟了！小赤狐借竹隙纵身跃出庭院！';
+    } else if (allEnclosed) {
+      ban.classList.add('trapped');
+      ban.textContent = '绝境合围！赤狐急得捂脸流汗转圈，快步收口封死！';
+    } else if (minEsc === 1) {
+      ban.classList.add('danger');
+      ban.textContent = '十万火急！赤狐仅差 1 步逃出红光边界，速堵！';
+    } else if (minEsc === 2) {
+      ban.classList.add('danger');
+      ban.textContent = '赤狐窃笑逼近竹林边缘，快截断亮红出口！';
+    } else if (state.mode === 'twin') {
+      const who = state.activeFox === 0 ? '赤影（朱红）' : '绯尾（红铃）';
+      ban.textContent = `双狐轮动协逃：下步由【${who}】起跳，双狐皆困方胜！`;
+    } else if (state.mode === 'puzzles') {
+      const pz = Lv.PUZZLES[state.puzzleIdx];
+      ban.textContent = `${pz.name}（${pz.tag}）· 金章目标 ≤ ${pz.goldPar} 步`;
+    } else {
+      ban.textContent = '点青石空位立青竹，截断小赤狐的 11×11 最短逃生路！';
+    }
+
+    $('btnUndo').disabled = !undoStack.canUndo() || state.phase !== 'playing';
+    $('btnUndo').textContent = `悔棋 (${undoStack.remaining()})`;
+    $('btnHint').disabled = state.hintsLeft <= 0 || state.phase !== 'playing';
+    $('btnHint').textContent = `观星 (${state.hintsLeft})`;
+    $('btnNext').textContent = state.mode === 'puzzles' ? '下一残局' : '换新竹阵';
+  }
+
+  function renderPuzzleBar() {
+    const bar = $('puzzleBar');
+    bar.classList.toggle('show', state.mode === 'puzzles');
+    if (state.mode !== 'puzzles') return;
+    bar.innerHTML = '';
+    Lv.PUZZLES.forEach((pz, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'pz-pill' + (i === state.puzzleIdx ? ' active' : '');
+      const rec = progress.puzzles[pz.id];
+      const badge = rec ? (rec <= pz.goldPar ? '🏅' : rec <= pz.silverPar ? '🥈' : '✓') : `${pz.id}`;
+      btn.textContent = `${badge} ${pz.name.slice(2)}`;
+      btn.onclick = () => { Audio.playTab(); state.puzzleIdx = i; startGame(false); };
+      bar.appendChild(btn);
+    });
+  }
+
+  function startGame(newSeed) {
+    FX.clear();
+    undoStack.reset();
+    state.steps = 0; state.hintsLeft = 1; state.hintUsed = 0;
+    state.hintCell = null; state.hoverCell = null; state.hopAnim = null;
+    state.phase = 'playing'; state.activeFox = 0; state.enclosedNotified.clear();
+    $('resultMask').classList.remove('show');
+
+    if (state.mode === 'puzzles') {
+      const b = Lv.buildPuzzleBoard(state.puzzleIdx);
+      state.grid = b.grid; state.foxes = b.foxes;
+      state.initStones = b.puzzle.stones.length;
+      state.boardTag = `残局#${b.puzzle.id}`;
+    } else if (state.mode === 'twin') {
+      if (newSeed) state.seedNum = (state.seedNum * 1664525 + 1013904223) >>> 0;
+      const b = Core.generateTwinBoard(state.seedNum);
+      state.grid = b.grid; state.foxes = b.foxes;
+      state.initStones = b.obsCount;
+      state.boardTag = '双#' + (state.seedNum % 9000 + 1000);
+    } else {
+      if (newSeed) state.seedNum = (state.seedNum * 1664525 + 1013904223) >>> 0;
+      const b = Core.generateFairBoard(state.seedNum);
+      state.grid = b.grid; state.foxes = b.foxes;
+      state.initStones = b.obsCount;
+      state.boardTag = '#' + (state.seedNum % 9000 + 1000);
+    }
+    renderPuzzleBar();
+    renderer.resize();
+    syncFoxVisuals();
+    updateHUD();
+  }
+
+  function finishGame(won) {
+    state.phase = won ? 'won' : 'lost';
+    state.hintCell = null;
+    if (won) {
+      Audio.playFoxYip('trapped');
+      setTimeout(() => Audio.playWin(), 90);
+      FX.spawnWinFireworks(state.foxVisuals.map((fv) => ({ x: fv.x, y: fv.y })));
+      if (state.mode === 'classic' && (progress.classicBest == null || state.steps < progress.classicBest)) progress.classicBest = state.steps;
+      if (state.mode === 'twin' && (progress.twinBest == null || state.steps < progress.twinBest)) progress.twinBest = state.steps;
+      if (state.mode === 'puzzles') {
+        const pid = Lv.PUZZLES[state.puzzleIdx].id;
+        if (!progress.puzzles[pid] || state.steps < progress.puzzles[pid]) progress.puzzles[pid] = state.steps;
+      }
+      Lv.saveProgress(progress);
+      renderPuzzleBar();
+    } else {
+      Audio.playLose();
+    }
+    updateHUD();
+    const pz = state.mode === 'puzzles' ? Lv.PUZZLES[state.puzzleIdx] : null;
+    const rank = Lv.getRankInfo(won, state.steps, state.mode, pz);
+    const modeLabel = state.mode === 'puzzles' ? `每日精选残局 · ${pz.name}` : (state.mode === 'twin' ? '双狐协逃 · 高阶竹院' : '经典开局 · 11×11 江南竹院');
+    state.lastPosterUrl = window.FoxPoster.generatePoster({
+      won, steps: state.steps, rank, modeLabel, boardTag: state.boardTag,
+      initStones: state.initStones, undoUsed: undoStack.usedCount(), hintUsed: state.hintUsed,
+      grid: state.grid, foxes: state.foxes
+    });
+    setTimeout(() => {
+      $('resStamp').textContent = rank.stamp;
+      $('resTitle').textContent = won ? `${state.steps} 步青竹封阵！` : '小赤狐溜走啦';
+      $('resRank').textContent = `【${rank.title}】`;
+      $('resMeta').textContent = `${modeLabel} · ${rank.tip}`;
+      $('posterImg').src = state.lastPosterUrl;
+      $('btnResNext').textContent = state.mode === 'puzzles' ? '下一关残局' : '换新阵再战';
+      $('resultMask').classList.add('show');
+    }, won ? 780 : 420);
+  }
+
+  function handlePlace(r, c) {
+    if (state.phase !== 'playing' || state.hopAnim) return;
+    if (state.grid[r][c] !== 0) return;
+    if (state.foxes.some((f) => f.r === r && f.c === c)) { showToast('这里正蹲着小赤狐呢！'); return; }
+    Audio.unlock();
+    undoStack.push({ grid: state.grid, foxes: state.foxes, activeFox: state.activeFox, steps: state.steps });
+    state.grid[r][c] = 1;
+    state.steps++;
+    state.hintCell = null;
+    const p = renderer.cellCenter(r, c);
+    FX.addStoneAnim(r * Core.SIZE + c);
+    FX.spawnPlace(p.x, p.y);
+    Audio.playPlace(state.steps);
+
+    let moverIdx = state.activeFox % state.foxes.length;
+    let move = null;
+    for (let k = 0; k < state.foxes.length; k++) {
+      const idx = (moverIdx + k) % state.foxes.length;
+      const others = state.foxes.filter((_, j) => j !== idx);
+      const res = Core.chooseFoxMove(state.grid, state.foxes[idx], { otherFoxes: others });
+      if (res.status !== 'trapped_win') { moverIdx = idx; move = res; break; }
+    }
+    if (!move) { finishGame(true); return; }
+
+    if (move.isEnclosed && !state.enclosedNotified.has(moverIdx)) {
+      state.enclosedNotified.add(moverIdx);
+      const fp = renderer.cellCenter(state.foxes[moverIdx].r, state.foxes[moverIdx].c);
+      FX.spawnEnclosedHalo(fp.x, fp.y);
+      Audio.playEnclosed();
+      showToast('已合围！继续收紧竹阵封死它！');
+    }
+
+    const fObj = state.foxes[moverIdx];
+    const fromPt = renderer.cellCenter(fObj.r, fObj.c);
+    const toPt = renderer.cellCenter(move.to.r, move.to.c);
+    const fv = state.foxVisuals[moverIdx];
+    if (Math.abs(toPt.x - fromPt.x) > 1) fv.facing = toPt.x >= fromPt.x ? 1 : -1;
+    Audio.playFoxYip(move.isEnclosed ? 'panic' : 'hop');
+    state.hopAnim = {
+      idx: moverIdx, from: { r: fObj.r, c: fObj.c, x: fromPt.x, y: fromPt.y },
+      to: { r: move.to.r, c: move.to.c, x: toPt.x, y: toPt.y },
+      age: 0, dur: 0.19, escaped: move.status === 'escaped', panicked: move.isEnclosed
+    };
+    fObj.r = move.to.r; fObj.c = move.to.c;
+    if (state.mode === 'twin') {
+      const nxt = (moverIdx + 1) % state.foxes.length;
+      const nxtOthers = state.foxes.filter((_, j) => j !== nxt);
+      const nxtCanMove = Core.chooseFoxMove(state.grid, state.foxes[nxt], { otherFoxes: nxtOthers }).status !== 'trapped_win';
+      state.activeFox = nxtCanMove ? nxt : moverIdx;
+    }
+    updateHUD();
+  }
+
+  function doUndo() {
+    if (state.hopAnim || state.phase !== 'playing') return;
+    const snap = undoStack.pop();
+    if (!snap) { showToast('本局 2 次悔棋已用完'); return; }
+    state.grid = snap.grid; state.foxes = snap.foxes;
+    state.activeFox = snap.activeFox; state.steps = snap.steps;
+    state.hintCell = null; state.enclosedNotified.clear();
+    syncFoxVisuals(); Audio.playUndo(); updateHUD();
+    showToast(`时光回溯！剩余悔棋 ${undoStack.remaining()} 次`);
+  }
+
+  function doHint() {
+    if (state.hopAnim || state.phase !== 'playing') return;
+    if (state.hintsLeft <= 0) { showToast('本局观星提示已用完'); return; }
+    const cell = Lv.recommendBlock(state.grid, state.foxes, state.activeFox);
+    if (!cell) return;
+    state.hintsLeft--; state.hintUsed++; state.hintCell = cell;
+    Audio.playHint(); updateHUD();
+    showToast('观星落位已亮金光，点此封喉！');
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const cell = renderer.pickCell(e.clientX, e.clientY);
+    if (cell) handlePlace(cell.r, cell.c);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && state.phase === 'playing') state.hoverCell = renderer.pickCell(e.clientX, e.clientY);
+  });
+  canvas.addEventListener('pointerleave', () => { state.hoverCell = null; });
+
+  document.querySelectorAll('.mode-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      Audio.unlock(); Audio.playTab();
+      document.querySelectorAll('.mode-tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      startGame(false);
+    });
+  });
+
+  $('btnTheme').onclick = () => {
+    state.theme = state.theme === 'day' ? 'dusk' : 'day';
+    document.body.classList.toggle('theme-dusk', state.theme === 'dusk');
+    $('btnTheme').textContent = state.theme === 'day' ? '晨竹' : '暮雨';
+    Audio.playTab();
+  };
+  $('btnMute').onclick = () => {
+    Audio.setMuted(!Audio.isMuted());
+    $('btnMute').textContent = Audio.isMuted() ? '静音' : '古筝';
+  };
+  $('btnUndo').onclick = doUndo;
+  $('btnHint').onclick = doHint;
+  $('btnReset').onclick = () => { Audio.playTab(); startGame(false); };
+  $('btnNext').onclick = () => {
+    Audio.playTab();
+    if (state.mode === 'puzzles') { state.puzzleIdx = (state.puzzleIdx + 1) % Lv.PUZZLES.length; startGame(false); }
+    else startGame(true);
+  };
+  $('btnResAgain').onclick = () => { Audio.playTab(); startGame(false); };
+  $('btnResNext').onclick = () => {
+    Audio.playTab();
+    if (state.mode === 'puzzles') { state.puzzleIdx = (state.puzzleIdx + 1) % Lv.PUZZLES.length; startGame(false); }
+    else startGame(true);
+  };
+  $('btnSaveCard').onclick = () => {
+    if (!state.lastPosterUrl) return;
+    const a = document.createElement('a');
+    a.href = state.lastPosterUrl;
+    a.download = `围住赤狐_${state.steps}步_${state.boardTag.replace('#', '')}.png`;
+    a.click();
+    showToast('高清战绩鉴定卡已导出！');
+  };
+  $('resultMask').addEventListener('click', (e) => { if (e.target.id === 'resultMask') $('resultMask').classList.remove('show'); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'z' || e.key === 'Z') doUndo();
+    else if (e.key === 'h' || e.key === 'H') doHint();
+    else if (e.key === 'r' || e.key === 'R') startGame(false);
+  });
+  window.addEventListener('resize', () => { renderer.resize(); syncFoxVisuals(); });
+  document.addEventListener('visibilitychange', () => { state.paused = document.hidden; });
+
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+    if (!state.paused) {
+      state.time += dt;
+      FX.update(dt);
+      if (state.hopAnim) {
+        const h = state.hopAnim;
+        h.age += dt;
+        const p = Math.min(1, h.age / h.dur);
+        const ease = 1 - (1 - p) * (1 - p);
+        const fv = state.foxVisuals[h.idx];
+        fv.x = h.from.x + (h.to.x - h.from.x) * ease;
+        fv.y = h.from.y + (h.to.y - h.from.y) * ease;
+        fv.sortRow = h.from.r + (h.to.r - h.from.r) * ease;
+        fv.hopArc = Math.sin(Math.PI * p) * renderer.getRadius() * 1.15;
+        fv.sx = 1 - Math.sin(Math.PI * p) * 0.12;
+        fv.sy = 1 + Math.sin(Math.PI * p) * 0.16;
+        if (p >= 1) {
+          fv.hopArc = 0; fv.sx = 1.18; fv.sy = 0.84; fv.landTimer = 0.12;
+          FX.spawnHopDust(fv.x, fv.y, h.panicked);
+          const escaped = h.escaped;
+          state.hopAnim = null;
+          if (escaped) finishGame(false);
+        }
+      }
+      state.foxVisuals.forEach((fv) => {
+        if (fv.landTimer > 0) {
+          fv.landTimer = Math.max(0, fv.landTimer - dt);
+          const u = fv.landTimer / 0.12;
+          fv.sx = 1 + 0.18 * u; fv.sy = 1 - 0.16 * u;
+        }
+      });
+      renderer.render({
+        grid: state.grid, foxVisuals: state.foxVisuals, threatExits: state.threatExits,
+        hintCell: state.hintCell, hoverCell: state.hoverCell, theme: state.theme,
+        mode: state.mode, activeFox: state.activeFox, phase: state.phase, time: state.time,
+        particles: FX.particles, rings: FX.rings, stoneAnims: FX.stoneAnims
+      }, dt);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  renderer.resize();
+  startGame(false);
+  requestAnimationFrame(frame);
+})();
+
+  </script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

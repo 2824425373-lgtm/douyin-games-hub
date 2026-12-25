@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>星核破界：霓虹见缝插针</title>
+  <style>:root {
+  --bg-deep: #040612;
+  --bg-panel: rgba(11, 17, 42, 0.88);
+  --border-glow: rgba(94, 234, 255, 0.34);
+  --cyan: #5eeaff;
+  --magenta: #ff4fd8;
+  --gold: #ffd452;
+  --emerald: #4effb0;
+  --text: #eef6ff;
+  --muted: #8fa6cc;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #111c48 0%, #060919 52%, #02030a 100%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  touch-action: manipulation;
+}
+
+.app-shell {
+  position: relative; width: 100%; height: 100dvh;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+
+.game-stage {
+  position: relative;
+  width: min(100vw, calc(100dvh * 390 / 693));
+  height: min(100dvh, calc(100vw * 693 / 390));
+  max-width: 450px; background: #050817; overflow: hidden;
+  box-shadow: 0 0 60px rgba(34, 194, 255, 0.16), 0 0 0 1px rgba(110, 210, 255, 0.18);
+}
+
+@media (min-width: 520px) { .game-stage { border-radius: 24px; } }
+#gameCanvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+.hud-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 8px;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  pointer-events: none; z-index: 10;
+}
+
+.hud-left, .hud-right { display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+.hud-right { align-items: flex-end; }
+.hud-center { text-align: center; flex: 1; padding: 0 6px; }
+
+.stage-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border-radius: 999px; background: rgba(12, 22, 54, 0.78);
+  border: 1px solid rgba(94, 234, 255, 0.35);
+  font-size: 12px; font-weight: 700; color: var(--cyan); backdrop-filter: blur(8px);
+}
+.stage-pill.boss {
+  border-color: rgba(255, 79, 216, 0.78); color: #ff9ee9;
+  box-shadow: 0 0 14px rgba(255, 79, 216, 0.34);
+}
+.stage-name { font-size: 11px; color: var(--muted); padding-left: 4px; }
+
+.score-main {
+  font-size: 32px; font-weight: 900; line-height: 1; letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 10%, #7eeeff 95%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(94, 234, 255, 0.45));
+}
+
+.combo-badge {
+  margin-top: 4px; display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; color: #120d00;
+  background: linear-gradient(90deg, #ffe270, #ff8f48);
+  opacity: 0; transform: scale(0.8); transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.combo-badge.active { opacity: 1; transform: scale(1); }
+
+.gem-pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border-radius: 999px; background: rgba(28, 16, 48, 0.82);
+  border: 1px solid rgba(255, 118, 224, 0.45);
+  color: #ffd3f8; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+
+.icon-row { display: flex; gap: 6px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 10px;
+  border: 1px solid rgba(122, 210, 255, 0.28); background: rgba(10, 18, 44, 0.78);
+  color: var(--text); font-size: 15px; display: flex; align-items: center;
+  justify-content: center; cursor: pointer; transition: transform 0.12s ease;
+}
+.icon-btn:active { transform: scale(0.92); }
+
+.hud-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; pointer-events: none; z-index: 10;
+}
+.best-chip {
+  pointer-events: auto; padding: 6px 11px; border-radius: 999px;
+  background: rgba(8, 16, 40, 0.76); border: 1px solid rgba(110, 200, 255, 0.24);
+  font-size: 11px; color: #b7d4ff; font-weight: 700;
+}
+.best-chip b { color: var(--gold); }
+.mini-action {
+  pointer-events: auto; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid rgba(94, 234, 255, 0.36); background: rgba(14, 28, 68, 0.84);
+  color: var(--cyan); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+
+.boss-banner {
+  position: absolute; top: 15%; left: 50%;
+  transform: translate(-50%, -18px) scale(0.92);
+  padding: 10px 22px; border-radius: 14px;
+  background: linear-gradient(90deg, rgba(66, 10, 48, 0.94), rgba(20, 12, 58, 0.94));
+  border: 1px solid rgba(255, 86, 204, 0.8); box-shadow: 0 0 28px rgba(255, 60, 190, 0.45);
+  text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease; z-index: 16; white-space: nowrap;
+}
+.boss-banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.boss-banner small { display: block; font-size: 10px; letter-spacing: 2px; color: var(--gold); margin-bottom: 2px; }
+.boss-banner strong { font-size: 17px; color: #fff; }
+
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(4, 7, 20, 0.68); backdrop-filter: blur(7px);
+  z-index: 25; transition: opacity 0.16s ease;
+}
+.overlay.hidden { opacity: 0; pointer-events: none; }
+.overlay.title-overlay {
+  background: linear-gradient(180deg, rgba(4, 7, 22, 0.72) 0%, rgba(4, 7, 22, 0.18) 44%, rgba(4, 7, 22, 0.88) 100%);
+  backdrop-filter: none; align-items: flex-end; padding-bottom: 26px;
+}
+
+.card {
+  width: 100%; max-width: 348px; border-radius: 22px; padding: 20px 18px;
+  background: var(--bg-panel); border: 1px solid var(--border-glow);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.title-hero { position: absolute; top: 72px; left: 0; right: 0; text-align: center; pointer-events: none; }
+.title-hero h1 {
+  font-size: 29px; font-weight: 900; letter-spacing: 2px;
+  background: linear-gradient(180deg, #ffffff 0%, #6ef0ff 60%, #ff7be8 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 16px rgba(94, 234, 255, 0.5));
+}
+.title-hero p { margin-top: 6px; font-size: 12px; color: #a9c6f0; letter-spacing: 1px; }
+
+.btn {
+  width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
+  font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 0.1s ease;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary {
+  background: linear-gradient(90deg, #2be4ff 0%, #5a7bff 50%, #ff4fd8 100%);
+  color: #fff; box-shadow: 0 8px 24px rgba(82, 148, 255, 0.42);
+}
+.btn-secondary {
+  background: rgba(20, 34, 76, 0.9); border: 1px solid rgba(112, 200, 255, 0.36);
+  color: #d7ecff; font-size: 13px; padding: 10px 12px;
+}
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+.mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.mode-tab {
+  padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(112, 195, 255, 0.25);
+  background: rgba(12, 22, 54, 0.72); color: #9cb7df; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.mode-tab.active {
+  border-color: var(--cyan); background: rgba(34, 150, 220, 0.25);
+  color: #fff; box-shadow: 0 0 14px rgba(94, 234, 255, 0.22);
+}
+
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0 14px; }
+.stat-box {
+  background: rgba(8, 14, 34, 0.78); border: 1px solid rgba(112, 190, 255, 0.2);
+  border-radius: 12px; padding: 9px 8px;
+}
+.stat-box small { display: block; font-size: 10px; color: var(--muted); }
+.stat-box strong { display: block; margin-top: 3px; font-size: 18px; color: #fff; font-variant-numeric: tabular-nums; }
+
+.rank-tag {
+  display: inline-block; margin-top: 4px; padding: 4px 12px; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 212, 82, 0.22), rgba(255, 79, 216, 0.22));
+  border: 1px solid rgba(255, 212, 82, 0.55); color: var(--gold); font-size: 12px; font-weight: 800;
+}
+
+.armory-card { max-height: 86dvh; display: flex; flex-direction: column; }
+.skin-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  margin: 12px 0; overflow-y: auto; max-height: 54dvh; padding-right: 2px;
+}
+.skin-item {
+  border-radius: 14px; padding: 9px 8px; background: rgba(9, 16, 38, 0.85);
+  border: 1px solid rgba(105, 175, 255, 0.24); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.skin-item.equipped { border-color: var(--emerald); box-shadow: 0 0 14px rgba(78, 255, 176, 0.28); }
+.skin-item.locked { opacity: 0.78; }
+.skin-name { font-size: 12px; font-weight: 800; color: #eef6ff; }
+.skin-meta { font-size: 10px; color: var(--gold); }
+
+.share-preview {
+  width: 100%; max-height: 54dvh; object-fit: contain; border-radius: 14px;
+  border: 1px solid rgba(112, 215, 255, 0.35); margin: 10px 0 12px; background: #040714;
+}
+.hint-line { margin-top: 8px; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="game-stage" id="gameStage">
+      <canvas id="gameCanvas"></canvas>
+
+      <header class="hud-top">
+        <div class="hud-left">
+          <div class="stage-pill" id="stagePill">第 1 关</div>
+          <div class="stage-name" id="stageName">碧波星核</div>
+        </div>
+        <div class="hud-center">
+          <div class="score-main" id="scoreVal">0</div>
+          <div class="combo-badge" id="comboBadge">COMBO ×2</div>
+        </div>
+        <div class="hud-right">
+          <div class="gem-pill" id="gemPill">💎 <span id="gemCount">0</span></div>
+          <div class="icon-row">
+            <button class="icon-btn" id="btnSound" title="音效开关">🔊</button>
+            <button class="icon-btn" id="btnArmoryHud" title="飞针工坊">🗡️</button>
+            <button class="icon-btn" id="btnPause" title="暂停">⏸</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="boss-banner" id="bossBanner">
+        <small>BOSS STAR CORE</small>
+        <strong id="bossBannerName">黑曜齿轮核心</strong>
+      </div>
+
+      <footer class="hud-bottom">
+        <div class="best-chip">最高 <b id="bestStageHud">第 0 关</b> · 纪录 <b id="bestScoreHud">0</b></div>
+        <button class="mini-action" id="btnShareHud">📸 战绩卡</button>
+      </footer>
+
+      <section class="overlay title-overlay" id="titleOverlay">
+        <div class="title-hero">
+          <h1>星核破界</h1>
+          <p>霓虹见缝插针 · 五声音阶破核 · 每 5 关奇观 BOSS</p>
+        </div>
+        <div class="card" id="titleCard">
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="tabCampaign">🚀 20关破界闯关</button>
+            <button class="mode-tab" id="tabEndless">♾️ 无尽星域冲榜</button>
+          </div>
+          <button class="btn btn-primary" id="btnStart">⚡ 点击屏幕 / 空格 立即发射</button>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnArmoryTitle">🗡️ 8款飞针工坊</button>
+            <button class="btn btn-secondary" id="btnShareTitle">📸 历史战绩卡</button>
+          </div>
+          <p class="hint-line">全屏点击 / 空格极速插针 · 擦边 &lt; 0.14 rad 触发 2× 暴击</p>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="defeatOverlay">
+        <div class="card">
+          <h2 id="defeatTitle" style="font-size:21px;color:#ff6a8b;">飞针撞击弹飞</h2>
+          <div class="rank-tag" id="defeatRank">缝隙狙击手</div>
+          <div class="stat-grid">
+            <div class="stat-box"><small>当前关卡</small><strong id="statStage">第 1 关</strong></div>
+            <div class="stat-box"><small>本局得分</small><strong id="statScore">0</strong></div>
+            <div class="stat-box"><small>刀尖舔血 险插</small><strong id="statPerfect">0 次</strong></div>
+            <div class="stat-box"><small>本局削爆星钻</small><strong id="statGems">+0 💎</strong></div>
+          </div>
+          <button class="btn btn-primary" id="btnRetry">⚡ 0.1s 极速重开 (空格)</button>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnShareDefeat">📸 导出战绩图</button>
+            <button class="btn btn-secondary" id="btnArmoryDefeat">🗡️ 兑换飞针</button>
+          </div>
+          <button class="btn btn-secondary" id="btnHome" style="margin-top:8px;">🏠 返回主星域</button>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="pauseOverlay">
+        <div class="card">
+          <h2 style="font-size:20px;margin-bottom:10px;">星核暂停</h2>
+          <p class="hint-line" style="margin-bottom:14px;">当前处于安全暂停态，随时继续破界</p>
+          <button class="btn btn-primary" id="btnResume">▶ 继续破界</button>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnRestartPause">🔄 从第1关重开</button>
+            <button class="btn btn-secondary" id="btnHomePause">🏠 返回主页</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="armoryOverlay">
+        <div class="card armory-card">
+          <h2 style="font-size:19px;">🗡️ 能量飞针工坊 <span id="armoryBalance" style="color:#ff94f0;font-size:14px;">💎 0</span></h2>
+          <p class="hint-line" id="armoryTip">击败每 5 关 Boss 或用局内星钻免费解锁 · 100% 纯游玩</p>
+          <div class="skin-grid" id="skinGrid"></div>
+          <button class="btn btn-secondary" id="btnCloseArmory">完成装备</button>
+        </div>
+      </section>
+
+      <section class="overlay hidden" id="shareOverlay">
+        <div class="card">
+          <h2 style="font-size:18px;">📸 高清战绩挑衅卡</h2>
+          <img class="share-preview" id="sharePreviewImg" alt="战绩分享图">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnDownloadShare" style="font-size:14px;padding:11px;">⬇ 保存战绩图</button>
+            <button class="btn btn-secondary" id="btnCloseShare">关闭预览</button>
+          </div>
+          <p class="hint-line">纯本地 Canvas 实拍生成 · 客观数据零造假 · 长按图片可直接保存</p>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>// === levels.js ===
+const CoreData = (() => {
+  const TAU = Math.PI * 2;
+  const LOGICAL_W = 390, LOGICAL_H = 693, CORE_X = 195, CORE_Y = 266, CORE_R = 72;
+  const LAUNCH_Y = 562, LAUNCH_SPEED = 2780, ENTRY_ANGLE = Math.PI / 2;
+  const NEAR_MISS_RAD = 0.14, GEM_HIT_RAD = 0.165;
+
+  const SKINS = [
+    { id: 'plasma_needle', name: '星芒初刃', cost: 0, bossStage: 0, shape: 'lance', c1: '#5eeaff', c2: '#e4ffff', glow: '#00d9ff' },
+    { id: 'crimson_fang', name: '绯红裂空', cost: 12, bossStage: 0, shape: 'fang', c1: '#ff4fa3', c2: '#ffd4ec', glow: '#ff2b7d' },
+    { id: 'obsidian_gear', name: '黑曜齿刃', cost: 28, bossStage: 5, shape: 'saw', c1: '#ffd452', c2: '#46415c', glow: '#ffae26' },
+    { id: 'frost_lance', name: '冰晶棱枪', cost: 45, bossStage: 10, shape: 'prism', c1: '#8ef2ff', c2: '#ffffff', glow: '#38d8ff' },
+    { id: 'solar_flare', name: '日冕炎刀', cost: 68, bossStage: 15, shape: 'flame', c1: '#ff8a33', c2: '#fff2a6', glow: '#ff5214' },
+    { id: 'chronos_hand', name: '时空指针', cost: 92, bossStage: 20, shape: 'clock', c1: '#f8da72', c2: '#6cf0ff', glow: '#ffc63e' },
+    { id: 'void_katana', name: '虚空光刃', cost: 115, bossStage: 0, shape: 'katana', c1: '#b77dff', c2: '#f3e6ff', glow: '#904aff' },
+    { id: 'prism_excalibur', name: '彩虹破界剑', cost: 150, bossStage: 0, shape: 'excalibur', c1: '#68f7ff', c2: '#ff7ff2', glow: '#4effb4' }
+  ];
+
+  const PALETTES = {
+    cyan: ['#a4f9ff', '#23b8ff', '#0c3f7a', '#35e4ff'],
+    violet: ['#f0c6ff', '#9c52ff', '#2b1368', '#c06bff'],
+    ember: ['#ffe09e', '#ff6438', '#5e141e', '#ff7b3b'],
+    emerald: ['#beffd9', '#1be092', '#0b4a42', '#3bffb0'],
+    gear: ['#ffe38a', '#b88228', '#1d1c29', '#ffb833'],
+    prism: ['#ffffff', '#75ecff', '#1c4f82', '#70e8ff'],
+    corona: ['#fff7b8', '#ff6f24', '#63140b', '#ff8c2e'],
+    chronos: ['#fff2ba', '#39b8e6', '#1b1d45', '#ffd866']
+  };
+
+  const BOSS_DEFS = {
+    5: { name: '黑曜齿轮核心', archetype: 'gear', palette: 'gear', unlockSkin: 'obsidian_gear' },
+    10: { name: '冰晶棱柱核', archetype: 'prism', palette: 'prism', unlockSkin: 'frost_lance' },
+    15: { name: '日冕等离子核', archetype: 'corona', palette: 'corona', unlockSkin: 'solar_flare' },
+    20: { name: '时空怀表核', archetype: 'chronos', palette: 'chronos', unlockSkin: 'chronos_hand' }
+  };
+
+  const STAGES = [
+    { n: 1, name: '碧波星核', pal: 'cyan', mode: 'steady', dir: 1, speed: 1.24, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 1, knives: 6, gems: 1, clearRad: 0.090, shields: [], shieldSpeed: 0 },
+    { n: 2, name: '紫晶中继', pal: 'violet', mode: 'wave', dir: 1, speed: 1.38, amp: 0.48, freq: 1.25, cycle: 0, depth: 0, pre: 2, knives: 7, gems: 2, clearRad: 0.090, shields: [], shieldSpeed: 0 },
+    { n: 3, name: '炽焰陨铁', pal: 'ember', mode: 'steady', dir: -1, speed: 1.56, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 3, knives: 7, gems: 2, clearRad: 0.089, shields: [], shieldSpeed: 0 },
+    { n: 4, name: '律动脉冲', pal: 'emerald', mode: 'stutter', dir: 1, speed: 1.55, amp: 0, freq: 0, cycle: 2.2, depth: 0.86, pre: 3, knives: 8, gems: 2, clearRad: 0.088, shields: [], shieldSpeed: 0 },
+    { n: 5, name: '黑曜齿轮核心', pal: 'gear', mode: 'snap_reverse', dir: 1, speed: 0.25, amp: 2.05, freq: 0, cycle: 2.75, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.088, shields: [{ offset: 0, span: 1.05 }], shieldSpeed: -0.95, boss: true, archetype: 'gear', unlockSkin: 'obsidian_gear' },
+    { n: 6, name: '翡翠漩涡', pal: 'emerald', mode: 'wave', dir: 1, speed: 1.54, amp: 1.32, freq: 1.65, cycle: 0, depth: 0, pre: 4, knives: 8, gems: 2, clearRad: 0.087, shields: [], shieldSpeed: 0 },
+    { n: 7, name: '量子日蚀', pal: 'violet', mode: 'reverse', dir: 1, speed: 1.25, amp: 2.15, freq: 1.55, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.086, shields: [], shieldSpeed: 0 },
+    { n: 8, name: '光盾哨站', pal: 'cyan', mode: 'steady', dir: -1, speed: 1.68, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 2, clearRad: 0.086, shields: [{ offset: 0, span: 1.32 }], shieldSpeed: 1.15 },
+    { n: 9, name: '弦波共振', pal: 'ember', mode: 'stutter', dir: -1, speed: 1.84, amp: 0, freq: 0, cycle: 1.85, depth: 0.92, pre: 5, knives: 9, gems: 3, clearRad: 0.085, shields: [], shieldSpeed: 0 },
+    { n: 10, name: '冰晶棱柱核', pal: 'prism', mode: 'snap_reverse', dir: -1, speed: 0.28, amp: 2.38, freq: 0, cycle: 2.55, depth: 0, pre: 5, knives: 10, gems: 4, clearRad: 0.085, shields: [{ offset: 0, span: 1.25 }], shieldSpeed: 1.28, boss: true, archetype: 'prism', unlockSkin: 'frost_lance' },
+    { n: 11, name: '暗影奇点', pal: 'violet', mode: 'reverse', dir: -1, speed: 1.38, amp: 2.48, freq: 1.8, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.084, shields: [], shieldSpeed: 0 },
+    { n: 12, name: '双闸星环', pal: 'cyan', mode: 'wave', dir: 1, speed: 1.72, amp: 1.2, freq: 1.75, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.084, shields: [{ offset: 0, span: 0.96 }, { offset: Math.PI, span: 0.96 }], shieldSpeed: -1.12 },
+    { n: 13, name: '急刹星轨', pal: 'ember', mode: 'snap_reverse', dir: 1, speed: 0.2, amp: 2.55, freq: 0, cycle: 2.35, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.083, shields: [], shieldSpeed: 0 },
+    { n: 14, name: '节拍狂潮', pal: 'emerald', mode: 'stutter', dir: 1, speed: 2.08, amp: 0, freq: 0, cycle: 1.65, depth: 0.95, pre: 6, knives: 11, gems: 3, clearRad: 0.083, shields: [{ offset: 0.6, span: 1.15 }], shieldSpeed: -1.3 },
+    { n: 15, name: '日冕等离子核', pal: 'corona', mode: 'boss_frenzy', dir: 1, speed: 0.4, amp: 2.68, freq: 0, cycle: 2.3, depth: 0, pre: 5, knives: 11, gems: 4, clearRad: 0.082, shields: [{ offset: 0, span: 1.02 }, { offset: Math.PI, span: 1.02 }], shieldSpeed: -1.35, boss: true, archetype: 'corona', unlockSkin: 'solar_flare' },
+    { n: 16, name: '苍穹星盘', pal: 'cyan', mode: 'reverse', dir: 1, speed: 1.52, amp: 2.75, freq: 2.0, cycle: 0, depth: 0, pre: 6, knives: 11, gems: 3, clearRad: 0.082, shields: [], shieldSpeed: 0 },
+    { n: 17, name: '极光断层', pal: 'violet', mode: 'snap_reverse', dir: -1, speed: 0.3, amp: 2.82, freq: 0, cycle: 2.15, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.081, shields: [{ offset: 0, span: 1.2 }], shieldSpeed: 1.48 },
+    { n: 18, name: '脉冲迷阵', pal: 'emerald', mode: 'stutter', dir: -1, speed: 2.24, amp: 0, freq: 0, cycle: 1.52, depth: 0.96, pre: 6, knives: 12, gems: 4, clearRad: 0.081, shields: [{ offset: 0, span: 0.94 }, { offset: Math.PI, span: 0.94 }], shieldSpeed: 1.38 },
+    { n: 19, name: '破晓前夜', pal: 'ember', mode: 'boss_frenzy', dir: 1, speed: 0.45, amp: 2.9, freq: 0, cycle: 2.1, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.080, shields: [{ offset: 0.4, span: 1.28 }], shieldSpeed: -1.55 },
+    { n: 20, name: '时空怀表核', pal: 'chronos', mode: 'boss_frenzy', dir: -1, speed: 0.36, amp: 3.05, freq: 0, cycle: 2.0, depth: 0, pre: 6, knives: 13, gems: 5, clearRad: 0.080, shields: [{ offset: 0, span: 1.06 }, { offset: Math.PI, span: 1.06 }], shieldSpeed: 1.52, boss: true, archetype: 'chronos', unlockSkin: 'chronos_hand' }
+  ];
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const normalizeAngle = rad => { const r = rad % TAU; return r < 0 ? r + TAU : r; };
+  const shortestAngleDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+  function getStageConfig(stageNum) {
+    const n = Math.max(1, Math.floor(stageNum));
+    if (n <= STAGES.length) return Object.assign({}, STAGES[n - 1], { colors: PALETTES[STAGES[n - 1].pal] });
+    const extra = n - STAGES.length, isBoss = n % 5 === 0;
+    const bossRef = BOSS_DEFS[(((Math.floor(n / 5) - 1) % 4) + 1) * 5];
+    const modes = ['reverse', 'stutter', 'snap_reverse', 'boss_frenzy', 'wave'];
+    const pals = ['cyan', 'violet', 'ember', 'emerald'];
+    const mode = isBoss ? 'boss_frenzy' : modes[n % modes.length];
+    const pal = isBoss ? bossRef.palette : pals[n % pals.length];
+    const sc = Math.min(0.95, extra * 0.045);
+    const shields = isBoss ? [{ offset: 0, span: 1.08 }, { offset: Math.PI, span: 1.08 }] : (n % 2 === 0 ? [{ offset: 0, span: 1.18 }] : []);
+    return {
+      n, name: isBoss ? `${bossRef.name} · 极` : `无尽星域 #${n}`, pal, colors: PALETTES[pal], mode,
+      dir: n % 2 === 0 ? -1 : 1,
+      speed: mode === 'snap_reverse' || mode === 'boss_frenzy' ? 0.35 + sc * 0.25 : 1.75 + sc * 0.8,
+      amp: 2.4 + sc * 0.95, freq: 1.85 + sc * 0.45, cycle: Math.max(1.45, 2.2 - sc * 0.45), depth: 0.94,
+      pre: Math.min(7, 5 + (n % 3)), knives: Math.min(14, 11 + Math.floor(extra / 4)),
+      gems: isBoss ? 5 : 3 + (n % 2), clearRad: 0.080, shields,
+      shieldSpeed: (n % 2 === 0 ? 1 : -1) * (1.35 + sc * 0.45),
+      boss: isBoss, archetype: isBoss ? bossRef.archetype : 'normal', unlockSkin: isBoss ? bossRef.unlockSkin : null
+    };
+  }
+
+  function rotationAt(cfg, t) {
+    const d = cfg.dir || 1;
+    if (cfg.mode === 'steady') return d * cfg.speed * t;
+    if (cfg.mode === 'wave' || cfg.mode === 'reverse') {
+      const f = cfg.freq || 1.5;
+      return d * (cfg.speed * t + (cfg.amp / f) * (1 - Math.cos(f * t)));
+    }
+    if (cfg.mode === 'stutter') {
+      const P = cfg.cycle || 2.0, k = Math.floor(t / P), u = (t - k * P) / P;
+      return d * cfg.speed * P * (k + u - (cfg.depth / TAU) * Math.sin(TAU * u));
+    }
+    const H = cfg.cycle || 2.4, w = Math.PI / H;
+    let theta = cfg.speed * t + (cfg.amp / w) * (1 - Math.cos(w * t)) + (cfg.amp * 0.34 / (3 * w)) * (1 - Math.cos(3 * w * t));
+    if (cfg.mode === 'boss_frenzy') theta += (cfg.amp * 0.18 / (2 * w)) * (1 - Math.cos(2 * w * t));
+    return d * theta;
+  }
+
+  function omegaAt(cfg, t) {
+    const d = cfg.dir || 1;
+    if (cfg.mode === 'steady') return d * cfg.speed;
+    if (cfg.mode === 'wave' || cfg.mode === 'reverse') return d * (cfg.speed + cfg.amp * Math.sin((cfg.freq || 1.5) * t));
+    if (cfg.mode === 'stutter') {
+      const P = cfg.cycle || 2.0, u = ((t % P) + P) % P / P;
+      return d * cfg.speed * (1 - cfg.depth * Math.cos(TAU * u));
+    }
+    const H = cfg.cycle || 2.4, w = Math.PI / H;
+    let om = cfg.speed + cfg.amp * Math.sin(w * t) + cfg.amp * 0.34 * Math.sin(3 * w * t);
+    if (cfg.mode === 'boss_frenzy') om += cfg.amp * 0.18 * Math.sin(2 * w * t);
+    return d * om;
+  }
+
+  const shieldRotationAt = (cfg, t) => (cfg.shieldSpeed || 0) * t;
+
+  function getWarningState(cfg, t) {
+    if (cfg.mode === 'steady') return { active: false, level: 0, nextDir: cfg.dir };
+    const now = omegaAt(cfg, t), soon = omegaAt(cfg, t + 0.32);
+    if (now * soon <= 0 && Math.abs(soon) > 0.35) {
+      return { active: true, level: Math.min(1, Math.abs(soon) / 2.2), nextDir: soon >= 0 ? 1 : -1 };
+    }
+    if (cfg.mode === 'stutter') {
+      const P = cfg.cycle || 2.0, u = ((t % P) + P) % P / P;
+      if (u >= 0.12 && u <= 0.30) return { active: true, level: 1 - Math.abs(u - 0.21) / 0.1, nextDir: cfg.dir };
+    }
+    return { active: false, level: 0, nextDir: now >= 0 ? 1 : -1 };
+  }
+
+  function generateInitialPinsAndGems(cfg, seedOffset = 0) {
+    const rng = mulberry32(cfg.n * 9973 + 1337 + seedOffset);
+    const pins = [], gems = [], minSep = Math.max(0.38, cfg.clearRad * 3.4);
+    for (let i = 0; i < cfg.pre; i++) {
+      let chosen = (TAU / Math.max(1, cfg.pre)) * i + (rng() - 0.5) * 0.25;
+      for (let k = 0; k < 40; k++) {
+        const cand = rng() * TAU;
+        if (pins.every(p => shortestAngleDiff(cand, p) >= minSep)) { chosen = cand; break; }
+      }
+      pins.push(normalizeAngle(chosen));
+    }
+    for (let i = 0; i < cfg.gems; i++) {
+      for (let k = 0; k < 60; k++) {
+        const cand = rng() * TAU;
+        if (pins.every(p => shortestAngleDiff(cand, p) >= 0.24) && gems.every(g => shortestAngleDiff(cand, g.angle) >= 0.46)) {
+          gems.push({ angle: normalizeAngle(cand), sliced: false, pulse: rng() * TAU });
+          break;
+        }
+      }
+    }
+    return { pins, gems };
+  }
+
+  function evaluateImpact({ cfg, tHit, pinnedAngles, gems }) {
+    const coreTheta = rotationAt(cfg, tHit), shieldTheta = shieldRotationAt(cfg, tHit);
+    const localAngle = normalizeAngle(ENTRY_ANGLE - coreTheta);
+    for (const s of (cfg.shields || [])) {
+      if (shortestAngleDiff(ENTRY_ANGLE, shieldTheta + s.offset) < s.span * 0.5 - 0.03) {
+        return { outcome: 'shield_fail', localAngle, coreTheta, shieldTheta, minDist: 0, isNearMiss: false, hitGemIndices: [] };
+      }
+    }
+    let minDist = Math.PI;
+    for (const a of pinnedAngles) { const d = shortestAngleDiff(localAngle, a); if (d < minDist) minDist = d; }
+    if (pinnedAngles.length > 0 && minDist < cfg.clearRad) {
+      return { outcome: 'clash_fail', localAngle, coreTheta, shieldTheta, minDist, isNearMiss: false, hitGemIndices: [] };
+    }
+    const isNearMiss = pinnedAngles.length > 0 && minDist < NEAR_MISS_RAD;
+    const hitGemIndices = [];
+    for (let i = 0; i < gems.length; i++) {
+      if (!gems[i].sliced && shortestAngleDiff(localAngle, gems[i].angle) < GEM_HIT_RAD) hitGemIndices.push(i);
+    }
+    return { outcome: 'stick', localAngle, coreTheta, shieldTheta, minDist, isNearMiss, hitGemIndices };
+  }
+
+  function evaluateRank(stage, perfects) {
+    if (stage >= 20 || (stage >= 15 && perfects >= 6)) return { title: '冷血针王 · 针尖无虚发', taunt: '能闯穿时空怀表核的都是狠人——敢不敢评论区贴图晒出你的最高关？' };
+    if (stage >= 12) return { title: '量子反转驯兽师', taunt: '第 10 关冰晶棱柱核带护盾急刹，评论区晒图看看谁能撑到第 15 关！' };
+    if (stage >= 5) return { title: '缝隙狙击手', taunt: '第 5 关黑曜齿轮核开始急刹反转，能过第 5 关才算真硬核——来战！' };
+    return { title: '星核见习射手', taunt: '手抖了一点点！擦边 0.14 rad 还能拿双倍暴击分，谁敢来破我纪录？' };
+  }
+
+  const api = {
+    TAU, LOGICAL_W, LOGICAL_H, CORE_X, CORE_Y, CORE_R, LAUNCH_Y, LAUNCH_SPEED,
+    ENTRY_ANGLE, NEAR_MISS_RAD, GEM_HIT_RAD, SKINS, STAGES,
+    normalizeAngle, shortestAngleDiff, getStageConfig, rotationAt, omegaAt,
+    shieldRotationAt, getWarningState, generateInitialPinsAndGems, evaluateImpact, evaluateRank
+  };
+  if (typeof globalThis !== 'undefined') globalThis.__KNIFE_CORE_DATA__ = api;
+  return api;
+})();
+
+
+// === audio.js ===
+const SoundFX = (() => {
+  const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
+  let ctx = null;
+  let noiseBuf = null;
+  let muted = false;
+
+  try {
+    muted = localStorage.getItem('rkc_muted') === '1';
+  } catch (_) {}
+
+  function ensure() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const len = Math.floor(ctx.sampleRate * 0.25);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function tone(freq, dur, type, vol, endFreq, delay = 0) {
+    const c = ensure();
+    if (!c) return;
+    const t0 = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq && endFreq > 0) {
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+    }
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.01);
+  }
+
+  function noise(dur, freq, q, vol, delay = 0) {
+    const c = ensure();
+    if (!c || !noiseBuf) return;
+    const t0 = c.currentTime + delay;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf;
+    const filt = c.createBiquadFilter();
+    filt.type = 'bandpass';
+    filt.frequency.setValueAtTime(freq, t0);
+    filt.Q.setValueAtTime(q, t0);
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(c.destination);
+    src.start(t0);
+    src.stop(t0 + dur + 0.01);
+  }
+
+  function vibe(pattern) {
+    if (!muted && typeof navigator !== 'undefined' && navigator.vibrate) {
+      try { navigator.vibrate(pattern); } catch (_) {}
+    }
+  }
+
+  function playLaunch() {
+    tone(720, 0.055, 'sine', 0.06, 260);
+    noise(0.04, 2400, 1.8, 0.05);
+  }
+
+  function playStick(combo) {
+    const semi = PENTA[Math.min(Math.max(0, combo - 1), PENTA.length - 1)];
+    const base = 523.25 * Math.pow(2, semi / 12);
+    tone(base, 0.16, 'triangle', 0.16, base * 1.015);
+    tone(base * 2, 0.11, 'sine', 0.07, base * 2.02);
+    tone(128, 0.085, 'triangle', 0.18, 48);
+    noise(0.045, 3200, 2.6, 0.09);
+    vibe(10);
+  }
+
+  function playNearMiss(combo) {
+    playStick(combo + 2);
+    const notes = [1046.5, 1318.5, 1568.0, 2093.0];
+    notes.forEach((f, idx) => {
+      tone(f, 0.22, 'sine', 0.11, f * 1.03, idx * 0.032);
+    });
+    vibe([14, 18, 20]);
+  }
+
+  function playGemSlice() {
+    tone(1396.9, 0.14, 'sine', 0.13, 2093.0);
+    tone(1760.0, 0.18, 'triangle', 0.10, 2637.0, 0.04);
+    noise(0.05, 5200, 3.0, 0.08);
+    vibe(12);
+  }
+
+  function playWarn() {
+    tone(880, 0.07, 'sine', 0.055, 920);
+    tone(1174.66, 0.08, 'sine', 0.05, 1100, 0.075);
+  }
+
+  function playClash(isShield) {
+    tone(isShield ? 620 : 410, 0.19, 'sawtooth', 0.15, 115);
+    tone(isShield ? 930 : 285, 0.24, 'square', 0.09, 72, 0.015);
+    noise(0.18, isShield ? 4200 : 1900, 1.4, 0.2);
+    vibe([28, 24, 48]);
+  }
+
+  function playShatter(isBoss) {
+    tone(140, 0.34, 'triangle', 0.24, 34);
+    noise(0.24, 1500, 0.9, 0.22);
+    const chord = isBoss ? [523.25, 659.25, 783.99, 987.77, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((f, i) => {
+      tone(f, 0.36, 'triangle', 0.13, f * 1.01, 0.04 + i * 0.055);
+      tone(f * 2, 0.24, 'sine', 0.06, f * 2.02, 0.05 + i * 0.055);
+    });
+    vibe(isBoss ? [22, 20, 34, 24, 52] : [20, 18, 36]);
+  }
+
+  function playUnlock() {
+    [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+      tone(f, 0.28, 'triangle', 0.13, f * 1.01, i * 0.06);
+    });
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    try { localStorage.setItem('rkc_muted', muted ? '1' : '0'); } catch (_) {}
+    if (!muted) { ensure(); tone(660, 0.08, 'sine', 0.09, 880); }
+    return muted;
+  }
+
+  return {
+    ensure, playLaunch, playStick, playNearMiss, playGemSlice,
+    playWarn, playClash, playShatter, playUnlock, toggleMute,
+    isMuted: () => muted
+  };
+})();
+
+
+// === render_core.js ===
+const CoreDraw = (() => {
+  const { TAU, CORE_R } = CoreData;
+
+  function drawKnife(ctx, skin, time = 0, scale = 1, trailLen = 0) {
+    ctx.save();
+    ctx.scale(scale, scale);
+    const c1 = skin.shape === 'excalibur' ? `hsl(${(time * 180) % 360}, 95%, 68%)` : skin.c1;
+    const c2 = skin.c2;
+    if (trailLen > 0) {
+      const tg = ctx.createLinearGradient(0, -18, 0, trailLen);
+      tg.addColorStop(0, c1);
+      tg.addColorStop(0.45, skin.glow + '66');
+      tg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = tg;
+      ctx.fillRect(-3.2, -16, 6.4, trailLen + 16);
+    }
+    ctx.shadowColor = skin.glow;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    if (skin.shape === 'fang') {
+      ctx.moveTo(0, -25); ctx.lineTo(4.2, -6); ctx.lineTo(2, 2); ctx.lineTo(3.5, 13); ctx.lineTo(-3.2, 13); ctx.lineTo(-2.5, -8);
+    } else if (skin.shape === 'saw') {
+      ctx.moveTo(0, -24); ctx.lineTo(4, -14); ctx.lineTo(1.8, -10); ctx.lineTo(4.2, -4); ctx.lineTo(1.8, 0); ctx.lineTo(4.2, 7); ctx.lineTo(2.4, 14); ctx.lineTo(-2.4, 14); ctx.lineTo(-3.6, -9);
+    } else if (skin.shape === 'prism') {
+      ctx.moveTo(0, -26); ctx.lineTo(4.4, -12); ctx.lineTo(2.2, 14); ctx.lineTo(-2.2, 14); ctx.lineTo(-4.4, -12);
+    } else if (skin.shape === 'flame') {
+      ctx.moveTo(0, -26); ctx.quadraticCurveTo(6, -12, 2.2, 14); ctx.lineTo(-2.2, 14); ctx.quadraticCurveTo(-5, -8, 0, -26);
+    } else if (skin.shape === 'clock') {
+      ctx.moveTo(0, -26); ctx.lineTo(2.4, -13); ctx.lineTo(4.2, -8); ctx.lineTo(2.2, -3); ctx.lineTo(2.6, 14); ctx.lineTo(-2.6, 14); ctx.lineTo(-2.2, -3); ctx.lineTo(-4.2, -8); ctx.lineTo(-2.4, -13);
+    } else if (skin.shape === 'katana') {
+      ctx.moveTo(1.2, -26); ctx.lineTo(3.2, -16); ctx.lineTo(2.2, 14); ctx.lineTo(-2.4, 14); ctx.lineTo(-1.8, -20);
+    } else if (skin.shape === 'excalibur') {
+      ctx.moveTo(0, -27); ctx.lineTo(4.2, -16); ctx.lineTo(3, 12); ctx.lineTo(-3, 12); ctx.lineTo(-4.2, -16);
+    } else {
+      ctx.moveTo(0, -25); ctx.lineTo(3.5, -11); ctx.lineTo(2.3, 14); ctx.lineTo(-2.3, 14); ctx.lineTo(-3.5, -11);
+    }
+    ctx.closePath();
+    const bg = ctx.createLinearGradient(0, -26, 0, 18);
+    bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.32, c1); bg.addColorStop(1, c2);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(0, 12); ctx.stroke();
+    ctx.fillStyle = c2;
+    const gw = skin.shape === 'excalibur' ? 9 : 6.2;
+    ctx.fillRect(-gw, 12, gw * 2, 3.2);
+    ctx.fillStyle = '#121a36'; ctx.fillRect(-2.1, 15, 4.2, 13);
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 29.5, 3.2, 0, TAU); ctx.fill();
+    if (skin.shape === 'clock') {
+      ctx.fillStyle = '#070b1e'; ctx.beginPath(); ctx.arc(0, -8, 1.8, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawGem(ctx, r, angle, pulse, t) {
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.translate(r + 14, 0);
+    const sc = 1 + Math.sin(t * 5.2 + pulse) * 0.1;
+    ctx.scale(sc, sc);
+    ctx.shadowColor = '#ff54e0'; ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.moveTo(10, 0); ctx.lineTo(2, 8); ctx.lineTo(-9, 5); ctx.lineTo(-9, -5); ctx.lineTo(2, -8);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-9, -8, 10, 8);
+    g.addColorStop(0, '#fff3ff'); g.addColorStop(0.4, '#ff68e5'); g.addColorStop(1, '#58f2ff');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStarCore(ctx, state, cx, cy) {
+    const { cfg, coreTheta, shieldTheta, pins, gems, skin, time, coreFlash, warn, progress } = state;
+    const [cInner, cMid, cEdge, cGlow] = cfg.colors;
+    const R = CORE_R;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(coreTheta);
+
+    for (let i = 0; i < pins.length; i++) {
+      const p = pins[i];
+      ctx.save();
+      ctx.rotate(p.angle); ctx.translate(R + 10, 0); ctx.rotate(-Math.PI / 2);
+      const pSkin = p.isObstacle ? { shape: 'lance', c1: '#ff5277', c2: '#ffcbd8', glow: '#ff2b5e' } : skin;
+      drawKnife(ctx, pSkin, time, 1, 0);
+      ctx.restore();
+    }
+    for (let i = 0; i < gems.length; i++) {
+      if (!gems[i].sliced) drawGem(ctx, R, gems[i].angle, gems[i].pulse, time);
+    }
+
+    const breath = 1 + Math.sin(time * 3.4) * 0.055;
+    const halo = ctx.createRadialGradient(0, 0, R * 0.65, 0, 0, R * 1.65 * breath);
+    halo.addColorStop(0, cGlow + '55'); halo.addColorStop(0.55, cMid + '24'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, R * 1.65 * breath, 0, TAU); ctx.fill();
+
+    if (cfg.archetype === 'gear') {
+      ctx.fillStyle = '#242133'; ctx.strokeStyle = cGlow; ctx.lineWidth = 2;
+      for (let i = 0; i < 12; i++) {
+        ctx.save(); ctx.rotate((TAU / 12) * i);
+        ctx.fillRect(R - 4, -7, 11, 14); ctx.strokeRect(R - 4, -7, 11, 14);
+        ctx.restore();
+      }
+    } else if (cfg.archetype === 'corona') {
+      ctx.strokeStyle = '#ff9d3b88'; ctx.lineWidth = 3;
+      for (let i = 0; i < 10; i++) {
+        const a = (TAU / 10) * i + Math.sin(time * 4 + i) * 0.1;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * (R + 4), Math.sin(a) * (R + 4), 10 + Math.sin(time * 6 + i) * 3, 0, TAU); ctx.stroke();
+      }
+    }
+
+    ctx.beginPath();
+    if (cfg.archetype === 'prism') {
+      for (let i = 0; i < 6; i++) {
+        const a = (TAU / 6) * i, px = Math.cos(a) * (R + 4), py = Math.sin(a) * (R + 4);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    } else {
+      ctx.arc(0, 0, R, 0, TAU);
+    }
+    const coreGrad = ctx.createRadialGradient(-R * 0.22, -R * 0.25, 6, 0, 0, R);
+    coreGrad.addColorStop(0, coreFlash > 0.05 ? '#ffffff' : cInner);
+    coreGrad.addColorStop(0.52, cMid); coreGrad.addColorStop(1, cEdge);
+    ctx.fillStyle = coreGrad; ctx.shadowColor = cGlow; ctx.shadowBlur = 18 + coreFlash * 22;
+    ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = coreFlash > 0.05 ? '#ffffff' : cInner; ctx.stroke();
+
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 1.2;
+    const sides = cfg.archetype === 'prism' ? 6 : 8;
+    ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const a = (TAU / sides) * i;
+      ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R * 0.86, Math.sin(a) * R * 0.86);
+    }
+    ctx.stroke();
+
+    if (cfg.archetype === 'chronos') {
+      ctx.strokeStyle = '#ffe588cc';
+      for (let i = 0; i < 12; i++) {
+        const a = (TAU / 12) * i;
+        ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (R - 14), Math.sin(a) * (R - 14));
+        ctx.lineTo(Math.cos(a) * (R - 5), Math.sin(a) * (R - 5));
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-time * 1.4) * 34, Math.sin(-time * 1.4) * 34);
+      ctx.moveTo(0, 0); ctx.lineTo(Math.cos(time * 0.4) * 22, Math.sin(time * 0.4) * 22);
+      ctx.stroke();
+    }
+
+    const crackCount = Math.floor(progress * 9);
+    if (crackCount > 0) {
+      ctx.strokeStyle = `rgba(255, 252, 220, ${0.42 + progress * 0.55})`;
+      ctx.lineWidth = 1.4 + progress * 1.2; ctx.shadowColor = '#fff7b0'; ctx.shadowBlur = 8;
+      for (let i = 0; i < crackCount; i++) {
+        const a = i * 2.39996, len = R * (0.35 + progress * 0.58);
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a + 0.14) * len * 0.5, Math.sin(a + 0.14) * len * 0.5);
+        ctx.lineTo(Math.cos(a - 0.08) * len, Math.sin(a - 0.08) * len);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    const shields = cfg.shields || [];
+    if (shields.length > 0) {
+      ctx.save(); ctx.translate(cx, cy);
+      for (const s of shields) {
+        const center = shieldTheta + s.offset;
+        ctx.beginPath(); ctx.arc(0, 0, R + 20, center - s.span * 0.5, center + s.span * 0.5);
+        ctx.strokeStyle = '#ff4b7a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.shadowColor = '#ff2965'; ctx.shadowBlur = 14; ctx.stroke();
+        ctx.strokeStyle = '#ffd9e5'; ctx.lineWidth = 2.2; ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (warn && warn.active) {
+      ctx.save(); ctx.translate(cx, cy);
+      const pulse = 0.45 + 0.55 * Math.sin(time * 28);
+      ctx.strokeStyle = `rgba(255, 198, 62, ${0.45 + pulse * 0.5})`;
+      ctx.lineWidth = 3.2; ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.arc(0, 0, R + 32, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = '#ffe070';
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(warn.nextDir > 0 ? '↻ 即将变向' : '↺ 即将变向', 0, -R - 38);
+      ctx.restore();
+    }
+  }
+
+  return { drawKnife, drawStarCore };
+})();
+
+
+// === render_scene.js ===
+const Renderer = (() => {
+  const { TAU, LOGICAL_W, LOGICAL_H, CORE_X, CORE_Y, CORE_R, LAUNCH_Y } = CoreData;
+  const { drawKnife, drawStarCore } = CoreDraw;
+  const stars = Array.from({ length: 64 }, (_, i) => ({
+    x: (i * 73.1 + 19) % LOGICAL_W,
+    y: (i * 131.7 + 41) % LOGICAL_H,
+    r: 0.7 + (i % 4) * 0.45,
+    s: 0.5 + (i % 5) * 0.35,
+    p: i * 1.37
+  }));
+
+  function renderFrame(ctx, state) {
+    const { cfg, time, shakeX, shakeY, springY, phase, shards, particles, rings, floats } = state;
+    ctx.save();
+    ctx.translate(shakeX, shakeY);
+
+    const bg = ctx.createRadialGradient(CORE_X, CORE_Y, 18, CORE_X, LOGICAL_H * 0.55, LOGICAL_H * 0.85);
+    bg.addColorStop(0, cfg.colors[2] + '55');
+    bg.addColorStop(0.5, '#070c22');
+    bg.addColorStop(1, '#030510');
+    ctx.fillStyle = bg;
+    ctx.fillRect(-20, -20, LOGICAL_W + 40, LOGICAL_H + 40);
+
+    for (let i = 0; i < stars.length; i++) {
+      const st = stars[i];
+      const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(time * st.s * 2 + st.p));
+      ctx.fillStyle = `rgba(195, 232, 255, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(st.x, (st.y + time * st.s * 4) % LOGICAL_H, st.r, 0, TAU);
+      ctx.fill();
+    }
+
+    const cx = CORE_X, cy = CORE_Y + springY;
+
+    if (phase === 'playing') {
+      const beam = ctx.createLinearGradient(cx, LAUNCH_Y - 25, cx, cy + CORE_R + 14);
+      beam.addColorStop(0, state.skin.c1 + '44');
+      beam.addColorStop(1, 'rgba(94,234,255,0)');
+      ctx.strokeStyle = beam;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 7]);
+      ctx.beginPath();
+      ctx.moveTo(cx, LAUNCH_Y - 24);
+      ctx.lineTo(cx, cy + CORE_R + 12);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    for (let i = 0; i < rings.length; i++) {
+      const rg = rings[i];
+      ctx.save();
+      ctx.strokeStyle = rg.color;
+      ctx.globalAlpha = Math.max(0, rg.life);
+      ctx.lineWidth = 2.5 + rg.life * 3;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (phase !== 'shatter') drawStarCore(ctx, state, cx, cy);
+
+    for (let i = 0; i < shards.length; i++) {
+      const sh = shards[i];
+      ctx.save();
+      ctx.translate(sh.x, sh.y);
+      ctx.rotate(sh.rot);
+      ctx.globalAlpha = Math.max(0, sh.life);
+      if (sh.isKnife) {
+        drawKnife(ctx, sh.skin, time, 0.96, 0);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(sh.a0) * CORE_R, Math.sin(sh.a0) * CORE_R);
+        ctx.lineTo(Math.cos(sh.a1) * CORE_R, Math.sin(sh.a1) * CORE_R);
+        ctx.closePath();
+        ctx.fillStyle = sh.color;
+        ctx.shadowColor = sh.glow;
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffffcc';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    for (let i = 0; i < state.flying.length; i++) {
+      const fk = state.flying[i];
+      ctx.save();
+      ctx.translate(fk.x, fk.y);
+      ctx.rotate(fk.rot || 0);
+      drawKnife(ctx, state.skin, time, 1, fk.bouncing ? 0 : 108);
+      ctx.restore();
+    }
+
+    if ((phase === 'playing' || phase === 'title') && state.remaining > 0) {
+      ctx.save();
+      ctx.translate(cx, LAUNCH_Y + Math.sin(time * 5.2) * 3);
+      drawKnife(ctx, state.skin, time, 1.08, 0);
+      ctx.restore();
+    }
+
+    for (let i = 0; i < particles.length; i++) {
+      const pt = particles[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.shadowColor = pt.color;
+      ctx.shadowBlur = 8;
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(pt.rot || 0);
+      if (pt.halfGem) {
+        ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(6, 0); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillRect(-pt.size * 0.5, -pt.size * 0.5, pt.size, pt.size * 1.8);
+      }
+      ctx.restore();
+    }
+
+    const total = cfg.knives, stepY = Math.min(20, 230 / Math.max(1, total));
+    const startY = LOGICAL_H - 96 - (total - 1) * stepY;
+    for (let i = 0; i < total; i++) {
+      const active = i < state.remaining;
+      ctx.save();
+      ctx.translate(22, startY + (total - 1 - i) * stepY);
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = active ? state.skin.c1 : 'rgba(130, 160, 210, 0.2)';
+      if (active) { ctx.shadowColor = state.skin.glow; ctx.shadowBlur = 6; }
+      ctx.fillRect(-10, -2, 20, 4);
+      ctx.restore();
+    }
+
+    if (state.perfectFlash > 0) {
+      ctx.fillStyle = `rgba(255, 224, 96, ${state.perfectFlash * 0.28})`;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    }
+    if (state.clashFlash > 0) {
+      ctx.strokeStyle = `rgba(255, 92, 132, ${state.clashFlash * 0.85})`;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 7; i++) {
+        const a = i * 0.92 + 0.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + CORE_R);
+        ctx.lineTo(cx + Math.cos(a) * 260, cy + CORE_R + Math.sin(a) * 260);
+        ctx.stroke();
+      }
+    }
+
+    for (let i = 0; i < floats.length; i++) {
+      const fl = floats[i];
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, fl.life * 1.4);
+      ctx.font = `900 ${fl.size}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = fl.color;
+      ctx.shadowColor = fl.color;
+      ctx.shadowBlur = 12;
+      ctx.fillText(fl.text, fl.x, fl.y);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function captureCoreSnapshot(state) {
+    const c = document.createElement('canvas');
+    c.width = 320; c.height = 320;
+    const g = c.getContext('2d');
+    const bg = g.createRadialGradient(160, 160, 16, 160, 160, 160);
+    bg.addColorStop(0, state.cfg.colors[2] + 'aa');
+    bg.addColorStop(1, '#060a1c');
+    g.fillStyle = bg; g.fillRect(0, 0, 320, 320);
+    g.save(); g.scale(1.18, 1.18);
+    drawStarCore(g, Object.assign({}, state, { warn: { active: false }, coreFlash: 0 }), 135.5, 135.5);
+    g.restore();
+    return c;
+  }
+
+  return { drawKnife, renderFrame, captureCoreSnapshot };
+})();
+
+
+// === share_ui.js ===
+const ShareArmoryUI = (() => {
+  const { SKINS, evaluateRank } = CoreData;
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function buildShareCardDataUrl(summary) {
+    const W = 750;
+    const H = 1000;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+
+    // Deep cosmic card backdrop
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#091130');
+    bg.addColorStop(0.5, '#050819');
+    bg.addColorStop(1, '#120828');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle cosmic grid accent
+    ctx.strokeStyle = 'rgba(94, 234, 255, 0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 30; x < W; x += 60) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 30; y < H; y += 60) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // Outer neon frame
+    drawRoundedRect(ctx, 26, 26, W - 52, H - 52, 34);
+    ctx.strokeStyle = 'rgba(94, 234, 255, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Header
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7fefff';
+    ctx.font = '700 22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('星核破界 · 霓虹见缝插针', W / 2, 82);
+
+    const rank = evaluateRank(summary.stage, summary.perfects);
+    drawRoundedRect(ctx, 135, 104, 480, 56, 28);
+    const rg = ctx.createLinearGradient(135, 104, 615, 160);
+    rg.addColorStop(0, 'rgba(255, 212, 82, 0.25)');
+    rg.addColorStop(1, 'rgba(255, 79, 216, 0.28)');
+    ctx.fillStyle = rg;
+    ctx.fill();
+    ctx.strokeStyle = '#ffd452';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffe585';
+    ctx.font = '900 28px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`【${rank.title}】`, W / 2, 142);
+
+    // Main objective metric
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 84px ui-monospace, SFMono-Regular, Menlo, sans-serif';
+    ctx.shadowColor = '#46e2ff';
+    ctx.shadowBlur = 22;
+    ctx.fillText(`第 ${summary.stage} 关`, W / 2, 256);
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#9cc0eb';
+    ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`${summary.stageName}  ·  本局得分 ${summary.score}`, W / 2, 298);
+
+    // Real end-state Star Core snapshot
+    const snapSize = 316;
+    const snapX = (W - snapSize) / 2;
+    const snapY = 326;
+    ctx.save();
+    drawRoundedRect(ctx, snapX, snapY, snapSize, snapSize, 32);
+    ctx.clip();
+    if (summary.snapshot) {
+      ctx.drawImage(summary.snapshot, snapX, snapY, snapSize, snapSize);
+    } else {
+      ctx.fillStyle = '#070d24';
+      ctx.fillRect(snapX, snapY, snapSize, snapSize);
+    }
+    ctx.restore();
+    drawRoundedRect(ctx, snapX, snapY, snapSize, snapSize, 32);
+    ctx.strokeStyle = 'rgba(116, 232, 255, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 4 Objective telemetry boxes (Zero fake percentages!)
+    const metrics = [
+      { k: '历史最高关', v: `第 ${summary.bestStage} 关`, c: '#ffd452' },
+      { k: '刀尖舔血险插', v: `${summary.perfects} 次`, c: '#ff8be6' },
+      { k: '最高五音连击', v: `×${summary.maxCombo}`, c: '#5eeaff' },
+      { k: '本局削爆星钻', v: `${summary.runGems} 颗`, c: '#4effb0' }
+    ];
+    for (let i = 0; i < metrics.length; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const bx = 56 + col * 332;
+      const by = 670 + row * 94;
+      drawRoundedRect(ctx, bx, by, 306, 78, 18);
+      ctx.fillStyle = 'rgba(13, 22, 52, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(110, 195, 255, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#8fa9d1';
+      ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(metrics[i].k, bx + 20, by + 30);
+
+      ctx.fillStyle = metrics[i].c;
+      ctx.font = '900 30px ui-monospace, SFMono-Regular, sans-serif';
+      ctx.fillText(metrics[i].v, bx + 20, by + 64);
+    }
+
+    // Deterministic taunt footer (100% honest, zero fabricated rankings)
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#dcecff';
+    ctx.font = '700 21px -apple-system, "PingFang SC", sans-serif';
+    const text = rank.taunt;
+    const mid = Math.ceil(text.length / 2);
+    ctx.fillText(text.slice(0, mid), W / 2, 892);
+    ctx.fillText(text.slice(mid), W / 2, 924);
+
+    ctx.fillStyle = '#6f8bb8';
+    ctx.font = '600 16px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`使用飞针：${summary.skinName}  ·  100% 实拍局内真实成绩`, W / 2, 958);
+
+    return c.toDataURL('image/png');
+  }
+
+  function renderArmoryGrid(container, save, onSelectOrUnlock) {
+    container.innerHTML = '';
+    SKINS.forEach(sk => {
+      const owned = save.unlockedSkins.includes(sk.id);
+      const equipped = save.equippedSkin === sk.id;
+      const item = document.createElement('div');
+      item.className = `skin-item${equipped ? ' equipped' : ''}${owned ? '' : ' locked'}`;
+
+      const cv = document.createElement('canvas');
+      cv.width = 68;
+      cv.height = 68;
+      const g = cv.getContext('2d');
+      g.translate(34, 36);
+      g.rotate(Math.PI / 5);
+      Renderer.drawKnife(g, sk, 1.2, 1.05, 0);
+
+      const title = document.createElement('div');
+      title.className = 'skin-name';
+      title.textContent = sk.name;
+
+      const meta = document.createElement('div');
+      meta.className = 'skin-meta';
+      if (equipped) {
+        meta.textContent = '✓ 已装备';
+        meta.style.color = '#4effb0';
+      } else if (owned) {
+        meta.textContent = '点击装备';
+        meta.style.color = '#7aeaff';
+      } else if (sk.bossStage > 0) {
+        meta.textContent = `破第${sk.bossStage}关Boss 或 💎${sk.cost}`;
+      } else {
+        meta.textContent = `💎 ${sk.cost} 免费兑换`;
+      }
+
+      item.appendChild(cv);
+      item.appendChild(title);
+      item.appendChild(meta);
+      item.addEventListener('click', () => onSelectOrUnlock(sk));
+      container.appendChild(item);
+    });
+  }
+
+  return { buildShareCardDataUrl, renderArmoryGrid };
+})();
+
+
+// === game_core.js ===
+const GameCore = (() => {
+  const {
+    TAU, CORE_X, CORE_Y, CORE_R, LAUNCH_Y, LAUNCH_SPEED, SKINS,
+    getStageConfig, rotationAt, shieldRotationAt, getWarningState,
+    generateInitialPinsAndGems, evaluateImpact
+  } = CoreData;
+
+  const SAVE_KEY = 'rkc_save_v1';
+  let save = { bestStage: 0, bestScore: 0, gems: 0, unlockedSkins: ['plasma_needle'], equippedSkin: 'plasma_needle' };
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (raw && typeof raw === 'object') save = Object.assign(save, raw);
+  } catch (_) {}
+
+  const persist = () => {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
+  };
+  const getSkin = () => SKINS.find(s => s.id === save.equippedSkin) || SKINS[0];
+
+  const state = {
+    mode: 'campaign', phase: 'title', stageNum: 1, runSeed: 0, cfg: getStageConfig(1),
+    time: 0, stageTime: 0, score: 0, stageStartScore: 0, combo: 0, maxCombo: 0, comboTimer: 0,
+    perfects: 0, runGems: 0, remaining: 6, inserted: 0, progress: 0,
+    pins: [], gems: [], flying: [], shards: [], particles: [], rings: [], floats: [],
+    coreTheta: 0, shieldTheta: 0, warn: { active: false, level: 0, nextDir: 1 }, warnPlayed: false,
+    springY: 0, springVel: 0, hitStop: 0, slowTimer: 0, coreFlash: 0, perfectFlash: 0, clashFlash: 0,
+    shakeMag: 0, shakeX: 0, shakeY: 0, inputBuffer: 0, phaseTimer: 0, failReason: '',
+    skin: getSkin(), lastSnap: null
+  };
+
+  let hooks = { onHud: () => {}, onBoss: () => {}, onDefeat: () => {} };
+  const setHooks = h => { hooks = Object.assign(hooks, h); };
+
+  const addFloat = (text, x, y, color, size = 18) => state.floats.push({ text, x, y, vy: -52, color, size, life: 1.0 });
+  const addRing = (x, y, r, color) => state.rings.push({ x, y, r, vr: 240, color, life: 0.9 });
+
+  function burst(x, y, color, count, speed = 220, halfGem = false) {
+    for (let i = 0; i < count; i++) {
+      const a = (TAU / count) * i + Math.random() * 0.6;
+      const sp = speed * (0.45 + Math.random() * 0.85);
+      state.particles.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        rot: Math.random() * TAU, vrot: (Math.random() - 0.5) * 14,
+        size: halfGem ? 7 : 3 + Math.random() * 3.5, color, halfGem, life: 0.75 + Math.random() * 0.35
+      });
+    }
+  }
+
+  function setupStage(stageNum, isTitle = false) {
+    state.stageNum = stageNum;
+    state.cfg = getStageConfig(stageNum);
+    state.stageStartScore = state.score;
+    state.stageTime = 0; state.remaining = state.cfg.knives; state.inserted = 0; state.progress = 0;
+    state.flying = []; state.shards = []; state.warnPlayed = false; state.inputBuffer = 0;
+    state.springY = 0; state.springVel = 0; state.coreFlash = 0; state.perfectFlash = 0; state.clashFlash = 0;
+    state.skin = getSkin();
+    const seedOffset = state.mode === 'endless' ? (state.runSeed + 777) : 0;
+    const init = generateInitialPinsAndGems(state.cfg, seedOffset);
+    state.pins = init.pins.map(a => ({ angle: a, isObstacle: true }));
+    state.gems = init.gems;
+    state.coreTheta = rotationAt(state.cfg, 0);
+    state.shieldTheta = shieldRotationAt(state.cfg, 0);
+    if (!isTitle && state.cfg.boss) hooks.onBoss(state.cfg);
+    hooks.onHud();
+  }
+
+  function startRun(fromStage = null) {
+    SoundFX.ensure();
+    state.runSeed = Math.floor(Math.random() * 99999);
+    state.score = 0; state.combo = 0; state.maxCombo = 0; state.comboTimer = 0;
+    state.perfects = 0; state.runGems = 0; state.phase = 'playing';
+    const startStage = fromStage || (state.mode === 'endless' ? 21 : 1);
+    setupStage(startStage, false);
+  }
+
+  function retryAfterDefeat() {
+    SoundFX.ensure();
+    if (state.mode === 'endless') { startRun(21); return; }
+    state.score = state.stageStartScore;
+    state.combo = 0; state.comboTimer = 0; state.phase = 'playing';
+    setupStage(state.stageNum, false);
+  }
+
+  function fireKnife() {
+    if (state.phase !== 'playing' || state.remaining <= 0) return;
+    if (state.flying.some(f => !f.bouncing)) { state.inputBuffer = 0.085; return; }
+    state.remaining -= 1;
+    state.flying.push({ x: CORE_X, y: LAUNCH_Y, vy: -LAUNCH_SPEED, rot: 0, vrot: 0, bouncing: false });
+    SoundFX.playLaunch();
+  }
+
+  function triggerShatter() {
+    state.lastSnap = Renderer.captureCoreSnapshot(state);
+    state.phase = 'shatter'; state.phaseTimer = 1.15; state.shakeMag = 12; state.slowTimer = 0.45;
+    SoundFX.playShatter(!!state.cfg.boss);
+    addRing(CORE_X, CORE_Y, CORE_R * 0.7, '#ffffff');
+    addRing(CORE_X, CORE_Y, CORE_R, state.cfg.colors[3]);
+    burst(CORE_X, CORE_Y, state.cfg.colors[0], 42, 340);
+    burst(CORE_X, CORE_Y, '#ffd452', 24, 290);
+
+    for (let i = 0; i < 12; i++) {
+      const a0 = (TAU / 12) * i, a1 = (TAU / 12) * (i + 1), mid = (a0 + a1) * 0.5;
+      const sp = 175 + Math.random() * 145;
+      state.shards.push({
+        x: CORE_X, y: CORE_Y, vx: Math.cos(mid + state.coreTheta) * sp, vy: Math.sin(mid + state.coreTheta) * sp - 70,
+        a0, a1, rot: state.coreTheta, vrot: (Math.random() - 0.5) * 9,
+        color: i % 2 === 0 ? state.cfg.colors[1] : state.cfg.colors[0], glow: state.cfg.colors[3], life: 1.15
+      });
+    }
+    for (const p of state.pins) {
+      const wa = state.coreTheta + p.angle;
+      state.shards.push({
+        isKnife: true, skin: p.isObstacle ? { shape: 'lance', c1: '#ff5277', c2: '#ffcbd8', glow: '#ff2b5e' } : state.skin,
+        x: CORE_X + Math.cos(wa) * (CORE_R + 10), y: CORE_Y + Math.sin(wa) * (CORE_R + 10),
+        vx: Math.cos(wa) * 260, vy: Math.sin(wa) * 260 - 60, rot: wa - Math.PI / 2, vrot: (Math.random() - 0.5) * 14, life: 1.0
+      });
+    }
+
+    if (state.stageNum > save.bestStage) save.bestStage = state.stageNum;
+    if (state.score > save.bestScore) save.bestScore = state.score;
+    if (state.cfg.unlockSkin && !save.unlockedSkins.includes(state.cfg.unlockSkin)) {
+      save.unlockedSkins.push(state.cfg.unlockSkin);
+      const sk = SKINS.find(s => s.id === state.cfg.unlockSkin);
+      addFloat(`🏆 解锁神刃：${sk ? sk.name : ''}`, CORE_X, CORE_Y - 30, '#ffd452', 19);
+      SoundFX.playUnlock();
+    } else {
+      addFloat(state.cfg.boss ? '👑 BOSS 星核击碎！' : '✦ 星核破界！', CORE_X, CORE_Y - 10, '#78f5ff', 22);
+    }
+    persist(); hooks.onHud();
+  }
+
+  function triggerFail(fk, isShield) {
+    state.lastSnap = Renderer.captureCoreSnapshot(state);
+    fk.bouncing = true;
+    fk.vx = (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 90);
+    fk.vy = 290; fk.vrot = (fk.vx > 0 ? 1 : -1) * 18;
+    state.phase = 'defeat_anim'; state.phaseTimer = 0.34;
+    state.failReason = isShield ? '能量护盾弹飞' : '飞针撞击弹飞';
+    state.shakeMag = 14; state.clashFlash = 1.0;
+    SoundFX.playClash(isShield);
+    burst(CORE_X, CORE_Y + CORE_R, '#ff5988', 28, 290);
+    burst(CORE_X, CORE_Y + CORE_R, '#ffe070', 16, 220);
+    if (state.score > save.bestScore) save.bestScore = state.score;
+    persist(); hooks.onHud();
+  }
+
+  function stepPhysics(dt) {
+    state.time += dt;
+    if (state.phase === 'paused') return;
+
+    state.coreFlash = Math.max(0, state.coreFlash - dt * 5.2);
+    state.perfectFlash = Math.max(0, state.perfectFlash - dt * 3.4);
+    state.clashFlash = Math.max(0, state.clashFlash - dt * 2.5);
+    if (state.shakeMag > 0.1) {
+      state.shakeMag *= Math.pow(0.0008, dt);
+      state.shakeX = (Math.random() - 0.5) * 2 * state.shakeMag;
+      state.shakeY = (Math.random() - 0.5) * 2 * state.shakeMag;
+    } else { state.shakeX = 0; state.shakeY = 0; }
+
+    state.springVel += (-680 * state.springY - 28 * state.springVel) * dt;
+    state.springY += state.springVel * dt;
+
+    for (let i = state.rings.length - 1; i >= 0; i--) { const r = state.rings[i]; r.r += r.vr * dt; r.life -= dt * 2.4; if (r.life <= 0) state.rings.splice(i, 1); }
+    for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.rot += p.vrot * dt; p.life -= dt * 1.45; if (p.life <= 0) state.particles.splice(i, 1); }
+    for (let i = state.floats.length - 1; i >= 0; i--) { const f = state.floats[i]; f.y += f.vy * dt; f.life -= dt * 1.15; if (f.life <= 0) state.floats.splice(i, 1); }
+    for (let i = state.shards.length - 1; i >= 0; i--) { const s = state.shards[i], sc = state.slowTimer > 0 ? 0.36 : 1; s.x += s.vx * dt * sc; s.y += s.vy * dt * sc; s.vy += 460 * dt * sc; s.rot += s.vrot * dt * sc; s.life -= dt * 0.92; if (s.life <= 0) state.shards.splice(i, 1); }
+
+    if (state.hitStop > 0) { state.hitStop -= dt; return; }
+    const simDt = dt * (state.slowTimer > 0 ? (state.slowTimer -= dt, 0.28) : 1);
+
+    if (state.phase === 'title') { state.stageTime += simDt; state.coreTheta = rotationAt(state.cfg, state.stageTime); state.shieldTheta = shieldRotationAt(state.cfg, state.stageTime); return; }
+    if (state.phase === 'shatter') { state.phaseTimer -= dt; if (state.phaseTimer <= 0) { state.phase = 'playing'; setupStage(state.stageNum + 1, false); } return; }
+    if (state.phase === 'defeat_anim') {
+      for (const fk of state.flying) { fk.x += (fk.vx || 0) * dt; fk.y += fk.vy * dt; fk.vy += 980 * dt; fk.rot += fk.vrot * dt; }
+      state.phaseTimer -= dt; if (state.phaseTimer <= 0) { state.phase = 'defeat'; hooks.onDefeat(); }
+      return;
+    }
+    if (state.phase !== 'playing') return;
+
+    const prevStageT = state.stageTime;
+    state.stageTime += simDt;
+    state.coreTheta = rotationAt(state.cfg, state.stageTime);
+    state.shieldTheta = shieldRotationAt(state.cfg, state.stageTime);
+    state.warn = getWarningState(state.cfg, state.stageTime);
+    if (state.warn.active && !state.warnPlayed) { SoundFX.playWarn(); state.warnPlayed = true; }
+    if (!state.warn.active) state.warnPlayed = false;
+
+    if (state.comboTimer > 0) { state.comboTimer -= dt; if (state.comboTimer <= 0) { state.combo = 0; hooks.onHud(); } }
+    if (state.inputBuffer > 0) {
+      state.inputBuffer -= dt;
+      if (!state.flying.some(f => !f.bouncing) && state.remaining > 0) { state.inputBuffer = 0; fireKnife(); }
+    }
+
+    const impactY = CORE_Y + CORE_R + 4;
+    for (let i = state.flying.length - 1; i >= 0; i--) {
+      const fk = state.flying[i];
+      if (fk.bouncing) continue;
+      const prevY = fk.y;
+      fk.y += fk.vy * simDt;
+      if (prevY > impactY && fk.y <= impactY) {
+        const frac = (prevY - impactY) / Math.max(0.0001, prevY - fk.y);
+        const res = evaluateImpact({ cfg: state.cfg, tHit: prevStageT + frac * simDt, pinnedAngles: state.pins.map(p => p.angle), gems: state.gems });
+        if (res.outcome === 'shield_fail' || res.outcome === 'clash_fail') { fk.y = impactY; triggerFail(fk, res.outcome === 'shield_fail'); return; }
+        state.flying.splice(i, 1);
+        state.pins.push({ angle: res.localAngle, isObstacle: false });
+        state.inserted += 1; state.progress = state.inserted / state.cfg.knives;
+        state.combo = state.comboTimer > 0 ? state.combo + 1 : 1;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        state.comboTimer = 1.65; state.springVel = -225; state.coreFlash = 1.0;
+
+        const basePts = 100 + Math.min(state.combo - 1, 10) * 15;
+        const gained = res.isNearMiss ? basePts * 2 : basePts;
+        state.score += gained;
+        addRing(CORE_X, CORE_Y, CORE_R + 6, res.isNearMiss ? '#ffd452' : state.skin.c1);
+        burst(CORE_X, CORE_Y + CORE_R, res.isNearMiss ? '#ffd452' : state.skin.c1, res.isNearMiss ? 22 : 12, res.isNearMiss ? 250 : 170);
+
+        if (res.isNearMiss) {
+          state.perfects += 1; state.perfectFlash = 1.0; state.slowTimer = 0.09; state.shakeMag = 6;
+          SoundFX.playNearMiss(state.combo);
+          addFloat(`⚡ 刀尖舔血 PERFECT +${gained}`, CORE_X, CORE_Y + CORE_R + 42, '#ffe066', 17);
+        } else {
+          state.hitStop = 0.030;
+          SoundFX.playStick(state.combo);
+        }
+
+        for (const gi of res.hitGemIndices) {
+          state.gems[gi].sliced = true; save.gems += 1; state.runGems += 1; state.score += 80;
+          SoundFX.playGemSlice();
+          burst(CORE_X, CORE_Y + CORE_R + 10, '#ff68e5', 14, 210, true);
+          addFloat('💎 +1 星钻', CORE_X + 46, CORE_Y + CORE_R + 18, '#ff94f0', 15);
+          persist();
+        }
+        hooks.onHud();
+        if (state.remaining <= 0) { triggerShatter(); return; }
+      }
+    }
+  }
+
+  return { save, state, persist, getSkin, setHooks, setupStage, startRun, retryAfterDefeat, fireKnife, stepPhysics };
+})();
+
+
+// === engine.js ===
+(() => {
+  const { LOGICAL_W, LOGICAL_H, evaluateRank } = CoreData;
+  const { save, state, persist, setHooks, setupStage, startRun, retryAfterDefeat, fireKnife, stepPhysics } = GameCore;
+  const $ = id => document.getElementById(id);
+  const canvas = $('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const STEP = 1 / 120;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(LOGICAL_W * dpr);
+    canvas.height = Math.round(LOGICAL_H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function showBossBanner(cfg) {
+    const el = $('bossBanner');
+    $('bossBannerName').textContent = cfg.name;
+    el.classList.add('show');
+    clearTimeout(showBossBanner._t);
+    showBossBanner._t = setTimeout(() => el.classList.remove('show'), 1550);
+  }
+
+  function syncHud() {
+    const pill = $('stagePill');
+    pill.textContent = state.cfg.boss ? `BOSS · 第 ${state.stageNum} 关` : (state.mode === 'endless' ? `无尽 · 第 ${state.stageNum} 关` : `第 ${state.stageNum} 关`);
+    pill.classList.toggle('boss', !!state.cfg.boss);
+    $('stageName').textContent = state.cfg.name;
+    $('scoreVal').textContent = state.score;
+    $('gemCount').textContent = save.gems;
+    $('bestStageHud').textContent = `第 ${save.bestStage} 关`;
+    $('bestScoreHud').textContent = save.bestScore;
+    $('btnSound').textContent = SoundFX.isMuted() ? '🔇' : '🔊';
+    const cb = $('comboBadge');
+    cb.textContent = `COMBO ×${state.combo}`;
+    cb.classList.toggle('active', state.combo >= 2 && state.phase === 'playing');
+  }
+
+  function showDefeatPanel() {
+    const rank = evaluateRank(state.stageNum, state.perfects);
+    $('defeatTitle').textContent = state.failReason;
+    $('defeatRank').textContent = `段位：${rank.title}`;
+    $('statStage').textContent = `第 ${state.stageNum} 关`;
+    $('statScore').textContent = state.score;
+    $('statPerfect').textContent = `${state.perfects} 次`;
+    $('statGems').textContent = `+${state.runGems} 💎`;
+    $('btnRetry').textContent = state.mode === 'endless' ? '⚡ 0.1s 重开无尽冲榜 (空格)' : '⚡ 0.1s 极速重开本关 (空格)';
+    $('defeatOverlay').classList.remove('hidden');
+  }
+
+  setHooks({ onHud: syncHud, onBoss: showBossBanner, onDefeat: showDefeatPanel });
+
+  const hideOverlays = () => {
+    $('titleOverlay').classList.add('hidden');
+    $('defeatOverlay').classList.add('hidden');
+    $('pauseOverlay').classList.add('hidden');
+  };
+
+  function launchGame() {
+    hideOverlays();
+    startRun();
+  }
+
+  function quickRetry() {
+    hideOverlays();
+    retryAfterDefeat();
+  }
+
+  function openArmory() {
+    if (state.phase === 'playing') state.phase = 'paused';
+    const grid = $('skinGrid');
+    const tip = $('armoryTip');
+    const bal = $('armoryBalance');
+    const refresh = () => {
+      bal.textContent = `💎 ${save.gems}`;
+      ShareArmoryUI.renderArmoryGrid(grid, save, sk => {
+        if (save.unlockedSkins.includes(sk.id)) {
+          save.equippedSkin = sk.id; state.skin = sk; SoundFX.playStick(3);
+          tip.textContent = `已装备「${sk.name}」，点击继续破界！`;
+          persist(); refresh();
+        } else if (save.gems >= sk.cost) {
+          save.gems -= sk.cost; save.unlockedSkins.push(sk.id); save.equippedSkin = sk.id;
+          state.skin = sk; SoundFX.playUnlock();
+          tip.textContent = `🎉 免费兑换成功！已装备「${sk.name}」`;
+          persist(); syncHud(); refresh();
+        } else {
+          SoundFX.playClash(false);
+          const need = sk.cost - save.gems;
+          tip.textContent = sk.bossStage > 0
+            ? `还差 ${need} 颗星钻，或击败第 ${sk.bossStage} 关 Boss 直接免费解锁！`
+            : `还差 ${need} 颗星钻，局内多削爆星核旁星钻即可免费兑换！`;
+        }
+      });
+    };
+    tip.textContent = '击败每 5 关 Boss 或用局内星钻免费解锁 · 100% 纯游玩';
+    refresh();
+    $('armoryOverlay').classList.remove('hidden');
+  }
+
+  function openShareCard() {
+    const isIdleTitle = state.phase === 'title' && state.score === 0 && save.bestStage > 0;
+    const snap = state.lastSnap || Renderer.captureCoreSnapshot(state);
+    const url = ShareArmoryUI.buildShareCardDataUrl({
+      stage: isIdleTitle ? save.bestStage : Math.max(1, state.stageNum),
+      stageName: isIdleTitle ? CoreData.getStageConfig(save.bestStage).name : state.cfg.name,
+      score: isIdleTitle ? save.bestScore : state.score,
+      bestStage: Math.max(save.bestStage, state.stageNum),
+      perfects: state.perfects,
+      maxCombo: Math.max(1, state.maxCombo),
+      runGems: state.runGems,
+      skinName: state.skin.name,
+      snapshot: snap
+    });
+    $('sharePreviewImg').src = url;
+    $('shareOverlay').dataset.url = url;
+    $('shareOverlay').classList.remove('hidden');
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault(); SoundFX.ensure();
+    if (state.phase === 'playing') fireKnife();
+  });
+  $('titleOverlay').addEventListener('pointerdown', e => {
+    if (e.target === $('titleOverlay')) { e.preventDefault(); launchGame(); }
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      e.preventDefault();
+      if (!$('armoryOverlay').classList.contains('hidden') || !$('shareOverlay').classList.contains('hidden')) return;
+      if (state.phase === 'playing') fireKnife();
+      else if (state.phase === 'title') launchGame();
+      else if (state.phase === 'defeat') quickRetry();
+      else if (state.phase === 'paused') { state.phase = 'playing'; $('pauseOverlay').classList.add('hidden'); }
+    } else if (e.code === 'Escape' && state.phase === 'playing') {
+      state.phase = 'paused'; $('pauseOverlay').classList.remove('hidden');
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.phase === 'playing') {
+      state.phase = 'paused'; $('pauseOverlay').classList.remove('hidden');
+    }
+  });
+
+  const goHome = () => {
+    state.phase = 'title';
+    $('defeatOverlay').classList.add('hidden');
+    $('pauseOverlay').classList.add('hidden');
+    $('titleOverlay').classList.remove('hidden');
+    setupStage(state.mode === 'endless' ? 21 : 1, true);
+  };
+
+  $('tabCampaign').onclick = () => { state.mode = 'campaign'; $('tabCampaign').classList.add('active'); $('tabEndless').classList.remove('active'); setupStage(1, true); };
+  $('tabEndless').onclick = () => { state.mode = 'endless'; $('tabEndless').classList.add('active'); $('tabCampaign').classList.remove('active'); setupStage(21, true); };
+  $('btnStart').onclick = launchGame;
+  $('btnRetry').onclick = quickRetry;
+  $('btnSound').onclick = () => { SoundFX.toggleMute(); syncHud(); };
+  $('btnPause').onclick = () => { if (state.phase === 'playing') { state.phase = 'paused'; $('pauseOverlay').classList.remove('hidden'); } };
+  $('btnResume').onclick = () => { state.phase = 'playing'; $('pauseOverlay').classList.add('hidden'); };
+  $('btnRestartPause').onclick = launchGame;
+  $('btnHome').onclick = goHome;
+  $('btnHomePause').onclick = goHome;
+  $('btnArmoryHud').onclick = openArmory;
+  $('btnArmoryTitle').onclick = openArmory;
+  $('btnArmoryDefeat').onclick = openArmory;
+  $('btnCloseArmory').onclick = () => { $('armoryOverlay').classList.add('hidden'); if (state.phase === 'paused') state.phase = 'playing'; };
+  $('btnShareHud').onclick = openShareCard;
+  $('btnShareTitle').onclick = openShareCard;
+  $('btnShareDefeat').onclick = openShareCard;
+  $('btnCloseShare').onclick = () => $('shareOverlay').classList.add('hidden');
+  $('btnDownloadShare').onclick = () => {
+    const a = document.createElement('a');
+    a.href = $('shareOverlay').dataset.url || '';
+    a.download = `星核破界_第${state.stageNum}关战绩卡.png`;
+    a.click();
+  };
+
+  setupStage(1, true);
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const raw = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now; acc += raw;
+    while (acc >= STEP) { stepPhysics(STEP); acc -= STEP; }
+    Renderer.renderFrame(ctx, state);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

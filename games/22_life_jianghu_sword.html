@@ -1,0 +1,2332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>江湖剑客浮生录</title>
+  <style>
+:root {
+  --ink: #1d2421;
+  --ink-soft: #4e5b55;
+  --ink-muted: #76847d;
+  --paper: #f6f0e2;
+  --paper-card: rgba(249, 244, 232, 0.93);
+  --paper-deep: #ebe1cb;
+  --bamboo: #244a42;
+  --pond: #101e1c;
+  --pond-mid: #1a302d;
+  --cinnabar: #b53328;
+  --cinnabar-dark: #8c2219;
+  --gold: #b8882e;
+  --purple: #6e3d7a;
+  --jade: #2c6a6b;
+  --line: rgba(36, 74, 66, 0.22);
+  --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: #0b1413; color: var(--ink);
+  font-family: var(--serif); overflow: hidden; user-select: none;
+}
+#app {
+  position: relative; width: 100%; height: 100dvh; max-width: 450px;
+  margin: 0 auto; overflow: hidden; background: var(--pond);
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.65);
+  display: flex; flex-direction: column;
+}
+#bgCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block;
+}
+.shell {
+  position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  gap: 8px; min-height: 0;
+}
+/* 顶部宋体江湖帖 */
+.topbar {
+  background: linear-gradient(180deg, rgba(248, 242, 229, 0.96), rgba(239, 230, 209, 0.92));
+  border: 1px solid rgba(36, 74, 66, 0.32);
+  border-radius: 8px; padding: 8px 10px 7px;
+  box-shadow: 0 4px 16px rgba(9, 19, 17, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  position: relative;
+}
+.topbar::after {
+  content: ""; position: absolute; left: 8px; right: 8px; bottom: 2px;
+  border-bottom: 1px dashed rgba(36, 74, 66, 0.18); pointer-events: none;
+}
+.top-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.brand-box { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.brand-seal {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 3px;
+  background: var(--cinnabar); color: #fdf6e9; font-size: 11px; font-weight: 700;
+  letter-spacing: 0; flex-shrink: 0; box-shadow: 0 1px 4px rgba(181, 51, 40, 0.4);
+}
+.hero-title {
+  font-size: 15px; font-weight: 700; letter-spacing: 1px; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-sub { font-size: 11px; color: var(--ink-soft); font-family: var(--sans); }
+.top-tools { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.chip-btn {
+  border: 1px solid rgba(36, 74, 66, 0.3); background: rgba(255, 252, 245, 0.85);
+  color: var(--bamboo); font-family: var(--serif); font-size: 11px; font-weight: 600;
+  padding: 3px 7px; border-radius: 4px; cursor: pointer; transition: transform 0.12s, background 0.15s;
+}
+.chip-btn:active { transform: scale(0.95); }
+.chip-btn.active { background: var(--bamboo); color: #f6f0e2; }
+/* 四维属性条 */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px;
+}
+.stat-cell {
+  background: rgba(255, 252, 244, 0.65); border: 1px solid rgba(36, 74, 66, 0.16);
+  border-radius: 5px; padding: 4px 5px; position: relative;
+}
+.stat-head {
+  display: flex; justify-content: space-between; align-items: baseline; font-size: 11px;
+}
+.stat-name { color: var(--ink-soft); font-weight: 600; }
+.stat-val { font-family: var(--sans); font-weight: 700; font-size: 13px; color: var(--ink); }
+.stat-bar {
+  height: 4px; background: rgba(36, 74, 66, 0.13); border-radius: 2px;
+  margin: 3px 0 2px; overflow: hidden;
+}
+.stat-fill { height: 100%; width: 30%; border-radius: 2px; transition: width 0.35s ease; }
+.fill-wuyi { background: linear-gradient(90deg, #275e60, #3f918d); }
+.fill-xiayi { background: linear-gradient(90deg, #a62c22, #d45542); }
+.fill-yinqian { background: linear-gradient(90deg, #9d6f1f, #d3a243); }
+.fill-neixi { background: linear-gradient(90deg, #2b6647, #569d73); }
+.stat-band { font-size: 10px; color: var(--ink-muted); font-family: var(--sans); text-align: right; }
+.stat-delta {
+  position: absolute; right: 4px; top: -11px; font-size: 11px; font-weight: 700;
+  font-family: var(--sans); pointer-events: none; animation: floatDelta 1.1s ease forwards;
+}
+.stat-delta.up { color: #1f7a4c; }
+.stat-delta.down { color: var(--cinnabar); }
+@keyframes floatDelta {
+  0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+  20% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.96); }
+}
+/* 主卷视窗 */
+.stage {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  background: var(--paper-card); border: 1px solid rgba(36, 74, 66, 0.32);
+  border-radius: 10px; position: relative; overflow: hidden;
+  box-shadow: 0 10px 28px rgba(5, 13, 12, 0.42), inset 0 0 24px rgba(173, 152, 114, 0.18);
+}
+.stage::before {
+  content: ""; position: absolute; inset: 5px; pointer-events: none; z-index: 0;
+  border: 1px solid rgba(36, 74, 66, 0.14); border-radius: 6px;
+}
+.view {
+  position: relative; z-index: 1; flex: 1; min-height: 0;
+  display: flex; flex-direction: column; padding: 12px 13px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: rgba(36, 74, 66, 0.25) transparent;
+}
+.hidden { display: none !important; }
+/* 扉页与出身 */
+.title-hero { text-align: center; padding: 6px 4px 8px; border-bottom: 1px solid var(--line); }
+.title-badge {
+  display: inline-block; font-size: 11px; color: var(--cinnabar);
+  border: 1px solid rgba(181, 51, 40, 0.45); padding: 1px 8px; border-radius: 2px;
+  letter-spacing: 2px; background: rgba(181, 51, 40, 0.06);
+}
+.title-main {
+  margin: 6px 0 3px; font-size: 25px; letter-spacing: 4px; color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.title-tagline { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+.legacy-strip {
+  margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
+  background: rgba(36, 74, 66, 0.07); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 9px; font-size: 11px; color: var(--bamboo);
+  font-family: var(--sans);
+}
+.sec-label {
+  font-size: 12px; font-weight: 700; color: var(--bamboo); letter-spacing: 1px;
+  margin: 10px 0 6px; display: flex; justify-content: space-between; align-items: center;
+}
+.origin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.origin-card {
+  text-align: left; background: rgba(255, 253, 247, 0.85);
+  border: 1.5px solid rgba(36, 74, 66, 0.22); border-radius: 8px;
+  padding: 9px 9px 8px; cursor: pointer; transition: all 0.16s ease;
+  font-family: var(--serif); position: relative;
+}
+.origin-card:hover { border-color: var(--bamboo); }
+.origin-card.selected {
+  border-color: var(--cinnabar); background: rgba(255, 248, 240, 0.98);
+  box-shadow: 0 3px 12px rgba(181, 51, 40, 0.18);
+}
+.origin-top { display: flex; justify-content: space-between; align-items: center; }
+.origin-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.origin-tag {
+  font-size: 10px; padding: 1px 5px; border-radius: 3px;
+  background: rgba(36, 74, 66, 0.1); color: var(--bamboo); font-family: var(--sans);
+}
+.origin-quote {
+  margin: 5px 0 6px; font-size: 11.5px; color: var(--ink-soft); line-height: 1.45;
+  font-family: var(--sans);
+}
+.origin-stats { font-size: 10.5px; color: var(--bamboo); font-family: var(--sans); font-weight: 600; }
+/* 十择三侠骨词条 */
+.trait-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.trait-tip { font-size: 11.5px; color: var(--ink-soft); font-family: var(--sans); }
+.trait-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.trait-card {
+  text-align: left; border-radius: 7px; padding: 7px 8px; cursor: pointer;
+  background: rgba(255, 253, 248, 0.9); border: 1.5px solid rgba(78, 91, 85, 0.24);
+  transition: transform 0.12s, box-shadow 0.15s, opacity 0.15s; position: relative;
+}
+.trait-card:active { transform: scale(0.98); }
+.trait-card.g0 { border-left: 4px solid #757c78; }
+.trait-card.g1 { border-left: 4px solid var(--jade); }
+.trait-card.g2 { border-left: 4px solid var(--purple); background: rgba(252, 247, 255, 0.92); }
+.trait-card.g3 { border-left: 4px solid var(--gold); background: rgba(255, 250, 236, 0.96); }
+.trait-card.picked {
+  border-color: var(--cinnabar); box-shadow: 0 2px 10px rgba(181, 51, 40, 0.22);
+  background: rgba(255, 246, 240, 0.98);
+}
+.trait-card.locked-out { opacity: 0.42; filter: grayscale(0.4); cursor: not-allowed; }
+.trait-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.trait-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.grade-pill {
+  font-size: 10px; padding: 1px 4px; border-radius: 3px; color: #fff; font-family: var(--sans);
+}
+.gp-0 { background: #6b726e; } .gp-1 { background: var(--jade); }
+.gp-2 { background: var(--purple); } .gp-3 { background: var(--gold); }
+.trait-desc { font-size: 11px; color: var(--ink-soft); margin-top: 3px; line-height: 1.35; font-family: var(--sans); }
+.trait-conflict {
+  position: absolute; right: 6px; bottom: 5px; font-size: 10px; color: var(--cinnabar);
+  border: 1px solid rgba(181, 51, 40, 0.5); padding: 0 3px; border-radius: 2px;
+}
+/* 闯荡时间轴 */
+.scene-banner {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 9px; border-radius: 6px; margin-bottom: 8px;
+  background: linear-gradient(90deg, rgba(36, 74, 66, 0.14), rgba(36, 74, 66, 0.04));
+  border: 1px solid rgba(36, 74, 66, 0.16); font-size: 11.5px; color: var(--bamboo);
+}
+.timeline {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
+  gap: 8px; padding-right: 2px;
+}
+.ev-card {
+  background: rgba(255, 253, 247, 0.86); border: 1px solid rgba(36, 74, 66, 0.18);
+  border-radius: 8px; padding: 9px 10px; animation: cardIn 0.28s ease;
+}
+.ev-card.major {
+  border-left: 3.5px solid var(--cinnabar);
+  background: linear-gradient(180deg, rgba(255, 251, 242, 0.97), rgba(250, 242, 224, 0.92));
+}
+.ev-card.boomerang {
+  border-left: 3.5px solid var(--gold);
+  background: linear-gradient(180deg, rgba(255, 252, 240, 0.98), rgba(249, 239, 212, 0.94));
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ev-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  margin-bottom: 4px; font-size: 11px; color: var(--ink-muted); font-family: var(--sans);
+}
+.ev-age { font-weight: 700; color: var(--bamboo); font-family: var(--serif); font-size: 12.5px; }
+.ev-tag {
+  font-size: 10px; padding: 1px 5px; border-radius: 3px;
+  background: rgba(181, 51, 40, 0.1); color: var(--cinnabar); font-weight: 600;
+}
+.ev-tag.boom { background: rgba(184, 136, 46, 0.16); color: #8c6216; }
+.ev-text { margin: 0; font-size: 13.5px; line-height: 1.62; color: var(--ink); }
+.ev-react {
+  margin-top: 6px; padding: 6px 8px; border-radius: 5px;
+  background: rgba(36, 74, 66, 0.07); border-left: 2.5px solid var(--bamboo);
+  font-size: 12.5px; color: #203c36; line-height: 1.5;
+}
+.ev-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; font-family: var(--sans); }
+.pill {
+  font-size: 10.5px; padding: 1px 6px; border-radius: 99px; font-weight: 600;
+  background: rgba(31, 122, 76, 0.12); color: #1b6b42;
+}
+.pill.neg { background: rgba(181, 51, 40, 0.12); color: var(--cinnabar); }
+.pill.flg { background: rgba(184, 136, 46, 0.15); color: #8a5f14; }
+/* 抉择浮层 */
+.choice-box {
+  margin-top: 6px; padding: 10px; border-radius: 9px;
+  background: linear-gradient(180deg, #fcf7ea, #f2e8d2);
+  border: 1.5px solid rgba(181, 51, 40, 0.48);
+  box-shadow: 0 6px 18px rgba(24, 18, 12, 0.14); animation: cardIn 0.25s ease;
+}
+.choice-kicker {
+  font-size: 11px; color: var(--cinnabar); font-weight: 700; letter-spacing: 1.5px; margin-bottom: 4px;
+}
+.choice-prompt { font-size: 13.5px; line-height: 1.58; color: var(--ink); margin: 0 0 8px; }
+.choice-list { display: flex; flex-direction: column; gap: 6px; }
+.choice-opt {
+  width: 100%; text-align: left; padding: 9px 10px; border-radius: 7px; cursor: pointer;
+  background: rgba(255, 254, 250, 0.94); border: 1px solid rgba(36, 74, 66, 0.28);
+  font-family: var(--serif); display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+.choice-opt:hover { border-color: var(--cinnabar); background: #fff9f0; }
+.choice-opt:active { transform: scale(0.985); }
+.choice-lbl { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.choice-hint { font-size: 11px; color: var(--ink-muted); font-family: var(--sans); flex-shrink: 0; }
+/* 底部控制条 */
+.dock { display: flex; gap: 8px; padding-top: 2px; flex-shrink: 0; }
+.btn {
+  flex: 1; border: none; border-radius: 8px; padding: 11px 12px; cursor: pointer;
+  font-family: var(--serif); font-size: 14.5px; font-weight: 700; letter-spacing: 1.5px;
+  transition: transform 0.12s, filter 0.15s;
+}
+.btn:active { transform: scale(0.975); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary {
+  background: linear-gradient(180deg, #c23b2f, #98251c); color: #fdf6e8;
+  box-shadow: 0 4px 12px rgba(152, 37, 28, 0.36);
+}
+.btn-jade {
+  background: linear-gradient(180deg, #2d5d54, #1e423b); color: #f4eee0;
+  box-shadow: 0 4px 12px rgba(20, 48, 43, 0.34);
+}
+.btn-ghost {
+  flex: 0.72; background: rgba(248, 242, 229, 0.92); color: var(--bamboo);
+  border: 1px solid rgba(36, 74, 66, 0.34);
+}
+/* 终局与朱砂剑印 */
+.end-wrap { display: flex; flex-direction: column; gap: 9px; text-align: center; }
+.seal-box {
+  margin: 4px auto 0; width: 92px; height: 92px; border: 3px solid var(--cinnabar);
+  border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; place-items: center;
+  padding: 5px; background: rgba(181, 51, 40, 0.08); color: var(--cinnabar);
+  font-size: 27px; font-weight: 900; line-height: 1; letter-spacing: 1px;
+  transform: rotate(-4deg); box-shadow: inset 0 0 0 2px rgba(181, 51, 40, 0.28);
+  animation: stampIn 0.45s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+@keyframes stampIn {
+  0% { opacity: 0; transform: scale(2.1) rotate(-14deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+}
+.end-title { margin: 2px 0 0; font-size: 21px; color: var(--ink); letter-spacing: 2px; }
+.end-score { font-size: 12px; color: var(--bamboo); font-family: var(--sans); font-weight: 600; }
+.roast-card {
+  text-align: left; background: rgba(255, 252, 244, 0.92);
+  border: 1px solid rgba(181, 51, 40, 0.25); border-radius: 8px; padding: 9px 11px;
+  font-size: 13px; line-height: 1.62; color: var(--ink);
+}
+.hl-list {
+  text-align: left; background: rgba(36, 74, 66, 0.06); border-radius: 8px;
+  padding: 8px 10px; font-size: 12px; line-height: 1.55; color: var(--ink-soft);
+}
+.hl-item { padding: 3px 0; border-bottom: 1px dashed rgba(36, 74, 66, 0.16); }
+.hl-item:last-child { border-bottom: none; }
+/* 弹窗（图鉴 / 剑谱分享卡 / 开匣） */
+.modal {
+  position: absolute; inset: 0; z-index: 20; background: rgba(9, 18, 16, 0.76);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.modal-card {
+  width: 100%; max-height: 88dvh; overflow-y: auto; background: var(--paper);
+  border: 1.5px solid rgba(36, 74, 66, 0.42); border-radius: 10px; padding: 13px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+}
+.modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 9px;
+}
+.modal-title { font-size: 16px; font-weight: 700; color: var(--ink); letter-spacing: 1px; }
+.codex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.codex-item {
+  border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px;
+  background: rgba(255, 253, 247, 0.88);
+}
+.codex-item.locked { opacity: 0.48; background: rgba(230, 224, 210, 0.7); }
+.share-preview { width: 100%; border-radius: 6px; border: 1px solid var(--line); display: block; }
+
+.box-emblem {
+  width: 78px; height: 78px; margin: 6px auto 10px; border-radius: 10px;
+  border: 2px solid var(--gold); background: linear-gradient(145deg, #4b3421, #2a1c11);
+  color: #f6dfaa; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 700; letter-spacing: 2px;
+  box-shadow: 0 6px 18px rgba(42, 28, 17, 0.35), inset 0 0 0 2px rgba(246, 223, 170, 0.28);
+}
+.box-emblem.shaking { animation: boxShake 0.42s ease-in-out infinite; }
+.box-emblem.opened {
+  border-color: var(--cinnabar); background: linear-gradient(145deg, #fff5e1, #f3dcaf);
+  color: var(--cinnabar); animation: stampIn 0.4s ease;
+}
+@keyframes boxShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg) scale(1.03); }
+  75% { transform: rotate(6deg) scale(1.03); }
+}
+.toast {
+  position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%);
+  z-index: 30; background: rgba(20, 38, 35, 0.92); color: #f6f0e2;
+  padding: 6px 14px; border-radius: 99px; font-size: 12px; font-family: var(--sans);
+  pointer-events: none; white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="bgCanvas" aria-hidden="true"></canvas>
+    <div class="shell">
+      <header class="topbar">
+        <div class="top-row">
+          <div class="brand-box">
+            <span class="brand-seal">剑</span>
+            <span class="hero-title" id="topTitle">江湖剑客浮生录</span>
+            <span class="hero-sub" id="topSub">墨竹寒潭</span>
+          </div>
+          <div class="top-tools">
+            <button class="chip-btn" id="btnCodex" type="button">剑谱</button>
+            <button class="chip-btn" id="btnAuto" type="button">自动</button>
+            <button class="chip-btn" id="btnMute" type="button">琴音</button>
+          </div>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </header>
+
+      <main class="stage">
+        <section class="view" id="viewSetup">
+          <div class="title-hero">
+            <span class="title-badge">青衫仗剑 · 浮生一梦</span>
+            <h1 class="title-main">江湖剑客浮生录</h1>
+            <p class="title-tagline">墨竹寒潭听风雨，十择三侠骨闯九州。每番善恶抉择，多年后自有因果回响。</p>
+            <div class="legacy-strip" id="legacyStrip"></div>
+          </div>
+          <div class="sec-label">
+            <span>一、择江湖出身</span>
+            <span class="trait-tip" id="originTip">已选：华山剑童</span>
+          </div>
+          <div class="origin-grid" id="originGrid"></div>
+        </section>
+
+        <section class="view hidden" id="viewTraits">
+          <div class="trait-head">
+            <span class="sec-label" style="margin:0;">二、十择三侠骨词条</span>
+            <span class="trait-tip" id="traitCount">已择 0 / 3</span>
+          </div>
+          <div class="trait-grid" id="traitGrid"></div>
+        </section>
+
+        <section class="view hidden" id="viewPlay">
+          <div class="scene-banner">
+            <span id="sceneLabel">地界 · 墨竹寒潭</span>
+            <span id="ageProgress">15岁 / 60岁</span>
+          </div>
+          <div class="timeline" id="timeline"></div>
+          <div class="choice-box hidden" id="choiceBox"></div>
+        </section>
+
+        <section class="view hidden" id="viewEnd">
+          <div class="end-wrap" id="endWrap"></div>
+        </section>
+      </main>
+
+      <footer class="dock" id="dock"></footer>
+    </div>
+
+    <div class="modal hidden" id="modalBox">
+      <div class="modal-card" style="text-align:center;">
+        <div class="modal-head">
+          <span class="modal-title">残缺旧剑匣</span>
+          <span class="trait-tip">入江湖当夜</span>
+        </div>
+        <div class="box-emblem shaking" id="boxEmblem">匣</div>
+        <p class="ev-text" id="boxDesc" style="margin-bottom:10px;">铜锁锈死的小木匣沉甸甸的，隐约听见里头有纸帛与丝绳轻碰。</p>
+        <div class="ev-pills" id="boxPills" style="justify-content:center;margin-bottom:10px;"></div>
+        <button class="btn btn-primary" id="btnOpenBox" type="button" style="width:100%;">挥石砸开铜锁</button>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modalCodex">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="modal-title">多世剑谱图鉴</span>
+          <button class="chip-btn" id="btnCloseCodex" type="button">合卷</button>
+        </div>
+        <div class="legacy-strip" id="codexSummary" style="margin:0 0 9px;"></div>
+        <div class="codex-grid" id="codexGrid"></div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="modalShare">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="modal-title">江湖行状剑谱</span>
+          <button class="chip-btn" id="btnCloseShare" type="button">合卷</button>
+        </div>
+        <img id="shareImg" class="share-preview" alt="江湖行状剑谱" />
+        <div class="dock" style="margin-top:10px;">
+          <button class="btn btn-jade" id="btnCopySummary" type="button">复制行状</button>
+          <a class="btn btn-primary" id="btnSaveImg" download="江湖行状剑谱.png" style="text-align:center;text-decoration:none;">保存图片</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+  </div>
+  <script>
+/* === data_origins_traits.js === */
+const AGES = [
+  15, 16, 17, 18, 19, 20, 22, 23, 25, 26, 27, 29, 31,
+  33, 35, 36, 38, 40, 41, 43, 45, 47, 49, 52, 54, 57, 60
+];
+
+const STAT_META = {
+  WUYI: { name: "武艺", cls: "fill-wuyi", color: "#2d6a68", bands: [[0, "三脚猫"], [8, "粗通剑理"], [15, "剑出惊风"], [22, "独步武林"]] },
+  XIAYI: { name: "侠义", cls: "fill-xiayi", color: "#b53328", bands: [[0, "独善其身"], [8, "古道热肠"], [15, "一诺千金"], [22, "侠之大者"]] },
+  YINQIAN: { name: "银钱", cls: "fill-yinqian", color: "#b8882e", bands: [[0, "囊空如洗"], [8, "盘缠充裕"], [15, "衣马轻肥"], [22, "富甲一方"]] },
+  NEIXI: { name: "内息", cls: "fill-neixi", color: "#326e50", bands: [[0, "气息浮躁"], [8, "吐纳沉稳"], [15, "气贯周天"], [22, "返璞归真"]] }
+};
+
+const SCENE_THEMES = {
+  bamboo_pond: { label: "墨竹寒潭", sky: ["#0e1f1d", "#1b3632", "#2b4d45"], mist: "rgba(182,216,204,0.12)", leaf: "#122622", particle: "leaf" },
+  huashan: { label: "华山云崖", sky: ["#162229", "#2c414b", "#506a72"], mist: "rgba(224,234,238,0.16)", leaf: "#1b2c33", particle: "snow" },
+  inn: { label: "醉仙客栈", sky: ["#231915", "#3d291f", "#5e3e29"], mist: "rgba(244,199,130,0.13)", leaf: "#2a1b14", particle: "ember" },
+  gorge: { label: "苍峡镖道", sky: ["#1c201e", "#343b35", "#51574c"], mist: "rgba(216,214,194,0.14)", leaf: "#242a24", particle: "dust" },
+  temple: { label: "荒山破庙", sky: ["#15191d", "#262f35", "#3b464b"], mist: "rgba(195,208,215,0.15)", leaf: "#1a2226", particle: "rain" },
+  teahouse: { label: "官道茶寮", sky: ["#17231e", "#2b4137", "#486554"], mist: "rgba(232,226,204,0.15)", leaf: "#1f3229", particle: "steam" }
+};
+
+const GRADE_NAMES = ["凡品", "良品", "珍品", "绝品"];
+
+const ORIGINS = [
+  {
+    id: "huashan", name: "华山剑童", tag: "剑理扎实", flag: "o_huashan", scene: "huashan",
+    quote: "五岁扛木剑扫山阶，扫秃了三把竹帚，总算偷记下师兄半套松风剑。",
+    stats: { WUYI: 6, XIAYI: 5, YINQIAN: 2, NEIXI: 6 }
+  },
+  {
+    id: "escort", name: "镖局少东", tag: "义气银两", flag: "o_escort", scene: "gorge",
+    quote: "打小听着骡马铃铛长大，老爹说走镖头一条规矩：货丢人丢，话不能丢。",
+    stats: { WUYI: 5, XIAYI: 6, YINQIAN: 6, NEIXI: 3 }
+  },
+  {
+    id: "healer", name: "杏林药徒", tag: "内息调养", flag: "o_healer", scene: "bamboo_pond",
+    quote: "在济世堂碾了六年当归，掌柜夸你手稳，切药片像裁宣纸，顺手认全了经脉。",
+    stats: { WUYI: 2, XIAYI: 7, YINQIAN: 4, NEIXI: 7 }
+  },
+  {
+    id: "waiter", name: "醉仙楼跑堂", tag: "消息灵通", flag: "o_waiter", scene: "inn",
+    quote: "肩搭白毛巾穿堂过巷，半坛花雕没洒过一滴，三教九流的风声全装在耳朵里。",
+    stats: { WUYI: 3, XIAYI: 4, YINQIAN: 7, NEIXI: 5 }
+  }
+];
+
+const TRAITS = [
+  { id: "t_sword_heart", name: "天生剑心", grade: 3, exclude: ["t_blunt_blade"], effect: { WUYI: 3, NEIXI: 1 }, desc: "手握青锋便觉气机顺畅，武艺+3、内息+1，易遇高人点拨。" },
+  { id: "t_lone_drink", name: "沧海独酌", grade: 3, exclude: ["t_tea_ear"], effect: { NEIXI: 2, XIAYI: 2 }, desc: "独坐竹林听雨不觉孤清，内息+2、侠义+2，偶遇隐士对酌。" },
+  { id: "t_broken_box", name: "残缺旧剑匣", grade: 2, exclude: [], effect: {}, chainReplace: ["t_qingshuang", "t_jinghong", "t_chixia"], desc: "铜锁锈死的小木匣，入江湖当夜劈开，藏着一桩未知秘传。" },
+  { id: "t_old_wine", name: "酒量如海", grade: 2, exclude: [], effect: { NEIXI: 2, XIAYI: 1 }, desc: "三斤竹叶青下肚眼神依旧清亮，内息+2、侠义+1。" },
+  { id: "t_herb_nose", name: "百草灵鼻", grade: 2, exclude: [], effect: { NEIXI: 2, YINQIAN: 1 }, desc: "隔着三丈闻得出真假川贝与好茶，内息+2、银钱+1。" },
+  { id: "t_light_step", name: "踏雪无痕", grade: 2, exclude: ["t_slow_horse"], effect: { WUYI: 2 }, desc: "借力轻身快人半拍，切磋抢占先机，武艺+2。" },
+  { id: "t_iron_wrist", name: "腕力沉稳", grade: 1, exclude: [], effect: { WUYI: 2 }, desc: "年少端水缸练出的铁腕，出剑不晃，武艺+2。" },
+  { id: "t_tea_ear", name: "茶馆耳目", grade: 1, exclude: ["t_lone_drink"], effect: { YINQIAN: 1, XIAYI: 1 }, desc: "哪家镖局缺副手、哪座山头下雨，喝碗茶全听清，银钱+1、侠义+1。" },
+  { id: "t_penny_wise", name: "精打细算", grade: 1, exclude: ["t_empty_pouch"], effect: { YINQIAN: 2 }, desc: "住店先问柴火钱，出门多带半斤干粮，银钱+2。" },
+  { id: "t_stubborn_chin", name: "宁折不弯", grade: 1, exclude: ["t_smooth_tongue"], effect: { XIAYI: 2 }, desc: "见不得恃强凌弱，理直气壮敢拍桌子，侠义+2。" },
+  { id: "t_smooth_tongue", name: "八面玲珑", grade: 1, exclude: ["t_stubborn_chin"], effect: { YINQIAN: 1, XIAYI: 1 }, desc: "见镖头敬茶、见掌柜拱手，银钱+1、侠义+1。" },
+  { id: "t_mountain_breath", name: "吐纳绵长", grade: 1, exclude: [], effect: { NEIXI: 2 }, desc: "晨起迎着山雾吸气，赶路三天不喘粗气，内息+2。" },
+  { id: "t_torn_cloak", name: "半旧青衫", grade: 0, exclude: [], effect: { XIAYI: 1 }, desc: "洗得泛白却舍不得扔，衣襟沾着松香，侠义+1。" },
+  { id: "t_heavy_sleep", name: "挨枕即鼾", grade: 0, exclude: [], effect: { NEIXI: 1 }, desc: "漏风破庙里也能一觉到天亮，内息+1。" },
+  { id: "t_blunt_blade", name: "钝口铁剑", grade: 0, exclude: ["t_sword_heart"], effect: { WUYI: -1, XIAYI: 1 }, desc: "剑刃卷了个小缺口，武艺-1、侠义+1，倒逼出几手巧劲。" },
+  { id: "t_empty_pouch", name: "囊空如洗", grade: 0, exclude: ["t_penny_wise"], effect: { YINQIAN: -2, XIAYI: 1 }, desc: "钱袋轻得能随风飘，银钱-2、侠义+1，反而不怕贼惦记。" },
+  { id: "t_spicy_mouth", name: "嘴硬心软", grade: 0, exclude: [], effect: { XIAYI: 1 }, desc: "嘴上嘟囔多管闲事，脚下早就替人把包袱扛上了肩，侠义+1。" },
+  { id: "t_slow_horse", name: "瘦马慢行", grade: 0, exclude: ["t_light_step"], effect: { WUYI: -1, NEIXI: 1 }, desc: "老马走一步喘两口气，武艺-1、内息+1，沿途风景倒没漏过。" },
+  {
+    id: "t_qingshuang", name: "青霜残谱", grade: 3, hidden: true, exclude: [],
+    effect: { WUYI: 3, NEIXI: 2 }, flagsSet: ["f_qingshuang"],
+    openText: "你拿石块砸开铜锁，匣底压着半卷虫蛀的《青霜剑意》，墨迹虽淡，三式收剑诀却字字凌厉。",
+    desc: "剑匣秘传：武艺+3、内息+2，附带青霜剑意。"
+  },
+  {
+    id: "t_jinghong", name: "惊鸿旧步", grade: 2, hidden: true, exclude: [],
+    effect: { WUYI: 2, NEIXI: 2 }, flagsSet: ["f_jinghong"],
+    openText: "剑匣里没藏兵器，倒有一双牛皮轻履和半张步法图，标注着借竹借石的腾挪巧劲。",
+    desc: "剑匣秘传：武艺+2、内息+2，身法迅捷。"
+  },
+  {
+    id: "t_chixia", name: "赤霞剑穗", grade: 2, hidden: true, exclude: [],
+    effect: { XIAYI: 3, WUYI: 1 }, flagsSet: ["f_chixia"],
+    openText: "匣内躺着一条朱红丝编的旧剑穗，内衬绣着‘救急不问姓’，佩在剑柄上格外醒目。",
+    desc: "剑匣秘传：侠义+3、武艺+1，江湖旧人见穗生敬。"
+  }
+];
+
+const ENDINGS = [
+  {
+    id: "e_sword_top", seal: "剑压群雄", title: "天下第一剑", scene: "huashan",
+    req: "(WUYI>=23 & NEIXI>=16 & FLG?['f_huashan_win']) | (WUYI>=26 & NEIXI>=17)",
+    roast: "华山论剑那一记点到为止的收锋，被茶馆说书人吹了二十年。其实只有你自己知道，那天收剑慢半寸，纯粹是早上凉茶喝多了手抖。"
+  },
+  {
+    id: "e_escort_chief", seal: "威镇镖途", title: "铁血总镖头", scene: "gorge",
+    req: "(FLG?['f_escort_fame'] & XIAYI>=16 & YINQIAN>=13) | (FLG?['o_escort'] & WUYI>=17 & XIAYI>=15)",
+    roast: "三省官道上，凡插你家镖旗的车马连山风都绕着走。徒弟们敬你铁面无私，却不知你每回发工钱前，都要蹲库房里拿算盘核三遍账。"
+  },
+  {
+    id: "e_healer", seal: "悬壶济世", title: "妙手仁医", scene: "bamboo_pond",
+    req: "(FLG?['o_healer'] | FLG?['f_healer_bond']) & NEIXI>=17 & XIAYI>=16",
+    roast: "别的剑客比谁出剑快，你比谁抓药准。半个武林的扭腰闪胯都来找你正骨，诊金收得极怪：阔佬收十两，穷汉收两把山楂。"
+  },
+  {
+    id: "e_drunk_sword", seal: "醉月挑灯", title: "醉剑散人", scene: "inn",
+    req: "(FLG?['f_wine_fame'] | TLT?['t_old_wine'] | TLT?['t_lone_drink']) & WUYI>=16 & NEIXI>=15",
+    roast: "喝垮过江南四家酒肆，也曾在月下拿柳枝赢过成名刀客。临老腰间仍挂着空葫芦，不是酒瘾难戒，是觉得摇起来响声好听。"
+  },
+  {
+    id: "e_know_all", seal: "风闻天下", title: "江湖百晓生", scene: "inn",
+    req: "(FLG?['f_info_net'] | FLG?['o_waiter'] | TLT?['t_tea_ear']) & YINQIAN>=14 & XIAYI>=13",
+    roast: "东城哪个掌柜偷偷兑水，西岳哪位长老爱吃甜豆腐脑，全记在你那本油渍麻花的账簿里。你一辈子没争过盟主，却人人都怕请你喝茶。"
+  },
+  {
+    id: "e_bamboo_hermit", seal: "听竹烹茶", title: "竹林隐侠", scene: "bamboo_pond",
+    req: "(FLG?['f_bamboo_friend'] | FLG?['f_bamboo_retire']) & NEIXI>=16",
+    roast: "把佩剑拿去给后院竹篱笆当门闩，天天蹲在寒潭边和一只胖鲤鱼大眼瞪小眼。外头传你闭关悟出绝世剑诀，其实你只是懒得下山买盐。"
+  },
+  {
+    id: "e_sect_elder", seal: "青松授艺", title: "华山传剑老", scene: "huashan",
+    req: "(FLG?['f_sect_elder'] | FLG?['o_huashan']) & WUYI>=18 & XIAYI>=14",
+    roast: "晚年受邀坐镇山门教小剑童，最爱背着手挑刺：‘手腕抬高半寸！’小徒弟私下议论师叔严厉，却见你天黑总偷偷给他们屋里多添一盆炭。"
+  },
+  {
+    id: "e_tea_boss", seal: "煮茶送客", title: "官道茶寮主", scene: "teahouse",
+    req: "FLG?['f_tea_stall']",
+    roast: "在十里官道支起三张木桌，两文钱一碗粗茶，顺带替路过毛头小子免费修剑鞘。有人问你当年名号，你挥挥抹布：‘喝完把碗撂盆里就行。’"
+  },
+  {
+    id: "e_rich_patron", seal: "散金结客", title: "侠商大东家", scene: "inn",
+    req: "YINQIAN>=19 & XIAYI>=13",
+    roast: "茶行、绸缎庄、渡口货栈全有你的干股，可衣柜里挂最多的仍是洗旧的青布衫。江湖上落魄的游侠儿都知道：找你借盘缠，从不写借条。"
+  },
+  {
+    id: "e_chivalrous_knight", seal: "踏雪无名", title: "孤胆游侠", scene: "gorge",
+    req: "XIAYI>=19 & WUYI>=14",
+    roast: "替人平过七回不平事，没一次肯留真名，光顾着拍拍青衫转身就走。结果好些受恩人对着城墙画像寻了半辈子，只记住你那条褪色剑穗。"
+  },
+  {
+    id: "e_wander_poet", seal: "拍案说剑", title: "铁板说书客", scene: "teahouse",
+    req: "FLG?['f_storyteller'] | FLG?['f_north_wander'] | YINQIAN<=6",
+    roast: "走遍大江南北却没攒下几锭银子，干脆在茶肆醒木一拍，专讲自己当年切磋出糗的真事。听客笑得喷茶，打赏的铜板反倒比走镖还稳当。"
+  },
+  {
+    id: "e_plain_old", seal: "浮生半盏", title: "青衫平生客", scene: "teahouse",
+    req: "true",
+    roast: "没当成天下第一，也没落进泥坑里爬不起来。走过几场大雨，喝过几顿好酒，临了擦净铁剑挂上堂屋，嘴角还能笑出一句：这一遭没白来。"
+  }
+];
+
+
+/* === data_events_a.js === */
+const EVENTS_A = [
+  // 4 大出身开篇 (15岁, priority 3)
+  {
+    id: "ev_o_huashan", ageRange: [15, 15], priority: 3, kind: "major", scene: "huashan",
+    include: "FLG?['o_huashan']",
+    text: "师父把一柄磨得发亮的青铁剑塞进你怀里，指着山门外云海摆摆手：‘下山去吧，别在客栈赊账就行。’",
+    effect: { WUYI: 2, NEIXI: 1 }
+  },
+  {
+    id: "ev_o_escort", ageRange: [15, 15], priority: 3, kind: "major", scene: "gorge",
+    include: "FLG?['o_escort']",
+    text: "老爹往你行囊里压了两锭碎银和一面小镖旗，拍着你肩膀叮嘱：‘遇事别先拔剑，先看对方鞋底沾的哪路泥。’",
+    effect: { YINQIAN: 2, XIAYI: 1 }
+  },
+  {
+    id: "ev_o_healer", ageRange: [15, 15], priority: 3, kind: "major", scene: "bamboo_pond",
+    include: "FLG?['o_healer']",
+    text: "济世堂老掌柜赠你一只油纸药囊和三两盘缠，嘱咐你游历采药顺带练剑：‘救人一命，比赢十场架更养气。’",
+    effect: { NEIXI: 2, XIAYI: 1 }
+  },
+  {
+    id: "ev_o_waiter", ageRange: [15, 15], priority: 3, kind: "major", scene: "inn",
+    include: "FLG?['o_waiter']",
+    text: "醉仙楼掌柜结清了你的工钱，还多塞半只烧鸡。你把抹布叠好放回柜台，背着二手铁剑大步迈出青石巷。",
+    effect: { YINQIAN: 2, WUYI: 1 }
+  },
+
+  // 十字路口 #1 (17岁): 破庙分馒头 [埋设回旋镖 #1]
+  {
+    id: "ev_c1_temple", ageRange: [17, 17], priority: 2, kind: "choice", scene: "temple",
+    text: "秋雨砸得破庙瓦片叮当响。火堆边缩着个补丁摞补丁的瘦老丐，眼睛直勾勾盯着你烤热的最后一块粗面干粮。",
+    choices: [
+      {
+        label: "掰大半块干粮递过去", hint: "费些口粮",
+        outcomes: [{
+          weight: 1, reaction: "老丐接过啃了两口，咧开缺牙嘴嘿嘿一笑：‘小哥剑穗挂歪了，日后华山脚下见。’",
+          effect: { XIAYI: 3, NEIXI: -1 }, flagsSet: ["f_helped_beggar"],
+          nextEventId: "ev_b1_beggar_step", delayTurns: 10
+        }]
+      },
+      {
+        label: "添把干柴，自己啃完干粮", hint: "稳守体力",
+        outcomes: [{
+          weight: 1, reaction: "老丐缩进草垛哼了声：‘火倒是旺，可惜填不饱肚皮。’说完翻身打起呼噜。",
+          effect: { NEIXI: 2 }
+        }]
+      },
+      {
+        label: "掏二十文铜钱让他明早买粥", hint: "略耗银钱",
+        outcomes: [{
+          weight: 1, reaction: "老丐掂掂铜板冲你拱拱手：‘铜钱烫手，心意收下了，小娃儿走夜路留神屋檐。’",
+          effect: { XIAYI: 2, YINQIAN: -1, WUYI: 1 }
+        }]
+      }
+    ]
+  },
+
+  // 十字路口 #2 (19岁): 客栈听风 [埋设回旋镖 #2]
+  {
+    id: "ev_c2_inn_tab", ageRange: [19, 19], priority: 2, kind: "choice", scene: "inn",
+    text: "醉仙楼二楼闹哄哄。瘦书生拿折扇抵茶钱被伙计揪住袖口；斜对面两位斗笠客压低嗓音，正议论北道药材行市。",
+    choices: [
+      {
+        label: "丢半吊钱替书生结账", hint: "耗银结缘",
+        outcomes: [{
+          weight: 1, reaction: "书生整整青袍长揖到底：‘阁下高义！他日茶市相逢，必报此碗热茶之情。’",
+          effect: { XIAYI: 3, YINQIAN: -2 }, flagsSet: ["f_helped_painter"],
+          nextEventId: "ev_b2_painter_tip", delayTurns: 6
+        }]
+      },
+      {
+        label: "假装擦剑，竖起耳朵听风声", hint: "巧记市价",
+        outcomes: [{
+          weight: 1, reaction: "你记住斗笠客漏嘴的渡口低价茶山，顺手赚了笔信息差，书生只得留折扇作押。",
+          effect: { YINQIAN: 3, XIAYI: -1 }
+        }]
+      },
+      {
+        label: "请书生吃碗阳春面并借看折扇", hint: "风雅周全",
+        outcomes: [{
+          weight: 1, reaction: "书生感念你的体面，临走把扇面上一幅《墨竹寒潭图》题名赠了你。",
+          effect: { XIAYI: 2, NEIXI: 1, YINQIAN: -1 }
+        }]
+      }
+    ]
+  },
+
+  // 十字路口 #3 (22岁): 雨崖药篓 [埋设回旋镖 #3]
+  {
+    id: "ev_c3_herb_basket", ageRange: [22, 22], priority: 2, kind: "choice", scene: "bamboo_pond",
+    text: "青城山雨后路滑，山崖竹丛里挂着只跌落的药篓，里头整整齐齐码着川贝与当归，山腰隐约传来少年焦急喊声。",
+    choices: [
+      {
+        label: "冒雨扛篓寻声送回药铺", hint: "耗些内息",
+        outcomes: [{
+          weight: 1, reaction: "小药童擦着雨水连磕俩响头：‘少侠救了掌柜半个月进项！有朝一日定煎好汤谢您！’",
+          effect: { XIAYI: 3, NEIXI: -1 }, flagsSet: ["f_returned_herb"],
+          nextEventId: "ev_b3_herb_repay", delayTurns: 7
+        }]
+      },
+      {
+        label: "留在山脚茶摊托老板转交", hint: "省力稳妥",
+        outcomes: [{
+          weight: 1, reaction: "茶摊老板直夸你会来事，顺手舀了碗滚烫姜汤让你暖暖胃。",
+          effect: { XIAYI: 1, NEIXI: 1 }
+        }]
+      },
+      {
+        label: "挑两株常见止乏草再原样挂高", hint: "折中自便",
+        outcomes: [{
+          weight: 1, reaction: "你拿草叶嚼着清口醒神，回头望一眼山腰，心里多少有点发虚。",
+          effect: { NEIXI: 2, XIAYI: -1 }
+        }]
+      }
+    ]
+  },
+
+  // 十字路口 #4 (25岁): 渡口论剑
+  {
+    id: "ev_c4_sword_spar", ageRange: [25, 25], priority: 2, kind: "choice", scene: "gorge",
+    text: "江南石阶渡口，一个使双短棍的壮汉抱拳拦路：‘听说兄台剑法俊俏，敢不敢拆三招？点到为止，输家请大伙吃馄饨！’",
+    choices: [
+      {
+        label: "拔剑应战，收锋点他腕骨", hint: "凭武艺见分晓",
+        outcomes: [
+          {
+            weight: 3, condition: "WUYI>=11 | TLT?['t_sword_heart'] | TLT?['t_light_step']",
+            reaction: "三招未满，你剑脊轻叩他手背，他哈哈大笑抛来两串铜钱：‘痛快！老板，加十碗鲜肉馄饨！’",
+            effect: { WUYI: 3, XIAYI: 2, YINQIAN: 1 }
+          },
+          {
+            weight: 2,
+            reaction: "壮汉双棍势沉，你退了两步踩滑青苔，只得拱手认输，痛痛快快请渡口船夫吃了一顿热馄饨。",
+            effect: { WUYI: 2, YINQIAN: -2, XIAYI: 1 }
+          }
+        ]
+      },
+      {
+        label: "笑称先吃馄饨再借筷子拆招", hint: "以巧破局",
+        outcomes: [{
+          weight: 1, reaction: "你在馄饨摊上用两根竹筷夹住他甩来的筷头，壮汉竖起大拇指直喊佩服，两人反成酒友。",
+          effect: { WUYI: 2, NEIXI: 1, XIAYI: 1 }, flagsSet: ["f_wine_fame"]
+        }]
+      },
+      {
+        label: "抱拳谢绝，称赶船有要事", hint: "避其锋芒",
+        outcomes: [{
+          weight: 1, reaction: "围观船夫哄笑几声散了，你也懒得置气，上船找了个靠窗座头闭目养神。",
+          effect: { NEIXI: 2 }
+        }]
+      }
+    ]
+  },
+
+  // 十字路口 #5 (27岁): 护镖过峡 [埋设回旋镖 #4]
+  {
+    id: "ev_c5_gorge_escort", ageRange: [27, 27], priority: 2, kind: "choice", scene: "gorge",
+    text: "你受托护送一车皖南新茶过苍峡。山雾刚起，窄道前横着两根松木，坡上七八个粗布汉子抱臂打量车上镖旗。",
+    choices: [
+      {
+        label: "提两罐徽茶下马讲江湖规矩", hint: "凭礼数谈和",
+        outcomes: [{
+          weight: 1, reaction: "领头独眼汉揭盖闻了闻茶香，把松木一脚踢开：‘这位兄弟懂行，山高水长，日后雪天照应！’",
+          effect: { XIAYI: 3, YINQIAN: 2 }, flagsSet: ["f_gorge_tea"],
+          nextEventId: "ev_b4_gorge_pass", delayTurns: 6
+        }]
+      },
+      {
+        label: "横剑立在车辕前，邀头领切磋三招", hint: "以武立威",
+        outcomes: [
+          {
+            weight: 3, condition: "WUYI>=13",
+            reaction: "你一记清风掠影挑飞头领草帽却未伤分毫，对方抱拳肃然放行，镖主加赏三两银子。",
+            effect: { WUYI: 3, YINQIAN: 3, NEIXI: -1 }
+          },
+          {
+            weight: 2,
+            reaction: "一番周旋虽守住货车，骡马受惊滚落两箱碎茶，你自掏腰包补足差价才算交差。",
+            effect: { WUYI: 2, YINQIAN: -2, NEIXI: -1 }
+          }
+        ]
+      },
+      {
+        label: "绕行二十里老林羊肠小道", hint: "耗力保货",
+        outcomes: [{
+          weight: 1, reaction: "天黑前总算把茶叶完好交进城门，镖主直夸你稳当，只是腿肚子酸了整整三天。",
+          effect: { YINQIAN: 2, NEIXI: -2, XIAYI: 1 }
+        }]
+      }
+    ]
+  },
+
+  // 词条/盲盒专属早年奇遇 (priority 1)
+  {
+    id: "ev_t_qingshuang", ageRange: [18, 26], priority: 1, kind: "major", scene: "bamboo_pond",
+    include: "FLG?['f_qingshuang']",
+    text: "晨雾里你在寒潭边照着《青霜残谱》演剑，剑尖点水不惊鱼群，路过老樵夫看呆了，愣是忘了捆柴。",
+    effect: { WUYI: 3, NEIXI: 2 }
+  },
+  {
+    id: "ev_t_jinghong", ageRange: [18, 26], priority: 1, kind: "major", scene: "huashan",
+    include: "FLG?['f_jinghong']",
+    text: "依着旧剑匣里的《惊鸿旧步》踏竹过溪，鞋尖只沾了三滴水珠，对岸洗衣大娘啧啧称奇。",
+    effect: { WUYI: 2, NEIXI: 2, XIAYI: 1 }
+  },
+  {
+    id: "ev_t_chixia", ageRange: [18, 26], priority: 1, kind: "major", scene: "inn",
+    include: "FLG?['f_chixia']",
+    text: "老镖师一眼认出你剑柄上的赤霞剑穗，当场免了你三天房钱，还讲了不少十年前的老江湖门道。",
+    effect: { XIAYI: 2, YINQIAN: 3 }
+  },
+  {
+    id: "ev_t_sword_heart", ageRange: [16, 24], priority: 1, kind: "major", scene: "huashan",
+    include: "TLT?['t_sword_heart']",
+    text: "听见打铁铺锤声起落，你忽然悟透剑势快慢相济的节奏，回客栈拿木筷练了半宿，腕下生风。",
+    effect: { WUYI: 3, NEIXI: 1 }
+  },
+  {
+    id: "ev_t_blunt", ageRange: [16, 26], priority: 1, kind: "minor", scene: "gorge",
+    include: "TLT?['t_blunt_blade']",
+    text: "那口钝铁剑切不开麻绳，偏偏拿来拍落偷菜野猴趁手得很，村口老农送了你一兜脆枣。",
+    effect: { WUYI: 2, XIAYI: 1 }
+  },
+  {
+    id: "ev_t_old_wine", ageRange: [18, 28], priority: 1, kind: "minor", scene: "inn",
+    include: "TLT?['t_old_wine']",
+    text: "醉仙楼摆擂拼酒，你连干三大碗竹叶青面不改色，赢走掌柜一壶十年陈酿外加两盘酱牛肉。",
+    effect: { NEIXI: 2, YINQIAN: 1, XIAYI: 1 }, flagsSet: ["f_wine_fame"]
+  },
+  {
+    id: "ev_t_herb_nose", ageRange: [16, 28], priority: 1, kind: "minor", scene: "bamboo_pond",
+    include: "TLT?['t_herb_nose']",
+    text: "你在药市一眼识破假冒天麻的萝卜干，摊主羞红了脸收摊，旁边大夫拉着你聊了半个时辰草木方。",
+    effect: { NEIXI: 2, XIAYI: 2 }
+  },
+  {
+    id: "ev_t_empty", ageRange: [16, 24], priority: 1, kind: "minor", scene: "teahouse",
+    include: "TLT?['t_empty_pouch']",
+    text: "兜里只剩三枚铜板，你干脆帮茶寮劈了半院柴火换两碗阳春面，胳膊反倒练粗了一圈。",
+    effect: { WUYI: 2, YINQIAN: 1 }
+  },
+
+  // 少年期常态江湖烟火 (priority 0)
+  {
+    id: "ev_a_01", ageRange: [16, 29], priority: 0, kind: "minor", scene: "inn",
+    text: "客栈大堂说书人正讲‘三剑定太行’，你端着茶碗听得入神，顺手替隔壁老翁扶正了打翻的醋瓶。",
+    effect: { XIAYI: 1, NEIXI: 1 }
+  },
+  {
+    id: "ev_a_02", ageRange: [16, 29], priority: 0, kind: "minor", scene: "huashan",
+    text: "清晨迎着松风扎了一炷香马步，山雀落到你剑鞘上啄露水，纹丝不动，你倒觉得颇有意思。",
+    effect: { WUYI: 2, NEIXI: 1 }
+  },
+  {
+    id: "ev_a_03", ageRange: [16, 29], priority: 0, kind: "minor", scene: "gorge",
+    text: "替镇东木匠铺押送两车楠木料到府城，一路平安无事，工钱结得痛快，还蹭了顿腊肉焖饭。",
+    effect: { YINQIAN: 3, NEIXI: -1 }
+  },
+  {
+    id: "ev_a_04", ageRange: [16, 29], priority: 0, kind: "minor", scene: "bamboo_pond",
+    text: "竹林边淋了一场透心凉的夏雨，你缩进石亭拿剑穗拧干水，哼着山歌倒练顺了一口气。",
+    effect: { NEIXI: 2 }
+  },
+  {
+    id: "ev_a_05", ageRange: [16, 29], priority: 0, kind: "minor", scene: "inn",
+    text: "街角铁匠替你重新紧了剑格铜箍，只收半吊钱，顺嘴念叨：‘好剑不在花哨，握着不打滑才算本事。’",
+    effect: { WUYI: 2, YINQIAN: -1 }
+  },
+  {
+    id: "ev_a_06", ageRange: [16, 29], priority: 0, kind: "minor", scene: "teahouse",
+    text: "路遇卖艺兄妹铜锣破了边，你上去搭手耍了段青衫剑花，满场叫好声替他们多收了半盆铜钱。",
+    effect: { XIAYI: 2, WUYI: 1 }
+  },
+  {
+    id: "ev_a_07", ageRange: [16, 29], priority: 0, kind: "minor", scene: "temple",
+    text: "赶夜路错过宿头，在土地庙前支起三块砖烤红薯，红薯皮焦黑，瓤却甜得烫舌头。",
+    effect: { NEIXI: 1, YINQIAN: 1 }
+  },
+  {
+    id: "ev_a_08", ageRange: [16, 29], priority: 0, kind: "minor", scene: "gorge",
+    text: "青石坡上帮车夫顶住溜坡的盐车，青衫后背磨出两道灰印，换来两包雪白细盐和一声响亮谢意。",
+    effect: { XIAYI: 2, WUYI: 1 }
+  },
+  {
+    id: "ev_a_09", ageRange: [18, 29], priority: 0, kind: "minor", scene: "inn",
+    text: "醉仙楼来了位江南棋客，你陪他下了三盘五子棋全输，他却乐得请了你两屉蟹黄汤包。",
+    effect: { NEIXI: 1, YINQIAN: 1 }
+  },
+  {
+    id: "ev_a_10", ageRange: [18, 29], priority: 0, kind: "minor", scene: "bamboo_pond",
+    text: "贪看潭边白鹭起飞，一脚踩滑跌进浅水滩，浑身湿透爬上岸，反倒摸清了脚下借力稳身的门道。",
+    effect: { WUYI: 1, NEIXI: 1 }
+  },
+
+  // 少年期兜底防崩溃 (priority -1)
+  {
+    id: "ev_a_fb1", ageRange: [15, 30], priority: -1, kind: "minor", repeatable: true, scene: "teahouse",
+    text: "这一年风平浪静，你沿着官道走走停停，擦剑、喝粗茶、看云起，眉眼比去年沉稳了不少。",
+    effect: { WUYI: 1, NEIXI: 1 }
+  },
+  {
+    id: "ev_a_fb2", ageRange: [15, 30], priority: -1, kind: "minor", repeatable: true, scene: "inn",
+    text: "冬日大雪封路，你在小客栈烘着炭火补好青衫袖口，顺带把旧剑招从头默演了一遍。",
+    effect: { NEIXI: 1, XIAYI: 1 }
+  }
+];
+
+
+/* === data_events_b.js === */
+const EVENTS_B = [
+  // 6 组延时因果回旋镖回收节点 (NoRandom: true，仅由延时队列精准触发!)
+  {
+    id: "ev_b1_beggar_step", NoRandom: true, kind: "major", boomerang: true, scene: "huashan",
+    text: "论剑前夜月色清冷，窗棂轻响三声。当年破庙分过干粮的老丐拎着半葫芦老酒立在廊下，捡根松枝在青石板上划出半招失传‘折梅步’：‘半块饼，换你三步先机，两清！’",
+    effect: { WUYI: 4, NEIXI: 2 }, flagsSet: ["f_plum_step"]
+  },
+  {
+    id: "ev_b2_painter_tip", NoRandom: true, kind: "major", boomerang: true, scene: "inn",
+    text: "你在镇口茶坊歇脚，跑堂递来一柄夹着字条的竹骨折扇——正是当年你替他结账的瘦书生！他如今已成州府绘卷客，字条提前点破城西茶行以次充好的门道，助你避坑又谈成好买卖。",
+    effect: { YINQIAN: 4, XIAYI: 2 }, flagsSet: ["f_info_net"]
+  },
+  {
+    id: "ev_b3_herb_repay", NoRandom: true, kind: "major", boomerang: true, scene: "bamboo_pond",
+    text: "连日苦练剑招气息不顺，客栈门却被敲响。当年雨崖丢药篓的小药童如今已坐堂开方，提着热腾腾的紫苏温肺砂锅进屋：‘少侠当年背篓恩情，这锅汤我熬了两个时辰！’",
+    effect: { NEIXI: 4, XIAYI: 2 }, flagsSet: ["f_healer_bond"]
+  },
+  {
+    id: "ev_b4_gorge_pass", NoRandom: true, kind: "major", boomerang: true, scene: "gorge",
+    text: "寒冬大雪压断苍峡松枝，你护送的赈粮车队寸步难行。山坡上那拨当年喝过你徽茶的守哨汉子认出你的青衫剑穗，竟扛着木锹连夜铲开三里雪道，抱拳目送车队过峡。",
+    effect: { XIAYI: 3, YINQIAN: 3 }, flagsSet: ["f_escort_fame"]
+  },
+  {
+    id: "ev_b5_bamboo_zither", NoRandom: true, kind: "major", boomerang: true, scene: "bamboo_pond",
+    text: "寒潭竹林躲雨，白衣老隐士一眼瞧见你包袱露出的缺角古琴谱，抚掌大笑。原来正是他三十年前遗失的旧本，老人留你煮雪烹茶三日，倾囊相授收剑调息的心法。",
+    effect: { NEIXI: 4, WUYI: 2, XIAYI: 1 }, flagsSet: ["f_bamboo_friend"]
+  },
+  {
+    id: "ev_b6_young_disciple", NoRandom: true, kind: "major", boomerang: true, scene: "teahouse",
+    text: "渡口茶摊歇脚，一队意气风发的青年侠客齐刷刷下马行礼。领头者正是七年前武林大会上被你手下留情扶起的快剑少年，满座茶客这才知晓你当年的温厚风度。",
+    effect: { XIAYI: 4, WUYI: 2 }, flagsSet: ["f_jianghu_legend"]
+  },
+
+  // 十字路口 #6 (31岁): 旧书摊拾遗 [埋设回旋镖 #5]
+  {
+    id: "ev_c6_market_book", ageRange: [31, 31], priority: 2, kind: "choice", scene: "inn",
+    text: "洛阳雨后旧书市，老摊主急着收摊回乡。竹筐里压着半册缺角古琴谱和一柄刻着步距的铁尺，他开价不低，旁人都在观望。",
+    choices: [
+      {
+        label: "花银子买下缺角古琴谱", hint: "耗银结雅缘",
+        outcomes: [{
+          weight: 1, reaction: "老摊主眉开眼笑用油纸包好：‘识货！这谱子墨香还在，留着准能碰上懂琴的人。’",
+          effect: { YINQIAN: -2, NEIXI: 2 }, flagsSet: ["f_bought_zither"],
+          nextEventId: "ev_b5_bamboo_zither", delayTurns: 5
+        }]
+      },
+      {
+        label: "买下铁尺，拿来校正剑步", hint: "实打实练功",
+        outcomes: [{
+          weight: 1, reaction: "你拿铁尺在院里画了三十个步点，反复踏练半月，出剑步距分毫不差。",
+          effect: { YINQIAN: -1, WUYI: 3 }
+        }]
+      },
+      {
+        label: "顺手替老摊主扛书箱送去渡口", hint: "不花钱结善缘",
+        outcomes: [{
+          weight: 1, reaction: "老摊主过意不去，临上船塞给你两本江湖风物笔记，记满各州茶馆暗语。",
+          effect: { XIAYI: 2, YINQIAN: 1 }
+        }]
+      }
+    ]
+  },
+
+  // 十字路口 #7 (36岁): 华山论剑点到为止
+  {
+    id: "ev_c7_huashan_eve", ageRange: [36, 36], priority: 2, kind: "choice", scene: "huashan",
+    text: "五年一度的华山论剑石坪上，松风卷起青衫。轮到你登台切磋，对面青衣道长守势如钟，拂尘轻摆，请你先递第一剑。",
+    choices: [
+      {
+        label: "以快打慢，剑尖停在道冠半寸", hint: "拼武艺与步法",
+        outcomes: [
+          {
+            weight: 4, condition: "WUYI>=17 | FLG?['f_plum_step'] | FLG?['f_qingshuang']",
+            reaction: "你借斜步掠过拂尘，青锋稳稳停在道长发冠半寸外。道长收尘抚须长笑：‘好一记点到为止，贫道佩服！’",
+            effect: { WUYI: 4, XIAYI: 2, NEIXI: 1 }, flagsSet: ["f_huashan_win"]
+          },
+          {
+            weight: 2,
+            reaction: "道长拂尘画圆卸开你三成劲道，二十回合后双方同时收招抱拳，石坪响起满堂喝彩。",
+            effect: { WUYI: 3, NEIXI: 1 }
+          }
+        ]
+      },
+      {
+        label: "稳守中宫，以内息拆解三十招", hint: "重内息浑厚",
+        outcomes: [
+          {
+            weight: 4, condition: "NEIXI>=15",
+            reaction: "松风渐息，你一息未乱反逼得道长后退半步。道长拱手叹道：‘施主气机绵长，当居上席。’",
+            effect: { NEIXI: 3, WUYI: 3, XIAYI: 1 }, flagsSet: ["f_huashan_win"]
+          },
+          {
+            weight: 2,
+            reaction: "激斗半盏茶功夫你略显气短，道长顺势收手邀你喝山泉茶，指点了两处换气关窍。",
+            effect: { NEIXI: 2, WUYI: 2 }
+          }
+        ]
+      },
+      {
+        label: "只拆三式剑意，余下坐谈剑理", hint: "重风骨气度",
+        outcomes: [{
+          weight: 1, reaction: "两人席地松下以树枝画招，旁听剑客抄满三页笔记，众人都赞你们不争虚名。",
+          effect: { XIAYI: 3, NEIXI: 2 }
+        }]
+      }
+    ]
+  },
+
+  // 十字路口 #8 (41岁): 武林大会 [埋设回旋镖 #6]
+  {
+    id: "ev_c8_tournament_bout", ageRange: [41, 41], priority: 2, kind: "choice", scene: "gorge",
+    text: "江南水榭武林大会，对手是个急于扬名的十九岁快剑少年。他连攻三路气势极猛，却脚下发飘，左肘露着老大破绽。",
+    choices: [
+      {
+        label: "收三成劲点他剑柄，顺手扶稳", hint: "留情显风度",
+        outcomes: [{
+          weight: 1, reaction: "少年落地站稳满脸通红，郑重向你抱拳弯腰：‘前辈留手之恩，晚辈铭记于心！’",
+          effect: { XIAYI: 3, WUYI: 2 }, flagsSet: ["f_spared_youth"],
+          nextEventId: "ev_b6_young_disciple", delayTurns: 5
+        }]
+      },
+      {
+        label: "利落挑飞木剑，立威震慑群雄", hint: "扬剑名立威",
+        outcomes: [{
+          weight: 1, reaction: "木剑旋转落进荷塘，全场静了一息才爆出喝彩；少年低头拾剑而去，略显落寞。",
+          effect: { WUYI: 4, XIAYI: -1 }
+        }]
+      },
+      {
+        label: "边拆招边低声点拨他下盘步距", hint: "以老带新",
+        outcomes: [{
+          weight: 1, reaction: "少年越打眼睛越亮，十招后主动撤剑拜谢，台上盟主抚掌夸你有长者之风。",
+          effect: { XIAYI: 2, NEIXI: 2, WUYI: 1 }
+        }]
+      }
+    ]
+  },
+
+  // 十字路口 #9 (47岁): 竹林对酌
+  {
+    id: "ev_c9_bamboo_drink", ageRange: [47, 47], priority: 2, kind: "choice", scene: "bamboo_pond",
+    text: "秋雨落进寒潭竹林，旧友拎着两坛十年女儿红请你做公证——两家茶号为十年前一批水渍契约闹僵，都只认你一句话。",
+    choices: [
+      {
+        label: "翻旧账核清损耗，各退三成握手言和", hint: "公道最费心",
+        outcomes: [{
+          weight: 1, reaction: "两位东家核完算盘齐齐服气，当场把那坛老酒开了，连敬你三大碗谢酒。",
+          effect: { XIAYI: 3, YINQIAN: 3 }, flagsSet: ["f_merchant_chief"]
+        }]
+      },
+      {
+        label: "劝他们把争执茶款捐修渡口石桥", hint: "化争为善",
+        outcomes: [{
+          weight: 1, reaction: "两人愣了愣竟拍腿叫绝，石桥落成那天，乡邻硬要在桥碑刻上你的剑号。",
+          effect: { XIAYI: 4, NEIXI: 1 }
+        }]
+      },
+      {
+        label: "只管烹茶听雨，笑称剑客不理商账", hint: "独善闲情",
+        outcomes: [{
+          weight: 1, reaction: "旧友笑骂你滑头，倒也没勉强，两人淋着竹露对酌半日，聊起二十年前的蠢事。",
+          effect: { NEIXI: 3 }, flagsSet: ["f_bamboo_retire", "f_wine_fame"]
+        }]
+      }
+    ]
+  },
+
+  // 十字路口 #10 (54岁): 晚年归途
+  {
+    id: "ev_c10_twilight_path", ageRange: [54, 54], priority: 2, kind: "choice", scene: "teahouse",
+    text: "鬓角已见霜白，剑穗换到第五条。华山请去做评剑长老，老家渡口空出一间临竹茶寮，旧友又捎信邀你同游塞北。",
+    choices: [
+      {
+        label: "盘下渡口茶寮，煮粗茶听来客侃剑", hint: "归隐烟火",
+        outcomes: [{
+          weight: 1, reaction: "木牌挂上‘青衫茶寮’四字，开张首日就有三桌毛头剑客抢着听你讲旧年趣事。",
+          effect: { NEIXI: 3, YINQIAN: 2 }, flagsSet: ["f_tea_stall"]
+        }]
+      },
+      {
+        label: "赴华山坐镇授艺，带一批小剑童", hint: "薪火相传",
+        outcomes: [{
+          weight: 1, reaction: "满院娃娃齐刷刷喊师叔，你背着手装严肃，心里比当年赢了论剑还受用。",
+          effect: { WUYI: 2, XIAYI: 3 }, flagsSet: ["f_sect_elder"]
+        }]
+      },
+      {
+        label: "跨瘦马出关游塞北，把见闻写成书", hint: "自在远行",
+        outcomes: [{
+          weight: 1, reaction: "大漠孤烟里烤全羊配烈酒，回来时包袱里多了一厚摞说书稿子。",
+          effect: { NEIXI: 2, XIAYI: 2 }, flagsSet: ["f_north_wander", "f_storyteller"]
+        }]
+      }
+    ]
+  },
+
+  // 中晚年词条/印记专属奇遇 (priority 1)
+  {
+    id: "ev_t_lone_drink", ageRange: [32, 52], priority: 1, kind: "major", scene: "bamboo_pond",
+    include: "TLT?['t_lone_drink']",
+    text: "月夜寒潭独酌，一叶扁舟泊岸，船头老翁隔水吹箫与你剑鸣相和，曲终不问姓名，各自抱拳而别。",
+    effect: { NEIXI: 3, XIAYI: 2 }, flagsSet: ["f_bamboo_retire"]
+  },
+  {
+    id: "ev_t_tea_ear", ageRange: [32, 50], priority: 1, kind: "major", scene: "inn",
+    include: "TLT?['t_tea_ear']",
+    text: "你在茶馆听见三路镖队口风不对，顺手写了张平安贴送进官衙驿站，替商旅避开一场山洪塌方。",
+    effect: { XIAYI: 3, YINQIAN: 2 }, flagsSet: ["f_info_net"]
+  },
+  {
+    id: "ev_b_story", ageRange: [44, 58], priority: 1, kind: "minor", scene: "teahouse",
+    include: "FLG?['f_jianghu_legend']",
+    text: "路过州府茶肆，听见说书人正把你年轻时破庙烤红薯的故事添油加醋编成大戏，你笑着多赏了两吊钱。",
+    effect: { XIAYI: 2, NEIXI: 1 }
+  },
+
+  // 中晚年常态江湖烟火 (priority 0)
+  {
+    id: "ev_b_01", ageRange: [31, 59], priority: 0, kind: "minor", scene: "huashan",
+    text: "雨后重登华山擦拭松下石刻，偶遇几个背木剑的小徒弟，顺手帮他们正了正握剑的拇指位置。",
+    effect: { WUYI: 2, XIAYI: 1 }
+  },
+  {
+    id: "ev_b_02", ageRange: [31, 59], priority: 0, kind: "minor", scene: "gorge",
+    text: "替老镖头押完最后一趟腊月年货，大雪里在驿站围炉吃羊肉泡馍，满屋笑声把寒气全顶出了门。",
+    effect: { YINQIAN: 3, XIAYI: 1 }
+  },
+  {
+    id: "ev_b_03", ageRange: [31, 59], priority: 0, kind: "minor", scene: "bamboo_pond",
+    text: "在竹林潭边静坐观鱼一下午，手不离鞘却心里演完一整套松风剑，起立时衣袖不染半点尘。",
+    effect: { NEIXI: 2, WUYI: 1 }
+  },
+  {
+    id: "ev_b_04", ageRange: [31, 59], priority: 0, kind: "minor", scene: "inn",
+    text: "醉仙楼新换了年轻掌柜，听见你点一碟茴香豆配温黄酒，立刻免单：‘老爷子交代过，穿青衫佩旧剑的都是故人。’",
+    effect: { YINQIAN: 2, NEIXI: 1 }
+  },
+  {
+    id: "ev_b_05", ageRange: [31, 59], priority: 0, kind: "minor", scene: "teahouse",
+    text: "城南义学屋顶漏雨，你悄悄往门房柜台放了五两碎银，转身买串冰糖葫芦边啃边走。",
+    effect: { XIAYI: 3, YINQIAN: -2 }
+  },
+  {
+    id: "ev_b_06", ageRange: [31, 59], priority: 0, kind: "minor", scene: "temple",
+    text: "重经当年避雨的老庙，瓦片已经换新，你在香炉边放了两枚青枣，顺手扫净台阶落叶。",
+    effect: { NEIXI: 2, XIAYI: 1 }
+  },
+  {
+    id: "ev_b_07", ageRange: [31, 59], priority: 0, kind: "minor", scene: "gorge",
+    text: "茶商托你鉴定两箱陈年普洱，你揭纸一闻便辨出受潮旧仓货，替对方省下上百两冤枉银子。",
+    effect: { YINQIAN: 3, NEIXI: 1 }
+  },
+  {
+    id: "ev_b_08", ageRange: [31, 59], priority: 0, kind: "minor", scene: "huashan",
+    text: "练剑时不慎拉伤肩筋，老老实实敷了七天跌打膏药，倒学会了左手慢剑的柔和路数。",
+    effect: { WUYI: 2, NEIXI: -1 }
+  },
+  {
+    id: "ev_b_09", ageRange: [35, 59], priority: 0, kind: "minor", scene: "inn",
+    text: "江南雨季无事，在茶馆里跟老棋友连下七日烂柯棋，输掉三斤明前茶，赢回一肚子畅快笑声。",
+    effect: { NEIXI: 2, YINQIAN: -1 }
+  },
+  {
+    id: "ev_b_10", ageRange: [38, 59], priority: 0, kind: "minor", scene: "teahouse",
+    text: "有人高价想买你这柄陪走半生的铁剑当镇宅摆件，你笑着摇摇头：‘它跟了我三十年，换主人怕认生。’",
+    effect: { XIAYI: 2, WUYI: 1 }
+  },
+  {
+    id: "ev_b_11", ageRange: [45, 59], priority: 0, kind: "minor", scene: "bamboo_pond",
+    text: "清早拿细沙擦亮剑脊，忽然发觉剑法越简越耐看，删去七式花架子，只留起手与收锋两诀。",
+    effect: { WUYI: 2, NEIXI: 2 }
+  },
+  {
+    id: "ev_b_12", ageRange: [48, 60], priority: 0, kind: "minor", scene: "teahouse",
+    text: "秋风吹黄官道白杨，你在茶寮暖炉边烤着板栗，看两个背竹剑的少年吵吵嚷嚷奔向远山，不由会心一笑。",
+    effect: { NEIXI: 2, XIAYI: 1 }
+  },
+  {
+    id: "ev_b_13", ageRange: [55, 60], priority: 1, kind: "major", scene: "bamboo_pond",
+    text: "耳顺之年，你把青锋仔细抹上茶油缓缓归鞘，轻拍剑柄道一声‘辛苦了’，窗外墨竹沙沙作响，如故人应和。",
+    effect: { NEIXI: 2, XIAYI: 2 }
+  },
+
+  // 中晚年兜底防崩溃 (priority -1)
+  {
+    id: "ev_b_fb1", ageRange: [31, 60], priority: -1, kind: "minor", repeatable: true, scene: "teahouse",
+    text: "这一岁安稳清闲，晨起打半套慢剑，午后听竹饮茶，倒把江湖风雨都酿成了杯中余温。",
+    effect: { NEIXI: 1, WUYI: 1 }
+  },
+  {
+    id: "ev_b_fb2", ageRange: [31, 60], priority: -1, kind: "minor", repeatable: true, scene: "bamboo_pond",
+    text: "岁末添雪，你整理旧年行囊，把沿途收下的竹叶、书信与茶票一一收进木匣。",
+    effect: { XIAYI: 1, NEIXI: 1 }
+  }
+];
+
+
+/* === engine.js === */
+/* 《江湖剑客浮生录》核心规则引擎（零 DOM 依赖，支持浏览器与 Node 无头仿真） */
+const JianghuEngine = (() => {
+  const LEGACY_KEY = "jh_sword_legacy_v1";
+  const STAT_KEYS = ["WUYI", "XIAYI", "YINQIAN", "NEIXI"];
+  const ALL_EVENTS = EVENTS_A.concat(EVENTS_B);
+  const EVENT_MAP = Object.create(null);
+  const TRAIT_MAP = Object.create(null);
+  const ORIGIN_MAP = Object.create(null);
+  ALL_EVENTS.forEach((e) => { EVENT_MAP[e.id] = e; });
+  TRAITS.forEach((t) => { TRAIT_MAP[t.id] = t; });
+  ORIGINS.forEach((o) => { ORIGIN_MAP[o.id] = o; });
+
+  function tokenize(expr) {
+    const tokens = [];
+    let i = 0;
+    const s = String(expr || "").trim();
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if ("()&|!".includes(ch)) { tokens.push({ t: ch }); i++; continue; }
+      const mSet = /^(FLG|TLT|EVT)([?!])\[([^\]]*)\]/.exec(s.slice(i));
+      if (mSet) {
+        const items = mSet[3].split(",").map((x) => x.trim().replace(/^['"]|['"]$/g, "")).filter(Boolean);
+        tokens.push({ t: "SET", kind: mSet[1], op: mSet[2], items });
+        i += mSet[0].length;
+        continue;
+      }
+      const mCmp = /^(WUYI|XIAYI|YINQIAN|NEIXI|AGE)\s*(>=|<=|==|!=|>|<)\s*(-?\d+)/.exec(s.slice(i));
+      if (mCmp) {
+        tokens.push({ t: "CMP", key: mCmp[1], op: mCmp[2], val: Number(mCmp[3]) });
+        i += mCmp[0].length;
+        continue;
+      }
+      const mBool = /^(true|false)\b/.exec(s.slice(i));
+      if (mBool) {
+        tokens.push({ t: "BOOL", val: mBool[1] === "true" });
+        i += mBool[0].length;
+        continue;
+      }
+      throw new Error("无法解析条件表达式: " + s.slice(i));
+    }
+    return tokens;
+  }
+
+  function evalCondition(expr, state) {
+    if (!expr || String(expr).trim() === "") return true;
+    const tokens = tokenize(expr);
+    let pos = 0;
+    function parseOr() {
+      let left = parseAnd();
+      while (pos < tokens.length && tokens[pos].t === "|") { pos++; const right = parseAnd(); left = left || right; }
+      return left;
+    }
+    function parseAnd() {
+      let left = parseUnary();
+      while (pos < tokens.length && tokens[pos].t === "&") { pos++; const right = parseUnary(); left = left && right; }
+      return left;
+    }
+    function parseUnary() {
+      if (pos < tokens.length && tokens[pos].t === "!") { pos++; return !parseUnary(); }
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      const tk = tokens[pos];
+      if (!tk) throw new Error("条件表达式意外结束: " + expr);
+      if (tk.t === "(") {
+        pos++;
+        const v = parseOr();
+        if (!tokens[pos] || tokens[pos].t !== ")") throw new Error("缺少右括号: " + expr);
+        pos++;
+        return v;
+      }
+      pos++;
+      if (tk.t === "BOOL") return tk.val;
+      if (tk.t === "SET") {
+        const src = tk.kind === "FLG" ? state.flags : tk.kind === "TLT" ? state.traits : state.seen;
+        const hit = tk.items.some((id) => src.includes(id));
+        return tk.op === "?" ? hit : !hit;
+      }
+      if (tk.t === "CMP") {
+        const cur = tk.key === "AGE" ? state.age : (state.stats[tk.key] || 0);
+        if (tk.op === ">=") return cur >= tk.val;
+        if (tk.op === "<=") return cur <= tk.val;
+        if (tk.op === ">") return cur > tk.val;
+        if (tk.op === "<") return cur < tk.val;
+        if (tk.op === "==") return cur === tk.val;
+        return cur !== tk.val;
+      }
+      throw new Error("未知词法单元: " + tk.t);
+    }
+    const res = parseOr();
+    if (pos !== tokens.length) throw new Error("条件表达式存在未消费尾部: " + expr);
+    return res;
+  }
+
+  function getStatBand(key, val) {
+    const bands = STAT_META[key].bands;
+    let label = bands[0][1];
+    for (let i = 0; i < bands.length; i++) {
+      if (val >= bands[i][0]) label = bands[i][1];
+    }
+    return label;
+  }
+
+  function defaultLegacy() {
+    return { runs: 0, bestScore: 0, lastTitle: "", unlockedEndings: {}, unlockedTraits: [], unlockedBoomerangs: [] };
+  }
+
+  function loadLegacy() {
+    try {
+      if (typeof localStorage === "undefined") return defaultLegacy();
+      const raw = localStorage.getItem(LEGACY_KEY);
+      if (!raw) return defaultLegacy();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultLegacy(), parsed || {});
+    } catch (_) {
+      return defaultLegacy();
+    }
+  }
+
+  function saveLegacy(legacy) {
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(LEGACY_KEY, JSON.stringify(legacy));
+    } catch (_) {}
+  }
+
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function drawTraitPool(count = 10) {
+    const visible = TRAITS.filter((t) => !t.hidden);
+    const high = shuffle(visible.filter((t) => t.grade >= 2));
+    const rest = shuffle(visible.filter((t) => t.grade < 2));
+    const chosen = [];
+    if (high.length) chosen.push(high.shift());
+    const remain = shuffle(high.concat(rest));
+    while (chosen.length < count && remain.length) chosen.push(remain.shift());
+    return chosen.sort((a, b) => b.grade - a.grade);
+  }
+
+  function findConflict(traitId, pickedIds) {
+    const t = TRAIT_MAP[traitId];
+    if (!t) return null;
+    for (let i = 0; i < pickedIds.length; i++) {
+      const pid = pickedIds[i];
+      if (pid === traitId) continue;
+      const p = TRAIT_MAP[pid];
+      if (!p) continue;
+      if ((t.exclude && t.exclude.includes(pid)) || (p.exclude && p.exclude.includes(traitId))) return p;
+    }
+    return null;
+  }
+
+  function applyEffect(state, eff, flagsSet) {
+    const deltas = {};
+    if (eff) {
+      STAT_KEYS.forEach((k) => {
+        if (typeof eff[k] === "number" && eff[k] !== 0) {
+          const prev = state.stats[k];
+          const next = Math.max(0, prev + eff[k]);
+          state.stats[k] = next;
+          deltas[k] = next - prev;
+        }
+      });
+    }
+    const addedFlags = [];
+    if (Array.isArray(flagsSet)) {
+      flagsSet.forEach((f) => {
+        if (!state.flags.includes(f)) { state.flags.push(f); addedFlags.push(f); }
+      });
+    }
+    return { deltas, addedFlags };
+  }
+
+  function createRun(originId, pickedTraitIds) {
+    const origin = ORIGIN_MAP[originId] || ORIGINS[0];
+    const state = {
+      originId: origin.id,
+      originName: origin.name,
+      stats: Object.assign({}, origin.stats),
+      traits: pickedTraitIds.slice(),
+      flags: [origin.flag],
+      seen: [],
+      pendingBoomerangs: [],
+      boomerangsTriggered: [],
+      pendingChoice: null,
+      pendingBox: pickedTraitIds.includes("t_broken_box"),
+      boxOpened: null,
+      scene: origin.scene,
+      turnIdx: 0,
+      age: AGES[0],
+      logs: [],
+      highlights: [],
+      ended: false,
+      ending: null,
+      score: 0
+    };
+    pickedTraitIds.forEach((tid) => {
+      if (tid === "t_broken_box") return;
+      const t = TRAIT_MAP[tid];
+      if (t) applyEffect(state, t.effect, t.flagsSet);
+    });
+    return state;
+  }
+
+  function openBrokenBox(state) {
+    const box = TRAIT_MAP["t_broken_box"];
+    const pool = box && box.chainReplace ? box.chainReplace : ["t_qingshuang", "t_jinghong", "t_chixia"];
+    const chosenId = pool[Math.floor(Math.random() * pool.length)];
+    const revealed = TRAIT_MAP[chosenId];
+    const idx = state.traits.indexOf("t_broken_box");
+    if (idx >= 0) state.traits[idx] = revealed.id;
+    else state.traits.push(revealed.id);
+    const { deltas } = applyEffect(state, revealed.effect, revealed.flagsSet);
+    state.pendingBox = false;
+    state.boxOpened = revealed;
+    state.highlights.push("15岁 · 劈开残缺旧剑匣，得秘传【" + revealed.name + "】");
+    return { trait: revealed, deltas };
+  }
+
+  function isEligible(ev, age, state) {
+    if (ev.NoRandom) return false;
+    if (ev.ageRange && (age < ev.ageRange[0] || age > ev.ageRange[1])) return false;
+    if (!ev.repeatable && state.seen.includes(ev.id)) return false;
+    if (ev.include && !evalCondition(ev.include, state)) return false;
+    if (ev.exclude && evalCondition(ev.exclude, state)) return false;
+    return true;
+  }
+
+  function stepYear(state) {
+    if (state.ended || state.pendingChoice) return null;
+    if (state.turnIdx >= AGES.length) return { type: "finished" };
+    const age = AGES[state.turnIdx];
+    state.age = age;
+
+    let picked = null;
+    let isBoomerang = false;
+    const majorFixed = ALL_EVENTS.filter((ev) => (ev.priority || 0) >= 2 && isEligible(ev, age, state));
+    if (majorFixed.length) {
+      const topP = Math.max.apply(null, majorFixed.map((e) => e.priority || 0));
+      const tier = majorFixed.filter((e) => (e.priority || 0) === topP);
+      picked = tier[Math.floor(Math.random() * tier.length)];
+    }
+    if (!picked && state.pendingBoomerangs.length) {
+      const dueIdx = state.pendingBoomerangs.findIndex((b) => b.dueTurn <= state.turnIdx);
+      if (dueIdx >= 0) {
+        const due = state.pendingBoomerangs.splice(dueIdx, 1)[0];
+        picked = EVENT_MAP[due.id] || null;
+        isBoomerang = !!picked;
+      }
+    }
+    if (!picked) {
+      const cands = ALL_EVENTS.filter((ev) => (ev.priority || 0) < 2 && isEligible(ev, age, state));
+      if (!cands.length) throw new Error("无可用事件兜底: age=" + age);
+      const topP = Math.max.apply(null, cands.map((e) => e.priority != null ? e.priority : 0));
+      const tier = cands.filter((e) => (e.priority != null ? e.priority : 0) === topP);
+      picked = tier[Math.floor(Math.random() * tier.length)];
+    }
+
+    state.seen.push(picked.id);
+    if (picked.scene) state.scene = picked.scene;
+
+    if (picked.kind === "choice" && Array.isArray(picked.choices) && picked.choices.length) {
+      state.pendingChoice = { age, event: picked };
+      return { type: "choice", age, event: picked };
+    }
+    const { deltas } = applyEffect(state, picked.effect, picked.flagsSet);
+    if (isBoomerang) {
+      state.boomerangsTriggered.push(picked.id);
+      state.highlights.push(age + "岁 · 因果回响：" + picked.text.slice(0, 26) + "…");
+    } else if (picked.kind === "major") {
+      state.highlights.push(age + "岁 · " + picked.text.slice(0, 28) + "…");
+    }
+    state.logs.push({ age, id: picked.id, text: picked.text, deltas, isBoomerang, major: picked.kind === "major" });
+    state.turnIdx++;
+    return { type: "event", age, event: picked, deltas, isBoomerang, done: state.turnIdx >= AGES.length };
+  }
+
+  function resolveChoice(state, choiceIdx) {
+    const pending = state.pendingChoice;
+    if (!pending) return null;
+    const ev = pending.event;
+    const choice = ev.choices[choiceIdx] || ev.choices[0];
+    let pool = choice.outcomes.filter((o) => evalCondition(o.condition, state));
+    if (!pool.length) pool = choice.outcomes;
+    const totalW = pool.reduce((acc, o) => acc + (o.weight || 1), 0);
+    let r = Math.random() * totalW;
+    let outcome = pool[pool.length - 1];
+    for (let i = 0; i < pool.length; i++) {
+      r -= (pool[i].weight || 1);
+      if (r <= 0) { outcome = pool[i]; break; }
+    }
+    const { deltas } = applyEffect(state, outcome.effect, outcome.flagsSet);
+    let scheduled = null;
+    if (outcome.nextEventId && EVENT_MAP[outcome.nextEventId]) {
+      scheduled = outcome.nextEventId;
+      state.pendingBoomerangs.push({ id: scheduled, dueTurn: state.turnIdx + (outcome.delayTurns || 4) });
+    }
+    state.highlights.push(pending.age + "岁 · " + choice.label + " — " + outcome.reaction.slice(0, 22) + "…");
+    state.logs.push({ age: pending.age, id: ev.id, text: ev.text, choiceLabel: choice.label, reaction: outcome.reaction, deltas, major: true });
+    state.pendingChoice = null;
+    state.turnIdx++;
+    return { age: pending.age, event: ev, choice, outcome, deltas, scheduledBoomerang: scheduled, done: state.turnIdx >= AGES.length };
+  }
+
+  function endingAffinity(e, state, legacy) {
+    const s = state.stats;
+    const avg = (s.WUYI + s.XIAYI + s.YINQIAN + s.NEIXI) / 4;
+    const F = (k) => state.flags.includes(k);
+    const T = (k) => state.traits.includes(k);
+    const map = {
+      e_sword_top: (F("f_huashan_win") ? 9 : 0) + (F("f_plum_step") ? 4 : 0) + (T("t_sword_heart") || F("f_qingshuang") ? 5 : 0) + (s.WUYI - avg) * 0.9,
+      e_escort_chief: (F("o_escort") ? 8 : 0) + (F("f_escort_fame") ? 8 : 0) + (s.XIAYI + s.YINQIAN - 2 * avg) * 0.5,
+      e_healer: (F("o_healer") ? 8 : 0) + (F("f_healer_bond") ? 8 : 0) + (T("t_herb_nose") ? 5 : 0) + (s.NEIXI - avg) * 0.7,
+      e_drunk_sword: (F("f_wine_fame") ? 8 : 0) + (T("t_old_wine") ? 7 : 0) + (T("t_lone_drink") ? 6 : 0) + (s.WUYI + s.NEIXI - 2 * avg) * 0.4,
+      e_know_all: (F("o_waiter") ? 8 : 0) + (F("f_info_net") ? 8 : 0) + (T("t_tea_ear") ? 6 : 0) + (s.YINQIAN - avg) * 0.6,
+      e_bamboo_hermit: (F("f_bamboo_friend") ? 8 : 0) + (F("f_bamboo_retire") ? 9 : 0) + (T("t_lone_drink") ? 4 : 0) + (s.NEIXI - avg) * 0.7,
+      e_sect_elder: (F("f_sect_elder") ? 12 : 0) + (F("o_huashan") ? 6 : 0) + (s.WUYI - avg) * 0.5,
+      e_tea_boss: (F("f_tea_stall") ? 14 : 0) + (s.NEIXI - avg) * 0.3,
+      e_rich_patron: (F("f_merchant_chief") ? 9 : 0) + (s.YINQIAN >= 20 ? 7 : 0) + (s.YINQIAN - avg) * 1.1,
+      e_chivalrous_knight: (F("f_jianghu_legend") ? 7 : 0) + (F("f_chixia") ? 6 : 0) + (s.XIAYI - avg) * 0.9,
+      e_wander_poet: (F("f_storyteller") ? 11 : 0) + (F("f_north_wander") ? 5 : 0) + (s.YINQIAN <= 6 ? 10 : 0)
+    };
+    const fresh = legacy && !(legacy.unlockedEndings && legacy.unlockedEndings[e.id]) ? 3 : 0;
+    return (map[e.id] || 0) + fresh;
+  }
+
+  function finalizeRun(state, legacy) {
+    const matched = ENDINGS.filter((e) => e.id !== "e_plain_old" && evalCondition(e.req, state));
+    let ending = ENDINGS[ENDINGS.length - 1];
+    if (matched.length) {
+      ending = matched.reduce((best, cur) =>
+        endingAffinity(cur, state, legacy) > endingAffinity(best, state, legacy) ? cur : best
+      );
+    }
+    const statSum = STAT_KEYS.reduce((s, k) => s + (state.stats[k] || 0), 0);
+    const score = statSum + state.boomerangsTriggered.length * 4 + (state.boxOpened ? 3 : 0);
+    state.ended = true;
+    state.ending = ending;
+    state.score = score;
+    state.scene = ending.scene || state.scene;
+    if (legacy) {
+      legacy.runs = (legacy.runs || 0) + 1;
+      legacy.bestScore = Math.max(legacy.bestScore || 0, score);
+      legacy.lastTitle = ending.title;
+      const prev = legacy.unlockedEndings[ending.id] || { count: 0, bestScore: 0 };
+      legacy.unlockedEndings[ending.id] = { count: prev.count + 1, bestScore: Math.max(prev.bestScore, score) };
+      state.traits.forEach((tid) => { if (!legacy.unlockedTraits.includes(tid)) legacy.unlockedTraits.push(tid); });
+      state.boomerangsTriggered.forEach((bid) => { if (!legacy.unlockedBoomerangs.includes(bid)) legacy.unlockedBoomerangs.push(bid); });
+      saveLegacy(legacy);
+    }
+    return {
+      origin: ORIGIN_MAP[state.originId],
+      traits: state.traits.map((id) => TRAIT_MAP[id]).filter(Boolean),
+      stats: Object.assign({}, state.stats),
+      ending,
+      score,
+      highlights: state.highlights.slice(0, 6),
+      boomerangsTriggered: state.boomerangsTriggered.slice(),
+      boxOpened: state.boxOpened
+    };
+  }
+
+  return {
+    STAT_KEYS, ALL_EVENTS, EVENT_MAP, TRAIT_MAP, ORIGIN_MAP,
+    evalCondition, getStatBand, loadLegacy, saveLegacy, defaultLegacy,
+    drawTraitPool, findConflict, createRun, openBrokenBox, stepYear, resolveChoice, finalizeRun
+  };
+})();
+
+
+/* === share_audio.js === */
+/* Web Audio 古琴/剑鸣/落印合成器 + 墨竹寒潭水墨画布 + 750×1000《江湖行状剑谱》分享卡 */
+const JianghuAudio = (() => {
+  const MUTE_KEY = "jh_sword_mute_v1";
+  const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+  let ctx = null;
+  let muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === "1"; } catch (_) {}
+
+  function ensureCtx() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function isMuted() { return muted; }
+  function toggleMute() {
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch (_) {}
+    if (!muted) playGuqin(2);
+    return muted;
+  }
+
+  function playGuqin(step = 0) {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const freq = SCALE[((step % SCALE.length) + SCALE.length) % SCALE.length];
+    const osc1 = ac.createOscillator();
+    const osc2 = ac.createOscillator();
+    const filter = ac.createBiquadFilter();
+    const gain = ac.createGain();
+    osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, now);
+    osc2.type = "sine"; osc2.frequency.setValueAtTime(freq * 2, now);
+    filter.type = "lowpass"; filter.frequency.setValueAtTime(1900, now);
+    filter.frequency.exponentialRampToValueAtTime(520, now + 0.85);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.014);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+    osc1.connect(filter); osc2.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+    osc1.start(now); osc2.start(now);
+    osc1.stop(now + 1.0); osc2.stop(now + 1.0);
+  }
+
+  function playSword() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    [1560, 2345, 3120].forEach((f, idx) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = idx === 0 ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(f * 0.94, now);
+      osc.frequency.exponentialRampToValueAtTime(f, now + 0.09);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.055 / (idx + 1), now + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0006, now + 0.72);
+      osc.connect(g); g.connect(ac.destination);
+      osc.start(now); osc.stop(now + 0.75);
+    });
+  }
+
+  function playStamp() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(155, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+    g.gain.setValueAtTime(0.18, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(g); g.connect(ac.destination);
+    osc.start(now); osc.stop(now + 0.24);
+  }
+
+  function playClick() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(620, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+    g.gain.setValueAtTime(0.06, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(g); g.connect(ac.destination);
+    osc.start(now); osc.stop(now + 0.06);
+  }
+
+  return { isMuted, toggleMute, playGuqin, playSword, playStamp, playClick };
+})();
+
+const JianghuBackdrop = (() => {
+  let canvas = null, ctx = null, w = 450, h = 800, raf = 0;
+  let themeKey = "bamboo_pond";
+  const parts = Array.from({ length: 24 }, () => ({
+    x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 1.4,
+    vx: -0.00035 - Math.random() * 0.0005, vy: 0.0004 + Math.random() * 0.0009, p: Math.random() * 6.28
+  }));
+
+  function resize() {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth || 450; h = canvas.clientHeight || 800;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function setTheme(key) { if (SCENE_THEMES[key]) themeKey = key; }
+
+  function drawBamboo(x, tilt, t, color) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3.2;
+    const sway = Math.sin(t * 0.0009 + x) * 9;
+    ctx.beginPath(); ctx.moveTo(x, h);
+    ctx.quadraticCurveTo(x + tilt * 0.5 + sway * 0.4, h * 0.52, x + tilt + sway, h * 0.05);
+    ctx.stroke();
+    for (let i = 1; i <= 5; i++) {
+      const k = i / 6;
+      const px = x + (tilt + sway) * k, py = h * (1 - k * 0.9);
+      ctx.save(); ctx.translate(px, py);
+      ctx.rotate((i % 2 ? 0.55 : -0.65) + Math.sin(t * 0.0014 + i) * 0.12);
+      ctx.beginPath(); ctx.ellipse(16, 0, 17, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawTassel(t) {
+    const bx = w - 26, by = h - 122;
+    const sway = Math.sin(t * 0.0018) * 11;
+    ctx.save();
+    ctx.strokeStyle = "rgba(220,210,185,0.28)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(bx + 10, by - 36); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.fillStyle = "rgba(181,51,40,0.45)";
+    ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(181,51,40,0.42)"; ctx.lineWidth = 2.2;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath(); ctx.moveTo(bx, by + 3);
+      ctx.quadraticCurveTo(bx + sway * 0.5 + i * 3, by + 26, bx + sway + i * 6, by + 54);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function frame(t) {
+    const th = SCENE_THEMES[themeKey] || SCENE_THEMES.bamboo_pond;
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, th.sky[0]); g.addColorStop(0.55, th.sky[1]); g.addColorStop(1, th.sky[2]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "rgba(246,240,226,0.12)";
+    ctx.beginPath(); ctx.arc(w * 0.78, h * 0.14, 34, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "rgba(10,20,18,0.34)";
+    ctx.beginPath(); ctx.moveTo(0, h * 0.78);
+    ctx.quadraticCurveTo(w * 0.25, h * 0.64, w * 0.52, h * 0.74);
+    ctx.quadraticCurveTo(w * 0.8, h * 0.62, w, h * 0.72);
+    ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+
+    drawBamboo(18, 22, t, th.leaf);
+    drawBamboo(w - 16, -24, t + 1400, th.leaf);
+    drawTassel(t);
+
+    ctx.strokeStyle = th.mist; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 3; i++) {
+      const y = h * (0.86 + i * 0.045);
+      const r = 40 + ((t * 0.018 + i * 38) % 90);
+      ctx.beginPath(); ctx.ellipse(w * 0.5, y, r, r * 0.14, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    parts.forEach((p) => {
+      p.x += p.vx; p.y += p.vy * (th.particle === "rain" ? 4.5 : 1);
+      if (p.x < -0.05) p.x = 1.05;
+      if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+      const px = p.x * w, py = p.y * h;
+      ctx.save(); ctx.translate(px, py);
+      if (th.particle === "rain") {
+        ctx.strokeStyle = "rgba(215,230,235,0.28)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-3, 14); ctx.stroke();
+      } else if (th.particle === "ember") {
+        ctx.fillStyle = "rgba(245,192,115,0.42)";
+        ctx.beginPath(); ctx.arc(0, 0, 1.8 * p.s, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = th.particle === "snow" ? "rgba(244,248,250,0.38)" : "rgba(210,226,216,0.24)";
+        ctx.rotate(t * 0.001 + p.p);
+        ctx.beginPath(); ctx.ellipse(0, 0, 4.5 * p.s, 1.8 * p.s, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    });
+    raf = requestAnimationFrame(frame);
+  }
+
+  function init(el) {
+    canvas = el; if (!canvas) return;
+    ctx = canvas.getContext("2d");
+    resize(); window.addEventListener("resize", resize);
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+
+  return { init, setTheme };
+})();
+
+function renderShareCard(summary, legacy) {
+  const c = document.createElement("canvas");
+  c.width = 750; c.height = 1000;
+  const ctx = c.getContext("2d");
+  const bg = ctx.createLinearGradient(0, 0, 0, 1000);
+  bg.addColorStop(0, "#f7f1e3"); bg.addColorStop(1, "#e8dcc3");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, 750, 1000);
+
+  ctx.strokeStyle = "rgba(36,74,66,0.32)"; ctx.lineWidth = 2;
+  ctx.strokeRect(26, 26, 698, 948);
+  ctx.strokeStyle = "rgba(36,74,66,0.16)"; ctx.lineWidth = 1;
+  ctx.strokeRect(36, 36, 678, 928);
+
+  // 右上淡墨竹影
+  ctx.save(); ctx.strokeStyle = "rgba(36,74,66,0.11)"; ctx.fillStyle = "rgba(36,74,66,0.1)"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(690, 290); ctx.quadraticCurveTo(655, 160, 625, 42); ctx.stroke();
+  [[668, 210, -0.5], [648, 130, 0.55], [634, 82, -0.45]].forEach(([x, y, a]) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.beginPath(); ctx.ellipse(26, 0, 30, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  });
+  ctx.restore();
+
+  const SERIF = '"Songti SC","STSong","Noto Serif SC","SimSun",serif';
+  const SANS = '"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle = "#b53328"; ctx.fillRect(58, 58, 44, 44);
+  ctx.fillStyle = "#fdf6e8"; ctx.font = "700 20px " + SERIF; ctx.textAlign = "center";
+  ctx.fillText("剑谱", 80, 87);
+
+  ctx.textAlign = "left"; ctx.fillStyle = "#1d2421"; ctx.font = "700 36px " + SERIF;
+  ctx.fillText("江湖行状剑谱", 116, 92);
+  ctx.fillStyle = "#53625b"; ctx.font = "500 19px " + SANS;
+  ctx.fillText("第 " + (legacy.runs || 1) + " 世 · 出身【" + summary.origin.name + "】 · 享年六十", 58, 134);
+
+  // 朱砂剑印 2x2
+  ctx.save(); ctx.translate(596, 178); ctx.rotate(-0.08);
+  ctx.fillStyle = "rgba(181,51,40,0.08)"; ctx.fillRect(-66, -66, 132, 132);
+  ctx.strokeStyle = "#b53328"; ctx.lineWidth = 5; ctx.strokeRect(-66, -66, 132, 132);
+  ctx.lineWidth = 1.6; ctx.strokeRect(-57, -57, 114, 114);
+  ctx.fillStyle = "#b53328"; ctx.font = "900 42px " + SERIF; ctx.textAlign = "center";
+  const chars = summary.ending.seal.split("");
+  ctx.fillText(chars[0] || "", -26, -12); ctx.fillText(chars[1] || "", 26, -12);
+  ctx.fillText(chars[2] || "", -26, 40); ctx.fillText(chars[3] || "", 26, 40);
+  ctx.restore();
+
+  ctx.textAlign = "left"; ctx.fillStyle = "#1d2421"; ctx.font = "700 44px " + SERIF;
+  ctx.fillText(summary.ending.title, 58, 212);
+  ctx.fillStyle = "#244a42"; ctx.font = "700 21px " + SANS;
+  ctx.fillText("浮生剑评 " + summary.score + " 分 · 触发回旋镖 " + summary.boomerangsTriggered.length + " 桩", 58, 250);
+
+  // 侠骨词条
+  let tx = 58;
+  summary.traits.forEach((t) => {
+    const label = GRADE_NAMES[t.grade] + "·" + t.name;
+    ctx.font = "600 17px " + SANS;
+    const tw = ctx.measureText(label).width + 24;
+    ctx.fillStyle = t.grade === 3 ? "#b8882e" : t.grade === 2 ? "#6e3d7a" : t.grade === 1 ? "#2c6a6b" : "#6b726e";
+    ctx.fillRect(tx, 274, tw, 32);
+    ctx.fillStyle = "#fdf9ef"; ctx.fillText(label, tx + 12, 296);
+    tx += tw + 10;
+  });
+
+  // 四维属性条
+  let sy = 336;
+  JianghuEngine.STAT_KEYS.forEach((k) => {
+    const m = STAT_META[k], val = summary.stats[k] || 0;
+    const band = JianghuEngine.getStatBand(k, val);
+    ctx.fillStyle = "#1d2421"; ctx.font = "700 22px " + SERIF; ctx.fillText(m.name, 58, sy + 20);
+    ctx.fillStyle = "rgba(36,74,66,0.14)"; ctx.fillRect(128, sy + 6, 390, 16);
+    ctx.fillStyle = m.color; ctx.fillRect(128, sy + 6, Math.min(390, Math.round((val / 30) * 390)), 16);
+    ctx.fillStyle = "#1d2421"; ctx.font = "700 20px " + SANS;
+    ctx.fillText(val + " · " + band, 534, sy + 21);
+    sy += 44;
+  });
+
+  function drawWrap(text, x, y, maxW, lineH, maxLines) {
+    let line = "", yy = y, count = 0;
+    for (let i = 0; i < text.length; i++) {
+      const test = line + text[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, yy); yy += lineH; line = text[i]; count++;
+        if (count >= maxLines) return yy;
+      } else line = test;
+    }
+    if (line && count < maxLines) { ctx.fillText(line, x, yy); yy += lineH; }
+    return yy;
+  }
+
+  // 毒舌江湖评语
+  ctx.fillStyle = "rgba(255,252,244,0.88)"; ctx.fillRect(58, 524, 634, 152);
+  ctx.strokeStyle = "rgba(181,51,40,0.34)"; ctx.lineWidth = 1.5; ctx.strokeRect(58, 524, 634, 152);
+  ctx.fillStyle = "#b53328"; ctx.font = "700 18px " + SERIF; ctx.fillText("【江湖评语】", 76, 554);
+  ctx.fillStyle = "#222a26"; ctx.font = "500 21px " + SERIF;
+  drawWrap(summary.ending.roast, 78, 588, 594, 30, 3);
+
+  // 平生要事
+  ctx.fillStyle = "#244a42"; ctx.font = "700 19px " + SERIF; ctx.fillText("【平生高光纪要】", 58, 712);
+  ctx.fillStyle = "#3e4c46"; ctx.font = "500 18px " + SANS;
+  let hy = 744;
+  summary.highlights.slice(0, 4).forEach((item) => {
+    hy = drawWrap("• " + item, 62, hy, 624, 28, 2) + 4;
+  });
+
+  const unlockedCnt = Object.keys(legacy.unlockedEndings || {}).length;
+  ctx.strokeStyle = "rgba(36,74,66,0.22)"; ctx.beginPath(); ctx.moveTo(58, 916); ctx.lineTo(692, 916); ctx.stroke();
+  ctx.fillStyle = "#5c6a63"; ctx.font = "500 17px " + SANS;
+  ctx.fillText("江湖剑客浮生录 · 青衫仗剑，浮生一梦", 58, 948);
+  ctx.textAlign = "right";
+  ctx.fillText("剑印收录 " + unlockedCnt + "/" + ENDINGS.length + " · 历世 " + (legacy.runs || 1) + " 遭", 692, 948);
+  return c.toDataURL("image/png");
+}
+
+
+/* === ui.js === */
+/* 《江湖剑客浮生录》交互界面控制器 */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    bgCanvas: $("bgCanvas"), topSub: $("topSub"), statsGrid: $("statsGrid"),
+    btnCodex: $("btnCodex"), btnAuto: $("btnAuto"), btnMute: $("btnMute"),
+    viewSetup: $("viewSetup"), viewTraits: $("viewTraits"), viewPlay: $("viewPlay"), viewEnd: $("viewEnd"),
+    legacyStrip: $("legacyStrip"), originTip: $("originTip"), originGrid: $("originGrid"),
+    traitCount: $("traitCount"), traitGrid: $("traitGrid"),
+    sceneLabel: $("sceneLabel"), ageProgress: $("ageProgress"), timeline: $("timeline"), choiceBox: $("choiceBox"),
+    endWrap: $("endWrap"), dock: $("dock"), toast: $("toast"),
+    modalBox: $("modalBox"), boxEmblem: $("boxEmblem"), boxDesc: $("boxDesc"), boxPills: $("boxPills"), btnOpenBox: $("btnOpenBox"),
+    modalCodex: $("modalCodex"), codexSummary: $("codexSummary"), codexGrid: $("codexGrid"), btnCloseCodex: $("btnCloseCodex"),
+    modalShare: $("modalShare"), shareImg: $("shareImg"), btnCloseShare: $("btnCloseShare"), btnCopySummary: $("btnCopySummary"), btnSaveImg: $("btnSaveImg")
+  };
+
+  let legacy = JianghuEngine.loadLegacy();
+  let phase = "setup", selectedOrigin = ORIGINS[0].id;
+  let traitPool = [], pickedTraits = [], rerollArmed = false, rerollTimer = 0;
+  let run = null, lastSummary = null, autoOn = false, autoTimer = 0, busyReveal = false, toastTimer = 0;
+
+  function esc(s) { return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function showToast(msg) {
+    dom.toast.textContent = msg; dom.toast.classList.remove("hidden");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => dom.toast.classList.add("hidden"), 2200);
+  }
+  function stopAuto() {
+    autoOn = false; clearInterval(autoTimer); autoTimer = 0;
+    dom.btnAuto.classList.remove("active"); dom.btnAuto.textContent = "自动";
+  }
+  function setScene(sceneKey) {
+    const th = SCENE_THEMES[sceneKey] || SCENE_THEMES.bamboo_pond;
+    JianghuBackdrop.setTheme(sceneKey);
+    dom.topSub.textContent = th.label;
+    dom.sceneLabel.textContent = "地界 · " + th.label;
+  }
+
+  function renderStats(stats, deltas) {
+    dom.statsGrid.innerHTML = JianghuEngine.STAT_KEYS.map((k) => {
+      const m = STAT_META[k], v = stats[k] || 0;
+      const pct = Math.min(100, Math.round((v / 30) * 100));
+      const d = deltas && deltas[k] ? deltas[k] : 0;
+      const dHtml = d ? `<span class="stat-delta ${d > 0 ? "up" : "down"}">${d > 0 ? "+" + d : d}</span>` : "";
+      return `<div class="stat-cell">${dHtml}<div class="stat-head"><span class="stat-name">${m.name}</span><span class="stat-val">${v}</span></div>` +
+        `<div class="stat-bar"><div class="stat-fill ${m.cls}" style="width:${pct}%"></div></div>` +
+        `<div class="stat-band">${JianghuEngine.getStatBand(k, v)}</div></div>`;
+    }).join("");
+  }
+
+  function previewTraitsStats() {
+    const base = Object.assign({}, JianghuEngine.ORIGIN_MAP[selectedOrigin].stats);
+    pickedTraits.forEach((id) => {
+      const t = JianghuEngine.TRAIT_MAP[id];
+      if (!t || id === "t_broken_box" || !t.effect) return;
+      JianghuEngine.STAT_KEYS.forEach((k) => { if (t.effect[k]) base[k] = Math.max(0, base[k] + t.effect[k]); });
+    });
+    return base;
+  }
+
+  function pillsHtml(deltas, extraTag) {
+    const out = [];
+    if (deltas) {
+      JianghuEngine.STAT_KEYS.forEach((k) => {
+        const d = deltas[k];
+        if (d) out.push(`<span class="pill ${d < 0 ? "neg" : ""}">${STAT_META[k].name}${d > 0 ? "+" + d : d}</span>`);
+      });
+    }
+    if (extraTag) out.push(`<span class="pill flg">${esc(extraTag)}</span>`);
+    return out.join("");
+  }
+
+  function switchView(next) {
+    phase = next;
+    dom.viewSetup.classList.toggle("hidden", next !== "setup");
+    dom.viewTraits.classList.toggle("hidden", next !== "traits");
+    dom.viewPlay.classList.toggle("hidden", next !== "play");
+    dom.viewEnd.classList.toggle("hidden", next !== "end");
+    if (next !== "play") stopAuto();
+    renderDock();
+  }
+
+  function renderDock() {
+    if (phase === "setup") {
+      dom.dock.innerHTML = `<button class="btn btn-primary" id="actNextTraits" type="button">择定出身 · 十择三侠骨</button>`;
+      $("actNextTraits").onclick = () => { JianghuAudio.playGuqin(1); openTraitsStep(); };
+    } else if (phase === "traits") {
+      const hasGold = traitPool.some((t) => t.grade === 3);
+      const rerollLbl = rerollArmed && hasGold ? "池有绝品·确认重换" : "另换十帖";
+      dom.dock.innerHTML = `<button class="btn btn-ghost" id="actBack" type="button">返回</button>` +
+        `<button class="btn btn-jade" id="actReroll" type="button">${rerollLbl}</button>` +
+        `<button class="btn btn-primary" id="actStart" type="button" ${pickedTraits.length === 3 ? "" : "disabled"}>佩剑入江湖</button>`;
+      $("actBack").onclick = () => { JianghuAudio.playClick(); renderSetup(); switchView("setup"); };
+      $("actReroll").onclick = onRerollTraits;
+      $("actStart").onclick = startJourney;
+    } else if (phase === "play") {
+      const waiting = run && run.pendingChoice;
+      const done = run && run.turnIdx >= AGES.length && !waiting;
+      const lbl = waiting ? "请于上方侠道抉择" : done ? "六十耳顺 · 钤印结卷" : "下一年（空格）";
+      dom.dock.innerHTML = `<button class="btn ${done ? "btn-primary" : "btn-jade"}" id="actStep" type="button" ${waiting || busyReveal ? "disabled" : ""}>${lbl}</button>`;
+      $("actStep").onclick = () => advanceStep();
+    } else {
+      dom.dock.innerHTML = `<button class="btn btn-jade" id="actShare" type="button">生成剑谱图</button>` +
+        `<button class="btn btn-primary" id="actRestart" type="button">再入江湖</button>`;
+      $("actShare").onclick = openShare;
+      $("actRestart").onclick = () => { JianghuAudio.playGuqin(0); renderSetup(); switchView("setup"); };
+    }
+  }
+
+  function renderSetup() {
+    const unlocked = Object.keys(legacy.unlockedEndings || {}).length;
+    dom.legacyStrip.innerHTML = `<span>历世 ${legacy.runs || 0} 遭 · 剑印 ${unlocked}/${ENDINGS.length}</span><span>最高剑评 ${legacy.bestScore || 0} 分</span>`;
+    const cur = JianghuEngine.ORIGIN_MAP[selectedOrigin];
+    dom.originTip.textContent = "已选：" + cur.name;
+    setScene(cur.scene);
+    renderStats(cur.stats);
+    dom.originGrid.innerHTML = ORIGINS.map((o) => {
+      const st = `武${o.stats.WUYI} · 侠${o.stats.XIAYI} · 银${o.stats.YINQIAN} · 息${o.stats.NEIXI}`;
+      return `<button class="origin-card ${o.id === selectedOrigin ? "selected" : ""}" data-oid="${o.id}" type="button">` +
+        `<div class="origin-top"><span class="origin-name">${esc(o.name)}</span><span class="origin-tag">${esc(o.tag)}</span></div>` +
+        `<p class="origin-quote">${esc(o.quote)}</p><div class="origin-stats">${st}</div></button>`;
+    }).join("");
+    dom.originGrid.querySelectorAll(".origin-card").forEach((btn) => {
+      btn.onclick = () => { selectedOrigin = btn.dataset.oid; JianghuAudio.playClick(); renderSetup(); };
+    });
+  }
+
+  function openTraitsStep() {
+    traitPool = JianghuEngine.drawTraitPool(10);
+    pickedTraits = []; rerollArmed = false; clearTimeout(rerollTimer);
+    renderTraits(); switchView("traits");
+  }
+
+  function onRerollTraits() {
+    const hasGold = traitPool.some((t) => t.grade === 3);
+    if (hasGold && !rerollArmed) {
+      rerollArmed = true; JianghuAudio.playClick();
+      showToast("池中有绝品词条，再点一次确认重换");
+      renderDock();
+      clearTimeout(rerollTimer);
+      rerollTimer = setTimeout(() => { rerollArmed = false; if (phase === "traits") renderDock(); }, 4000);
+      return;
+    }
+    rerollArmed = false; clearTimeout(rerollTimer);
+    JianghuAudio.playGuqin(3);
+    traitPool = JianghuEngine.drawTraitPool(10);
+    pickedTraits = [];
+    renderTraits(); renderDock();
+  }
+
+  function renderTraits() {
+    dom.traitCount.textContent = `已择 ${pickedTraits.length} / 3`;
+    renderStats(previewTraitsStats());
+    dom.traitGrid.innerHTML = traitPool.map((t) => {
+      const isPicked = pickedTraits.includes(t.id);
+      const conflict = !isPicked ? JianghuEngine.findConflict(t.id, pickedTraits) : null;
+      const cls = `trait-card g${t.grade}${isPicked ? " picked" : ""}${conflict ? " locked-out" : ""}`;
+      return `<button class="${cls}" data-tid="${t.id}" type="button">` +
+        `<div class="trait-row"><span class="trait-name">${esc(t.name)}</span><span class="grade-pill gp-${t.grade}">${GRADE_NAMES[t.grade]}</span></div>` +
+        `<div class="trait-desc">${esc(t.desc)}</div>${conflict ? `<span class="trait-conflict">与${esc(conflict.name)}互斥</span>` : ""}</button>`;
+    }).join("");
+    dom.traitGrid.querySelectorAll(".trait-card").forEach((btn) => {
+      btn.onclick = () => {
+        const tid = btn.dataset.tid;
+        const idx = pickedTraits.indexOf(tid);
+        if (idx >= 0) { pickedTraits.splice(idx, 1); JianghuAudio.playClick(); }
+        else {
+          const cf = JianghuEngine.findConflict(tid, pickedTraits);
+          if (cf) { showToast(`与「${cf.name}」互斥，无法同选`); return; }
+          if (pickedTraits.length >= 3) { showToast("已选满三枚侠骨词条"); return; }
+          pickedTraits.push(tid); JianghuAudio.playGuqin(pickedTraits.length + 1);
+        }
+        renderTraits(); renderDock();
+      };
+    });
+  }
+
+  function appendCard(html, cls) {
+    const el = document.createElement("article");
+    el.className = "ev-card" + (cls ? " " + cls : "");
+    el.innerHTML = html;
+    dom.timeline.appendChild(el);
+    dom.timeline.scrollTop = dom.timeline.scrollHeight;
+    return el;
+  }
+
+  function startJourney() {
+    if (pickedTraits.length !== 3) return;
+    run = JianghuEngine.createRun(selectedOrigin, pickedTraits);
+    dom.timeline.innerHTML = ""; dom.choiceBox.classList.add("hidden");
+    dom.ageProgress.textContent = `${AGES[0]}岁 / 60岁`;
+    setScene(run.scene); renderStats(run.stats);
+    switchView("play");
+    if (run.pendingBox) showBrokenBoxModal();
+    else advanceStep();
+  }
+
+  function showBrokenBoxModal() {
+    dom.boxEmblem.textContent = "匣"; dom.boxEmblem.className = "box-emblem shaking";
+    dom.boxDesc.textContent = "铜锁锈死的小木匣沉甸甸的，入江湖当夜隐约听见里头纸帛轻响。";
+    dom.boxPills.innerHTML = "";
+    dom.btnOpenBox.textContent = "挥石砸开铜锁";
+    dom.modalBox.classList.remove("hidden");
+    dom.btnOpenBox.onclick = () => {
+      if (run.pendingBox) {
+        const res = JianghuEngine.openBrokenBox(run);
+        JianghuAudio.playSword();
+        dom.boxEmblem.textContent = "秘"; dom.boxEmblem.className = "box-emblem opened";
+        dom.boxDesc.textContent = `【${res.trait.name}】${res.trait.openText}`;
+        dom.boxPills.innerHTML = pillsHtml(res.deltas, GRADE_NAMES[res.trait.grade] + "秘传");
+        dom.btnOpenBox.textContent = "收入行囊 · 启程";
+        renderStats(run.stats, res.deltas);
+        appendCard(`<div class="ev-meta"><span class="ev-age">15岁 · 开匣得宝</span><span class="ev-tag boom">${esc(res.trait.name)}</span></div>` +
+          `<p class="ev-text">${esc(res.trait.openText)}</p><div class="ev-pills">${pillsHtml(res.deltas, "剑匣秘传")}</div>`, "boomerang");
+      } else {
+        dom.modalBox.classList.add("hidden");
+        advanceStep();
+      }
+    };
+  }
+
+  function advanceStep() {
+    if (!run || busyReveal || run.pendingChoice || !dom.modalBox.classList.contains("hidden")) return;
+    const step = JianghuEngine.stepYear(run);
+    if (!step) return;
+    if (step.type === "finished") { finishJourney(); return; }
+    dom.ageProgress.textContent = `${step.age}岁 / 60岁`;
+    setScene(run.scene);
+
+    if (step.type === "choice") {
+      stopAuto(); JianghuAudio.playSword();
+      dom.choiceBox.innerHTML = `<div class="choice-kicker">侠道十字路口 · ${step.age}岁</div>` +
+        `<p class="choice-prompt">${esc(step.event.text)}</p><div class="choice-list">` +
+        step.event.choices.map((c, i) => `<button class="choice-opt" data-ci="${i}" type="button">` +
+          `<span class="choice-lbl">${i + 1}. ${esc(c.label)}</span><span class="choice-hint">${esc(c.hint || "")}</span></button>`).join("") + `</div>`;
+      dom.choiceBox.classList.remove("hidden");
+      dom.choiceBox.querySelectorAll(".choice-opt").forEach((b) => { b.onclick = () => onChoose(Number(b.dataset.ci)); });
+      renderDock();
+      return;
+    }
+
+    if (step.isBoomerang) JianghuAudio.playSword();
+    else JianghuAudio.playGuqin(run.turnIdx);
+    const tag = step.isBoomerang ? `<span class="ev-tag boom">因果回旋镖</span>` : step.event.kind === "major" ? `<span class="ev-tag">江湖要事</span>` : "";
+    const cls = step.isBoomerang ? "boomerang" : step.event.kind === "major" ? "major" : "";
+    appendCard(`<div class="ev-meta"><span class="ev-age">${step.age}岁</span>${tag}</div>` +
+      `<p class="ev-text">${esc(step.event.text)}</p><div class="ev-pills">${pillsHtml(step.deltas)}</div>`, cls);
+    renderStats(run.stats, step.deltas);
+    if (step.done) stopAuto();
+    renderDock();
+  }
+
+  function onChoose(ci) {
+    if (!run || !run.pendingChoice || busyReveal) return;
+    busyReveal = true;
+    dom.choiceBox.classList.add("hidden");
+    const res = JianghuEngine.resolveChoice(run, ci);
+    JianghuAudio.playGuqin(run.turnIdx + 2);
+    // 先出江湖人味回响，再延迟跳四维数值
+    const card = appendCard(
+      `<div class="ev-meta"><span class="ev-age">${res.age}岁 · 抉择</span><span class="ev-tag">${esc(res.choice.label)}</span></div>` +
+      `<p class="ev-text">${esc(res.event.text)}</p><div class="ev-react">${esc(res.outcome.reaction)}</div><div class="ev-pills"></div>`, "major"
+    );
+    renderDock();
+    setTimeout(() => {
+      const box = card.querySelector(".ev-pills");
+      if (box) box.innerHTML = pillsHtml(res.deltas, res.scheduledBoomerang ? "余韵未了" : "");
+      renderStats(run.stats, res.deltas);
+      dom.timeline.scrollTop = dom.timeline.scrollHeight;
+      busyReveal = false;
+      renderDock();
+    }, 380);
+  }
+
+  function finishJourney() {
+    stopAuto();
+    lastSummary = JianghuEngine.finalizeRun(run, legacy);
+    JianghuAudio.playStamp();
+    setScene(lastSummary.ending.scene);
+    renderStats(lastSummary.stats);
+    const seal = lastSummary.ending.seal.split("").map((ch) => `<span>${esc(ch)}</span>`).join("");
+    const hls = lastSummary.highlights.map((h) => `<div class="hl-item">${esc(h)}</div>`).join("");
+    dom.endWrap.innerHTML = `<div class="seal-box">${seal}</div>` +
+      `<h2 class="end-title">${esc(lastSummary.ending.title)}</h2>` +
+      `<div class="end-score">出身【${esc(lastSummary.origin.name)}】 · 浮生剑评 ${lastSummary.score} 分 · 回旋镖 ${lastSummary.boomerangsTriggered.length} 桩</div>` +
+      `<div class="roast-card"><strong>【江湖评语】</strong>${esc(lastSummary.ending.roast)}</div>` +
+      `<div class="hl-list"><div style="font-weight:700;color:var(--bamboo);margin-bottom:4px;">平生高光纪要</div>${hls}</div>`;
+    switchView("end");
+  }
+
+  function openCodex() {
+    JianghuAudio.playClick();
+    const uMap = legacy.unlockedEndings || {};
+    dom.codexSummary.innerHTML = `<span>已收剑印 ${Object.keys(uMap).length}/${ENDINGS.length}</span>` +
+      `<span>历世 ${legacy.runs || 0} 遭 · 回旋镖 ${(legacy.unlockedBoomerangs || []).length}/6</span>`;
+    dom.codexGrid.innerHTML = ENDINGS.map((e) => {
+      const rec = uMap[e.id];
+      return `<div class="codex-item ${rec ? "" : "locked"}"><div class="origin-top"><span class="origin-name">${esc(e.title)}</span>` +
+        `<span class="ev-tag">${rec ? esc(e.seal) : "未收录"}</span></div>` +
+        `<div class="trait-desc">${rec ? `达成 ${rec.count} 世 · 最高 ${rec.bestScore} 分` : "待后世剑客踏破此境"}</div></div>`;
+    }).join("");
+    dom.modalCodex.classList.remove("hidden");
+  }
+
+  function openShare() {
+    if (!lastSummary) return;
+    JianghuAudio.playGuqin(4);
+    const url = renderShareCard(lastSummary, legacy);
+    dom.shareImg.src = url;
+    dom.btnSaveImg.href = url;
+    dom.btnSaveImg.download = `江湖行状剑谱_${lastSummary.ending.title}.png`;
+    dom.modalShare.classList.remove("hidden");
+  }
+
+  dom.btnMute.textContent = JianghuAudio.isMuted() ? "静音" : "琴音";
+  dom.btnMute.onclick = () => { const m = JianghuAudio.toggleMute(); dom.btnMute.textContent = m ? "静音" : "琴音"; };
+  dom.btnCodex.onclick = openCodex;
+  dom.btnCloseCodex.onclick = () => dom.modalCodex.classList.add("hidden");
+  dom.btnCloseShare.onclick = () => dom.modalShare.classList.add("hidden");
+  dom.btnAuto.onclick = () => {
+    if (phase !== "play") { showToast("入江湖后方可开启自动行旅"); return; }
+    if (autoOn) { stopAuto(); return; }
+    autoOn = true; dom.btnAuto.classList.add("active"); dom.btnAuto.textContent = "暂停";
+    autoTimer = setInterval(() => { if (phase === "play" && run && !run.pendingChoice && !busyReveal) advanceStep(); }, 760);
+  };
+  dom.btnCopySummary.onclick = () => {
+    if (!lastSummary) return;
+    const txt = `《江湖剑客浮生录》第${legacy.runs}世\n出身：${lastSummary.origin.name}｜结局：【${lastSummary.ending.title}】（${lastSummary.ending.seal}）\n` +
+      `武艺${lastSummary.stats.WUYI} 侠义${lastSummary.stats.XIAYI} 银钱${lastSummary.stats.YINQIAN} 内息${lastSummary.stats.NEIXI}｜剑评${lastSummary.score}分\n评语：${lastSummary.ending.roast}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast("已复制行状文案")).catch(() => showToast("请长按剑谱图保存"));
+    } else showToast("请点击保存图片留念");
+  };
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { dom.modalCodex.classList.add("hidden"); dom.modalShare.classList.add("hidden"); return; }
+    if (!dom.modalCodex.classList.contains("hidden") || !dom.modalShare.classList.contains("hidden")) return;
+    if (!dom.modalBox.classList.contains("hidden")) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); dom.btnOpenBox.click(); } return; }
+    if (phase === "play" && run && run.pendingChoice && ["1", "2", "3"].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      if (run.pendingChoice.event.choices[idx]) { e.preventDefault(); onChoose(idx); }
+      return;
+    }
+    if (e.key === " " || e.key === "Enter") {
+      if (phase === "play" && run && !run.pendingChoice && !busyReveal) { e.preventDefault(); advanceStep(); }
+    }
+  });
+
+  JianghuBackdrop.init(dom.bgCanvas);
+  renderSetup();
+  switchView("setup");
+})();
+
+  </script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

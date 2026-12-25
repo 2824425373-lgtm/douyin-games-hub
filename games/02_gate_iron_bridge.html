@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>铁桥突围：绝境枪手</title>
+<style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#12151c;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#f4f0e8}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9));max-width:520px;background:#181d27;overflow:hidden;box-shadow:0 0 42px rgba(0,0,0,.78),0 0 0 2px #362e2a}
+#gameCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:ew-resize}
+.hud-top,.hud-bot,.ov{position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.hud-top.show,.hud-bot.show,.ov.show{opacity:1}
+.hud-top{top:0;padding:10px 12px 0;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{background:rgba(18,24,35,.84);border:2px solid #495a73;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800;letter-spacing:.4px;text-shadow:0 1px 2px #000}
+.pill.amber{border-color:#e59b2c;color:#ffd873}
+.btn-ico{pointer-events:auto;width:32px;height:32px;border-radius:8px;border:2px solid #52647d;background:rgba(18,24,35,.88);color:#fff;font-size:15px;cursor:pointer}
+.prog{height:7px;background:rgba(14,18,26,.85);border:1.5px solid #4a5568;border-radius:5px;overflow:hidden}
+#progFill{height:100%;width:0;background:linear-gradient(90deg,#f59e2d,#ffe066);transition:width .1s}
+.boss-bar{display:none;background:rgba(28,14,16,.9);border:2px solid #e8482c;border-radius:8px;padding:5px 8px}
+.boss-bar.show{display:block}
+.boss-head{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#ff9370;margin-bottom:4px}
+.boss-track{height:9px;background:#1a0d10;border-radius:4px;overflow:hidden}
+#bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff3b26,#ff9f2e)}
+#bossWarn{position:absolute;top:27%;left:14px;right:14px;text-align:center;padding:10px;background:rgba(176,32,20,.92);border:2.5px solid #ffd257;border-radius:10px;font-size:17px;font-weight:900;letter-spacing:1.5px;opacity:0;transform:scale(.92);transition:all .2s;pointer-events:none}
+#bossWarn.show{opacity:1;transform:scale(1)}
+.hud-bot{bottom:12px;padding:0 14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#btnUlt{pointer-events:auto;position:relative;width:100%;max-width:290px;height:44px;border-radius:10px;border:2.5px solid #6b7688;background:rgba(20,25,34,.9);color:#d7dde6;font-size:14px;font-weight:900;overflow:hidden;cursor:pointer;letter-spacing:.6px}
+#ultFill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#c94c1d,#f5a623);opacity:.65;transition:width .1s}
+#ultTxt{position:relative;z-index:1;text-shadow:0 1.5px 2px #000}
+#btnUlt.ready{border-color:#ffe066;color:#fff;box-shadow:0 0 18px rgba(245,166,35,.75);animation:pulse 1s infinite alternate}
+#btnUlt.ready #ultFill{opacity:.95}
+.hint{font-size:11px;color:rgba(244,234,218,.74);text-shadow:0 1px 2px #000}
+.ov{inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(14,17,24,.64);pointer-events:none}
+.ov.show{pointer-events:auto}
+.card{width:100%;max-width:330px;background:linear-gradient(180deg,rgba(32,38,49,.96),rgba(20,24,33,.97));border:3px solid #d9822b;border-radius:14px;padding:20px 18px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.72)}
+.badge{display:inline-block;padding:3px 10px;border-radius:6px;background:#b84321;border:1.5px solid #ffb347;font-size:11px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
+.card h1{font-size:26px;font-weight:900;color:#ffe28a;text-shadow:0 3px 0 #4f1d10;margin-bottom:6px;letter-spacing:1px}
+.card h2{font-size:22px;font-weight:900;color:#ffe28a;margin-bottom:8px}
+.desc{font-size:13px;line-height:1.55;color:#d6dce6;margin-bottom:14px}
+.zones{display:flex;gap:6px;margin-bottom:14px}
+.zbtn{flex:1;padding:7px 4px;border-radius:8px;border:2px solid #48586f;background:#1e2633;color:#bfd0e6;font-size:12px;font-weight:800;cursor:pointer}
+.zbtn.active{border-color:#f5a623;background:#3c2d1f;color:#ffe07d}
+.cta{width:100%;padding:13px 16px;border-radius:10px;border:2.5px solid #ffe48f;background:linear-gradient(180deg,#f0932b,#c44a1b);color:#fff;font-size:17px;font-weight:900;letter-spacing:1.5px;cursor:pointer;box-shadow:0 4px 0 #6b220c}
+.cta:active{transform:translateY(2px);box-shadow:0 2px 0 #6b220c}
+.cta.sub{margin-top:9px;background:linear-gradient(180deg,#3d6fa3,#254569);border-color:#84c3ff;box-shadow:0 4px 0 #14263b;font-size:14px;padding:10px}
+.tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px;text-align:left}
+.tip{background:rgba(15,19,28,.75);border:1.5px solid #39465a;border-radius:7px;padding:6px 8px;font-size:11px;color:#cfd9e6;line-height:1.35}
+.tip b{color:#ffcb57}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.03)}}</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gameCanvas"></canvas>
+  <div id="hudTop" class="hud-top">
+    <div class="row">
+      <div id="hudZone" class="pill">战区 01 · 废铁跨江桥</div>
+      <div class="row" style="gap:6px">
+        <div id="hudScore" class="pill amber">0 分</div>
+        <button id="btnMute" class="btn-ico" aria-label="静音切换">🔊</button>
+      </div>
+    </div>
+    <div class="prog"><div id="progFill"></div></div>
+    <div class="row"><div id="hudWeapon" class="pill amber">T1 战术手枪 · 单发点射</div></div>
+    <div id="bossBar" class="boss-bar">
+      <div class="boss-head"><span id="bossName">铁甲巨兽</span><span>装甲耐久</span></div>
+      <div class="boss-track"><div id="bossFill"></div></div>
+    </div>
+  </div>
+  <div id="bossWarn">⚠ 铁甲巨兽进场 · 躲避红色预警道!</div>
+  <div id="hudBottom" class="hud-bot">
+    <button id="btnUlt"><div id="ultFill"></div><span id="ultTxt">炮艇怒气 25%</span></button>
+    <div class="hint">单指左右滑移 · A/D移动 · 空格呼唤空中炮艇</div>
+  </div>
+  <div id="ovTitle" class="ov show">
+    <div class="card">
+      <div class="badge">黄昏铁桥 · 硬核突围</div>
+      <h1>铁桥突围：绝境枪手</h1>
+      <p class="desc">红门硬打就能破零翻蓝增员！打爆油桶连环清场，轰开补给箱一路进化 6 阶重火器，碾碎三大战区铁甲巨兽。</p>
+      <div class="zones">
+        <button class="zbtn active" data-zone="0">01 跨江桥</button>
+        <button class="zbtn" data-zone="1">02 炼油桥</button>
+        <button class="zbtn" data-zone="2">03 钢铁要塞</button>
+      </div>
+      <button id="btnStart" class="cta">立刻冲锋开火</button>
+      <div class="tip-grid">
+        <div class="tip"><b>红门翻蓝</b><br>持续集火把负门射穿翻绿/翻倍</div>
+        <div class="tip"><b>6阶重火器</b><br>手枪→霰弹→双冲→榴弹→重机→火箭</div>
+        <div class="tip"><b>修桥+油桶</b><br>连爆清兵，右侧修桥白捡大军</div>
+        <div class="tip"><b>炮艇洗地</b><br>满怒气一键空中炮艇全桥扫射</div>
+      </div>
+    </div>
+  </div>
+  <div id="ovClear" class="ov">
+    <div class="card">
+      <div class="badge">防线已撕开</div>
+      <h2 id="clearTitle">突围成功</h2>
+      <p id="clearStats" class="desc"></p>
+      <button id="btnNextZone" class="cta">进军下一战区</button>
+    </div>
+  </div>
+  <div id="ovWin" class="ov">
+    <div class="card">
+      <div class="badge">全桥打通</div>
+      <h2>钢铁长桥 · 彻底制霸</h2>
+      <p id="winStats" class="desc"></p>
+      <button id="btnEndless" class="cta">开启无尽钢铁长桥</button>
+      <button id="btnReplayWin" class="cta sub">从第一战区重打</button>
+    </div>
+  </div>
+  <div id="ovOver" class="ov">
+    <div class="card">
+      <div class="badge">小队失守</div>
+      <h2>火力中断 · 暂退桥头</h2>
+      <p id="overStats" class="desc"></p>
+      <button id="btnRetry" class="cta">立刻重整旗鼓</button>
+    </div>
+  </div>
+</div>
+<script>
+/* === config.js === */
+(function (G) {
+  'use strict';
+  const IB = (G.IB = G.IB || {});
+
+  IB.W = 390;
+  IB.H = 694;
+  IB.GOLDEN_ANGLE = 2.399963229728653;
+  IB.MAX_VIS_TROOPS = 72;
+  IB.ROAD_HALF_LIMIT = 0.86;
+  IB.Z_FAR = 46;
+
+  IB.CAM = {
+    horizonY: 0.22,
+    squadY: 0.80,
+    focal: 11.4,
+    roadHalfBottom: 0.455
+  };
+
+  IB.project = function (wx, wz, wy, W, H, camRoll) {
+    const s = IB.CAM.focal / (Math.max(-3.5, wz) + IB.CAM.focal);
+    const hy = H * IB.CAM.horizonY;
+    const by = H * IB.CAM.squadY;
+    const gy = hy + (by - hy) * s;
+    const sx = W * 0.5 + wx * (W * IB.CAM.roadHalfBottom) * s;
+    const sy = gy - (wy || 0) * (H * 0.165) * s + (camRoll || 0) * wx * 28 * s;
+    return { sx, sy, gy, s };
+  };
+
+  IB.squadPower = function (n) {
+    return n <= 0 ? 0 : Math.pow(n, 0.72) * 0.96;
+  };
+
+  IB.WEAPONS = [
+    {
+      id: 0, name: '战术手枪', short: '手枪', tag: '单发点射',
+      interval: 0.27, shots: 1, dmg: 13, spread: 0.02, speed: 60,
+      pierce: 1, splash: 0, burnDps: 0, color: '#ffcf66', core: '#fff5cc', w: 3.4
+    },
+    {
+      id: 1, name: '鹿弹霰弹枪', short: '霰弹', tag: '扇形5发',
+      interval: 0.36, shots: 5, dmg: 5.8, spread: 0.25, speed: 55,
+      pierce: 1, splash: 0, burnDps: 0, color: '#ff9638', core: '#fff0c4', w: 3.8
+    },
+    {
+      id: 2, name: '双持冲锋枪', short: '双冲锋', tag: '狂风连射',
+      interval: 0.12, shots: 2, dmg: 6.8, spread: 0.075, speed: 65,
+      pierce: 1, splash: 0, burnDps: 0, color: '#ffd84d', core: '#ffffff', w: 3.2
+    },
+    {
+      id: 3, name: '燃烧榴弹炮', short: '燃榴弹', tag: '范围灼烧',
+      interval: 0.32, shots: 1, dmg: 42, spread: 0.04, speed: 46,
+      pierce: 1, splash: 0.44, burnDps: 34, burnDur: 2.8, color: '#ff5d2a', core: '#ffe27a', w: 6.4
+    },
+    {
+      id: 4, name: '穿甲重机枪', short: '穿甲机枪', tag: '四重贯穿',
+      interval: 0.10, shots: 2, dmg: 10.4, spread: 0.04, speed: 76,
+      pierce: 4, splash: 0, burnDps: 0, color: '#6ee2ff', core: '#ffffff', w: 4.4
+    },
+    {
+      id: 5, name: '毁灭火箭阵列', short: '火箭阵列', tag: '三联爆破',
+      interval: 0.30, shots: 3, dmg: 26, spread: 0.14, speed: 52,
+      pierce: 1, splash: 0.56, burnDps: 18, burnDur: 1.6, color: '#ff7024', core: '#fff6b8', w: 6.8
+    }
+  ];
+
+  IB.ZONES = [
+    {
+      id: 0, name: '废铁跨江桥', code: '战区 01', length: 245, speed: 7.4,
+      startTroops: 7, minWeapon: 0,
+      boss: {
+        type: 0, name: '装甲推土车·铁铲暴君', hp: 22000,
+        atkCd: 3.2, atkWarn: 1.15, atkDmg: 9, color: '#a84a2a', accent: '#f5a623'
+      },
+      sky: ['#1b2840', '#4f3548', '#c85e32', '#f3b05a'],
+      sun: '#ffd480', fog: 'rgba(229,129,68,0.28)',
+      asphalt: '#272d38', girder: '#4a3630', silhouette: 'suspension'
+    },
+    {
+      id: 1, name: '炼油厂高架桥', code: '战区 02', length: 270, speed: 7.9,
+      startTroops: 11, minWeapon: 1,
+      boss: {
+        type: 1, name: '喷火重卡·焦油恶煞', hp: 44000,
+        atkCd: 2.9, atkWarn: 1.1, atkDmg: 13, color: '#8f2d24', accent: '#ff7b29'
+      },
+      sky: ['#181f33', '#5c2c35', '#cf4f28', '#f29544'],
+      sun: '#ffaf52', fog: 'rgba(218,92,48,0.30)',
+      asphalt: '#232730', girder: '#3f2e2b', silhouette: 'refinery'
+    },
+    {
+      id: 2, name: '终极钢铁要塞', code: '战区 03', length: 295, speed: 8.3,
+      startTroops: 15, minWeapon: 2,
+      boss: {
+        type: 2, name: '双炮步行机甲·铁堡终结者', hp: 68000,
+        atkCd: 2.65, atkWarn: 1.05, atkDmg: 17, color: '#394c66', accent: '#ff5c33'
+      },
+      sky: ['#101829', '#382a45', '#9e3e2f', '#e58842'],
+      sun: '#ff9642', fog: 'rgba(182,76,46,0.32)',
+      asphalt: '#1e242e', girder: '#2e3a4c', silhouette: 'fortress'
+    }
+  ];
+
+  IB.buildZoneEvents = function (zoneIdx, loopCount) {
+    const zCfg = IB.ZONES[zoneIdx % IB.ZONES.length];
+    const scale = 1 + (loopCount || 0) * 0.55;
+    const zMod = 1 + zoneIdx * 0.45;
+    const events = [];
+    const total = zCfg.length;
+
+    const pushRow = (dist, items) => {
+      for (let i = 0; i < items.length; i++) {
+        events.push(Object.assign({ triggerDist: dist }, items[i]));
+      }
+    };
+
+    // Opening 3 seconds hook: red gate (-8) + chain fuel barrels + supply crate
+    pushRow(10, [
+      { kind: 'gate', lane: 0, gateType: 'troops', val: -(7 + zoneIdx * 2), flipTo: 10 + zoneIdx * 3, maxVal: 26 + zoneIdx * 6, stepHp: Math.round(18 * zMod * scale) },
+      { kind: 'gate', lane: 1, gateType: 'troops', val: 5 + zoneIdx * 2, flipTo: 5, maxVal: 18 + zoneIdx * 4, stepHp: Math.round(24 * zMod * scale) }
+    ]);
+    pushRow(30, [
+      { kind: 'barrel', wx: -0.45, hp: Math.round(115 * zMod * scale), reward: 'troops', val: 4 },
+      { kind: 'barrel', wx: 0.0, hp: Math.round(115 * zMod * scale), reward: 'rage', val: 14 },
+      { kind: 'barrel', wx: 0.45, hp: Math.round(115 * zMod * scale), reward: 'troops', val: 4 },
+      { kind: 'horde', wx: -0.15, count: 6 + zoneIdx * 2, eType: 0, hp: Math.round(42 * zMod * scale) }
+    ]);
+    pushRow(54, [
+      { kind: 'crate', wx: -0.48, hp: Math.round(240 * zMod * scale), reward: 'weapon' },
+      { kind: 'horde', wx: 0.35, count: 8 + zoneIdx * 3, eType: 0, hp: Math.round(48 * zMod * scale) },
+      { kind: 'barrel', wx: 0.35, hp: Math.round(130 * zMod * scale), reward: 'rage', val: 15 }
+    ]);
+    pushRow(82, [
+      { kind: 'gate', lane: 0, gateType: 'mul', val: -6 - zoneIdx * 2, flipTo: 2, maxVal: 3, stepHp: Math.round(40 * zMod * scale) },
+      { kind: 'gate', lane: 1, gateType: 'fireRate', val: -15, flipTo: 25, maxVal: 50, stepHp: Math.round(28 * zMod * scale) }
+    ]);
+    pushRow(108, [
+      { kind: 'bridge', wx: 0.68, segs: 5, segHp: Math.round(105 * zMod * scale), bonusTroops: 18 + zoneIdx * 5 },
+      { kind: 'horde', wx: -0.35, count: 10 + zoneIdx * 3, eType: 1, hp: Math.round(85 * zMod * scale) },
+      { kind: 'barrel', wx: -0.35, hp: Math.round(170 * zMod * scale), reward: 'rage', val: 16 }
+    ]);
+    pushRow(136, [
+      { kind: 'gate', lane: 0, gateType: 'split', val: 2, flipTo: 2, maxVal: 2, stepHp: 9999 },
+      { kind: 'crate', wx: 0.48, hp: Math.round(420 * zMod * scale), reward: 'weapon' },
+      { kind: 'horde', wx: 0.0, count: 11 + zoneIdx * 4, eType: 1, hp: Math.round(98 * zMod * scale) }
+    ]);
+    pushRow(166, [
+      { kind: 'gate', lane: 0, gateType: 'troops', val: -(14 + zoneIdx * 4), flipTo: 18 + zoneIdx * 5, maxVal: 42 + zoneIdx * 8, stepHp: Math.round(42 * zMod * scale) },
+      { kind: 'gate', lane: 1, gateType: 'dmg', val: -15, flipTo: 30, maxVal: 60, stepHp: Math.round(38 * zMod * scale) }
+    ]);
+    pushRow(194, [
+      { kind: 'barrel', wx: -0.52, hp: Math.round(230 * zMod * scale), reward: 'rage', val: 16 },
+      { kind: 'barrel', wx: 0.0, hp: Math.round(230 * zMod * scale), reward: 'troops', val: 8 },
+      { kind: 'barrel', wx: 0.52, hp: Math.round(230 * zMod * scale), reward: 'rage', val: 16 },
+      { kind: 'horde', wx: 0.0, count: 14 + zoneIdx * 4, eType: 2, hp: Math.round(145 * zMod * scale) }
+    ]);
+    pushRow(222, [
+      { kind: 'crate', wx: -0.42, hp: Math.round(620 * zMod * scale), reward: 'weapon' },
+      { kind: 'gate', lane: 1, gateType: 'mul', val: -8 - zoneIdx * 2, flipTo: 2, maxVal: 2, stepHp: Math.round(78 * zMod * scale) }
+    ]);
+    if (total > 260) {
+      pushRow(250, [
+        { kind: 'horde', wx: -0.25, count: 14 + zoneIdx * 3, eType: 2, hp: Math.round(175 * zMod * scale) },
+        { kind: 'crate', wx: 0.45, hp: Math.round(780 * zMod * scale), reward: 'weapon' }
+      ]);
+    }
+    return events.sort((a, b) => a.triggerDist - b.triggerDist);
+  };
+
+  IB.simulateZoneBalance = function (zoneIdx) {
+    const zCfg = IB.ZONES[zoneIdx];
+    const events = IB.buildZoneEvents(zoneIdx, 0);
+    const weaponDps = (w) => {
+      const cfg = IB.WEAPONS[w];
+      return (cfg.shots * cfg.dmg) / cfg.interval + (cfg.burnDps || 0) * 0.75;
+    };
+    let optTroops = zCfg.startTroops, optW = zCfg.minWeapon, optRate = 1, optDmg = 1;
+    let avgTroops = zCfg.startTroops, avgW = zCfg.minWeapon, avgRate = 1;
+
+    for (let i = 0; i < events.length; i++) {
+      const e = events[i];
+      if (e.kind === 'gate') {
+        if (e.gateType === 'troops' && e.lane === 0) {
+          optTroops += e.flipTo + 4;
+          avgTroops += Math.round(e.flipTo * 0.65);
+        } else if (e.gateType === 'mul') {
+          optTroops = Math.min(260, optTroops * e.flipTo);
+          avgTroops = Math.min(180, Math.round(avgTroops * 1.45));
+        } else if (e.gateType === 'fireRate') {
+          avgRate = Math.min(2.6, avgRate + 0.25);
+        } else if (e.gateType === 'dmg') {
+          optDmg += 0.30;
+        }
+      } else if (e.kind === 'crate' && e.reward === 'weapon') {
+        optW = Math.min(5, optW + 1);
+        if (avgW < Math.min(5, zCfg.minWeapon + 2)) avgW++;
+      } else if (e.kind === 'bridge') {
+        optTroops += e.bonusTroops;
+      } else if (e.kind === 'barrel' && e.reward === 'troops') {
+        optTroops += e.val;
+        avgTroops += Math.floor(e.val * 0.5);
+      } else if (e.kind === 'horde') {
+        avgTroops = Math.max(4, avgTroops - Math.floor(e.count * 0.28));
+      }
+    }
+    const optDps = weaponDps(optW) * IB.squadPower(optTroops) * optRate * optDmg;
+    const avgDps = weaponDps(avgW) * IB.squadPower(avgTroops) * avgRate;
+    const bossHp = zCfg.boss.hp;
+    const optTTK = bossHp / optDps;
+    const avgTTK = bossHp / avgDps;
+    return {
+      zone: zCfg.name, boss: zCfg.boss.name, bossHp,
+      optTroops, optW, optDps: Math.round(optDps), optTTK: +optTTK.toFixed(2),
+      avgTroops, avgW, avgDps: Math.round(avgDps), avgTTK: +avgTTK.toFixed(2),
+      pass: optTTK >= 2.2 && optTTK <= 9.5 && avgTTK >= 4.0 && avgTTK <= 16.5
+    };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === audio.js === */
+(function (G) {
+  'use strict';
+  const IB = (G.IB = G.IB || {});
+
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.noiseBuf = null;
+      this.muted = false;
+      this.lastShot = 0;
+      this.lastTick = 0;
+      this.tickCombo = 0;
+      this.lastTickReset = 0;
+    }
+
+    unlock() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      const AC = G.AudioContext || G.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.ratio.value = 6;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.14;
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.72;
+      comp.connect(this.master);
+      this.master.connect(this.ctx.destination);
+      this.bus = comp;
+
+      const sr = this.ctx.sampleRate;
+      const len = Math.floor(sr * 0.45);
+      this.noiseBuf = this.ctx.createBuffer(1, len, sr);
+      const data = this.noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+
+    setMuted(m) {
+      this.muted = !!m;
+      if (this.master && this.ctx) {
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.72, this.ctx.currentTime, 0.02);
+      }
+    }
+
+    tone(f0, f1, dur, vol, type, delay) {
+      if (this.muted || !this.ctx) return;
+      const t = this.ctx.currentTime + (delay || 0);
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(Math.max(24, f0), t);
+      if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(24, f1), t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      osc.connect(g);
+      g.connect(this.bus);
+      osc.start(t);
+      osc.stop(t + dur + 0.01);
+    }
+
+    noise(freq, endFreq, dur, vol, ftype, delay) {
+      if (this.muted || !this.ctx || !this.noiseBuf) return;
+      const t = this.ctx.currentTime + (delay || 0);
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = ftype || 'bandpass';
+      flt.Q.value = ftype === 'lowpass' ? 0.9 : 1.5;
+      flt.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) flt.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(this.bus);
+      src.start(t);
+      src.stop(t + dur + 0.015);
+    }
+
+    shot(tier) {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastShot < 0.055) return;
+      this.lastShot = now;
+      const j = 0.93 + Math.random() * 0.14;
+      if (tier === 0) {
+        this.noise(2400 * j, 520, 0.05, 0.28, 'bandpass');
+        this.tone(185 * j, 56, 0.065, 0.16, 'triangle');
+        this.tone(3600 * j, 2200, 0.022, 0.04, 'sine', 0.02);
+      } else if (tier === 1) {
+        this.noise(1350 * j, 180, 0.14, 0.42, 'lowpass');
+        this.tone(130 * j, 36, 0.13, 0.28, 'sawtooth');
+        this.noise(3200 * j, 1400, 0.05, 0.14, 'bandpass', 0.015);
+      } else if (tier === 2) {
+        this.noise(2800 * j, 680, 0.04, 0.22, 'bandpass');
+        this.tone(220 * j, 75, 0.045, 0.14, 'square');
+        this.tone(4100 * j, 2600, 0.018, 0.04, 'sine', 0.016);
+      } else if (tier === 3) {
+        this.tone(155 * j, 48, 0.16, 0.26, 'sine');
+        this.noise(980 * j, 260, 0.16, 0.25, 'bandpass', 0.02);
+      } else if (tier === 4) {
+        this.noise(1950 * j, 320, 0.068, 0.36, 'bandpass');
+        this.tone(145 * j, 42, 0.08, 0.26, 'sawtooth');
+        this.tone(3100 * j, 1900, 0.024, 0.055, 'triangle', 0.018);
+      } else {
+        this.noise(1500 * j, 360, 0.18, 0.30, 'bandpass');
+        this.tone(420 * j, 140, 0.18, 0.20, 'sawtooth');
+      }
+    }
+
+    gateTick(isPositive) {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastTick < 0.04) return;
+      if (now - this.lastTickReset > 0.75) this.tickCombo = 0;
+      this.lastTick = now;
+      this.lastTickReset = now;
+      this.tickCombo = Math.min(14, this.tickCombo + 1);
+      const base = isPositive ? 520 : 390;
+      const f = base * Math.pow(2, this.tickCombo / 12);
+      this.tone(f, f * 1.15, 0.065, 0.12, 'triangle');
+    }
+
+    gateFlip() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      for (let i = 0; i < notes.length; i++) {
+        this.tone(notes[i], notes[i] * 1.04, 0.16, 0.16, 'triangle', i * 0.038);
+      }
+      this.noise(4200, 1100, 0.20, 0.14, 'bandpass');
+    }
+
+    gatePass(good) {
+      if (good) {
+        this.tone(480, 960, 0.13, 0.17, 'triangle');
+        this.tone(720, 1280, 0.15, 0.14, 'sine', 0.045);
+      } else {
+        this.tone(210, 88, 0.22, 0.24, 'sawtooth');
+        this.noise(640, 140, 0.18, 0.22, 'lowpass');
+      }
+    }
+
+    barrelBlast(chainLevel) {
+      const pitch = Math.max(0.7, 1 - (chainLevel || 0) * 0.08);
+      this.noise(1100 * pitch, 75, 0.34, 0.52, 'lowpass');
+      this.tone(110 * pitch, 28, 0.32, 0.38, 'sine');
+      this.tone(240 * pitch, 52, 0.16, 0.20, 'sawtooth', 0.02);
+    }
+
+    upgrade() {
+      const notes = [440, 554.37, 659.25, 880];
+      for (let i = 0; i < notes.length; i++) {
+        this.tone(notes[i], notes[i] * 1.03, 0.17, 0.18, 'triangle', i * 0.048);
+      }
+    }
+
+    bridgeClang(done) {
+      this.tone(720, 520, 0.09, 0.16, 'square');
+      this.noise(2800, 1200, 0.06, 0.14, 'bandpass');
+      if (done) this.upgrade();
+    }
+
+    bossSiren() {
+      for (let i = 0; i < 2; i++) {
+        const d = i * 0.38;
+        this.tone(360, 620, 0.18, 0.20, 'sawtooth', d);
+        this.tone(620, 340, 0.18, 0.18, 'sawtooth', d + 0.18);
+      }
+    }
+
+    airstrike() {
+      this.noise(1800, 380, 0.38, 0.34, 'bandpass');
+      for (let i = 0; i < 6; i++) {
+        this.tone(150, 42, 0.065, 0.20, 'sawtooth', 0.08 + i * 0.075);
+      }
+      this.barrelBlast(0);
+    }
+
+    victory() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      for (let i = 0; i < notes.length; i++) {
+        this.tone(notes[i], notes[i] * 1.02, 0.28, 0.18, 'triangle', i * 0.08);
+      }
+    }
+
+    defeat() {
+      const notes = [330, 293.66, 246.94, 174.61];
+      for (let i = 0; i < notes.length; i++) {
+        this.tone(notes[i], notes[i] * 0.96, 0.24, 0.18, 'sawtooth', i * 0.11);
+      }
+    }
+  }
+
+  IB.SoundEngine = SoundEngine;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === sim.js === */
+(function (G) {
+  'use strict';
+  const IB = (G.IB = G.IB || {});
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+  class GameSim {
+    constructor(sfx) {
+      this.sfx = sfx; this.endless = false; this.score = 0; this.kills = 0; this.flips = 0;
+      this.resetZone(0, 0, true); this.state = 'title';
+    }
+    resetZone(zoneIdx, loopCount, freshRun) {
+      this.zoneIdx = zoneIdx % IB.ZONES.length; this.loopCount = loopCount || 0;
+      const z = this.zone();
+      Object.assign(this, { dist: 0, scroll: 0, time: 0, uid: 1, hitStop: 0, slowMo: 0, shake: 0, hurtFlash: 0, cheerTimer: 0, bossBanner: 0, gunship: 0, gunshipTick: 0, squadX: 0, targetX: 0, bank: 0, camRoll: 0, fireCd: 0, evCursor: 0, boss: null });
+      if (freshRun) Object.assign(this, { score: 0, kills: 0, flips: 0, army: z.startTroops, weapon: z.minWeapon, fireRate: 1.0, dmgMult: 1.0, rage: 25 });
+      else Object.assign(this, { army: Math.max(z.startTroops, Math.min(48, Math.round(this.army * 0.58))), weapon: Math.max(z.minWeapon, this.weapon), fireRate: clamp(this.fireRate * 0.9, 1.0, 2.3), dmgMult: clamp(this.dmgMult * 0.92, 1.0, 2.1), rage: Math.min(100, this.rage + 22) });
+      this.events = IB.buildZoneEvents(this.zoneIdx, this.loopCount);
+      Object.assign(this, { soldiers: [], gates: [], props: [], enemies: [], bullets: [], burns: [], fx: [], shells: [], popups: [] });
+      this.syncSoldiers(true); this.state = 'playing';
+    }
+    zone() { return IB.ZONES[this.zoneIdx]; }
+    eliteMult() { return Math.max(1, Math.ceil(this.army / IB.MAX_VIS_TROOPS)); }
+    goldCount() { return this.army <= IB.MAX_VIS_TROOPS ? 0 : Math.min(IB.MAX_VIS_TROOPS, this.army - IB.MAX_VIS_TROOPS); }
+    addRage(v) { this.rage = clamp(this.rage + v, 0, 100); }
+    syncSoldiers(snap) {
+      const target = Math.min(IB.MAX_VIS_TROOPS, Math.max(0, Math.floor(this.army)));
+      while (this.soldiers.length < target) this.soldiers.push({ x: this.squadX + (Math.random() - 0.5) * 0.25, z: (Math.random() - 0.5) * 0.6, bob: Math.random() * 6.28, recoil: 0, flash: 0 });
+      if (this.soldiers.length > target) this.soldiers.length = target;
+      if (snap) this.updateFormation(0.2);
+    }
+    addTroops(delta) {
+      const prev = this.army; this.army = clamp(Math.round(this.army + delta), 0, 999);
+      if (this.army < prev) { for (let i = 0; i < Math.min(10, prev - this.army); i++) { this.spawnFx(this.squadX + (Math.random() - 0.5) * 0.5, 0.2, 0.4, 'spark', '#ffad42'); this.spawnFx(this.squadX + (Math.random() - 0.5) * 0.5, 0.2, 0.5, 'smoke', '#8e96a3'); } this.hurtFlash = 0.24; this.shake = Math.max(this.shake, 7.5); }
+      this.syncSoldiers(false); if (this.army <= 0 && this.state === 'playing') { this.state = 'gameover'; this.sfx.defeat(); }
+    }
+    triggerUltimate() { if (this.state !== 'playing' || this.rage < 100 || this.gunship > 0) return false; this.rage = 0; this.gunship = 3.2; this.gunshipTick = 0.05; this.shake = 9; this.sfx.airstrike(); this.addPopup(0, 10, '空中炮艇洗地!', '#ffd15c', 1.35); return true; }
+    addPopup(wx, wz, text, color, scale) { if (this.popups.length > 24) this.popups.shift(); this.popups.push({ wx, wz, wy: 1.0, text, color: color || '#fff', scale: scale || 1, life: 0.95, max: 0.95 }); }
+    spawnFx(wx, wz, wy, kind, color, r) { if (this.fx.length > 220) this.fx.shift(); const ang = Math.random() * 6.283, spd = kind === 'ring' ? 0 : (kind === 'smoke' ? 0.5 + Math.random() * 0.8 : 1.5 + Math.random() * 3.2), max = kind === 'ring' ? 0.34 : (kind === 'smoke' ? 0.64 : 0.42); this.fx.push({ wx, wz, wy: wy || 0.4, vx: Math.cos(ang) * spd * 0.28, vz: (Math.random() - 0.5) * spd * 1.4, vy: kind === 'smoke' ? 1.2 + Math.random() : 1.5 + Math.random() * 2.6, kind, color, r: r || 0.25, life: max, max }); }
+    spawnShell(wx) { if (this.shells.length > 60) this.shells.shift(); this.shells.push({ wx: wx + 0.04, wz: 0.1, wy: 0.65, vx: 0.35 + Math.random() * 0.55, vz: -0.6 - Math.random(), vy: 1.8 + Math.random() * 1.2, rot: Math.random() * 6, vr: 14, life: 0.52 }); }
+    update(rawDt) {
+      const dt = Math.min(rawDt, 0.05); this.time += dt;
+      this.shake = Math.max(0, this.shake - dt * 28); this.hurtFlash = Math.max(0, this.hurtFlash - dt * 1.6); this.bossBanner = Math.max(0, this.bossBanner - dt);
+      this.updateFx(dt);
+      if (this.state === 'title') { this.scroll += dt * 5.2; this.squadX = Math.sin(this.time * 0.9) * 0.28; this.updateFormation(dt); return; }
+      if (this.state !== 'playing') { if (this.cheerTimer > 0) { this.cheerTimer = Math.max(0, this.cheerTimer - dt); this.updateFormation(dt); } return; }
+      if (this.hitStop > 0) { this.hitStop = Math.max(0, this.hitStop - dt); return; }
+      const ts = this.slowMo > 0 ? 0.28 : 1.0;
+      if (this.slowMo > 0) {
+        this.slowMo = Math.max(0, this.slowMo - dt);
+        if (this.boss && this.boss.dead && Math.random() < dt * 8) this.spawnFx(this.boss.wx + (Math.random() - 0.5) * 0.8, this.boss.z + (Math.random() - 0.5) * 2.5, 0.7, 'ring', '#ff9e38', 0.6);
+        if (this.slowMo === 0 && this.boss && this.boss.dead) { this.state = (!this.endless && this.zoneIdx >= IB.ZONES.length - 1) ? 'victory' : 'stage_clear'; return; }
+      }
+      const sdt = dt * ts, z = this.zone(), speed = this.boss ? z.speed * 0.26 : z.speed;
+      this.scroll += speed * sdt; if (!this.boss) this.dist += speed * sdt;
+      this.updateSteering(sdt); this.updateFormation(sdt); this.spawnEvents(); this.updateFiring(sdt);
+      if (this.gunship > 0) this.updateGunship(sdt);
+      this.updateBullets(sdt); this.updateWorld(sdt, speed);
+      if (this.boss) this.updateBoss(sdt); else if (this.dist >= z.length) this.spawnBoss();
+    }
+    updateSteering(dt) {
+      const limit = Math.max(0.46, IB.ROAD_HALF_LIMIT - Math.min(0.24, Math.sqrt(Math.min(this.army, 72)) * 0.025));
+      this.targetX = clamp(this.targetX, -limit, limit);
+      const prev = this.squadX; this.squadX += (this.targetX - this.squadX) * (1 - Math.exp(-19 * dt));
+      const vx = (this.squadX - prev) / Math.max(dt, 0.001);
+      this.bank += (clamp(vx * 0.09, -0.22, 0.22) - this.bank) * (1 - Math.exp(-13 * dt));
+      this.camRoll += (clamp(-vx * 0.032, -0.11, 0.11) - this.camRoll) * (1 - Math.exp(-9 * dt));
+    }
+    updateFormation(dt) {
+      const n = this.soldiers.length; if (!n) return;
+      const sp = n < 28 ? 0.13 : Math.max(0.088, 0.13 - (n - 28) * 0.00075), c = sp * 0.64;
+      const kx = Math.min(1, 0.44 / Math.max(c * Math.sqrt(n), 0.01)), kd = Math.min(1.8, 1 / kx), k = 1 - Math.exp(-12 * dt);
+      for (let i = 0; i < n; i++) {
+        const s = this.soldiers[i], r = c * Math.sqrt(i), a = i * IB.GOLDEN_ANGLE;
+        s.x += (clamp(this.squadX + Math.cos(a) * r * kx, -0.92, 0.92) - s.x) * k;
+        s.z += (Math.sin(a) * r * kd * 3.8 - s.z) * k;
+        s.bob += dt * (12 + (i % 5) * 0.7); s.recoil = Math.max(0, s.recoil - dt * 11); s.flash = Math.max(0, s.flash - dt * 18);
+      }
+    }
+    spawnEvents() {
+      while (this.evCursor < this.events.length && this.dist >= this.events[this.evCursor].triggerDist) {
+        const e = this.events[this.evCursor++];
+        if (e.kind === 'gate') this.gates.push({ id: this.uid++, row: e.triggerDist, lane: e.lane, wx: e.lane === 0 ? -0.47 : 0.47, z: IB.Z_FAR, gateType: e.gateType, val: e.val, flipTo: e.flipTo, maxVal: e.maxVal, stepHp: e.stepHp, charge: 0, flipped: e.val >= 0, flash: 0, scale: 1, shake: 0, flipAnim: 0, passed: false });
+        else if (e.kind === 'barrel' || e.kind === 'crate') this.props.push({ id: this.uid++, kind: e.kind, wx: e.wx, z: IB.Z_FAR, hp: e.hp, maxHp: e.hp, reward: e.reward, val: e.val || 0, flash: 0, wobble: 0, dead: false });
+        else if (e.kind === 'bridge') this.props.push({ id: this.uid++, kind: 'bridge', wx: e.wx, z: IB.Z_FAR, segs: e.segs, built: 0, segHp: e.segHp, charge: 0, bonusTroops: e.bonusTroops, flash: 0, wobble: 0, dead: false });
+        else if (e.kind === 'horde') for (let i = 0; i < e.count; i++) {
+          const ang = i * IB.GOLDEN_ANGLE, rad = 0.08 * Math.sqrt(i);
+          this.enemies.push({ id: this.uid++, eType: e.eType, wx: clamp(e.wx + Math.cos(ang) * rad * 2.1, -0.84, 0.84), z: IB.Z_FAR + Math.sin(ang) * rad * 18 + (i % 3) * 0.8, hp: e.hp, maxHp: e.hp, flash: 0, bob: Math.random() * 6 });
+        }
+      }
+    }
+    updateFiring(dt) {
+      if (this.army <= 0 || (this.fireCd -= dt) > 0) return;
+      const w = IB.WEAPONS[this.weapon]; this.fireCd = w.interval / this.fireRate;
+      const streams = this.army >= 36 ? 3 : (this.army >= 14 ? 2 : 1), volleyDmg = (w.dmg * IB.squadPower(this.army) * this.dmgMult) / streams, sup = this.army > IB.MAX_VIS_TROOPS || this.dmgMult >= 1.45;
+      for (let s = 0; s < streams; s++) {
+        const ox = streams === 1 ? this.squadX : clamp(this.squadX + (s - (streams - 1) * 0.5) * 0.24, -0.88, 0.88);
+        for (let i = 0; i < w.shots && this.bullets.length < 220; i++) {
+          const ang = (w.shots === 1 ? 0 : (i / (w.shots - 1) - 0.5)) * w.spread + (Math.random() - 0.5) * 0.025;
+          this.bullets.push({ wx: ox, z: 0.6, vx: Math.sin(ang) * 4.4, vz: w.speed, dmg: volleyDmg, pierce: w.pierce, splash: w.splash, burnDps: w.burnDps ? w.burnDps * IB.squadPower(this.army) * 0.48 : 0, burnDur: w.burnDur || 0, color: sup && w.id < 4 ? '#ffe066' : w.color, core: w.core, w: w.w * (sup ? 1.25 : 1), splitId: 0, lastHit: 0 });
+        }
+      }
+      for (let i = 0; i < Math.min(this.soldiers.length, 6); i++) { const sol = this.soldiers[(Math.floor(this.time * 40) + i * 7) % this.soldiers.length]; sol.recoil = 1; sol.flash = 1; }
+      this.spawnShell(this.squadX); this.sfx.shot(this.weapon);
+    }
+    updateGunship(dt) {
+      this.gunship = Math.max(0, this.gunship - dt); if ((this.gunshipTick -= dt) > 0) return;
+      this.gunshipTick = 0.17; const tx = Math.sin(this.time * 7.5) * 0.62, tz = 10 + Math.random() * 24;
+      this.shake = Math.max(this.shake, 5); this.spawnFx(tx, tz, 0.3, 'ring', '#ffb84d', 0.65);
+      for (let i = 0; i < 6; i++) this.spawnFx(tx, tz, 0.4, 'spark', '#ff9e38');
+      this.spawnFx(tx, tz, 0.5, 'smoke', '#393e47'); this.sfx.barrelBlast(1);
+      const dmg = 460 * (1 + this.zoneIdx * 0.7 + this.loopCount * 0.6);
+      for (let i = this.enemies.length - 1; i >= 0; i--) this.damageEnemy(this.enemies[i], dmg, i);
+      for (let i = 0; i < this.props.length; i++) if (this.props[i].kind === 'barrel' && !this.props[i].dead && this.props[i].z < 38) this.explodeBarrel(this.props[i], 0);
+      for (let i = 0; i < this.gates.length; i++) if (!this.gates[i].passed && this.gates[i].gateType !== 'split' && this.gates[i].z < 36) this.hitGate(this.gates[i], dmg * 0.35);
+      if (this.boss && !this.boss.dead) this.damageBoss(this.boss.maxHp * 0.015);
+    }
+    updateBullets(dt) {
+      for (let i = this.bullets.length - 1; i >= 0; i--) {
+        const b = this.bullets[i]; b.wx += b.vx * dt; b.z += b.vz * dt;
+        if (b.z > IB.Z_FAR + 2 || Math.abs(b.wx) > 1.2) { this.bullets.splice(i, 1); continue; }
+        let kill = false;
+        for (let j = 0; j < this.gates.length; j++) {
+          const g = this.gates[j]; if (g.passed || Math.abs(b.z - g.z) > 1.35 || Math.abs(b.wx - g.wx) > 0.45) continue;
+          if (g.gateType === 'split') { if (b.splitId !== g.id && this.bullets.length < 235) { b.splitId = g.id; this.bullets.push(Object.assign({}, b, { vx: b.vx + 0.9, wx: b.wx + 0.05 })); b.vx -= 0.9; g.flash = 0.08; this.spawnFx(b.wx, g.z, 0.8, 'spark', '#ffd15c'); } continue; }
+          if (b.lastHit === g.id) continue;
+          b.lastHit = g.id; this.hitGate(g, b.dmg); this.spawnFx(b.wx, g.z, 0.8, 'spark', g.val < 0 ? '#ff6947' : '#45f5b8');
+          if (--b.pierce <= 0) { kill = true; break; }
+        }
+        if (!kill) for (let j = 0; j < this.props.length; j++) { const p = this.props[j]; if (!p.dead && b.lastHit !== p.id && Math.abs(b.z - p.z) < 1.65 && Math.abs(b.wx - p.wx) < 0.28) { b.lastHit = p.id; this.hitProp(p, b); if (--b.pierce <= 0) { kill = true; break; } } }
+        if (!kill) for (let j = this.enemies.length - 1; j >= 0; j--) { const e = this.enemies[j]; if (b.lastHit !== e.id && Math.abs(b.z - e.z) < 1.35 && Math.abs(b.wx - e.wx) < 0.22) { b.lastHit = e.id; this.onImpact(b, e.wx, e.z); this.damageEnemy(e, b.dmg, j); if (--b.pierce <= 0) { kill = true; break; } } }
+        if (!kill && this.boss && !this.boss.dead && Math.abs(b.z - this.boss.z) < 2.4 && Math.abs(b.wx - this.boss.wx) < 0.56) { this.onImpact(b, b.wx, this.boss.z - 1.2); this.damageBoss(b.dmg); kill = true; }
+        if (kill) this.bullets.splice(i, 1);
+      }
+    }
+    onImpact(b, wx, wz) {
+      this.spawnFx(wx, wz, 0.65, 'spark', b.color); if (b.splash <= 0) return;
+      this.spawnFx(wx, wz, 0.35, 'ring', '#ff7b33', b.splash);
+      for (let i = this.enemies.length - 1; i >= 0; i--) if (Math.abs(this.enemies[i].wx - wx) < b.splash && Math.abs(this.enemies[i].z - wz) < 3.6) this.damageEnemy(this.enemies[i], b.dmg * 0.65, i);
+      if (b.burnDps > 0 && this.burns.length < 10) this.burns.push({ wx, z: wz, r: b.splash, dps: b.burnDps, life: b.burnDur, tick: 0.2 });
+    }
+    hitGate(g, dmg) {
+      if (g.val >= g.maxVal) return;
+      g.charge += dmg; g.flash = 0.08; g.shake = 1.0; g.scale = 1.13;
+      const cost = g.val < 0 ? g.stepHp * 0.78 : g.stepHp * (1 + Math.max(0, g.val) * 0.045);
+      while (g.charge >= cost && g.val < g.maxVal) {
+        g.charge -= cost; const prev = g.val; g.val += (g.gateType === 'fireRate' || g.gateType === 'dmg') ? 5 : 1; this.sfx.gateTick(g.val >= 0);
+        if (prev < 0 && g.val >= 0 && !g.flipped) {
+          g.flipped = true; g.val = g.flipTo; g.flipAnim = 1.0; this.flips++; this.score += 180; this.addRage(14); this.hitStop = 0.036; this.shake = Math.max(this.shake, 5.5); this.sfx.gateFlip();
+          this.spawnFx(g.wx, g.z, 0.9, 'ring', '#48f0c8', 0.62); for (let k = 0; k < 10; k++) this.spawnFx(g.wx, g.z, 0.9, 'spark', '#75f7ff');
+          this.addPopup(g.wx, g.z, g.gateType === 'mul' ? '红门爆翻 ×' + g.val + '!' : '红门翻蓝 +' + g.val + (g.gateType === 'troops' ? '' : '%'), '#60ffcf', 1.25);
+        }
+      }
+    }
+    hitProp(p, b) {
+      p.flash = 0.09; p.wobble = 1.0; this.spawnFx(p.wx, p.z, 0.6, 'spark', p.kind === 'barrel' ? '#ff7c36' : '#ffd257');
+      if (p.kind === 'bridge') {
+        p.charge += b.dmg;
+        while (p.charge >= p.segHp && p.built < p.segs) { p.charge -= p.segHp; p.built++; const done = p.built >= p.segs; this.sfx.bridgeClang(done); if (done) { p.dead = true; this.addTroops(p.bonusTroops); this.addRage(18); this.score += 420; this.hitStop = 0.04; this.addPopup(p.wx, p.z, '修桥贯通 +' + p.bonusTroops + '人!', '#5ef7be', 1.3); } }
+      } else if ((p.hp -= b.dmg) <= 0) { if (p.kind === 'barrel') this.explodeBarrel(p, 0); else this.openCrate(p); }
+    }
+    explodeBarrel(p, depth) {
+      if (p.dead) return;
+      p.dead = true; this.score += 140 + depth * 60; this.addRage(p.reward === 'rage' ? p.val : 10); if (p.reward === 'troops') this.addTroops(p.val);
+      this.shake = Math.max(this.shake, 7.5); this.hitStop = Math.max(this.hitStop, 0.028); this.sfx.barrelBlast(depth);
+      this.spawnFx(p.wx, p.z, 0.4, 'ring', '#ff7a29', 0.72);
+      for (let i = 0; i < 10; i++) this.spawnFx(p.wx, p.z, 0.5, 'spark', i % 2 ? '#ffd257' : '#ff5524');
+      for (let i = 0; i < 4; i++) this.spawnFx(p.wx, p.z, 0.6, 'smoke', '#3a3f4a');
+      this.addPopup(p.wx, p.z, depth > 0 ? '连环爆破!' : (p.reward === 'troops' ? '爆桶 +' + p.val + '人!' : '怒气激增!'), '#ffad42', 1.15);
+      const aoe = 340 * (1 + this.zoneIdx * 0.6 + this.loopCount * 0.5);
+      for (let i = this.enemies.length - 1; i >= 0; i--) if (Math.abs(this.enemies[i].wx - p.wx) < 0.72 && Math.abs(this.enemies[i].z - p.z) < 6.5) this.damageEnemy(this.enemies[i], aoe, i);
+      if (this.boss && !this.boss.dead && Math.abs(this.boss.z - p.z) < 8) this.damageBoss(aoe * 1.6);
+      for (let i = 0; i < this.props.length; i++) if (!this.props[i].dead && this.props[i].kind === 'barrel' && Math.abs(this.props[i].wx - p.wx) < 0.65 && Math.abs(this.props[i].z - p.z) < 5.2) this.explodeBarrel(this.props[i], depth + 1);
+    }
+    openCrate(p) {
+      p.dead = true; this.score += 320; this.addRage(16); this.hitStop = 0.042; this.shake = Math.max(this.shake, 6); this.sfx.upgrade();
+      this.spawnFx(p.wx, p.z, 0.6, 'ring', '#ffd859', 0.65); for (let i = 0; i < 10; i++) this.spawnFx(p.wx, p.z, 0.6, 'spark', '#ffe27a');
+      if (this.weapon < IB.WEAPONS.length - 1) { this.weapon++; this.addPopup(p.wx, p.z, '换装: ' + IB.WEAPONS[this.weapon].name + '!', '#ffe066', 1.3); }
+      else { this.dmgMult = Math.min(2.6, this.dmgMult + 0.18); this.addTroops(10); this.addPopup(p.wx, p.z, '火力超限 +18% & +10人!', '#ffe066', 1.25); }
+    }
+    damageEnemy(e, dmg, idx) {
+      e.hp -= dmg; e.flash = 0.08; if (e.hp > 0) return;
+      this.enemies.splice(idx, 1); this.kills++; this.score += 35 + e.eType * 20; this.addRage(1.8 + e.eType * 0.7);
+      for (let k = 0; k < 4; k++) this.spawnFx(e.wx, e.z, 0.45, 'spark', k % 2 ? '#ffa640' : '#9aa8ba');
+      this.spawnFx(e.wx, e.z, 0.5, 'smoke', '#666e7a');
+    }
+    updateWorld(dt, speed) {
+      for (let i = this.burns.length - 1; i >= 0; i--) {
+        const b = this.burns[i]; b.z -= speed * dt; b.life -= dt;
+        if ((b.tick -= dt) <= 0) { b.tick = 0.25; this.spawnFx(b.wx + (Math.random() - 0.5) * b.r, b.z, 0.2, 'spark', '#ff6b2b'); for (let j = this.enemies.length - 1; j >= 0; j--) if (Math.abs(this.enemies[j].wx - b.wx) < b.r && Math.abs(this.enemies[j].z - b.z) < 3.4) this.damageEnemy(this.enemies[j], b.dps * 0.25, j); if (this.boss && !this.boss.dead && Math.abs(this.boss.wx - b.wx) < b.r + 0.4 && Math.abs(this.boss.z - b.z) < 4) this.damageBoss(b.dps * 0.25); }
+        if (b.life <= 0 || b.z < -2) this.burns.splice(i, 1);
+      }
+      for (let i = this.gates.length - 1; i >= 0; i--) {
+        const g = this.gates[i]; g.z -= speed * dt; g.flash = Math.max(0, g.flash - dt); g.shake = Math.max(0, g.shake - dt * 8); g.flipAnim = Math.max(0, g.flipAnim - dt * 2.5); g.scale += (1 - g.scale) * Math.min(1, dt * 16);
+        if (!g.passed && g.z <= 0.65 && g.z >= -1.2 && (g.lane === 0 ? this.squadX < 0 : this.squadX >= 0)) {
+          g.passed = true;
+          if (g.gateType !== 'split') {
+            for (let k = 0; k < this.gates.length; k++) if (this.gates[k].row === g.row && this.gates[k].gateType !== 'split') this.gates[k].passed = true;
+            const good = g.val >= 0; this.sfx.gatePass(good);
+            if (g.gateType === 'troops') { this.addTroops(g.val); this.addPopup(this.squadX, 1.2, (good ? '+' : '') + g.val + ' 士兵', good ? '#52f7be' : '#ff5947', 1.25); }
+            else if (g.gateType === 'mul') { this.addTroops(g.val >= 1 ? this.army * (g.val - 1) : -Math.ceil(this.army * 0.35)); this.addPopup(this.squadX, 1.2, g.val >= 1 ? '军团 ×' + g.val + '!' : '减员警报!', good ? '#66e3ff' : '#ff5947', 1.35); }
+            else if (g.gateType === 'fireRate') { this.fireRate = clamp(this.fireRate + g.val / 100, 0.65, 2.8); this.addPopup(this.squadX, 1.2, '射速 ' + (good ? '+' : '') + g.val + '%', good ? '#70e8ff' : '#ff5947', 1.2); }
+            else if (g.gateType === 'dmg') { this.dmgMult = clamp(this.dmgMult + g.val / 100, 0.7, 2.8); this.addPopup(this.squadX, 1.2, '火力 ' + (good ? '+' : '') + g.val + '%', good ? '#ffd859' : '#ff5947', 1.2); }
+            if (good) { this.score += 120; this.addRage(8); }
+          }
+        }
+        if (g.z < -3) this.gates.splice(i, 1);
+      }
+      for (let i = this.props.length - 1; i >= 0; i--) { const p = this.props[i]; p.z -= speed * dt; p.flash = Math.max(0, p.flash - dt); p.wobble = Math.max(0, p.wobble - dt * 8); if (!p.dead && p.kind !== 'bridge' && p.z < 1.1 && p.z > -1.0 && Math.abs(this.squadX - p.wx) < 0.36) { p.dead = true; this.addTroops(-Math.max(2, Math.round(this.army * 0.14))); this.addPopup(this.squadX, 1, '撞毁路障!', '#ff6242', 1.1); } if (p.dead || p.z < -3) this.props.splice(i, 1); }
+      for (let i = this.enemies.length - 1; i >= 0; i--) { const e = this.enemies[i]; e.z -= (speed + 2.2 + e.eType * 0.5) * dt; e.bob += dt * 11; e.flash = Math.max(0, e.flash - dt); if (e.z < 1.2 && e.z > -0.9 && Math.abs(this.squadX - e.wx) < 0.36) { this.enemies.splice(i, 1); this.addTroops(-(1 + e.eType)); continue; } if (e.z < -3) this.enemies.splice(i, 1); }
+    }
+    spawnBoss() {
+      const b = this.zone().boss, mult = 1 + this.loopCount * 0.65;
+      this.boss = { type: b.type, name: b.name, hp: Math.round(b.hp * mult), maxHp: Math.round(b.hp * mult), wx: 0, z: 36, targetZ: 16.5, dir: 1, flash: 0, dead: false, atkTimer: 2.1, atkCd: b.atkCd, atkWarn: b.atkWarn, atkDmg: Math.round(b.atkDmg * (1 + this.loopCount * 0.25)), dropTimer: 3.6, tele: null, color: b.color, accent: b.accent };
+      this.bossBanner = 2.4; this.shake = 8; this.sfx.bossSiren(); this.addPopup(0, 18, '铁甲巨兽逼近!', '#ff5c38', 1.4);
+    }
+    damageBoss(dmg) {
+      if (!this.boss || this.boss.dead) return;
+      this.boss.hp = Math.max(0, this.boss.hp - dmg); this.boss.flash = 0.07; this.score += Math.round(dmg * 0.08); this.addRage(dmg / this.boss.maxHp * 48);
+      if (this.boss.hp > 0) return;
+      this.boss.dead = true; this.boss.tele = null; this.slowMo = 1.05; this.cheerTimer = 1.8; this.shake = 12; this.score += 1500 + this.zoneIdx * 800; this.sfx.barrelBlast(0); this.sfx.victory();
+      for (let k = 0; k < 22; k++) this.spawnFx(this.boss.wx + (Math.random() - 0.5) * 0.9, this.boss.z + (Math.random() - 0.5) * 3, 0.7, k % 3 ? 'spark' : 'smoke', k % 2 ? '#ffae38' : '#ff5124');
+      this.spawnFx(this.boss.wx, this.boss.z, 0.7, 'ring', '#ffd859', 1.15); this.addPopup(this.boss.wx, this.boss.z, '巨兽击毁!', '#ffe066', 1.5);
+    }
+    updateBoss(dt) {
+      const b = this.boss; b.flash = Math.max(0, b.flash - dt); if (b.dead) return;
+      b.z += (b.targetZ - b.z) * Math.min(1, dt * 1.4); b.wx += b.dir * (0.28 + b.type * 0.07) * dt; if (Math.abs(b.wx) > 0.45) b.dir = -Math.sign(b.wx);
+      if ((b.dropTimer -= dt) <= 0) { b.dropTimer = 4.4; const hp = Math.round(140 * (1 + this.zoneIdx * 0.5)); this.props.push({ id: this.uid++, kind: 'barrel', wx: (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.25), z: b.z - 2, hp, maxHp: hp, reward: 'rage', val: 18, flash: 0, wobble: 0, dead: false }); }
+      if (b.tele) {
+        if ((b.tele.t -= dt) <= 0) {
+          this.shake = Math.max(this.shake, 9); this.sfx.barrelBlast(0); this.spawnFx(b.tele.wx, 2.2, 0.4, 'ring', '#ff4d2e', 0.65);
+          for (let k = 0; k < 10; k++) this.spawnFx(b.tele.wx + (Math.random() - 0.5) * 0.4, 2 + Math.random() * 6, 0.5, 'spark', '#ff7426');
+          if (Math.abs(this.squadX - b.tele.wx) < b.tele.hw + 0.16) { this.addTroops(-Math.min(b.atkDmg, Math.max(2, Math.floor(this.army * 0.45)))); this.addPopup(this.squadX, 1.5, '重击受创!', '#ff4d38', 1.25); }
+          else { this.addRage(12); this.addPopup(this.squadX, 1.5, '极限闪避 +怒气!', '#68f2c8', 1.1); }
+          b.tele = null; b.atkTimer = b.atkCd;
+        }
+      } else if ((b.atkTimer -= dt) <= 0) b.tele = { wx: clamp(this.squadX, -0.58, 0.58), hw: b.type === 2 ? 0.34 : 0.28, t: b.atkWarn, max: b.atkWarn };
+    }
+    updateFx(dt) {
+      for (let i = this.fx.length - 1; i >= 0; i--) { const f = this.fx[i]; f.life -= dt; f.wx += f.vx * dt; f.wz += f.vz * dt; f.wy = Math.max(0, f.wy + f.vy * dt); if (f.kind === 'spark') f.vy -= 9 * dt; if (f.life <= 0) this.fx.splice(i, 1); }
+      for (let i = this.shells.length - 1; i >= 0; i--) { const s = this.shells[i]; s.life -= dt; s.wx += s.vx * dt; s.wz += s.vz * dt; s.wy += s.vy * dt; s.vy -= 12 * dt; if (s.wy < 0) { s.wy = 0; s.vy *= -0.45; } s.rot += s.vr * dt; if (s.life <= 0) this.shells.splice(i, 1); }
+      for (let i = this.popups.length - 1; i >= 0; i--) { const p = this.popups[i]; p.life -= dt; p.wy += dt * 1.45; if (p.life <= 0) this.popups.splice(i, 1); }
+    }
+  }
+  IB.GameSim = GameSim;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === render.js === */
+(function (G) {
+  'use strict';
+  const IB = (G.IB = G.IB || {});
+  function rRect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  class GameRenderer {
+    constructor(canvas) {
+      this.canvas = canvas; this.ctx = canvas.getContext('2d', { alpha: false });
+      this.W = IB.W; this.H = IB.H; this.skyCache = {};
+      this.glows = {
+        amber: this.bakeGlow('rgba(255,212,112,0.9)', 'rgba(255,112,32,0)'),
+        emerald: this.bakeGlow('rgba(110,255,204,0.9)', 'rgba(28,195,140,0)'),
+        crimson: this.bakeGlow('rgba(255,110,76,0.9)', 'rgba(220,36,28,0)'),
+        ice: this.bakeGlow('rgba(130,234,255,0.9)', 'rgba(42,155,235,0)')
+      };
+      this.embers = Array.from({ length: 30 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, vx: 0.02 + Math.random() * 0.04, vy: -0.05 - Math.random() * 0.08, p: Math.random() * 6 }));
+    }
+    bakeGlow(c0, c1) {
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const g = c.getContext('2d'), rg = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+      rg.addColorStop(0, c0); rg.addColorStop(1, c1); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); return c;
+    }
+    getSky(zCfg) {
+      const key = zCfg.id + '_' + this.W; if (this.skyCache[key]) return this.skyCache[key];
+      const c = document.createElement('canvas'); c.width = this.W; c.height = this.H;
+      const g = c.getContext('2d'), W = this.W, H = this.H, hy = H * IB.CAM.horizonY;
+      const sg = g.createLinearGradient(0, 0, 0, hy + 48);
+      sg.addColorStop(0, zCfg.sky[0]); sg.addColorStop(0.45, zCfg.sky[1]); sg.addColorStop(0.82, zCfg.sky[2]); sg.addColorStop(1, zCfg.sky[3]);
+      g.fillStyle = sg; g.fillRect(0, 0, W, hy + 52);
+      const sx = W * 0.5, sy = hy * 0.78, sunG = g.createRadialGradient(sx, sy, 6, sx, sy, W * 0.44);
+      sunG.addColorStop(0, zCfg.sun); sunG.addColorStop(0.28, 'rgba(255,165,78,0.48)'); sunG.addColorStop(1, 'rgba(255,120,40,0)');
+      g.fillStyle = sunG; g.fillRect(0, 0, W, hy + 42); g.fillStyle = zCfg.sun; g.beginPath(); g.arc(sx, sy, W * 0.085, 0, 6.283); g.fill();
+      g.fillStyle = '#1b1d28'; g.fillRect(0, hy - 6, W, 18);
+      if (zCfg.silhouette === 'suspension') {
+        for (const tx of [W * 0.24, W * 0.76]) { g.fillRect(tx - 6, hy - 96, 12, 96); g.fillRect(tx - 16, hy - 74, 32, 6); g.fillRect(tx - 14, hy - 44, 28, 5); }
+        g.strokeStyle = '#241f2b'; g.lineWidth = 2.6;
+        g.beginPath(); g.moveTo(0, hy - 34); g.quadraticCurveTo(W * 0.12, hy - 54, W * 0.24, hy - 94); g.quadraticCurveTo(W * 0.5, hy - 26, W * 0.76, hy - 94); g.quadraticCurveTo(W * 0.88, hy - 54, W, hy - 34); g.stroke();
+      } else if (zCfg.silhouette === 'refinery') {
+        for (const [rx, rh, rw] of [[0.14, 72, 16], [0.23, 94, 9], [0.34, 52, 24], [0.68, 86, 10], [0.78, 62, 26], [0.9, 78, 12]]) g.fillRect(W * rx, hy - rh, rw, rh);
+        g.fillStyle = '#ff8a3d'; g.fillRect(W * 0.23 + 2, hy - 102, 5, 8); g.fillRect(W * 0.68 + 2, hy - 94, 5, 8);
+      } else {
+        g.beginPath(); g.moveTo(0, hy); g.lineTo(W * 0.12, hy - 74); g.lineTo(W * 0.28, hy - 74); g.lineTo(W * 0.34, hy - 40); g.lineTo(W * 0.66, hy - 40); g.lineTo(W * 0.72, hy - 78); g.lineTo(W * 0.88, hy - 78); g.lineTo(W, hy); g.fill();
+      }
+      const cg = g.createLinearGradient(0, hy, 0, H);
+      cg.addColorStop(0, zCfg.sky[2]); cg.addColorStop(0.24, '#202633'); cg.addColorStop(1, '#10141d');
+      g.fillStyle = cg; g.fillRect(0, hy, W, H - hy); return (this.skyCache[key] = c);
+    }
+    render(sim) {
+      const ctx = this.ctx, W = this.W, H = this.H, zCfg = sim.zone();
+      const sx = sim.shake > 0 ? (Math.random() - 0.5) * sim.shake * 2 : 0, sy = sim.shake > 0 ? (Math.random() - 0.5) * sim.shake * 1.4 : 0;
+      ctx.save(); ctx.translate(sx, sy);
+      ctx.drawImage(this.getSky(zCfg), 0, 0, W, H);
+      this.drawBridge(ctx, sim, zCfg); this.drawBurns(ctx, sim);
+      if (sim.boss && sim.boss.tele) this.drawTele(ctx, sim);
+      const list = [];
+      for (let i = 0; i < sim.gates.length; i++) list.push({ z: sim.gates[i].z, t: 0, o: sim.gates[i] });
+      for (let i = 0; i < sim.props.length; i++) list.push({ z: sim.props[i].z, t: 1, o: sim.props[i] });
+      for (let i = 0; i < sim.enemies.length; i++) list.push({ z: sim.enemies[i].z, t: 2, o: sim.enemies[i] });
+      if (sim.boss) list.push({ z: sim.boss.z, t: 3, o: sim.boss });
+      for (let i = 0; i < sim.soldiers.length; i++) list.push({ z: sim.soldiers[i].z, t: 4, o: sim.soldiers[i], idx: i });
+      list.sort((a, b) => b.z - a.z);
+      const goldCnt = sim.goldCount();
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        if (it.t === 0) this.drawGate(ctx, sim, it.o);
+        else if (it.t === 1) this.drawProp(ctx, sim, it.o);
+        else if (it.t === 2) this.drawEnemy(ctx, sim, it.o);
+        else if (it.t === 3) this.drawBoss(ctx, sim, it.o);
+        else this.drawSoldier(ctx, sim, it.o, it.idx < goldCnt);
+      }
+      this.drawBullets(ctx, sim); this.drawFx(ctx, sim);
+      if (sim.gunship > 0) this.drawGunship(ctx, sim);
+      this.drawOverlayFX(ctx, sim);
+      if (sim.hurtFlash > 0) { ctx.strokeStyle = 'rgba(255,64,40,' + (sim.hurtFlash * 1.4).toFixed(2) + ')'; ctx.lineWidth = 14; ctx.strokeRect(0, 0, W, H); }
+      ctx.restore();
+    }
+    drawBridge(ctx, sim, zCfg) {
+      const W = this.W, H = this.H, r = sim.camRoll;
+      const pL0 = IB.project(-1.05, -2.5, 0, W, H, r), pR0 = IB.project(1.05, -2.5, 0, W, H, r), pL1 = IB.project(-1.05, IB.Z_FAR, 0, W, H, r), pR1 = IB.project(1.05, IB.Z_FAR, 0, W, H, r);
+      ctx.fillStyle = zCfg.asphalt; ctx.beginPath(); ctx.moveTo(pL0.sx, pL0.gy); ctx.lineTo(pR0.sx, pR0.gy); ctx.lineTo(pR1.sx, pR1.gy); ctx.lineTo(pL1.sx, pL1.gy); ctx.fill();
+      ctx.fillStyle = zCfg.fog; ctx.beginPath(); ctx.moveTo(IB.project(-0.45, -2.5, 0, W, H, r).sx, pL0.gy); ctx.lineTo(IB.project(0.45, -2.5, 0, W, H, r).sx, pR0.gy); ctx.lineTo(IB.project(0.45, IB.Z_FAR, 0, W, H, r).sx, pR1.gy); ctx.lineTo(IB.project(-0.45, IB.Z_FAR, 0, W, H, r).sx, pL1.gy); ctx.fill();
+      const step = 4.6, off = sim.scroll % step;
+      for (let i = 10; i >= 0; i--) {
+        const z = i * step - off; if (z < -2 || z > IB.Z_FAR) continue;
+        const aL = IB.project(-1.02, z, 0, W, H, r), aR = IB.project(1.02, z, 0, W, H, r), s = aL.s, segId = Math.floor((sim.scroll + z) / step);
+        ctx.strokeStyle = 'rgba(12,16,24,0.65)'; ctx.lineWidth = Math.max(1, 2.6 * s); ctx.beginPath(); ctx.moveTo(aL.sx, aL.gy); ctx.lineTo(aR.sx, aR.gy); ctx.stroke();
+        const c1 = IB.project(0, z, 0, W, H, r), c2 = IB.project(0, z + 2.1, 0, W, H, r);
+        ctx.strokeStyle = 'rgba(244,174,76,0.52)'; ctx.lineWidth = Math.max(1.2, 4.5 * s); ctx.beginPath(); ctx.moveTo(c1.sx, c1.gy); ctx.lineTo(c2.sx, c2.gy); ctx.stroke();
+        if (segId % 2 === 0) {
+          const p = IB.project(((segId * 37) % 100) / 100 * 1.2 - 0.6, z + 1.4, 0, W, H, r);
+          ctx.fillStyle = 'rgba(248,162,82,0.23)'; ctx.beginPath(); ctx.ellipse(p.sx, p.gy, 28 * s, 5.8 * s, 0, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = 'rgba(14,17,22,0.58)'; ctx.lineWidth = Math.max(1, 1.4 * s); ctx.beginPath(); ctx.moveTo(p.sx - 18 * s, p.gy - 4 * s); ctx.lineTo(p.sx + 4 * s, p.gy + 2 * s); ctx.lineTo(p.sx + 22 * s, p.gy - 2 * s); ctx.stroke();
+        }
+        const bL = IB.project(-1.05, z + step * 0.5, 0, W, H, r), bR = IB.project(1.05, z + step * 0.5, 0, W, H, r);
+        ctx.strokeStyle = (segId & 1) ? '#e59f2c' : '#20242c'; ctx.lineWidth = Math.max(2, 7 * s); ctx.beginPath(); ctx.moveTo(aL.sx, aL.gy); ctx.lineTo(bL.sx, bL.gy); ctx.moveTo(aR.sx, aR.gy); ctx.lineTo(bR.sx, bR.gy); ctx.stroke();
+        const tL = IB.project(-1.12, z, 2.35, W, H, r), tR = IB.project(1.12, z, 2.35, W, H, r);
+        ctx.strokeStyle = zCfg.girder; ctx.lineWidth = Math.max(1.5, 7 * s); ctx.beginPath(); ctx.moveTo(aL.sx, aL.gy); ctx.lineTo(tL.sx, tL.sy); ctx.moveTo(aR.sx, aR.gy); ctx.lineTo(tR.sx, tR.sy); ctx.stroke();
+        if (segId % 3 === 0) { ctx.strokeStyle = 'rgba(58,45,42,0.68)'; ctx.lineWidth = Math.max(1.5, 5.5 * s); ctx.beginPath(); ctx.moveTo(tL.sx, tL.sy); ctx.lineTo(tR.sx, tR.sy); ctx.stroke(); }
+      }
+    }
+    drawGate(ctx, sim, g) {
+      const p = IB.project(g.wx, g.z, 0, this.W, this.H, sim.camRoll), s = p.s * g.scale;
+      const w = this.W * IB.CAM.roadHalfBottom * 0.90 * s, h = 84 * s, jx = g.shake > 0 ? (Math.random() - 0.5) * 6 * s : 0;
+      const x = p.sx - w * 0.5 + jx, y = p.gy - h, isSplit = g.gateType === 'split', pos = g.val >= 0;
+      const bg = g.flash > 0 ? 'rgba(255,255,255,0.82)' : (isSplit ? 'rgba(245,176,48,0.42)' : (pos ? (g.gateType === 'mul' ? 'rgba(42,188,245,0.44)' : 'rgba(30,215,152,0.44)') : 'rgba(232,54,42,0.48)'));
+      const rim = isSplit ? '#ffd15c' : (pos ? (g.gateType === 'mul' ? '#6be6ff' : '#45f5b8') : '#ff5640');
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(isSplit ? this.glows.amber : (pos ? (g.gateType === 'mul' ? this.glows.ice : this.glows.emerald) : this.glows.crimson), x - w * 0.15, y - h * 0.15, w * 1.3, h * 1.3);
+      ctx.restore();
+      ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1.5, 3 * s); ctx.strokeRect(x, y, w, h);
+      const pw = Math.max(3, 8 * s); ctx.fillStyle = '#2c3544'; ctx.strokeStyle = '#11151d'; ctx.lineWidth = Math.max(1, 1.5 * s);
+      ctx.fillRect(x - pw * 0.4, y - 4 * s, pw, h + 4 * s); ctx.strokeRect(x - pw * 0.4, y - 4 * s, pw, h + 4 * s);
+      ctx.fillRect(x + w - pw * 0.6, y - 4 * s, pw, h + 4 * s); ctx.strokeRect(x + w - pw * 0.6, y - 4 * s, pw, h + 4 * s);
+      if ((!pos && g.charge > 0) || g.flipAnim > 0) {
+        ctx.strokeStyle = g.flipAnim > 0 ? '#a8ffff' : '#ffcf66'; ctx.lineWidth = Math.max(1.2, 2.4 * s);
+        ctx.beginPath(); ctx.moveTo(x + w * 0.15, y + h * 0.25); ctx.lineTo(x + w * 0.48, y + h * 0.48); ctx.lineTo(x + w * 0.38, y + h * 0.62); ctx.lineTo(x + w * 0.82, y + h * 0.8); ctx.stroke();
+      }
+      const txt = isSplit ? '×2' : (g.gateType === 'mul' ? (pos ? '×' + g.val : String(g.val)) : ((pos ? '+' : '') + g.val + (g.gateType === 'troops' ? '' : '%')));
+      const sub = isSplit ? '弹幕分裂' : (g.gateType === 'mul' ? (pos ? '军团翻倍' : '射穿翻×2') : (g.gateType === 'fireRate' ? (pos ? '极速连射' : '射穿加速') : (g.gateType === 'dmg' ? (pos ? '穿甲火力' : '射穿增伤') : (pos ? '精锐增员' : '射穿翻蓝'))));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = '#12161f';
+      ctx.font = '900 ' + Math.max(11, Math.round(30 * s)) + 'px system-ui,sans-serif'; ctx.lineWidth = Math.max(2, 4.5 * s);
+      ctx.strokeText(txt, p.sx + jx, y + h * 0.42); ctx.fillStyle = '#fff'; ctx.fillText(txt, p.sx + jx, y + h * 0.42);
+      ctx.font = '800 ' + Math.max(8, Math.round(12 * s)) + 'px system-ui,sans-serif';
+      ctx.strokeText(sub, p.sx + jx, y + h * 0.78); ctx.fillStyle = rim; ctx.fillText(sub, p.sx + jx, y + h * 0.78);
+    }
+    drawProp(ctx, sim, p) {
+      const pr = IB.project(p.wx, p.z, 0, this.W, this.H, sim.camRoll), s = pr.s, x = pr.sx + (p.wobble > 0 ? Math.sin(sim.time * 55) * 4 * s : 0), y = pr.gy;
+      ctx.fillStyle = 'rgba(10,12,18,0.45)'; ctx.beginPath(); ctx.ellipse(x, y + 2 * s, 22 * s, 7 * s, 0, 0, 6.283); ctx.fill();
+      if (p.kind === 'bridge') {
+        const bw = 42 * s, bh = 54 * s; ctx.strokeStyle = '#f5a623'; ctx.lineWidth = Math.max(1.5, 2.5 * s); ctx.strokeRect(x - bw * 0.5, y - bh, bw, bh);
+        for (let k = 0; k < p.segs; k++) { ctx.fillStyle = k < p.built ? '#4d82b8' : 'rgba(20,24,32,0.55)'; ctx.fillRect(x - bw * 0.46, y - (k + 1) * (bh / p.segs) + 2 * s, bw * 0.92, (bh / p.segs) - 3 * s); }
+        ctx.textAlign = 'center'; ctx.font = '900 ' + Math.max(9, Math.round(13 * s)) + 'px system-ui,sans-serif'; ctx.fillStyle = '#ffd15c'; ctx.fillText('修桥 ' + p.built + '/' + p.segs, x, y - bh - 8 * s);
+      } else if (p.kind === 'barrel') {
+        const bw = 30 * s, bh = 42 * s; ctx.fillStyle = p.flash > 0 ? '#fff' : '#cc3828'; ctx.strokeStyle = '#151922'; ctx.lineWidth = Math.max(1.2, 2 * s);
+        ctx.fillRect(x - bw * 0.5, y - bh, bw, bh); ctx.strokeRect(x - bw * 0.5, y - bh, bw, bh);
+        ctx.fillStyle = '#f5b83d'; ctx.fillRect(x - bw * 0.5, y - bh * 0.66, bw, bh * 0.24);
+        ctx.fillStyle = '#333b48'; ctx.fillRect(x - bw * 0.54, y - bh * 0.14, bw * 1.08, 4 * s); ctx.fillRect(x - bw * 0.54, y - bh * 0.94, bw * 1.08, 4 * s);
+        ctx.textAlign = 'center'; ctx.font = '900 ' + Math.max(9, Math.round(13 * s)) + 'px system-ui,sans-serif'; ctx.fillStyle = '#151922'; ctx.fillText(Math.ceil(p.hp), x, y - bh * 0.52);
+      } else {
+        const cw = 42 * s, ch = 40 * s, nxt = IB.WEAPONS[Math.min(5, sim.weapon + 1)], fy = y - ch - 12 * s + Math.sin(sim.time * 6) * 4 * s;
+        ctx.fillStyle = p.flash > 0 ? '#fff' : '#4a627d'; ctx.strokeStyle = '#141820'; ctx.lineWidth = Math.max(1.5, 2.2 * s);
+        ctx.fillRect(x - cw * 0.5, y - ch, cw, ch); ctx.strokeRect(x - cw * 0.5, y - ch, cw, ch);
+        ctx.strokeStyle = '#f5b83d'; ctx.strokeRect(x - cw * 0.36, y - ch * 0.84, cw * 0.72, ch * 0.68);
+        ctx.textAlign = 'center'; ctx.font = '900 ' + Math.max(9, Math.round(13 * s)) + 'px system-ui,sans-serif'; ctx.strokeStyle = '#11151d'; ctx.lineWidth = 3 * s;
+        ctx.strokeText(nxt.short, x, fy); ctx.fillStyle = '#ffe066'; ctx.fillText(nxt.short, x, fy); ctx.fillStyle = '#fff'; ctx.fillText(Math.ceil(p.hp), x, y - ch * 0.48);
+      }
+    }
+    drawSoldier(ctx, sim, sol, isGold) {
+      const jump = sim.cheerTimer > 0 ? Math.abs(Math.sin(sol.bob * 1.3)) * 0.55 : Math.abs(Math.sin(sol.bob)) * 0.14;
+      const p = IB.project(sol.x, sol.z, jump, this.W, this.H, sim.camRoll), s = p.s, x = p.sx, y = p.sy + sol.recoil * 3 * s;
+      ctx.fillStyle = 'rgba(10,12,18,0.45)'; ctx.beginPath(); ctx.ellipse(p.sx, p.gy + 2 * s, 9.5 * s, 4 * s, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#12161e'; ctx.lineWidth = Math.max(1.1, 1.8 * s);
+      ctx.fillStyle = isGold ? '#b87616' : '#253952'; ctx.fillRect(x - 5.5 * s, y - 9 * s, 4.2 * s, 9 * s); ctx.fillRect(x + 1.3 * s, y - 9 * s, 4.2 * s, 9 * s);
+      ctx.fillStyle = isGold ? '#f5be3d' : '#3e78b2'; ctx.fillRect(x - 7.5 * s, y - 23 * s, 15 * s, 15 * s); ctx.strokeRect(x - 7.5 * s, y - 23 * s, 15 * s, 15 * s);
+      ctx.fillStyle = isGold ? '#ffe078' : '#5ea4e6'; ctx.beginPath(); ctx.arc(x, y - 28 * s, 6.2 * s, 0, 6.283); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isGold ? '#fff8d6' : '#ffbe4d'; ctx.fillRect(x - 4 * s, y - 29.5 * s, 8 * s, 2.8 * s);
+      ctx.fillStyle = sim.weapon >= 4 ? '#6ee2ff' : (sim.weapon === 3 ? '#ff6a2b' : '#262c36'); ctx.fillRect(x + 5 * s, y - 24 * s, (4 + sim.weapon * 0.9) * s, (11 + sim.weapon) * s);
+      if (sol.flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(this.glows.amber, x - 6 * s, y - 36 * s, 24 * s, 24 * s); ctx.restore(); }
+    }
+    drawEnemy(ctx, sim, e) {
+      const p = IB.project(e.wx, e.z, Math.abs(Math.sin(e.bob)) * 0.1, this.W, this.H, sim.camRoll), s = p.s * (1 + e.eType * 0.24), x = p.sx, y = p.sy;
+      ctx.fillStyle = 'rgba(10,12,18,0.44)'; ctx.beginPath(); ctx.ellipse(x, p.gy + 2 * s, 12 * s, 4.5 * s, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = e.flash > 0 ? '#fff' : (e.eType === 0 ? '#8c3d2e' : (e.eType === 1 ? '#594a5e' : '#3a4654'));
+      ctx.strokeStyle = '#12151d'; ctx.lineWidth = Math.max(1.2, 2 * s);
+      ctx.fillRect(x - 10 * s, y - 25 * s, 20 * s, 23 * s); ctx.strokeRect(x - 10 * s, y - 25 * s, 20 * s, 23 * s);
+      ctx.fillStyle = '#ff6b35'; ctx.fillRect(x - 6 * s, y - 20 * s, 12 * s, 4 * s);
+    }
+    drawBoss(ctx, sim, b) {
+      const p = IB.project(b.wx, b.z, 0, this.W, this.H, sim.camRoll), s = p.s, x = p.sx, y = p.gy, bw = 128 * s, bh = (b.type === 2 ? 124 : 90) * s;
+      ctx.fillStyle = 'rgba(8,10,16,0.58)'; ctx.beginPath(); ctx.ellipse(x, y + 6 * s, bw * 0.62, 16 * s, 0, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = '#11141c'; ctx.lineWidth = Math.max(1.8, 3 * s); ctx.fillStyle = b.flash > 0 ? '#fff' : b.color;
+      if (b.type === 0) {
+        ctx.fillRect(x - bw * 0.44, y - bh * 0.85, bw * 0.88, bh * 0.72); ctx.strokeRect(x - bw * 0.44, y - bh * 0.85, bw * 0.88, bh * 0.72);
+        ctx.fillStyle = '#252a34'; ctx.fillRect(x - bw * 0.56, y - bh * 0.34, bw * 1.12, bh * 0.34); ctx.strokeRect(x - bw * 0.56, y - bh * 0.34, bw * 1.12, bh * 0.34);
+        ctx.fillStyle = b.accent; ctx.fillRect(x - bw * 0.48, y - bh * 0.28, bw * 0.96, 8 * s);
+      } else if (b.type === 1) {
+        ctx.fillRect(x - bw * 0.46, y - bh * 0.92, bw * 0.92, bh * 0.84); ctx.strokeRect(x - bw * 0.46, y - bh * 0.92, bw * 0.92, bh * 0.84);
+        ctx.fillStyle = '#d94126'; ctx.fillRect(x - bw * 0.58, y - bh * 0.72, bw * 0.16, bh * 0.52); ctx.fillRect(x + bw * 0.42, y - bh * 0.72, bw * 0.16, bh * 0.52);
+        ctx.fillStyle = '#ffbe42'; ctx.fillRect(x - bw * 0.32, y - bh * 0.64, bw * 0.64, 14 * s);
+      } else {
+        ctx.fillStyle = '#253142'; ctx.fillRect(x - bw * 0.34, y - bh * 0.42, bw * 0.22, bh * 0.42); ctx.fillRect(x + bw * 0.12, y - bh * 0.42, bw * 0.22, bh * 0.42);
+        ctx.fillStyle = b.flash > 0 ? '#fff' : b.color; ctx.fillRect(x - bw * 0.42, y - bh * 0.95, bw * 0.84, bh * 0.58); ctx.strokeRect(x - bw * 0.42, y - bh * 0.95, bw * 0.84, bh * 0.58);
+        ctx.fillStyle = '#232830'; ctx.fillRect(x - bw * 0.62, y - bh * 0.88, bw * 0.2, bh * 0.36); ctx.fillRect(x + bw * 0.42, y - bh * 0.88, bw * 0.2, bh * 0.36);
+        ctx.fillStyle = '#ff4d2e'; ctx.fillRect(x - bw * 0.24, y - bh * 0.76, bw * 0.48, 12 * s);
+      }
+    }
+    drawTele(ctx, sim) {
+      const t = sim.boss.tele, r = sim.camRoll, pulse = 0.26 + Math.abs(Math.sin(sim.time * 18)) * 0.34;
+      const aL = IB.project(t.wx - t.hw, -1, 0, this.W, this.H, r), aR = IB.project(t.wx + t.hw, -1, 0, this.W, this.H, r), bL = IB.project(t.wx - t.hw, sim.boss.z, 0, this.W, this.H, r), bR = IB.project(t.wx + t.hw, sim.boss.z, 0, this.W, this.H, r);
+      ctx.fillStyle = 'rgba(255,58,38,' + pulse.toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(aL.sx, aL.gy); ctx.lineTo(aR.sx, aR.gy); ctx.lineTo(bR.sx, bR.gy); ctx.lineTo(bL.sx, bL.gy); ctx.fill(); ctx.strokeStyle = '#ff7648'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    drawBurns(ctx, sim) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < sim.burns.length; i++) { const p = IB.project(sim.burns[i].wx, sim.burns[i].z, 0, this.W, this.H, sim.camRoll); ctx.drawImage(this.glows.amber, p.sx - 44 * p.s, p.gy - 16 * p.s, 88 * p.s, 32 * p.s); }
+      ctx.restore();
+    }
+    drawBullets(ctx, sim) {
+      ctx.lineCap = 'round';
+      for (let i = 0; i < sim.bullets.length; i++) {
+        const b = sim.bullets[i], p1 = IB.project(b.wx, b.z, 0.55, this.W, this.H, sim.camRoll), p0 = IB.project(b.wx - b.vx * 0.03, Math.max(0, b.z - 2.3), 0.55, this.W, this.H, sim.camRoll);
+        ctx.strokeStyle = b.color; ctx.lineWidth = Math.max(1.6, b.w * p1.s); ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+        ctx.strokeStyle = b.core; ctx.lineWidth = Math.max(1, b.w * 0.42 * p1.s); ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
+      }
+    }
+    drawFx(ctx, sim) {
+      for (let i = 0; i < sim.shells.length; i++) { const sh = sim.shells[i], p = IB.project(sh.wx, sh.wz, sh.wy, this.W, this.H, sim.camRoll); ctx.save(); ctx.translate(p.sx, p.sy); ctx.rotate(sh.rot); ctx.fillStyle = '#f5c75d'; ctx.fillRect(-3 * p.s, -1.5 * p.s, 6 * p.s, 3 * p.s); ctx.restore(); }
+      for (let i = 0; i < sim.fx.length; i++) {
+        const f = sim.fx[i], a = Math.max(0, f.life / f.max), p = IB.project(f.wx, f.wz, f.wy, this.W, this.H, sim.camRoll); ctx.globalAlpha = a;
+        if (f.kind === 'ring') { ctx.strokeStyle = f.color; ctx.lineWidth = Math.max(2, 6 * p.s * a); ctx.beginPath(); ctx.arc(p.sx, p.sy, (1 - a * 0.7) * 95 * f.r * p.s, 0, 6.283); ctx.stroke(); }
+        else { ctx.fillStyle = f.color; ctx.beginPath(); ctx.arc(p.sx, p.sy, (f.kind === 'smoke' ? 18 : 6.5) * p.s * (f.kind === 'smoke' ? (1.3 - a * 0.5) : a), 0, 6.283); ctx.fill(); }
+      }
+      ctx.globalAlpha = 1;
+    }
+    drawGunship(ctx, sim) {
+      const prog = 1 - sim.gunship / 3.2, gx = -60 + prog * (this.W + 120), gy = this.H * 0.25 + Math.sin(prog * 6) * 24;
+      ctx.save(); ctx.strokeStyle = 'rgba(255,212,92,0.86)'; ctx.lineWidth = 3.5;
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(this.W * (0.22 + ((i * 0.21 + sim.time * 0.9) % 0.62)), this.H * (0.42 + (i % 3) * 0.12)); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(14,18,26,0.82)'; ctx.beginPath(); ctx.moveTo(gx + 46, gy); ctx.lineTo(gx - 32, gy - 18); ctx.lineTo(gx - 18, gy); ctx.lineTo(gx - 32, gy + 18); ctx.fill(); ctx.fillRect(gx - 14, gy - 34, 16, 68); ctx.restore();
+    }
+    drawOverlayFX(ctx, sim) {
+      if (sim.army > 0) {
+        const p = IB.project(sim.squadX, -0.2, 1.5, this.W, this.H, sim.camRoll), mult = sim.eliteMult(), label = mult > 1 ? sim.army + ' · 金甲×' + mult : String(sim.army);
+        ctx.font = '900 16px system-ui,sans-serif'; const tw = Math.max(46, ctx.measureText(label).width + 20);
+        ctx.fillStyle = mult > 1 ? 'rgba(245,178,44,0.92)' : 'rgba(22,34,54,0.88)'; ctx.strokeStyle = mult > 1 ? '#fff4b8' : '#65b4ff'; ctx.lineWidth = 2;
+        rRect(ctx, p.sx - tw * 0.5, p.sy - 13, tw, 26, 13); ctx.fill(); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = mult > 1 ? '#1a1408' : '#fff'; ctx.fillText(label, p.sx, p.sy + 1);
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let i = 0; i < sim.popups.length; i++) {
+        const pop = sim.popups[i], p = IB.project(pop.wx, pop.wz, pop.wy, this.W, this.H, sim.camRoll);
+        ctx.globalAlpha = Math.min(1, pop.life / pop.max * 1.4); ctx.font = '900 ' + Math.round(16 * pop.scale) + 'px system-ui,sans-serif';
+        ctx.lineWidth = 4; ctx.strokeStyle = '#11151d'; ctx.strokeText(pop.text, p.sx, p.sy); ctx.fillStyle = pop.color; ctx.fillText(pop.text, p.sx, p.sy);
+      }
+      ctx.fillStyle = '#ffb34d';
+      for (let i = 0; i < this.embers.length; i++) {
+        const e = this.embers[i]; ctx.globalAlpha = 0.35 + Math.abs(Math.sin(sim.time * 3 + e.p)) * 0.5;
+        ctx.fillRect(((e.x + sim.time * e.vx) % 1) * this.W, ((e.y + sim.time * e.vy + 10) % 1) * this.H, e.r, e.r);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+  IB.GameRenderer = GameRenderer;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* === app.js === */
+(function (G) {
+  'use strict';
+  const IB = (G.IB = G.IB || {});
+
+  function bootstrap() {
+    const $ = (id) => document.getElementById(id);
+    const canvas = $('gameCanvas');
+    const stageEl = $('stage');
+    const sfx = new IB.SoundEngine();
+    const sim = new IB.GameSim(sfx);
+    const renderer = new IB.GameRenderer(canvas);
+
+    let dpr = 1;
+    function resize() {
+      const rect = stageEl.getBoundingClientRect();
+      dpr = Math.min(G.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(IB.W * dpr);
+      canvas.height = Math.round(IB.H * dpr);
+      renderer.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.style.width = rect.width + 'px';
+      canvas.style.height = rect.height + 'px';
+    }
+    G.addEventListener('resize', resize);
+    resize();
+
+    // Controls: smooth relative touch/mouse drag + keyboard A/D/Arrows + Space ultimate
+    let dragId = null, startClientX = 0, startTargetX = 0;
+    const keys = { left: false, right: false };
+
+    function pointerDown(ev) {
+      if (sim.state !== 'playing') return;
+      sfx.unlock();
+      dragId = ev.pointerId;
+      startClientX = ev.clientX;
+      startTargetX = sim.targetX;
+      canvas.setPointerCapture && canvas.setPointerCapture(ev.pointerId);
+    }
+    function pointerMove(ev) {
+      if (ev.pointerId !== dragId || sim.state !== 'playing') return;
+      const rect = canvas.getBoundingClientRect();
+      const dx = (ev.clientX - startClientX) / Math.max(1, rect.width);
+      sim.targetX = startTargetX + dx * 2.55;
+    }
+    function pointerUp(ev) { if (ev.pointerId === dragId) dragId = null; }
+
+    canvas.addEventListener('pointerdown', pointerDown);
+    G.addEventListener('pointermove', pointerMove);
+    G.addEventListener('pointerup', pointerUp);
+    G.addEventListener('pointercancel', pointerUp);
+
+    G.addEventListener('keydown', (ev) => {
+      if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') keys.left = true;
+      if (ev.code === 'ArrowRight' || ev.code === 'KeyD') keys.right = true;
+      if ((ev.code === 'Space' || ev.code === 'KeyE') && sim.state === 'playing') {
+        ev.preventDefault(); sfx.unlock(); sim.triggerUltimate();
+      }
+      if (ev.code === 'KeyM') toggleMute();
+    });
+    G.addEventListener('keyup', (ev) => {
+      if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') keys.left = false;
+      if (ev.code === 'ArrowRight' || ev.code === 'KeyD') keys.right = false;
+    });
+
+    // Buttons & Overlays
+    let selectedZone = 0;
+    const zoneBtns = document.querySelectorAll('[data-zone]');
+    zoneBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedZone = Number(btn.getAttribute('data-zone')) || 0;
+        zoneBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        sim.zoneIdx = selectedZone;
+      });
+    });
+
+    function startRun(zIdx, endless) {
+      sfx.unlock();
+      sim.endless = !!endless;
+      sim.resetZone(zIdx, 0, true);
+      syncOverlays();
+    }
+
+    $('btnStart').addEventListener('click', () => startRun(selectedZone, false));
+    $('btnNextZone').addEventListener('click', () => {
+      sfx.unlock();
+      const nextZ = (sim.zoneIdx + 1) % IB.ZONES.length;
+      const nextLoop = nextZ === 0 ? sim.loopCount + 1 : sim.loopCount;
+      sim.resetZone(nextZ, nextLoop, false);
+      syncOverlays();
+    });
+    $('btnEndless').addEventListener('click', () => {
+      sfx.unlock();
+      sim.endless = true;
+      sim.resetZone(0, sim.loopCount + 1, false);
+      syncOverlays();
+    });
+    $('btnReplayWin').addEventListener('click', () => startRun(0, false));
+    $('btnRetry').addEventListener('click', () => {
+      sfx.unlock();
+      sim.resetZone(sim.zoneIdx, sim.loopCount, true);
+      syncOverlays();
+    });
+    $('btnUlt').addEventListener('click', () => { sfx.unlock(); sim.triggerUltimate(); });
+
+    function toggleMute() {
+      sfx.unlock();
+      sfx.setMuted(!sfx.muted);
+      $('btnMute').textContent = sfx.muted ? '🔇' : '🔊';
+    }
+    $('btnMute').addEventListener('click', toggleMute);
+
+    let lastState = '';
+    function syncOverlays() {
+      lastState = sim.state;
+      $('ovTitle').classList.toggle('show', sim.state === 'title');
+      $('ovClear').classList.toggle('show', sim.state === 'stage_clear');
+      $('ovWin').classList.toggle('show', sim.state === 'victory');
+      $('ovOver').classList.toggle('show', sim.state === 'gameover');
+      $('hudTop').classList.toggle('show', sim.state === 'playing');
+      $('hudBottom').classList.toggle('show', sim.state === 'playing');
+
+      if (sim.state === 'stage_clear') {
+        const cur = sim.zone();
+        const nxt = IB.ZONES[(sim.zoneIdx + 1) % IB.ZONES.length];
+        $('clearTitle').textContent = cur.name + ' · 突围成功';
+        $('clearStats').textContent = '幸存 ' + sim.army + ' 人 · 翻蓝 ' + sim.flips + ' 次 · 战绩 ' + sim.score;
+        $('btnNextZone').textContent = '进军 ' + nxt.name;
+      } else if (sim.state === 'victory') {
+        $('winStats').textContent = '三大战区全通 · 击毁 ' + sim.kills + ' 机械体 · 翻蓝 ' + sim.flips + ' 次 · 总分 ' + sim.score;
+      } else if (sim.state === 'gameover') {
+        $('overStats').textContent = sim.zone().name + ' 止步 · 击毁 ' + sim.kills + ' · 战绩 ' + sim.score;
+      }
+    }
+
+    let hudTimer = 0;
+    function syncHud(dt) {
+      if (sim.state !== lastState) syncOverlays();
+      hudTimer -= dt;
+      if (hudTimer > 0) return;
+      hudTimer = 0.08;
+      if (sim.state !== 'playing') return;
+
+      const z = sim.zone();
+      const w = IB.WEAPONS[sim.weapon];
+      const pct = sim.boss ? 100 : Math.min(100, Math.round((sim.dist / z.length) * 100));
+      $('hudZone').textContent = (sim.endless ? '无尽第' + (sim.loopCount + 1) + '轮 · ' : z.code + ' · ') + z.name;
+      $('hudScore').textContent = sim.score + ' 分';
+      $('progFill').style.width = pct + '%';
+      $('hudWeapon').textContent = 'T' + (w.id + 1) + ' ' + w.name + ' · ' + w.tag;
+
+      const ultBtn = $('btnUlt');
+      const ready = sim.rage >= 100 && sim.gunship <= 0;
+      ultBtn.classList.toggle('ready', ready);
+      $('ultFill').style.width = Math.round(sim.rage) + '%';
+      $('ultTxt').textContent = sim.gunship > 0 ? '炮艇扫射中!' : (ready ? '✈ 空中炮艇扫射 [就绪]' : '炮艇怒气 ' + Math.round(sim.rage) + '%');
+
+      const bossBox = $('bossBar');
+      if (sim.boss && !sim.boss.dead) {
+        bossBox.classList.add('show');
+        $('bossName').textContent = sim.boss.name;
+        $('bossFill').style.width = Math.max(0, (sim.boss.hp / sim.boss.maxHp) * 100).toFixed(1) + '%';
+      } else {
+        bossBox.classList.remove('show');
+      }
+      $('bossWarn').classList.toggle('show', sim.bossBanner > 0);
+    }
+
+    let prevTs = 0, paused = false;
+    document.addEventListener('visibilitychange', () => {
+      paused = document.hidden;
+      if (!paused) prevTs = performance.now();
+    });
+
+    function frame(ts) {
+      G.requestAnimationFrame(frame);
+      if (paused) return;
+      if (!prevTs) prevTs = ts;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - prevTs) / 1000));
+      prevTs = ts;
+
+      if (sim.state === 'playing') {
+        if (keys.left) sim.targetX -= 1.85 * dt;
+        if (keys.right) sim.targetX += 1.85 * dt;
+      }
+      sim.update(dt);
+      renderer.render(sim);
+      syncHud(dt);
+    }
+
+    syncOverlays();
+    G.requestAnimationFrame(frame);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrap);
+  else bootstrap();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

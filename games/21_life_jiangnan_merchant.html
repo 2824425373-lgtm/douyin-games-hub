@@ -1,0 +1,2654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="format-detection" content="telephone=no" />
+<title>江南商帮浮生录 · 烟雨宣纸·古风商海人生模拟</title>
+<style>
+/* 《江南商帮浮生录》烟雨江南·宣纸茶墨·烫金账房风 */
+:root {
+  --bg-outer: #161d1d;
+  --paper: #f6f0e3;
+  --paper-card: rgba(249, 244, 233, 0.92);
+  --paper-deep: #ece1cb;
+  --ink: #222a2a;
+  --ink-soft: #566360;
+  --ink-faint: #7d8985;
+  --celadon: #365f5b;
+  --celadon-dark: #244340;
+  --gold: #b68432;
+  --gold-bright: #d9ac56;
+  --gold-pale: rgba(182, 132, 50, 0.16);
+  --vermilion: #b23428;
+  --vermilion-deep: #892118;
+  --purple: #6f427c;
+  --border: rgba(54, 95, 91, 0.24);
+  --border-gold: rgba(182, 132, 50, 0.45);
+  --shadow: 0 8px 24px rgba(24, 34, 34, 0.14);
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at 50% 20%, #263433 0%, var(--bg-outer) 78%);
+  color: var(--ink); font-family: var(--font-serif);
+  overflow: hidden; user-select: none;
+  display: flex; align-items: center; justify-content: center;
+}
+
+#app {
+  position: relative; width: 100%; max-width: 430px; height: 100dvh; max-height: 920px;
+  margin: 0 auto; overflow: hidden; background: var(--paper);
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.55);
+  display: flex; flex-direction: column;
+}
+
+#bgCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+
+.paper-grain {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background-image:
+    radial-gradient(rgba(120, 96, 62, 0.05) 1px, transparent 0),
+    linear-gradient(180deg, rgba(246, 240, 227, 0.35) 0%, rgba(246, 240, 227, 0.72) 55%, rgba(241, 232, 213, 0.94) 100%);
+  background-size: 16px 16px, 100% 100%;
+}
+
+.shell {
+  position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  min-height: 0;
+}
+
+/* 顶部宋体卷轴头 */
+.scroll-header {
+  position: relative; margin: 4px 12px 6px; padding: 7px 12px;
+  background: linear-gradient(180deg, #faf5e9 0%, #ede2cc 100%);
+  border: 1px solid var(--border-gold); border-radius: 4px;
+  box-shadow: 0 3px 10px rgba(34, 42, 42, 0.1), inset 0 0 0 2px rgba(255, 252, 242, 0.65);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.scroll-header::before, .scroll-header::after {
+  content: ""; position: absolute; top: -3px; bottom: -3px; width: 7px;
+  background: linear-gradient(90deg, #5c3a1d, #9b6b33 50%, #4b2d15);
+  border-radius: 3px; box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.scroll-header::before { left: -4px; }
+.scroll-header::after { right: -4px; }
+
+.brand-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mini-seal {
+  width: 24px; height: 24px; flex: 0 0 24px; border: 1.5px solid var(--vermilion);
+  background: rgba(178, 52, 40, 0.08); color: var(--vermilion);
+  font-size: 12px; font-weight: 700; line-height: 20px; text-align: center;
+  border-radius: 2px; letter-spacing: 0;
+}
+.brand-title { font-size: 16px; font-weight: 700; letter-spacing: 2px; color: var(--ink); white-space: nowrap; }
+.brand-sub { font-size: 11px; color: var(--ink-soft); font-family: var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.header-actions { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  border: 1px solid var(--border); background: rgba(255, 252, 244, 0.85);
+  color: var(--ink); font-family: var(--font-serif); font-size: 12px;
+  padding: 4px 8px; border-radius: 3px; cursor: pointer; transition: all 0.16s;
+}
+.icon-btn:active { transform: scale(0.95); background: var(--paper-deep); }
+
+/* 四维属性条 */
+.stats-bar {
+  margin: 0 12px 6px; padding: 7px 9px;
+  background: var(--paper-card); border: 1px solid var(--border);
+  border-radius: 4px; box-shadow: 0 2px 8px rgba(34, 42, 42, 0.06);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+}
+.stat-cell { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.stat-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+.stat-name { color: var(--ink-soft); display: flex; align-items: center; gap: 3px; font-weight: 600; }
+.stat-val { font-weight: 700; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat-track { height: 5px; background: rgba(54, 95, 91, 0.14); border-radius: 3px; overflow: hidden; }
+.stat-fill { height: 100%; border-radius: 3px; transition: width 0.35s cubic-bezier(.22,.8,.36,1); }
+.stat-fill.biz { background: linear-gradient(90deg, #3b6662, #5c918b); }
+.stat-fill.wlt { background: linear-gradient(90deg, #a67422, #dfb153); }
+.stat-fill.rep { background: linear-gradient(90deg, #8f2c22, #c84b3e); }
+.stat-fill.hlt { background: linear-gradient(90deg, #3c6e4c, #689f76); }
+.stat-band { font-size: 10px; color: var(--ink-faint); font-family: var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-delta {
+  position: absolute; top: -6px; right: 0; font-size: 11px; font-weight: 700;
+  font-family: var(--font-sans); pointer-events: none; opacity: 0;
+  animation: floatUp 1.05s ease-out forwards;
+}
+.stat-delta.pos { color: #246b45; }
+.stat-delta.neg { color: var(--vermilion); }
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+  20% { opacity: 1; transform: translateY(-4px) scale(1.06); }
+  100% { opacity: 0; transform: translateY(-18px) scale(1); }
+}
+
+.flags-strip {
+  margin: 0 12px 6px; display: flex; align-items: center; gap: 5px;
+  overflow-x: auto; scrollbar-width: none; min-height: 22px;
+}
+.flags-strip::-webkit-scrollbar { display: none; }
+.flag-chip {
+  flex: 0 0 auto; font-size: 10px; font-family: var(--font-sans);
+  padding: 2px 7px; border-radius: 2px; border: 1px solid var(--border-gold);
+  background: rgba(217, 172, 86, 0.16); color: #6e4d16; letter-spacing: 0.5px;
+}
+.flag-chip.origin { border-color: rgba(54, 95, 91, 0.4); background: rgba(54, 95, 91, 0.1); color: var(--celadon-dark); font-weight: 600; }
+
+/* 屏幕切换容器 */
+.screen { display: none; flex: 1; flex-direction: column; min-height: 0; padding: 0 12px; }
+.screen.active { display: flex; }
+
+/* 开卷封面与选商帮 */
+.hero-banner {
+  position: relative; margin: 4px 0 8px; padding: 14px 14px 12px;
+  background: linear-gradient(160deg, rgba(250, 245, 233, 0.94), rgba(238, 228, 207, 0.9));
+  border: 1px solid var(--border-gold); border-radius: 6px; text-align: center;
+  box-shadow: var(--shadow);
+}
+.hero-badge {
+  display: inline-block; font-size: 10px; font-family: var(--font-sans);
+  padding: 2px 9px; border: 1px solid var(--vermilion); color: var(--vermilion);
+  border-radius: 2px; letter-spacing: 2px; margin-bottom: 6px;
+}
+.hero-h1 { margin: 0; font-size: 26px; letter-spacing: 5px; color: var(--ink); font-weight: 700; }
+.hero-desc { margin: 6px 0 8px; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+.legacy-pill {
+  display: inline-flex; align-items: center; gap: 10px; font-size: 11px;
+  font-family: var(--font-sans); color: var(--celadon-dark);
+  background: rgba(54, 95, 91, 0.09); padding: 4px 10px; border-radius: 99px;
+}
+
+.section-label {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--celadon-dark); font-weight: 700;
+  letter-spacing: 1px; margin: 4px 2px 6px;
+}
+.origin-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  overflow-y: auto; padding-bottom: 6px; flex: 1; align-content: start;
+}
+.origin-card {
+  position: relative; padding: 10px; border-radius: 5px; cursor: pointer;
+  background: var(--paper-card); border: 1.5px solid var(--border);
+  transition: all 0.18s; display: flex; flex-direction: column; gap: 4px;
+}
+.origin-card.selected {
+  border-color: var(--vermilion); background: #fcf7eb;
+  box-shadow: 0 4px 14px rgba(178, 52, 40, 0.16), inset 0 0 0 1px rgba(178, 52, 40, 0.25);
+}
+.origin-card.selected::after {
+  content: "已择"; position: absolute; top: 6px; right: 6px;
+  font-size: 10px; padding: 1px 5px; background: var(--vermilion);
+  color: #fff; border-radius: 2px; font-family: var(--font-sans);
+}
+.origin-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+.origin-place { font-size: 10px; color: var(--gold); font-family: var(--font-sans); font-weight: 600; }
+.origin-quote { font-size: 11px; line-height: 1.45; color: var(--ink-soft); }
+.origin-bonus { font-size: 10px; color: var(--celadon); font-family: var(--font-sans); margin-top: auto; padding-top: 3px; border-top: 1px dashed rgba(54,95,91,0.18); }
+
+/* 通用按钮 */
+.bottom-bar { padding: 8px 0 4px; display: flex; gap: 8px; }
+.btn-primary {
+  flex: 1; border: none; padding: 12px 14px; border-radius: 4px; cursor: pointer;
+  background: linear-gradient(180deg, #b83b2e 0%, #8f241a 100%);
+  color: #fdf8ee; font-family: var(--font-serif); font-size: 15px; font-weight: 700;
+  letter-spacing: 3px; box-shadow: 0 4px 12px rgba(143, 36, 26, 0.3), inset 0 1px 0 rgba(255,230,190,0.35);
+  transition: transform 0.12s, filter 0.15s;
+}
+.btn-primary:active { transform: scale(0.98); filter: brightness(0.95); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn-secondary {
+  border: 1px solid var(--border-gold); padding: 11px 13px; border-radius: 4px; cursor: pointer;
+  background: linear-gradient(180deg, #fbf6ea, #ecdfc7); color: var(--ink);
+  font-family: var(--font-serif); font-size: 13px; font-weight: 700; letter-spacing: 1px;
+  transition: transform 0.12s;
+}
+.btn-secondary:active { transform: scale(0.97); }
+.btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* 十抽三才性词条页 */
+.traits-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 2px 6px; font-size: 12px; color: var(--ink-soft);
+}
+.traits-count { font-weight: 700; color: var(--vermilion); font-family: var(--font-sans); }
+.traits-list {
+  flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+  padding-right: 2px; padding-bottom: 6px;
+}
+.trait-item {
+  position: relative; padding: 8px 10px; border-radius: 5px; cursor: pointer;
+  background: var(--paper-card); border: 1.5px solid var(--border);
+  transition: all 0.16s; display: flex; flex-direction: column; gap: 3px;
+}
+.trait-item.g0 { border-left: 4px solid #7d8682; }
+.trait-item.g1 { border-left: 4px solid #366f69; }
+.trait-item.g2 { border-left: 4px solid #7b488b; background: rgba(248, 242, 250, 0.92); }
+.trait-item.g3 {
+  border-left: 4px solid #c99228;
+  background: linear-gradient(90deg, rgba(254, 246, 224, 0.97), rgba(249, 242, 225, 0.92));
+  box-shadow: 0 2px 10px rgba(201, 146, 40, 0.18);
+}
+.trait-item.selected {
+  border-color: var(--vermilion);
+  box-shadow: 0 3px 12px rgba(178, 52, 40, 0.18), inset 0 0 0 1px rgba(178, 52, 40, 0.25);
+}
+.trait-item.locked-out { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.5); }
+.trait-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.trait-title-wrap { display: flex; align-items: center; gap: 6px; }
+.grade-tag {
+  font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 2px;
+  color: #fff; font-family: var(--font-sans);
+}
+.grade-tag.g0 { background: #77807c; }
+.grade-tag.g1 { background: #366f69; }
+.grade-tag.g2 { background: #7b488b; }
+.grade-tag.g3 { background: linear-gradient(135deg, #c78d20, #e1b54f); color: #2b1d05; }
+.trait-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.trait-status { font-size: 10px; font-family: var(--font-sans); color: var(--vermilion); font-weight: 600; }
+.trait-desc { font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); }
+.trait-lock-btn {
+  border: 1px solid var(--border-gold); background: rgba(255,250,236,0.9);
+  font-size: 10px; padding: 1px 6px; border-radius: 2px; cursor: pointer;
+  color: #7c5818; font-family: var(--font-sans);
+}
+.trait-lock-btn.active { background: var(--gold); color: #fff; }
+
+/* 纪年流主页面 */
+.timeline {
+  flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 4px 2px 10px; scroll-behavior: smooth;
+}
+.event-card {
+  position: relative; padding: 10px 12px; border-radius: 5px;
+  background: var(--paper-card); border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(34, 42, 42, 0.06);
+  animation: cardIn 0.28s cubic-bezier(.22,.8,.36,1);
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.event-card.major {
+  border: 1.5px solid var(--border-gold);
+  background: linear-gradient(180deg, rgba(253, 248, 235, 0.96), rgba(246, 237, 217, 0.94));
+}
+.event-card.boomerang {
+  border: 1.5px solid rgba(178, 52, 40, 0.45);
+  background: linear-gradient(180deg, rgba(254, 245, 242, 0.97), rgba(248, 236, 224, 0.94));
+}
+.event-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 5px; font-size: 11px; font-family: var(--font-sans);
+}
+.age-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--celadon-dark); font-weight: 700;
+}
+.age-badge {
+  background: var(--celadon); color: #f6f0e3; padding: 1px 6px;
+  border-radius: 2px; font-size: 10.5px; font-family: var(--font-serif);
+}
+.tag-special {
+  font-size: 10px; padding: 1px 6px; border-radius: 2px; font-weight: 700;
+  background: rgba(178, 52, 40, 0.12); color: var(--vermilion);
+}
+.tag-special.gold { background: rgba(182, 132, 50, 0.18); color: #7c5412; }
+.event-text { font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+.event-post {
+  margin-top: 6px; padding-top: 5px; border-top: 1px dashed rgba(54, 95, 91, 0.2);
+  font-size: 12px; color: var(--celadon-dark); line-height: 1.5;
+}
+.event-deltas {
+  margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px;
+}
+.delta-pill {
+  font-size: 10.5px; font-family: var(--font-sans); font-weight: 700;
+  padding: 1px 6px; border-radius: 2px;
+}
+.delta-pill.pos { background: rgba(42, 118, 72, 0.12); color: #20623b; }
+.delta-pill.neg { background: rgba(178, 52, 40, 0.12); color: var(--vermilion); }
+
+/* 十字路口抉择区 */
+.choice-panel {
+  margin-top: 4px; padding: 10px; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(251, 245, 232, 0.98), rgba(238, 226, 202, 0.98));
+  border: 1.5px solid var(--border-gold);
+  box-shadow: 0 -4px 18px rgba(34, 42, 42, 0.14);
+  display: none; flex-direction: column; gap: 7px;
+  animation: cardIn 0.22s ease-out;
+}
+.choice-panel.open { display: flex; }
+.choice-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 700; color: var(--vermilion); letter-spacing: 1px;
+}
+.choice-btn {
+  text-align: left; padding: 9px 11px; border-radius: 4px; cursor: pointer;
+  background: rgba(255, 252, 245, 0.96); border: 1px solid rgba(54, 95, 91, 0.3);
+  transition: all 0.15s; display: flex; flex-direction: column; gap: 2px;
+}
+.choice-btn:active { transform: scale(0.985); border-color: var(--vermilion); background: #fdf5e4; }
+.choice-label { font-size: 13.5px; font-weight: 700; color: var(--ink); font-family: var(--font-serif); }
+.choice-hint { font-size: 11px; color: var(--ink-soft); font-family: var(--font-sans); }
+
+.reaction-box {
+  padding: 10px 12px; border-radius: 4px; background: #fffbf2;
+  border-left: 3px solid var(--vermilion);
+}
+.reaction-quote { font-size: 13.5px; line-height: 1.55; color: var(--ink); font-weight: 600; }
+.reaction-note { margin-top: 4px; font-size: 11px; color: var(--gold); font-family: var(--font-sans); }
+.reaction-deltas {
+  margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px;
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.reaction-deltas.show { opacity: 1; }
+
+.play-controls { padding: 6px 0 4px; display: flex; gap: 8px; align-items: center; }
+.btn-auto { min-width: 96px; }
+.btn-auto.on { background: var(--celadon); color: #f6f0e3; border-color: var(--celadon-dark); }
+
+/* 终局朱砂印页面 */
+.ending-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.ending-card {
+  position: relative; padding: 18px 14px 14px; border-radius: 6px; text-align: center;
+  background: linear-gradient(180deg, #fbf6ea 0%, #efe2c8 100%);
+  border: 1.5px solid var(--border-gold); box-shadow: var(--shadow);
+}
+.vermilion-seal {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 94px; height: 94px; margin: 2px auto 10px;
+  border: 4px solid var(--vermilion); border-radius: 8px;
+  background: rgba(178, 52, 40, 0.06); color: var(--vermilion);
+  font-size: 24px; font-weight: 700; line-height: 1.18; letter-spacing: 3px;
+  padding: 6px; box-shadow: inset 0 0 0 2px rgba(178, 52, 40, 0.32);
+  transform: rotate(-5deg);
+  animation: stampSlam 0.45s cubic-bezier(.18, .92, .32, 1.18);
+}
+@keyframes stampSlam {
+  0% { opacity: 0; transform: scale(2.3) rotate(-14deg); }
+  70% { opacity: 1; transform: scale(0.92) rotate(-4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-5deg); }
+}
+.ending-sub { font-size: 12px; color: var(--celadon-dark); font-family: var(--font-sans); margin-bottom: 6px; }
+.epitaph {
+  margin: 8px 0; padding: 10px 12px; border-radius: 4px;
+  background: rgba(255, 252, 245, 0.8); border: 1px dashed var(--border-gold);
+  font-size: 13px; line-height: 1.6; color: var(--ink); text-align: left;
+}
+.score-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+}
+.score-box {
+  padding: 6px; border-radius: 4px; background: rgba(54, 95, 91, 0.08);
+  font-family: var(--font-sans);
+}
+.score-num { font-size: 17px; font-weight: 700; color: var(--vermilion); font-family: var(--font-serif); }
+.score-lbl { font-size: 10px; color: var(--ink-soft); }
+.highlights-box {
+  padding: 10px 12px; border-radius: 5px; background: var(--paper-card); border: 1px solid var(--border);
+}
+.highlights-box h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--celadon-dark); }
+.highlights-box ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.55; color: var(--ink-soft); }
+.highlights-box li { margin-bottom: 4px; }
+
+/* 弹窗层（盲盒拆封 / 门风谱牒 / 行状志预览 / 绝品确认） */
+.modal-mask {
+  position: absolute; inset: 0; z-index: 30;
+  background: rgba(16, 22, 22, 0.68); backdrop-filter: blur(3px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-mask.open { display: flex; }
+.modal-card {
+  width: 100%; max-height: 86%; overflow-y: auto; padding: 14px;
+  border-radius: 6px; background: #faf4e6; border: 1.5px solid var(--border-gold);
+  box-shadow: 0 14px 36px rgba(0,0,0,0.38);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-size: 16px; font-weight: 700; color: var(--ink); letter-spacing: 1px; }
+.seal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seal-cell {
+  padding: 7px 5px; border-radius: 4px; text-align: center;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.55);
+}
+.seal-cell.unlocked { border-color: rgba(178, 52, 40, 0.45); background: rgba(178, 52, 40, 0.06); }
+.seal-cell-name { font-size: 12px; font-weight: 700; color: var(--ink-faint); }
+.seal-cell.unlocked .seal-cell-name { color: var(--vermilion); }
+.seal-cell-hint { font-size: 9.5px; color: var(--ink-faint); font-family: var(--font-sans); margin-top: 2px; }
+.upgrade-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px; border-radius: 4px; background: rgba(54, 95, 91, 0.07);
+  border: 1px solid var(--border);
+}
+.share-preview { width: 100%; border-radius: 4px; border: 1px solid var(--border-gold); display: block; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="scroll-header">
+      <div class="brand-wrap">
+        <div class="mini-seal" aria-hidden="true">商</div>
+        <div style="min-width:0;">
+          <div class="brand-title">江南商帮浮生录</div>
+          <div class="brand-sub" id="headerSub">已历 0 世 · 朱砂印 0/12</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnCodex" type="button">谱牒</button>
+        <button class="icon-btn" id="btnSound" type="button">声·开</button>
+      </div>
+    </header>
+
+    <div class="stats-bar" id="statsBar" style="display:none;">
+      <div class="stat-cell" id="stat-BIZ">
+        <div class="stat-top"><span class="stat-name">商才</span><span class="stat-val">5</span></div>
+        <div class="stat-track"><div class="stat-fill biz" style="width:25%;"></div></div>
+        <div class="stat-band">精明伙计</div>
+      </div>
+      <div class="stat-cell" id="stat-WLT">
+        <div class="stat-top"><span class="stat-name">银两</span><span class="stat-val">5</span></div>
+        <div class="stat-track"><div class="stat-fill wlt" style="width:25%;"></div></div>
+        <div class="stat-band">略有盈余</div>
+      </div>
+      <div class="stat-cell" id="stat-REP">
+        <div class="stat-top"><span class="stat-name">商誉</span><span class="stat-val">5</span></div>
+        <div class="stat-track"><div class="stat-fill rep" style="width:25%;"></div></div>
+        <div class="stat-band">小有薄名</div>
+      </div>
+      <div class="stat-cell" id="stat-HLT">
+        <div class="stat-top"><span class="stat-name">康健</span><span class="stat-val">5</span></div>
+        <div class="stat-track"><div class="stat-fill hlt" style="width:25%;"></div></div>
+        <div class="stat-band">尚可奔波</div>
+      </div>
+    </div>
+
+    <div class="flags-strip" id="flagsStrip" style="display:none;"></div>
+
+    <section class="screen active" id="screen-title">
+      <div class="hero-banner">
+        <span class="hero-badge">烟雨宣纸 · 商海纪年</span>
+        <h1 class="hero-h1">江南商帮浮生录</h1>
+        <p class="hero-desc">十二岁背篓入行，六十载运河商海。茶山烟雨、花楼机杼、青花窑火与漕船号子间，一纸商契定浮生。</p>
+        <div class="legacy-pill" id="legacySummary">历 0 世 · 朱砂印 0/12 · 门风点 0</div>
+      </div>
+      <div class="section-label">
+        <span>择一江南商帮入行</span>
+        <span>四帮各有所长</span>
+      </div>
+      <div class="origin-grid" id="originGrid"></div>
+      <div class="bottom-bar">
+        <button class="btn-primary" id="btnGoTraits" type="button">立契入行 · 抽十选三</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-traits">
+      <div class="traits-head">
+        <span>十卷才性择其三（留意互斥词条）</span>
+        <span class="traits-count" id="traitsCount">已择 0 / 3</span>
+      </div>
+      <div class="traits-list" id="traitsList"></div>
+      <div class="bottom-bar">
+        <button class="btn-secondary" id="btnBackOrigin" type="button">改商帮</button>
+        <button class="btn-secondary" id="btnReroll" type="button">另抽十卷</button>
+        <button class="btn-primary" id="btnStartLife" type="button" disabled>开张行商</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="timeline" id="timeline" title="点击画卷或下方按钮推进纪年"></div>
+      <div class="choice-panel" id="choicePanel"></div>
+      <div class="play-controls" id="playControls">
+        <button class="btn-secondary btn-auto" id="btnAuto" type="button">自动推演</button>
+        <button class="btn-primary" id="btnNextStep" type="button">续翻下年</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-ending">
+      <div class="ending-scroll">
+        <div class="ending-card">
+          <div class="vermilion-seal" id="endSeal"></div>
+          <div class="ending-sub" id="endSub"></div>
+          <div class="epitaph" id="endEpitaph"></div>
+          <div class="score-row">
+            <div class="score-box">
+              <div class="score-num" id="endScore">0</div>
+              <div class="score-lbl">生涯总评</div>
+            </div>
+            <div class="score-box">
+              <div class="score-num" id="endLegacy">+0</div>
+              <div class="score-lbl">门风点数</div>
+            </div>
+            <div class="score-box">
+              <div class="score-num" id="endSeals">0/12</div>
+              <div class="score-lbl">朱砂印集</div>
+            </div>
+          </div>
+        </div>
+        <div class="highlights-box">
+          <h4>❖ 本世生平要录</h4>
+          <ul id="endHighlights"></ul>
+        </div>
+      </div>
+      <div class="bottom-bar">
+        <button class="btn-secondary" id="btnEndCodex" type="button">谱牒</button>
+        <button class="btn-secondary" id="btnShareCard" type="button">行状长图</button>
+        <button class="btn-primary" id="btnReplay" type="button">再启新世</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-mask" id="modalMask" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle"></div>
+      </div>
+      <div id="modalBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+"use strict";
+/* --- data_origins_traits.js --- */
+/* 《江南商帮浮生录》出身、才性词条与门风配置 */
+const STAT_META = [
+  { key: "BIZ", name: "商才", cls: "biz", max: 20, bands: [[0, 3, "蒙昧学徒"], [4, 7, "精明伙计"], [8, 12, "独当一面"], [13, 99, "商界巨擘"]] },
+  { key: "WLT", name: "银两", cls: "wlt", max: 20, bands: [[-99, 1, "捉襟见肘"], [2, 6, "略有盈余"], [7, 12, "殷实铺户"], [13, 99, "富甲江南"]] },
+  { key: "REP", name: "商誉", cls: "rep", max: 20, bands: [[0, 3, "门可罗雀"], [4, 7, "小有薄名"], [8, 12, "商帮重望"], [13, 99, "金字招牌"]] },
+  { key: "HLT", name: "康健", cls: "hlt", max: 20, bands: [[-99, 2, "病骨支离"], [3, 6, "尚可奔波"], [7, 11, "健步如飞"], [12, 99, "精神矍铄"]] }
+];
+
+const FLAG_LABELS = {
+  tea_fair_buy: "实价收茶",
+  sky_silk: "天青古缎",
+  boom_bridge_built: "义修青石桥",
+  bank_vip: "票号通兑牌",
+  master_scroll: "烟雨古画",
+  boom_porridge_fed: "大寒施粥匾",
+  voyage_captain: "南洋船契",
+  voyage_partner: "合股海契",
+  guild_elder: "商帮总执事",
+  tea_retire: "茶亭归隐",
+  charity_sage: "商帮义塾",
+  scholar_friend: "士林故交",
+  secret_glaze: "秘色瓷方",
+  gold_abacus: "紫檀金算盘"
+};
+
+const ORIGINS = [
+  {
+    id: "huizhou_tea",
+    name: "徽州茶商",
+    place: "皖南祁门 · 走山收春茶",
+    quote: "前世不修，生在徽州；十三四岁，往外一丢。背一篓春茶，脚踩青石板翻过山去。",
+    bonusText: "商才+2 · 银两+1 · 康健+1",
+    scene: "tea_mountain",
+    stats: { BIZ: 6, WLT: 5, REP: 4, HLT: 6 }
+  },
+  {
+    id: "suhang_silk",
+    name: "苏杭丝绸坊",
+    place: "姑苏城外 · 三架花楼机",
+    quote: "机杼声从早春响到寒露，一匹上等湖丝捻得细过发丝，最讲字号体面。",
+    bonusText: "商誉+2 · 商才+1 · 银两+1",
+    scene: "silk_loom",
+    stats: { BIZ: 5, WLT: 5, REP: 6, HLT: 5 }
+  },
+  {
+    id: "jingde_kiln",
+    name: "景德镇窑户",
+    place: "昌南古镇 · 七昼松柴火",
+    quote: "入窑一色，出窑万彩。手艺饭吃的是火候眼力，烧出一窑好青花能顶三年利。",
+    bonusText: "商才+2 · 商誉+1 · 康健+1",
+    scene: "kiln_fire",
+    stats: { BIZ: 6, WLT: 4, REP: 5, HLT: 6 }
+  },
+  {
+    id: "canal_guild",
+    name: "运河漕船帮",
+    place: "京杭水路 · 百里纤夫号",
+    quote: "水路通则银钱通，船头挂一盏油纸灯，从清江浦摇到姑苏枫桥，全靠胆子与脚力。",
+    bonusText: "银两+2 · 康健+2",
+    scene: "canal_mist",
+    stats: { BIZ: 4, WLT: 6, REP: 4, HLT: 7 }
+  }
+];
+
+/* grade: 0=凡品, 1=良品, 2=珍品, 3=绝品 */
+const GRADE_META = [
+  { name: "凡", label: "凡品", cls: "g0", weight: 520 },
+  { name: "良", label: "良品", cls: "g1", weight: 300 },
+  { name: "珍", label: "珍品", cls: "g2", weight: 140 },
+  { name: "绝", label: "绝品", cls: "g3", weight: 40 }
+];
+
+const TRAITS = [
+  /* 绝品 3 枚 */
+  {
+    id: "t_sea_bold", name: "敢闯南洋浪", grade: 3,
+    desc: "听见潮声就脚痒，出海与大宗长途贩运胆识过人。",
+    effect: { BIZ: 2, HLT: 1 }, exclude: ["t_old_rule"]
+  },
+  {
+    id: "t_eye_jade", name: "毒眼辨真赝", grade: 3,
+    desc: "陈茶掺假、新瓷做旧，往你眼皮底下一过全露马脚。",
+    effect: { BIZ: 3, REP: 1 }, exclude: []
+  },
+  {
+    id: "t_heart_scales", name: "心算如流水", grade: 3,
+    desc: "伙计还没拨完算盘珠，你连船脚、折耗和银水都算净了。",
+    effect: { BIZ: 2, WLT: 2 }, exclude: []
+  },
+  /* 珍品 5 枚 */
+  {
+    id: "t_silver_tongue", name: "三寸苏杭舌", grade: 2,
+    desc: "茶楼里三盏龙井下肚，死对头也能跟你称兄道弟。",
+    effect: { REP: 2, BIZ: 1 }, exclude: ["t_blunt_mouth"]
+  },
+  {
+    id: "t_tea_nose", name: "灵鼻嗅茶香", grade: 2,
+    desc: "隔着麻袋就能闻出春茶焙火过没过头、掺没掺老叶。",
+    effect: { BIZ: 2, REP: 1 }, exclude: []
+  },
+  {
+    id: "t_kiln_eye", name: "观火辨青花", grade: 2,
+    desc: "看窑口吐烟的颜色便知成色，老把式见了都递热茶。",
+    effect: { BIZ: 2, WLT: 1 }, exclude: []
+  },
+  {
+    id: "t_ink_scholar", name: "商贾藏书癖", grade: 2,
+    desc: "账本底下总压着宋版诗集与旧画帖，文人雅集肯留座。",
+    effect: { REP: 2, BIZ: 1 }, exclude: []
+  },
+  {
+    id: "t_guild_kin", name: "会馆旧袍泽", grade: 2,
+    desc: "祖父曾在运河会馆修过戏台，各路码头掌柜肯给几分薄面。",
+    effect: { REP: 2, WLT: 1 }, exclude: []
+  },
+  /* 良品 5 枚 */
+  {
+    id: "t_generous", name: "挥金结客", grade: 1,
+    desc: "酒席抢着会钞，落魄匠人与跑船纤夫最爱往你铺里钻。",
+    effect: { REP: 2, WLT: -1 }, exclude: ["t_miser"]
+  },
+  {
+    id: "t_mountain_leg", name: "走山铁脚板", grade: 1,
+    desc: "日行八十里徽杭山道不喘气，出远门跑码头极耐熬。",
+    effect: { HLT: 2, BIZ: 1 }, exclude: ["t_frail_heir"]
+  },
+  {
+    id: "t_neat_script", name: "蝇头小楷账", grade: 1,
+    desc: "流水旧账写得齐整如雕版，东家查账从不挑刺。",
+    effect: { BIZ: 1, REP: 1 }, exclude: []
+  },
+  {
+    id: "t_rain_sense", name: "听风知梅雨", grade: 1,
+    desc: "老船工教的看云本事，提前备油布囤桐油从不吃雨季亏。",
+    effect: { BIZ: 1, WLT: 1 }, exclude: []
+  },
+  {
+    id: "t_night_owl", name: "秉烛熬夜账", grade: 1,
+    desc: "三更灯火五更鸡，盘库赶货最勤快，只是容易熬亏身子。",
+    effect: { BIZ: 2, WLT: 1, HLT: -1 }, exclude: []
+  },
+  /* 凡品 5 枚（含盲盒祖传红木算盘箱） */
+  {
+    id: "t_redwood_box", name: "祖传红木算盘箱", grade: 0, blindBox: true,
+    desc: "【盲盒】老爹临行塞进包袱的铜锁木箱，立契开张时方能拆封！",
+    effect: {}, exclude: []
+  },
+  {
+    id: "t_miser", name: "铁算盘抠门", grade: 0,
+    desc: "买捆葱都要搭半头蒜，银子攒得快，伙计背后爱嚼舌根。",
+    effect: { WLT: 2, REP: -1 }, exclude: ["t_generous"]
+  },
+  {
+    id: "t_frail_heir", name: "锦衣弱身骨", grade: 0,
+    desc: "打小喝参汤长大，手里本钱厚，却吹不得寒江夜风。",
+    effect: { WLT: 2, HLT: -2 }, exclude: ["t_mountain_leg"]
+  },
+  {
+    id: "t_old_rule", name: "墨守老行规", grade: 0,
+    desc: "祖辈定下的秤杆一星不改，口碑极稳，见了新路子总慢半拍。",
+    effect: { REP: 2, BIZ: -1 }, exclude: ["t_sea_bold"]
+  },
+  {
+    id: "t_blunt_mouth", name: "直肠子嘴毒", grade: 0,
+    desc: "见了掺假货当场拆台，得罪同行快，识货老客却认你的话。",
+    effect: { BIZ: 2, REP: -1 }, exclude: ["t_silver_tongue"]
+  }
+];
+
+/* 祖传红木算盘箱拆封池（链式替换） */
+const BOX_REWARDS = [
+  {
+    id: "t_box_abacus", name: "紫檀九档金算盘", grade: 3,
+    desc: "算盘珠嵌着老东家的定秤铜芯，拨起来清脆定心，专克糊涂暗账。",
+    effect: { BIZ: 3, WLT: 2 }, flagsSet: ["gold_abacus"]
+  },
+  {
+    id: "t_box_ledger", name: "徽墨密账残本", grade: 2,
+    desc: "泛黄夹页里抄着七家码头老牙行的底价与暗语，省走十年弯路。",
+    effect: { BIZ: 2, REP: 2 }, flagsSet: []
+  },
+  {
+    id: "t_box_glaze", name: "秘色窑变釉方", grade: 2,
+    desc: "半张草纸上录着失传的青瓷配釉土法，窑口老把式见了眼眶发热。",
+    effect: { REP: 2, WLT: 1 }, flagsSet: ["secret_glaze"]
+  }
+];
+
+const LEGACY_UPGRADES = [
+  { id: "study", name: "藏账阁", desc: "每级开局商才 +1", stat: "BIZ", maxLv: 5, baseCost: 12 },
+  { id: "vault", name: "祖产银匣", desc: "每级开局银两 +1", stat: "WLT", maxLv: 5, baseCost: 12 },
+  { id: "guild", name: "商帮旧脉", desc: "每级开局商誉 +1", stat: "REP", maxLv: 5, baseCost: 12 },
+  { id: "lock", name: "旧世锁印", desc: "解锁锁定1枚旧世词条带入下世", stat: null, maxLv: 1, baseCost: 18 }
+];
+
+/* --- data_events_a.js --- */
+/* 《江南商帮浮生录》事件库上卷（少年启蒙、青年行商、十字路口 1~5） */
+const EVENTS_A = [
+  /* 童年与初入行当（12~18岁） */
+  {
+    id: "ev_a01", kind: "minor", ageRange: [12, 15], scene: "tea_mountain", term: "清明",
+    include: "ORG=='huizhou_tea'", priority: 1,
+    text: "爹把你塞给族叔学焙茶，头一回摇筛子差点把三斤雨前芽倒进炭灰盆，挨了一记竹板。",
+    effect: { BIZ: 1, HLT: 1 }
+  },
+  {
+    id: "ev_a02", kind: "minor", ageRange: [12, 15], scene: "silk_loom", term: "惊蛰",
+    include: "ORG=='suhang_silk'", priority: 1,
+    text: "花楼织机断了经线，老师傅让你钻机底接丝。你满头棉絮钻出来，倒摸清了提花纹路。",
+    effect: { BIZ: 1, REP: 1 }
+  },
+  {
+    id: "ev_a03", kind: "minor", ageRange: [12, 15], scene: "kiln_fire", term: "霜降",
+    include: "ORG=='jingde_kiln'", priority: 1,
+    text: "窑厂夜班缺添柴童，你守着松柴堆眯了一刻钟，眉毛烤焦半截，却记住青花最吃哪股火。",
+    effect: { BIZ: 1, HLT: 1 }
+  },
+  {
+    id: "ev_a04", kind: "minor", ageRange: [12, 15], scene: "canal_mist", term: "谷雨",
+    include: "ORG=='canal_guild'", priority: 1,
+    text: "清江浦码头卸豆饼，管事拿竹筹考你点包。你少算一袋，自己扛着跑了两里路补上。",
+    effect: { WLT: 1, HLT: 1 }
+  },
+  {
+    id: "ev_a05", kind: "minor", ageRange: [12, 16], scene: "grand_guild", term: "立夏",
+    text: "茶馆后院老账房教拨算盘，你拿铜钱押注跟师兄比快，赢了两块桂花糖糕。",
+    effect: { BIZ: 1 }
+  },
+  {
+    id: "ev_a06", kind: "minor", ageRange: [13, 17], scene: "canal_mist", term: "芒种",
+    text: "梅雨没落透，你学着老掌柜在货仓墙角撒生石灰，保住三十篓干笋没发霉。",
+    effect: { BIZ: 1, WLT: 1 }
+  },
+  {
+    id: "ev_a07", kind: "minor", ageRange: [14, 18], scene: "silk_loom", term: "秋分",
+    text: "替铺子去城南讨旧账，债户塞给你一篮酸桔子装穷。你坐门槛啃完桔子没挪窝，讨回五两碎银。",
+    effect: { WLT: 1, BIZ: 1 }
+  },
+  {
+    id: "ev_a08", kind: "minor", ageRange: [14, 18], scene: "rain_pavilion", term: "立秋",
+    text: "头回独自上早市挑麻布，被老牙人拿湿布压秤坑了半两。你把那匹布挂床头钉了一年记教训。",
+    effect: { WLT: -1, BIZ: 2 }
+  },
+
+  /* 十字路口 #1（16岁） */
+  {
+    id: "ev_c01_apprentice", kind: "choice", isMajor: true, priority: 2, ageRange: [16, 16],
+    scene: "canal_mist", term: "谷雨",
+    text: "东家头一回派你独自押货走水路，行至枫桥遇春汛涨水，船老大靠岸抽旱烟，张口要加三成过闸钱。",
+    choices: [
+      {
+        label: "爽快加三成抢晴交货", subHint: "破些现银，图个准时稳妥",
+        outcomes: [
+          { weight: 10, reaction: "船老大磕掉烟灰一拍大腿：“小东家敞亮！今晚加橹，明早辰时准靠码头。”", effect: { WLT: -2, REP: 2, BIZ: 1 } }
+        ]
+      },
+      {
+        label: "卸货借栈等两日水落", subHint: "守住本钱，耽搁两日交期",
+        outcomes: [
+          { weight: 6, condition: "TLT?['t_rain_sense']", reaction: "你抬头看云脚，次日果然放晴退水，栈房费只花几百文，货主反夸你稳重。", effect: { BIZ: 2, WLT: 1 } },
+          { weight: 5, reaction: "多等了三日才交货，客商扣了一两迟延银，好在货色干爽没湿底。", effect: { WLT: -1, REP: -1, BIZ: 1 } }
+        ]
+      },
+      {
+        label: "提灯陪纤夫拉纤讲价", subHint: "凭脚力与口才把价压下来",
+        outcomes: [
+          { weight: 7, condition: "HLT>=6 | TLT?['t_mountain_leg','t_silver_tongue']", reaction: "你在泥岸喊了一夜号子，船老大敬你不是娇生惯养的主，只要半成茶水钱。", effect: { BIZ: 2, REP: 2, HLT: -1 } },
+          { weight: 4, reaction: "脚滑摔进芦苇滩呛了口河水，价只压下半分，倒惹得满船纤夫笑了一路。", effect: { HLT: -2, REP: 1 } }
+        ]
+      }
+    ]
+  },
+
+  /* 十字路口 #2（19岁 · 回旋镖 #1 埋伏笔） */
+  {
+    id: "ev_c02_dyer", kind: "choice", isMajor: true, priority: 2, ageRange: [19, 19],
+    scene: "silk_loom", term: "寒露",
+    text: "城西老染匠沈七染了风寒卧床，欠你铺里二十两靛蓝款，灶冷锅寒，屋里只剩两口青石染缸和半卷旧样。",
+    choices: [
+      {
+        label: "当面撕欠条再赊五两抓药", subHint: "现银吃紧，买一份救急人情",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "沈七枯瘦的手抖着接过药钱，嘶声道：“小掌柜，这笔债我带进棺材也要叫徒弟还清。”",
+            effect: { WLT: -2, REP: 3 }, flagsSet: ["boom_dyer_saved"],
+            delayAge: 39, delayEventId: "ev_b01_dyer_return"
+          }
+        ]
+      },
+      {
+        label: "照契抬走两口染缸抵账", subHint: "生意归生意，立刻补回亏空",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "邻里围在巷口鸦雀无声。沈七闭眼扭过头去，没说一句话，只让徒弟记下你的字号。",
+            effect: { WLT: 2, REP: -2 }, flagsSet: ["boom_dyer_seized"],
+            delayAge: 39, delayEventId: "ev_b01_dyer_bitter"
+          }
+        ]
+      },
+      {
+        label: "免息宽限三年邀他试新色", subHint: "不催急账，留个长远合作口子",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "沈七抹了把眼角：“好！病好了我拼着老命也把那抹天青色替你染出来。”",
+            effect: { WLT: -1, BIZ: 1, REP: 2 }, flagsSet: ["boom_dyer_saved"],
+            delayAge: 39, delayEventId: "ev_b01_dyer_return"
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 青年闯荡（17~23岁） */
+  {
+    id: "ev_a09", kind: "minor", ageRange: [17, 23], scene: "tea_mountain", term: "小满",
+    include: "TLT?['t_tea_nose']", priority: 1,
+    text: "你在芜湖茶行抓起一把毛峰闻了闻，当场点出底下垫了隔年陈梗，茶栈老板尴尬赔你三两封口茶。",
+    effect: { BIZ: 2, WLT: 1 }
+  },
+  {
+    id: "ev_a10", kind: "minor", ageRange: [17, 23], scene: "kiln_fire", term: "白露",
+    include: "TLT?['t_kiln_eye']", priority: 1,
+    text: "窑口烟色泛青偏急，你提醒把头减两成松柴，满窑青花瓷竟无一件炸裂，分得十件头等碗。",
+    effect: { WLT: 2, REP: 2 }
+  },
+  {
+    id: "ev_a11", kind: "minor", ageRange: [17, 23], scene: "grand_guild", term: "立冬",
+    include: "TLT?['t_eye_jade']", priority: 1,
+    text: "番客拿一块上蜡樟木冒充奇楠沉香兜售，你拿小刀刮下一丝嗅完直笑，替会馆省下三百两冤枉钱。",
+    effect: { BIZ: 2, REP: 2 }
+  },
+  {
+    id: "ev_a12", kind: "minor", ageRange: [18, 24], scene: "canal_mist", term: "处暑",
+    text: "姑苏山塘街七夕灯市，你在桥边支摊卖冰镇酸梅汤配薄荷团扇，一夜净落十二吊铜钱。",
+    effect: { WLT: 2, BIZ: 1 }
+  },
+  {
+    id: "ev_a13", kind: "minor", ageRange: [18, 24], scene: "rain_pavilion", term: "小寒",
+    text: "大雪封河前你提前雇车抢收两百斤炭饼，腊月里城中炭价翻倍，连知县师爷都派人来匀炭。",
+    effect: { WLT: 2, REP: 1 }
+  },
+  {
+    id: "ev_a14", kind: "minor", ageRange: [20, 26], scene: "silk_loom", term: "春分",
+    text: "媒人替你说了门亲事。进门头天新娘子抓起算盘半炷香核清铺里三年烂账，你顺手把账房钥匙交了。",
+    effect: { BIZ: 1, WLT: 1, HLT: 1 }
+  },
+
+  /* 十字路口 #3（24岁） */
+  {
+    id: "ev_c03_tea_squeeze", kind: "choice", isMajor: true, priority: 2, ageRange: [24, 24],
+    scene: "tea_mountain", term: "清明",
+    text: "皖南新茶上市，大行主周老太爷联手三家茶庄压价三成，茶农背着竹篓在雨地里直叹气。周家遣人邀你入伙。",
+    choices: [
+      {
+        label: "照实价加两文现银收茶", subHint: "得罪大行主，但收尽山农人心",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "老茶农掀开蓑衣把最嫩的头采全倒进你筐里：“往后山里的明前芽，先紧着你家字号！”",
+            effect: { WLT: -1, REP: 3, BIZ: 1 }, flagsSet: ["tea_fair_buy"]
+          }
+        ]
+      },
+      {
+        label: "随周家联手吃低价茶", subHint: "短利极厚，行内口碑难免受损",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "周老太爷拍着你肩膀大笑：“识时务！今年转卖北客，每担净赚四两银子。”",
+            effect: { WLT: 3, REP: -2, BIZ: 1 }
+          }
+        ]
+      },
+      {
+        label: "单签冷门高山老树包山契", subHint: "另辟蹊径，吃的是眼力与火候",
+        outcomes: [
+          {
+            weight: 7, condition: "BIZ>=7 | ORG=='huizhou_tea' | TLT?['t_tea_nose']",
+            reaction: "老树茶焙出兰花香，被扬州盐商一眼看中全包了圆，一担卖出双倍价。",
+            effect: { WLT: 3, BIZ: 2, REP: 1 }, flagsSet: ["tea_fair_buy"]
+          },
+          {
+            weight: 4,
+            reaction: "那片高山茶性偏苦，头半年险些砸在手里，亏得碾成茶砖才勉强保本。",
+            effect: { WLT: -1, BIZ: 1 }
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 25~27岁 商海历练 */
+  {
+    id: "ev_a15", kind: "minor", ageRange: [25, 30], scene: "tea_mountain", term: "谷雨",
+    include: "ORG=='huizhou_tea'", priority: 1,
+    text: "你带背夫翻徽杭古道赶茶市，半山遇浓雾，全凭你记得石阶拐角三棵老松，比别家早半日进杭州。",
+    effect: { WLT: 2, HLT: 1 }
+  },
+  {
+    id: "ev_a16", kind: "minor", ageRange: [25, 30], scene: "silk_loom", term: "小暑",
+    include: "ORG=='suhang_silk'", priority: 1,
+    text: "你让绣娘把西湖断桥残雪织进素缎帕子，临安城里闺秀争着买，织机昼夜响了两个月。",
+    effect: { WLT: 2, REP: 2 }
+  },
+  {
+    id: "ev_a17", kind: "minor", ageRange: [25, 30], scene: "kiln_fire", term: "立秋",
+    include: "ORG=='jingde_kiln'", priority: 1,
+    text: "开窑那日撞见一炉难求的窑变海棠红，行家还没出村口就在土路上把整批瓷器抢订一空。",
+    effect: { WLT: 3, REP: 1 }
+  },
+  {
+    id: "ev_a18", kind: "minor", ageRange: [25, 30], scene: "canal_mist", term: "大暑",
+    include: "ORG=='canal_guild'", priority: 1,
+    text: "货船过洪泽湖突遇横风，你果断命船工抛掉三筐便宜粗盐保船身，全队丝绸片缕未湿。",
+    effect: { BIZ: 2, REP: 2 }
+  },
+
+  /* 十字路口 #4（28岁 · 回旋镖 #2 埋伏笔） */
+  {
+    id: "ev_c04_bridge", kind: "choice", isMajor: true, priority: 2, ageRange: [28, 28],
+    scene: "canal_mist", term: "白露",
+    text: "镇口青石拱桥被秋汛冲塌半边，过往丝车盐担全得绕行三十里。乡绅们端着茶盏你推我让，谁也不肯先掏银子。",
+    choices: [
+      {
+        label: "独资修桥，碑只刻商帮号", subHint: "出血极重，换百里水路美名",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "石桥合龙那日，百十户挑夫自发抬来红绸挂桥头：“往后认准你家字号，脚钱减两成！”",
+            effect: { WLT: -3, REP: 4 }, flagsSet: ["boom_bridge_built"],
+            delayAge: 43, delayEventId: "ev_b02_bridge_return"
+          }
+        ]
+      },
+      {
+        label: "包下下游渡口增船收渡钱", subHint: "顺势捞一笔快钱，旁人背地骂街",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "木船一天摇八十趟，铜钱装满四大麻袋，只是茶馆里背地都喊你“水耗子”。",
+            effect: { WLT: 3, REP: -3 }, flagsSet: ["boom_bridge_toll"],
+            delayAge: 43, delayEventId: "ev_b02_bridge_bitter"
+          }
+        ]
+      },
+      {
+        label: "牵头劝募，自垫三成记明账", subHint: "费尽口舌，立起商帮公信",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "每块青石价钱都贴在桥头粉墙上，乡老看了直竖大拇指：“这账比官衙还明白。”",
+            effect: { WLT: -1, BIZ: 2, REP: 2 }
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 29~32岁 盲盒秘宝与商界风波 */
+  {
+    id: "ev_a19", kind: "major", ageRange: [29, 36], scene: "grand_guild", term: "秋分",
+    include: "TLT?['t_box_abacus']", priority: 1,
+    text: "你拿祖传紫檀九档金算盘核对分号年账，三声清响便算出老管事暗里克扣的七十两银水，满堂掌柜肃然。",
+    effect: { BIZ: 2, WLT: 3, REP: 1 }
+  },
+  {
+    id: "ev_a20", kind: "major", ageRange: [29, 36], scene: "grand_guild", term: "寒露",
+    include: "TLT?['t_box_ledger']", priority: 1,
+    text: "照着徽墨密账残本里的旧暗语，你在扬州粮行淡季趁贱吃进四百石早稻，转手赚出两间沿街铺。",
+    effect: { BIZ: 2, WLT: 3 }
+  },
+  {
+    id: "ev_a21", kind: "major", ageRange: [29, 36], scene: "kiln_fire", term: "小雪",
+    include: "TLT?['t_box_glaze']", priority: 1,
+    text: "按祖传草纸上的秘色釉方试烧十二件茶盏，釉面青如雨后春山，姑苏雅客争着捧现银上门订货。",
+    effect: { WLT: 3, REP: 3 }
+  },
+  {
+    id: "ev_a22", kind: "minor", ageRange: [29, 34], scene: "rain_pavilion", term: "立春",
+    include: "TLT?['t_ink_scholar']", priority: 1,
+    text: "你在旧书摊花三钱银子淘到一卷虫蛀的闽浙海道图，里头标着三处避风良港，如获至宝。",
+    effect: { BIZ: 2, REP: 1 }
+  },
+
+  /* 十字路口 #5（33岁 · 回旋镖 #3 埋伏笔） */
+  {
+    id: "ev_c05_salt_war", kind: "choice", isMajor: true, priority: 2, ageRange: [33, 33],
+    scene: "grand_guild", term: "小满",
+    text: "两淮盐运司放出一批肥缺旧盐引，对头钱掌柜暗中往你驿馆茶壶掺了泻药，又派账房笑眯眯上门劝你让出名额。",
+    choices: [
+      {
+        label: "硬撑病体连夜换马堵盐司", subHint: "拼身子骨抢头筹，赢了威震淮扬",
+        outcomes: [
+          {
+            weight: 7, condition: "HLT>=6 | TLT?['t_mountain_leg','t_heart_scales']",
+            reaction: "天刚蒙蒙亮你捧着印信立在台阶前，钱掌柜轿帘掀开一半，脸色青得像隔夜苦瓜。",
+            effect: { WLT: 3, REP: 2, HLT: -2 },
+            delayAge: 47, delayEventId: "ev_b03_salt_return"
+          },
+          {
+            weight: 4,
+            reaction: "半路腹痛滚下马背，赶到时只抢回半张边角引，大夫灌了你三碗黄连汤。",
+            effect: { WLT: 1, HLT: -3 },
+            delayAge: 47, delayEventId: "ev_b03_salt_bitter"
+          }
+        ]
+      },
+      {
+        label: "顺势让引，暗囤他家空船运粮", subHint: "反将一军，考较商才心眼",
+        outcomes: [
+          {
+            weight: 8, condition: "BIZ>=8 | TLT?['t_heart_scales','t_silver_tongue']",
+            reaction: "钱掌柜拿到盐引却租不到一条大船，急得亲自拎礼盒来求你借船，价钱随你开。",
+            effect: { BIZ: 3, WLT: 3, REP: 1 }, flagsSet: ["boom_salt_outwit"],
+            delayAge: 47, delayEventId: "ev_b03_salt_return"
+          },
+          {
+            weight: 3,
+            reaction: "钱掌柜早留了备船，你囤的几艘空船白白闲了半个月，好在拉了趟豆饼保住本。",
+            effect: { WLT: -1, BIZ: 1 },
+            delayAge: 47, delayEventId: "ev_b03_salt_bitter"
+          }
+        ]
+      },
+      {
+        label: "备礼请盐帮老把头说和分引", subHint: "各退一步，少结冤家保平顺",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "老把头端起酒碗一饮而尽：“扬州水深，留一线日后好相见。”两家各得半张盐引。",
+            effect: { WLT: 1, REP: 1 }
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 34~37岁 中年铺局 */
+  {
+    id: "ev_a23", kind: "minor", ageRange: [34, 37], scene: "silk_loom", term: "处暑",
+    text: "同行雇混混在你铺前吵闹诬赖短斤少两，你当场搬出官校铜秤复称，反多出半钱，看客一哄买空柜台。",
+    effect: { REP: 2, WLT: 1 }
+  },
+  {
+    id: "ev_a24", kind: "minor", ageRange: [34, 37], scene: "canal_mist", term: "寒露",
+    text: "你在杭州拱宸桥盘下一座临河老栈房，后院掘井出清泉，南来北往的客商爱来这儿歇脚议价。",
+    effect: { WLT: 2, BIZ: 1 }
+  },
+  {
+    id: "ev_a25", kind: "minor", ageRange: [34, 37], scene: "rain_pavilion", term: "大雪",
+    include: "TLT?['t_night_owl']", priority: 1,
+    text: "年底对总账熬了七个通宵，错漏一文不剩，只是清晨照铜镜，鬓角悄悄冒出三根白头发。",
+    effect: { BIZ: 2, WLT: 2, HLT: -2 }
+  },
+  {
+    id: "ev_a26", kind: "minor", ageRange: [34, 37], scene: "grand_guild", term: "冬至",
+    include: "TLT?['t_guild_kin']", priority: 1,
+    text: "会馆冬至祭祖吃暖锅，各帮老东家把你请到头桌，顺口透了来年官采茶瓷的风声。",
+    effect: { REP: 2, BIZ: 2 }
+  }
+];
+
+/* --- data_events_b.js --- */
+/* 《江南商帮浮生录》事件库下卷（十字路口 6~10、6组因果回旋镖、晚年事件与 12 朱砂印） */
+const EVENTS_B = [
+  /* 十字路口 #6（38岁 · 回旋镖 #4 埋伏笔） */
+  {
+    id: "ev_c06_bank_run", kind: "choice", isMajor: true, priority: 2, ageRange: [38, 38],
+    scene: "grand_guild", term: "大雪",
+    text: "腊月风雪里传出流言，说江南通汇票号亏空，三百号铺户堵在门口挤兑。你在里头存着半副身家，大掌柜急得直搓手。",
+    choices: [
+      {
+        label: "拉两车现银当众续存三年", subHint: "胆大托底，赌票号根基未烂",
+        outcomes: [
+          {
+            weight: 8, condition: "WLT>=6 | BIZ>=8",
+            reaction: "满街铺户见你扛着雪白银箱往里送，慌乱顿时散了大半。大掌柜红着眼圈对你连揖三礼。",
+            effect: { WLT: -2, REP: 4, BIZ: 1 }, flagsSet: ["boom_bank_saved"],
+            delayAge: 51, delayEventId: "ev_b04_bank_return"
+          },
+          {
+            weight: 3,
+            reaction: "虽勉强压住风波，你的周转银子却压死了大半年，好在票号来年照契连本带息奉还。",
+            effect: { WLT: -1, REP: 2 }, flagsSet: ["boom_bank_saved"],
+            delayAge: 51, delayEventId: "ev_b04_bank_return"
+          }
+        ]
+      },
+      {
+        label: "头一个挤进柜台全提现银", subHint: "落袋为安，绝不拿家底陪赌",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "银箱抬回家才松口气，只是听闻票号靠别家凑银撑住了，大掌柜往后见你只淡笑拱手。",
+            effect: { WLT: 2, REP: -1 }
+          }
+        ]
+      },
+      {
+        label: "折价吃进慌客抛出的汇票", subHint: "火中取栗，赌流言不攻自破",
+        outcomes: [
+          {
+            weight: 7, condition: "BIZ>=9 | TLT?['t_heart_scales','t_eye_jade']",
+            reaction: "你查过票号银库底账知道它家底殷实，开春汇票照面兑付，一夜净赚三间大宅子。",
+            effect: { WLT: 4, BIZ: 2, REP: -1 }
+          },
+          {
+            weight: 4,
+            reaction: "收进来两张竟是小票庄的废票，打眼亏了笔现银，气得你把茶杯顿裂一道口。",
+            effect: { WLT: -3, BIZ: 1 }
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 回旋镖 #1 回响（39岁 · 二十年后！） */
+  {
+    id: "ev_b01_dyer_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "silk_loom", term: "谷雨",
+    text: "【二十年回响】门外停下一顶青布小轿，当年赊药救活的穷染匠沈七已白发满头，携徒弟捧红木箱登门，献上一匹失传的「雨过天青缎」！",
+    postText: "苏杭织造行家围观半日，出价千两你不卖，铺子字号一日传遍江南。",
+    effect: { WLT: 3, REP: 4, BIZ: 1 }, flagsSet: ["sky_silk"]
+  },
+  {
+    id: "ev_b01_dyer_bitter", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "silk_loom", term: "谷雨",
+    text: "【二十年回响】城西新崛起的「青石染坊」突然截走你家三笔贡丝染单。一打听，大东家正是当年被你搬走染缸的沈七徒弟！",
+    postText: "人家放话：当年两口缸钱连本带利还你，生意却永不与你家沾边。",
+    effect: { WLT: -2, REP: -2 }
+  },
+
+  /* 十字路口 #7（42岁 · 回旋镖 #5 埋伏笔） */
+  {
+    id: "ev_c07_art_salon", kind: "choice", isMajor: true, priority: 2, ageRange: [42, 42],
+    scene: "rain_pavilion", term: "白露",
+    text: "虎丘书画雅集上，寒门书生林清源捧一卷宋元烟雨残画求卖葬母，满座富商哄笑指画为赝品，将价压到三两碎银。",
+    choices: [
+      {
+        label: "照真迹价买下并邀坐上席", subHint: "花重金护文脉，显商贾雅量",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "林清源长揖及地：“满堂锦衣只见铜臭，唯东家识得笔墨筋骨。此恩他日必报！”",
+            effect: { WLT: -2, REP: 3, BIZ: 1 }, flagsSet: ["boom_art_patron", "scholar_friend"],
+            delayAge: 55, delayEventId: "ev_b05_art_return"
+          }
+        ]
+      },
+      {
+        label: "借众人压价低收挂账房", subHint: "捡漏省银子，落个精明俗名",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "画卷挂在账房后墙颇显体面，只是文人圈里传开你趁丧压价，雅集再没给你发过帖子。",
+            effect: { WLT: 1, REP: -2 }
+          }
+        ]
+      },
+      {
+        label: "点破三处真迹助他高价售出", subHint: "不取分文，凭眼力赢满堂喝彩",
+        outcomes: [
+          {
+            weight: 8, condition: "BIZ>=7 | TLT?['t_eye_jade','t_ink_scholar']",
+            reaction: "你指着桑皮纸帘纹与题跋印泥一语定乾坤，画价当场翻十倍。林清源泪湿青衫拜你为忘年交。",
+            effect: { BIZ: 2, REP: 4 }, flagsSet: ["boom_art_patron", "scholar_friend"],
+            delayAge: 55, delayEventId: "ev_b05_art_return"
+          },
+          {
+            weight: 3,
+            reaction: "虽说得头头是道，可座中没人肯加价，最后还是你自己掏钱替他解了围。",
+            effect: { WLT: -2, REP: 2 }, flagsSet: ["boom_art_patron"],
+            delayAge: 55, delayEventId: "ev_b05_art_return"
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 回旋镖 #2 回响（43岁 · 十五年后） */
+  {
+    id: "ev_b02_bridge_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "canal_mist", term: "清明",
+    text: "【十五年回响】官漕改道正从你当年独资修的青石桥下穿过！桥头你顺手买下的两间茶棚地价暴涨十倍，过往漕船见你字号旗自动让闸！",
+    postText: "船老大写信来笑称：当年那几千两青石钱，如今成了会下金蛋的石桥。",
+    effect: { WLT: 4, REP: 3 }
+  },
+  {
+    id: "ev_b02_bridge_bitter", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "canal_mist", term: "清明",
+    text: "【十五年回响】官府拨银重修大石桥，你那两条渡船彻底闲置。更糟的是，运河老船工仍记着当年高价渡钱的仇，旺季宁可空跑也不接你家货。",
+    effect: { WLT: -2, REP: -2 }
+  },
+
+  /* 十字路口 #8（46岁 · 回旋镖 #6 埋伏笔） */
+  {
+    id: "ev_c08_porridge", kind: "choice", isMajor: true, priority: 2, ageRange: [46, 46],
+    scene: "rain_pavilion", term: "大寒",
+    text: "江南遇五十年罕见冻雨，城隍庙外流民裹着破席发抖，粮行都在悄悄抬价。你仓里压着八百石新米。",
+    choices: [
+      {
+        label: "开仓支三口大锅施粥三十日", subHint: "耗银甚巨，粥稠到插筷不倒",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "寒夜热雾扑在流民脸上，一个半大少年跪地连磕三个头，把你家旗号死死记在心里。",
+            effect: { WLT: -3, REP: 5, HLT: -1 }, flagsSet: ["boom_porridge_fed"],
+            delayAge: 59, delayEventId: "ev_b06_porridge_return"
+          }
+        ]
+      },
+      {
+        label: "按平价限量卖给本镇邻里", subHint: "不发灾财，亦守住自家元气",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "街坊们排长队买到平价米，老太太握着布袋念叨：“这年头不涨价就是活菩萨。”",
+            effect: { WLT: 0, REP: 2 }
+          }
+        ]
+      },
+      {
+        label: "封仓捂粮连夜转卖外府", subHint: "狠赚一笔灾年暴利，名声扫地",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "银箱塞得盖都合不拢，可次日清晨你铺子大门被人用炭灰写了四个大字：见利忘义。",
+            effect: { WLT: 4, REP: -4 }, flagsSet: ["boom_porridge_hoard"],
+            delayAge: 59, delayEventId: "ev_b06_porridge_bitter"
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 回旋镖 #3 回响（47岁 · 十四年后） */
+  {
+    id: "ev_b03_salt_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "grand_guild", term: "立秋",
+    text: "【十四年回响】淮扬老盐总致仕归乡，念及当年盐引暗战里你既敢拼又懂规矩，临行把最稳当的两条官盐水道转包到你名下！",
+    effect: { WLT: 3, BIZ: 2, REP: 2 }
+  },
+  {
+    id: "ev_b03_salt_bitter", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "grand_guild", term: "立秋",
+    text: "【十四年回响】当年盐引场上的对头钱掌柜如今成了淮北总商，顺手卡了你北上茶船的通关文书，白白耽搁二十天。",
+    effect: { WLT: -2, BIZ: 1 }
+  },
+
+  /* 回旋镖 #4 回响（51岁 · 十三年后） */
+  {
+    id: "ev_b04_bank_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "grand_guild", term: "冬至",
+    text: "【十三年回响】当年你在风雪里托底救下的通汇票号如今分号遍布十三省！大掌柜亲捧「十万两免息通兑金牌」登门，江南银钱一纸可调！",
+    effect: { WLT: 5, REP: 3 }, flagsSet: ["bank_vip"]
+  },
+
+  /* 十字路口 #9（52岁 · 南洋商船出海） */
+  {
+    id: "ev_c09_nanyang", kind: "choice", isMajor: true, priority: 2, ageRange: [52, 52],
+    scene: "canal_mist", term: "芒种",
+    text: "宁波港三桅福船即将扬帆下南洋，满载湖丝、祁门红茶与青花瓷换胡椒白银。风浪难测，可一趟归来抵十年坐商。",
+    choices: [
+      {
+        label: "押大半身家独包主舱亲航", subHint: "豪赌海路，成则名动西洋南洋",
+        outcomes: [
+          {
+            weight: 8, condition: "BIZ>=9 | HLT>=7 | TLT?['t_sea_bold','t_rain_sense']",
+            reaction: "十个月后福船满载西洋银元与香料靠岸，码头鞭炮响了整整三条街！",
+            effect: { WLT: 6, BIZ: 2, REP: 3, HLT: -1 }, flagsSet: ["voyage_captain"]
+          },
+          {
+            weight: 4,
+            reaction: "返航遇黑水洋飓风，主舱进水损了三成货，人虽平安上岸，头发却白了大半。",
+            effect: { WLT: -3, HLT: -3, BIZ: 1 }
+          }
+        ]
+      },
+      {
+        label: "拉三家老字号合股共担风浪", subHint: "稳扎稳打，少赚些却绝不翻船",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "四家商帮立契共担风浪，次年春风送船归港，按股分得沉甸甸五箱番银。",
+            effect: { WLT: 3, REP: 2, BIZ: 1 }, flagsSet: ["voyage_partner"]
+          }
+        ]
+      },
+      {
+        label: "不出海，反包修船厂与干粮铺", subHint: "船来船往皆需修补采买，旱涝保收",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "出海商船无论盈亏都得修桅杆买腊肉干粮，同行笑骂你简直把账算进了骨头缝里。",
+            effect: { WLT: 3, BIZ: 2, HLT: 1 }
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 回旋镖 #5 回响（55岁 · 十三年后） */
+  {
+    id: "ev_b05_art_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "rain_pavilion", term: "仲秋",
+    text: "【十三年回响】当年虎丘雅集受你援手的寒门画师林清源已是江南画坛大家，亲笔替你家字号题匾，并赠丈二《烟雨商船图》真迹！",
+    postText: "南北名士专程来铺中赏画吃茶，金字招牌从此挂进士林青史。",
+    effect: { REP: 4, WLT: 2, BIZ: 1 }, flagsSet: ["master_scroll"]
+  },
+
+  /* 回旋镖 #6 回响（59岁 · 十三年后） */
+  {
+    id: "ev_b06_porridge_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "canal_mist", term: "秋分",
+    text: "【十三年回响】你满载丝瓷的船队在险滩遇水匪围堵，忽有三十艘镖船破雾冲来解围！总镖头抱拳朗笑：“当年大寒城隍庙那碗插筷不倒的热粥，小子一直记着！”",
+    effect: { WLT: 3, REP: 4, HLT: 1 }
+  },
+  {
+    id: "ev_b06_porridge_bitter", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
+    scene: "grand_guild", term: "秋分",
+    text: "【十三年回响】商帮会馆重签联保行契，几家老掌柜翻出当年大寒囤米旧账，当众拒签你的联保书，外埠生意顿冷半截。",
+    effect: { REP: -3, WLT: -2 }
+  },
+
+  /* 十字路口 #10（60岁 · 花甲定局） */
+  {
+    id: "ev_c10_heir_guild", kind: "choice", isMajor: true, priority: 2, ageRange: [60, 60],
+    scene: "grand_guild", term: "寒露",
+    text: "花甲寿辰，四大商帮推举你接任江南总执事，家中儿孙与老伙计也捧着总账簿，静候你定下晚年去处。",
+    choices: [
+      {
+        label: "接总执事铜印，立公秤百年行约", subHint: "坐镇商帮中枢，定一地商道规矩",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "你在会馆正堂立下三尺铜秤，满堂商贾齐声唱诺，江南水路从此皆遵此例。",
+            effect: { REP: 4, BIZ: 2, HLT: -1 }, flagsSet: ["guild_elder"]
+          }
+        ]
+      },
+      {
+        label: "分铺与伙计儿孙，独守烟雨茶亭", subHint: "急流勇退，煮水看雨享清福",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "你把算盘挂上粉墙，提着紫砂壶坐进西湖茶亭，听画舫丝竹慢慢飘过。",
+            effect: { HLT: 3, REP: 2 }, flagsSet: ["tea_retire"]
+          }
+        ]
+      },
+      {
+        label: "散大半田产建义塾与运河水尺", subHint: "财散人聚，为后人留路标",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "学童朗朗书声隔水传到码头，老船工摸着石刻水尺叹道：“这才是顶天立地的大东家。”",
+            effect: { WLT: -4, REP: 5, HLT: 1 }, flagsSet: ["charity_sage"]
+          }
+        ]
+      }
+    ]
+  },
+
+  /* 中晚年日常、危机与各帮特色事件（39~66岁） */
+  {
+    id: "ev_b07", kind: "minor", ageRange: [39, 54], scene: "tea_mountain", term: "谷雨",
+    include: "ORG=='huizhou_tea' | FLG?['tea_fair_buy']",
+    text: "你改良了炭焙竹笼，使祁门红茶远渡重洋也不散蜜香，广州十三行牙商抢着高价包仓。",
+    effect: { BIZ: 2, WLT: 2, REP: 1 }
+  },
+  {
+    id: "ev_b08", kind: "minor", ageRange: [39, 54], scene: "silk_loom", term: "小满",
+    include: "ORG=='suhang_silk' | FLG?['sky_silk']",
+    text: "你在苏州平江路添设二十架提花新机，给织娘定出午休热茶与分红规矩，全城好手争相投奔。",
+    effect: { WLT: 2, REP: 2 }
+  },
+  {
+    id: "ev_b09", kind: "minor", ageRange: [39, 54], scene: "kiln_fire", term: "处暑",
+    include: "ORG=='jingde_kiln' | FLG?['secret_glaze']",
+    text: "窑厂烧出薄如蛋壳的甜白暗花碗，端起来迎光能见缠枝莲纹，番商拿一箱银元换走半窑。",
+    effect: { WLT: 3, REP: 2 }
+  },
+  {
+    id: "ev_b10", kind: "minor", ageRange: [39, 54], scene: "canal_mist", term: "立秋",
+    include: "ORG=='canal_guild' | FLG?['boom_bridge_built']",
+    text: "你的运河船队在扬州、苏州、杭州三地设起换纤驿站，货船比别人快四天，茶丝鲜度稳压同行。",
+    effect: { BIZ: 2, WLT: 2 }
+  },
+  {
+    id: "ev_b11", kind: "minor", ageRange: [26, 58], scene: "grand_guild", term: "小寒",
+    include: "WLT<=1", priority: 1,
+    text: "现银周转捉襟见肘，你把压箱底的犀角杯拿去典当行押了五十两，发完伙计工钱才吃上一碗阳春面。",
+    effect: { WLT: 2, REP: -1, HLT: -1 }
+  },
+  {
+    id: "ev_b12", kind: "minor", ageRange: [26, 62], scene: "rain_pavilion", term: "大雪",
+    include: "HLT<=2", priority: 1,
+    text: "连年风霜湿气入骨，你在床上咳了半个月。大夫逼你停掉夜账，每日喝生姜红糖水晒半个时辰太阳。",
+    effect: { HLT: 2, WLT: -1 }
+  },
+  {
+    id: "ev_b13", kind: "minor", ageRange: [30, 58], scene: "silk_loom", term: "霜降",
+    include: "REP<=2", priority: 1,
+    text: "门前冷清得能罗雀，你咬牙在招牌底下挂出「缺一赔十」木牌，还让账房把旧客退货全数包换。",
+    effect: { WLT: -1, REP: 2 }
+  },
+  {
+    id: "ev_b14", kind: "minor", ageRange: [44, 58], scene: "rain_pavilion", term: "清明",
+    text: "清明细雨里你乘乌篷船游太湖，跟船娘学熬了一锅莼菜银鱼羹，觉得比珍馐席面舒坦多了。",
+    effect: { HLT: 2 }
+  },
+  {
+    id: "ev_b15", kind: "minor", ageRange: [48, 62], scene: "grand_guild", term: "立冬",
+    text: "你把三十年看货、算账、识人的口诀手写成一本《江南行商琐记》，分给徒弟们压枕头。",
+    effect: { BIZ: 2, REP: 2 }
+  },
+  {
+    id: "ev_b16", kind: "minor", ageRange: [54, 65], scene: "tea_mountain", term: "白露",
+    text: "老友从徽州捎来二两手揉松萝茶，你俩在粉墙竹影下对弈三局，悔棋悔得像两个半大孩子。",
+    effect: { HLT: 2, REP: 1 }
+  },
+  {
+    id: "ev_b17", kind: "minor", ageRange: [58, 67], scene: "canal_mist", term: "冬至",
+    text: "冬至夜运河灯火绵延十里，你裹着旧狐裘立在廊下盘点这辈子走过的码头，呵着白气抿了口温黄酒，心底安稳得很。",
+    effect: { REP: 1, HLT: 1 }
+  },
+
+  /* 负优先级保底兜底池（永不缺事件、永不报错） */
+  {
+    id: "ev_fb_young", kind: "minor", priority: -1, repeatable: true, ageRange: [10, 29],
+    scene: "canal_mist", term: "春分",
+    text: "晨雾未散，你早早卸下铺门木板，把铜秤擦得雪亮，迎着青石板上的脚步声开张。",
+    effect: { BIZ: 1 }
+  },
+  {
+    id: "ev_fb_mid", kind: "minor", priority: -1, repeatable: true, ageRange: [30, 50],
+    scene: "grand_guild", term: "秋分",
+    text: "桂花落进天井青缸里，你喝着粗茶翻完这个季度的来往流水，账面平顺，心头安稳。",
+    effect: { WLT: 1 }
+  },
+  {
+    id: "ev_fb_old", kind: "minor", priority: -1, repeatable: true, ageRange: [51, 99],
+    scene: "rain_pavilion", term: "小雪",
+    text: "细雨打在芭蕉叶上沙沙作响，你拨弄着旧算盘珠子听个响儿，窗外乌篷船缓缓摇过石桥。",
+    effect: { HLT: 1 }
+  }
+];
+
+/* 12 枚朱砂结局印（按 salience 精确优先级从高到低匹配） */
+const ENDINGS = [
+  {
+    id: "end_bankrupt", seal: "破产\n掌柜", title: "破产掌柜", bonus: 8,
+    hint: "银两耗尽封门清账",
+    check: s => s.stats.WLT <= -3,
+    epitaph: "算盘珠子拨得冒烟，终究没算过几回大浪。封门那日把招牌收进柴房，倒拍拍裤腿笑道：明儿从卖豆腐脑干起，不算丢人。"
+  },
+  {
+    id: "end_overworked", seal: "账房\n早逝", title: "账房早逝", bonus: 8,
+    hint: "积劳成疾康健归零",
+    check: s => s.stats.HLT <= 0,
+    epitaph: "银箱上了三道铜锁，偏把自己的身子骨忘在风霜里。临走还嘱咐徒弟：那笔三钱二分零头别忘找给城东张屠户。"
+  },
+  {
+    id: "end_righteous_guild", seal: "江南\n大义商", title: "江南大义商", bonus: 36,
+    hint: "修桥施粥建义塾、商誉登峰",
+    check: s => (s.flags.has("charity_sage") && s.peak.REP >= 14) || (s.flags.has("boom_porridge_fed") && s.flags.has("boom_bridge_built") && s.peak.REP >= 16),
+    epitaph: "银子赚进门像潮水，散出去像春风。石桥还在，义塾书声还在，儿孙虽没分到金山，走遍江南处处有人递热茶。"
+  },
+  {
+    id: "end_tea_king", seal: "天下\n茶王", title: "天下茶王", bonus: 36,
+    hint: "徽州茶商或实价收茶且商才商誉双高",
+    check: s => (s.origin.id === "huizhou_tea" && s.peak.BIZ >= 13 && s.peak.REP >= 12) || (s.flags.has("tea_fair_buy") && s.peak.BIZ >= 16 && s.peak.REP >= 15 && !s.flags.has("tea_retire") && !s.flags.has("guild_elder")),
+    epitaph: "十三岁背篓出徽州，六十岁一声开秤定江南茶价。临终嫌碑文太酸，只刻六个字：此老识茶不坑农。"
+  },
+  {
+    id: "end_silk_maritime", seal: "丝路\n海商", title: "丝路海商", bonus: 38,
+    hint: "独包南洋海船或携天青古缎扬帆",
+    check: s => (s.flags.has("voyage_captain") || (s.flags.has("voyage_partner") && s.flags.has("sky_silk"))) && s.peak.WLT >= 13,
+    epitaph: "人家听见海浪腿软，你听见潮声摸算盘。湖丝青花装满三桅福船，连南洋番王都认得你家船头那面青字旗。"
+  },
+  {
+    id: "end_kiln_master", seal: "青花\n瓷圣", title: "青花瓷圣", bonus: 35,
+    hint: "景德镇窑户或得秘色釉方且商才商誉卓著",
+    check: s => (s.origin.id === "jingde_kiln" || s.flags.has("secret_glaze")) && s.peak.BIZ >= 12 && s.peak.REP >= 12,
+    epitaph: "半生烤着松柴火，烧出一屋子雨过天青。后人花千金求你落款茶盏，你生前却最爱用缺口粗碗喝稀粥。"
+  },
+  {
+    id: "end_canal_lord", seal: "运河\n大东家", title: "运河大东家", bonus: 35,
+    hint: "运河漕船帮或任商帮总执事且修桥留名",
+    check: s => (s.origin.id === "canal_guild" || s.flags.has("guild_elder")) && (s.flags.has("boom_bridge_built") || s.peak.REP >= 13),
+    epitaph: "从清江浦到姑苏枫桥，百里运河见旗让闸。一生没考过功名，却用三尺铜秤替江湖商旅定下一百年规矩。"
+  },
+  {
+    id: "end_jiangnan_tycoon", seal: "江南\n首富", title: "江南首富", bonus: 40,
+    hint: "银两登顶富甲江南",
+    check: s => s.peak.WLT >= 17 || (s.peak.WLT >= 15 && s.flags.has("bank_vip")),
+    epitaph: "十三省票号见你印章免息通兑，半个江南水路挂你商号旗。临了却念叨：钱多得数不完，还是年轻时赢的两块桂花糕最甜。"
+  },
+  {
+    id: "end_art_collector", seal: "书画\n鉴藏家", title: "书画鉴藏家", bonus: 34,
+    hint: "获烟雨古画真迹或藏书雅集扬名",
+    check: s => (s.flags.has("master_scroll") || s.flags.has("scholar_friend")) && s.peak.REP >= 12,
+    epitaph: "左手拨金算盘，右手展宋元丹青。文人夸你没有铜臭味，同行笑你买画比买绸缎舍得花钱，你倒两边都不亏。"
+  },
+  {
+    id: "end_tea_hermit", seal: "烟雨\n茶隐", title: "烟雨茶隐", bonus: 26,
+    hint: "花甲退隐茶亭或康健淡泊归隐",
+    check: s => s.flags.has("tea_retire") || (s.stats.HLT >= 9 && s.stats.WLT < 12),
+    epitaph: "账房里热闹了半辈子，老来嫌算盘珠子吵耳朵。西湖边支一把竹椅，一壶龙井配半卷闲书，看乌篷船摇进烟雨里。"
+  },
+  {
+    id: "end_shrewd_broker", seal: "市井\n老牙行", title: "市井老牙行", bonus: 22,
+    hint: "银两殷实而商誉偏低",
+    check: s => s.peak.WLT >= 11 && s.stats.REP <= 6,
+    epitaph: "条条街巷背地里都骂你精得像猴，偏偏遇上难缠买卖头一个来求你牵线。你喝口黄酒笑骂：骂吧，牙钱照三成收。"
+  },
+  {
+    id: "end_steady_shopkeeper", seal: "青瓦\n老掌柜", title: "青瓦老掌柜", bonus: 18,
+    hint: "安稳经营守住江南老字号",
+    check: () => true,
+    epitaph: "没当成江南首富，也没叫风浪打翻船。守着三间白墙黛瓦的老铺，春卖新茶秋盘账，灶火暖了一辈子，已胜过世间九成人。"
+  }
+];
+
+/* --- engine.js --- */
+/* 《江南商帮浮生录》核心引擎、条件求值、音效与烟雨水墨画卷 */
+function evalCond(expr, state) {
+  if (!expr) return true;
+  const orParts = expr.split("|").map(s => s.trim()).filter(Boolean);
+  return orParts.some(part => {
+    const andParts = part.split("&").map(s => s.trim()).filter(Boolean);
+    return andParts.every(atom => evalAtom(atom, state));
+  });
+}
+
+function evalAtom(raw, state) {
+  let neg = false;
+  let atom = raw.trim();
+  if (atom.startsWith("!")) { neg = true; atom = atom.slice(1).trim(); }
+  let res = false;
+  const setMatch = atom.match(/^(TLT|FLG|EVT)\?\[([^\]]+)\]$/);
+  if (setMatch) {
+    const kind = setMatch[1];
+    const items = setMatch[2].split(",").map(x => x.trim().replace(/^['"]|['"]$/g, ""));
+    const set = kind === "TLT" ? state.traitIds : (kind === "FLG" ? state.flags : state.seen);
+    res = items.some(id => set.has(id));
+  } else {
+    const cmp = atom.match(/^([A-Z]+)\s*(>=|<=|==|!=|>|<)\s*(.+)$/);
+    if (cmp) {
+      const [, key, op, rhsRaw] = cmp;
+      const rhsStr = rhsRaw.trim().replace(/^['"]|['"]$/g, "");
+      const lhs = key === "ORG" ? (state.origin ? state.origin.id : "")
+        : (key === "AGE" ? state.age : (state.stats[key] ?? 0));
+      const rhs = key === "ORG" ? rhsStr : Number(rhsStr);
+      if (op === "==") res = lhs === rhs;
+      else if (op === "!=") res = lhs !== rhs;
+      else if (op === ">=") res = lhs >= rhs;
+      else if (op === "<=") res = lhs <= rhs;
+      else if (op === ">") res = lhs > rhs;
+      else if (op === "<") res = lhs < rhs;
+    }
+  }
+  return neg ? !res : res;
+}
+
+const ALL_EVENTS = [...EVENTS_A, ...EVENTS_B];
+const EVENT_MAP = new Map(ALL_EVENTS.map(e => [e.id, e]));
+const TRAIT_MAP = new Map([...TRAITS, ...BOX_REWARDS].map(t => [t.id, t]));
+
+class MetaStore {
+  constructor() {
+    this.key = "jn_merchant_meta_v1";
+    this.data = this.load();
+  }
+  defaultData() {
+    return {
+      runs: 0, bestScore: 0, legacyPts: 0,
+      seals: [], upgrades: { study: 0, vault: 0, guild: 0, lock: 0 },
+      lockedTraitId: null, soundOn: true
+    };
+  }
+  load() {
+    try {
+      if (typeof localStorage === "undefined") return this.defaultData();
+      const raw = localStorage.getItem(this.key);
+      if (!raw) return this.defaultData();
+      const parsed = JSON.parse(raw);
+      return Object.assign(this.defaultData(), parsed, {
+        upgrades: Object.assign({ study: 0, vault: 0, guild: 0, lock: 0 }, parsed.upgrades || {})
+      });
+    } catch { return this.defaultData(); }
+  }
+  save() {
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(this.key, JSON.stringify(this.data));
+    } catch {}
+  }
+  recordRun(score, endingId, legacyGain) {
+    this.data.runs += 1;
+    if (score > this.data.bestScore) this.data.bestScore = score;
+    this.data.legacyPts += legacyGain;
+    if (!this.data.seals.includes(endingId)) this.data.seals.push(endingId);
+    this.save();
+  }
+  upgradeCost(upg) {
+    const lv = this.data.upgrades[upg.id] || 0;
+    return Math.round(upg.baseCost * (1 + lv * 0.65));
+  }
+  buyUpgrade(id) {
+    const upg = LEGACY_UPGRADES.find(u => u.id === id);
+    if (!upg) return false;
+    const lv = this.data.upgrades[id] || 0;
+    const cost = this.upgradeCost(upg);
+    if (lv >= upg.maxLv || this.data.legacyPts < cost) return false;
+    this.data.legacyPts -= cost;
+    this.data.upgrades[id] = lv + 1;
+    this.save();
+    return true;
+  }
+}
+
+class MerchantLifeEngine {
+  constructor(rng) {
+    this.rng = rng || Math.random;
+    this.reset();
+  }
+  reset() {
+    this.origin = ORIGINS[0];
+    this.traits = [];
+    this.traitIds = new Set();
+    this.stats = { BIZ: 5, WLT: 5, REP: 5, HLT: 5 };
+    this.peak = { BIZ: 5, WLT: 5, REP: 5, HLT: 5 };
+    this.flags = new Set();
+    this.seen = new Set();
+    this.pendingQueue = [];
+    this.age = 12;
+    this.scene = "canal_mist";
+    this.pendingChoice = null;
+    this.unboxed = null;
+    this.majors = [];
+    this.ended = false;
+    this.ending = null;
+    this.score = 0;
+    this.legacyGain = 0;
+  }
+  drawTraitPool(meta) {
+    const d = meta || { runs: 0, seals: [], upgrades: {}, lockedTraitId: null };
+    const w2 = Math.round(140 * (1 + Math.min(2.5, Math.floor(d.runs / 3) * 0.35)));
+    const w3 = Math.round(40 * (1 + Math.min(3.5, Math.floor((d.seals || []).length / 2) * 0.45)));
+    const weights = [520, 300, w2, w3];
+    const pool = [];
+    const used = new Set();
+    if (d.upgrades && d.upgrades.lock > 0 && d.lockedTraitId && TRAIT_MAP.has(d.lockedTraitId)) {
+      const locked = TRAITS.find(t => t.id === d.lockedTraitId);
+      if (locked) { pool.push(locked); used.add(locked.id); }
+    }
+    const byGrade = [0, 1, 2, 3].map(g => TRAITS.filter(t => t.grade === g));
+    let guard = 0;
+    while (pool.length < 10 && guard++ < 200) {
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = this.rng() * total;
+      let g = 0;
+      for (let i = 0; i < 4; i++) { r -= weights[i]; if (r <= 0) { g = i; break; } }
+      const cands = byGrade[g].filter(t => !used.has(t.id));
+      if (!cands.length) {
+        const rest = TRAITS.filter(t => !used.has(t.id));
+        if (!rest.length) break;
+        const pick = rest[Math.floor(this.rng() * rest.length)];
+        pool.push(pick); used.add(pick.id);
+      } else {
+        const pick = cands[Math.floor(this.rng() * cands.length)];
+        pool.push(pick); used.add(pick.id);
+      }
+    }
+    if (!pool.some(t => t.grade >= 1)) {
+      const good = TRAITS.find(t => t.grade === 1 && !used.has(t.id));
+      if (good) pool[pool.length - 1] = good;
+    }
+    pool.sort((a, b) => b.grade - a.grade);
+    return pool;
+  }
+  getConflict(selectedIds, candidateId) {
+    const cand = TRAIT_MAP.get(candidateId);
+    if (!cand) return null;
+    for (const sid of selectedIds) {
+      if (sid === candidateId) continue;
+      const sel = TRAIT_MAP.get(sid);
+      if ((cand.exclude || []).includes(sid) || (sel && (sel.exclude || []).includes(candidateId))) {
+        return sel ? sel.name : sid;
+      }
+    }
+    return null;
+  }
+  startLife(originId, selectedTraitIds, meta) {
+    this.reset();
+    this.origin = ORIGINS.find(o => o.id === originId) || ORIGINS[0];
+    this.scene = this.origin.scene;
+    const upg = (meta && meta.upgrades) || {};
+    this.stats = {
+      BIZ: this.origin.stats.BIZ + (upg.study || 0),
+      WLT: this.origin.stats.WLT + (upg.vault || 0),
+      REP: this.origin.stats.REP + (upg.guild || 0),
+      HLT: this.origin.stats.HLT
+    };
+    const finalTraits = [];
+    for (const id of selectedTraitIds) {
+      const t = TRAIT_MAP.get(id);
+      if (!t) continue;
+      if (t.blindBox) {
+        const reward = BOX_REWARDS[Math.floor(this.rng() * BOX_REWARDS.length)];
+        this.unboxed = { from: t, to: reward };
+        finalTraits.push(reward);
+      } else {
+        finalTraits.push(t);
+      }
+    }
+    this.traits = finalTraits;
+    this.traitIds = new Set(finalTraits.map(t => t.id));
+    for (const t of finalTraits) {
+      this.applyEffect(t.effect);
+      if (t.flagsSet) t.flagsSet.forEach(f => this.flags.add(f));
+    }
+    this.syncPeak();
+    return { unboxed: this.unboxed };
+  }
+  applyEffect(eff) {
+    const deltas = {};
+    if (!eff) return deltas;
+    for (const k of ["BIZ", "WLT", "REP", "HLT"]) {
+      if (typeof eff[k] === "number" && eff[k] !== 0) {
+        this.stats[k] = Math.max(-5, Math.min(25, this.stats[k] + eff[k]));
+        deltas[k] = eff[k];
+      }
+    }
+    this.syncPeak();
+    return deltas;
+  }
+  syncPeak() {
+    for (const k of ["BIZ", "WLT", "REP", "HLT"]) {
+      if (this.stats[k] > this.peak[k]) this.peak[k] = this.stats[k];
+    }
+  }
+  computeNextAge() {
+    const step = this.age < 16 ? 2 : (this.age >= 60 ? 3 : 2);
+    let target = this.age + step;
+    for (const q of this.pendingQueue) {
+      if (q.triggerAge > this.age && q.triggerAge < target) target = q.triggerAge;
+    }
+    for (const ev of ALL_EVENTS) {
+      if (ev.priority === 2 && !this.seen.has(ev.id) && ev.ageRange) {
+        const start = ev.ageRange[0];
+        if (start > this.age && start < target) target = start;
+      }
+    }
+    return target;
+  }
+  finishLife() {
+    this.ended = true;
+    const match = ENDINGS.find(e => e.check(this)) || ENDINGS[ENDINGS.length - 1];
+    this.ending = match;
+    const peakSum = this.peak.BIZ + this.peak.WLT + this.peak.REP + this.peak.HLT;
+    this.score = Math.floor(peakSum * 2 + this.age * 0.5 + match.bonus);
+    this.legacyGain = Math.max(4, Math.floor(Math.pow(Math.max(0, this.score - 35), 1.08) / 4.2) + 3);
+    return { type: "ending", ending: match, score: this.score, legacyGain: this.legacyGain };
+  }
+  pickEvent() {
+    const dueIdx = this.pendingQueue.findIndex(q => q.triggerAge <= this.age);
+    if (dueIdx >= 0) {
+      const [item] = this.pendingQueue.splice(dueIdx, 1);
+      const bev = EVENT_MAP.get(item.eventId);
+      if (bev && !this.seen.has(bev.id)) return bev;
+    }
+    const eligible = pri => ALL_EVENTS.filter(ev => {
+      if (ev.noRandom) return false;
+      if ((ev.priority || 0) !== pri) return false;
+      if (!ev.repeatable && this.seen.has(ev.id)) return false;
+      if (ev.ageRange && (this.age < ev.ageRange[0] || this.age > ev.ageRange[1])) return false;
+      if (ev.include && !evalCond(ev.include, this)) return false;
+      if (ev.exclude && evalCond(ev.exclude, this)) return false;
+      return true;
+    });
+    for (const pri of [2, 1, 0, -1]) {
+      const list = eligible(pri);
+      if (list.length) return list[Math.floor(this.rng() * list.length)];
+    }
+    return EVENT_MAP.get("ev_fb_mid");
+  }
+  advance() {
+    if (this.ended || this.pendingChoice) return null;
+    if ((this.age >= 18 && (this.stats.HLT <= 0 || this.stats.WLT <= -3)) || this.age >= 68) {
+      return this.finishLife();
+    }
+    const ev = this.pickEvent();
+    const curAge = this.age;
+    if (!ev.repeatable) this.seen.add(ev.id);
+    if (ev.scene) this.scene = ev.scene;
+    if (ev.kind === "choice") {
+      this.pendingChoice = { event: ev, age: curAge };
+      return { type: "choice", event: ev, age: curAge };
+    }
+    const deltas = this.applyEffect(ev.effect);
+    if (ev.flagsSet) ev.flagsSet.forEach(f => this.flags.add(f));
+    if (ev.isMajor || ev.isBoomerang) this.majors.push(`${curAge}岁·${ev.text.slice(0, 34)}`);
+    this.age = this.computeNextAge();
+    return { type: "event", event: ev, age: curAge, deltas };
+  }
+  resolveChoice(idx) {
+    if (!this.pendingChoice) return null;
+    const { event, age } = this.pendingChoice;
+    const choice = event.choices[idx] || event.choices[0];
+    const valid = choice.outcomes.filter(o => !o.condition || evalCond(o.condition, this));
+    const pool = valid.length ? valid : choice.outcomes;
+    const total = pool.reduce((s, o) => s + (o.weight || 1), 0);
+    let r = this.rng() * total;
+    let picked = pool[0];
+    for (const o of pool) { r -= (o.weight || 1); if (r <= 0) { picked = o; break; } }
+    const deltas = this.applyEffect(picked.effect);
+    if (picked.flagsSet) picked.flagsSet.forEach(f => this.flags.add(f));
+    let queuedBoomerang = false;
+    if (picked.delayEventId && picked.delayAge) {
+      this.pendingQueue.push({ triggerAge: picked.delayAge, eventId: picked.delayEventId });
+      queuedBoomerang = true;
+    }
+    this.majors.push(`${age}岁「${choice.label}」—${picked.reaction.slice(0, 26)}`);
+    this.pendingChoice = null;
+    this.age = this.computeNextAge();
+    return { event, age, choice, outcome: picked, deltas, queuedBoomerang };
+  }
+}
+
+/* 纯 Web Audio 古风音效（算盘珠响、银两清音、抉择木磬、回旋镖古筝、朱砂落印） */
+class SoundFX {
+  constructor() { this.ctx = null; this.enabled = true; }
+  ensure() {
+    if (!this.enabled || typeof window === "undefined") return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!this.ctx) this.ctx = new AC();
+    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    return this.ctx;
+  }
+  tone(freq, dur, type, vol, delay) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || "triangle";
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  abacus() { this.tone(1320, 0.045, "triangle", 0.11, 0); this.tone(860, 0.035, "sine", 0.08, 0.02); }
+  coin() { this.tone(2280, 0.14, "sine", 0.09, 0); this.tone(3420, 0.18, "sine", 0.06, 0.03); }
+  neg() { this.tone(240, 0.15, "triangle", 0.11, 0); this.tone(185, 0.18, "sine", 0.08, 0.05); }
+  choice() { this.tone(587.3, 0.18, "sine", 0.11, 0); this.tone(880, 0.24, "triangle", 0.08, 0.07); }
+  boomerang() { [293.7, 370, 440, 587.3, 740].forEach((f, i) => this.tone(f, 0.34, "triangle", 0.1, i * 0.065)); }
+  unbox() { [523.3, 659.3, 784, 1046.5].forEach((f, i) => this.tone(f, 0.28, "sine", 0.11, i * 0.07)); }
+  stamp() {
+    this.tone(110, 0.22, "sine", 0.22, 0);
+    this.tone(72, 0.26, "triangle", 0.18, 0.02);
+    this.tone(420, 0.07, "square", 0.04, 0.01);
+  }
+}
+
+/* 烟雨江南水墨徽派白墙黛瓦 Canvas 实时氛围背景 */
+const SCENE_PALETTES = {
+  canal_mist:    { top: "#d7e3de", mid: "#eae6da", hill: "#6d8883", water: "#9bb3ad", accent: "#c8523d", rain: 1 },
+  tea_mountain:  { top: "#d4e2d3", mid: "#ece9d9", hill: "#5a7c66", water: "#93ae9c", accent: "#b88a35", rain: 0.6 },
+  silk_loom:     { top: "#e7ddd4", mid: "#f2eadb", hill: "#7c7782", water: "#b5aca9", accent: "#b8473c", rain: 0.35 },
+  kiln_fire:     { top: "#e3d6c8", mid: "#efe3d0", hill: "#766963", water: "#ad9b8e", accent: "#d46a2c", rain: 0.25 },
+  grand_guild:   { top: "#dfd6c5", mid: "#f0e6d2", hill: "#686c67", water: "#a59f90", accent: "#c79432", rain: 0.3 },
+  rain_pavilion: { top: "#cfd9db", mid: "#e6e5dc", hill: "#586d73", water: "#8ba1a6", accent: "#b23428", rain: 1.25 }
+};
+
+class JiangnanCanvas {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.scene = "canal_mist";
+    this.t = 0;
+    this.drops = Array.from({ length: 46 }, () => ({
+      x: Math.random(), y: Math.random(), len: 10 + Math.random() * 14, spd: 0.32 + Math.random() * 0.28
+    }));
+    this.resize();
+  }
+  resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rect = this.canvas.getBoundingClientRect();
+    this.w = Math.max(320, rect.width || 390);
+    this.h = Math.max(560, rect.height || 844);
+    this.canvas.width = Math.round(this.w * dpr);
+    this.canvas.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setScene(sc) { if (SCENE_PALETTES[sc]) this.scene = sc; }
+  drawHuizhouRow(ctx, w, baseY) {
+    ctx.save();
+    /* 徽派马头墙白墙黛瓦剪影 */
+    const units = [
+      { x: 0.02, bw: 0.2, bh: 44 }, { x: 0.21, bw: 0.17, bh: 56 },
+      { x: 0.62, bw: 0.18, bh: 52 }, { x: 0.79, bw: 0.2, bh: 42 }
+    ];
+    for (const u of units) {
+      const ux = u.x * w, uw = u.bw * w, uy = baseY - u.bh;
+      ctx.fillStyle = "rgba(248, 243, 232, 0.78)";
+      ctx.fillRect(ux, uy, uw, u.bh);
+      /* 阶梯马头墙檐口 */
+      ctx.fillStyle = "rgba(42, 54, 54, 0.72)";
+      ctx.fillRect(ux - 3, uy - 5, uw * 0.45 + 3, 5);
+      ctx.fillRect(ux + uw * 0.4, uy - 10, uw * 0.63, 6);
+      ctx.fillStyle = "rgba(248, 243, 232, 0.72)";
+      ctx.fillRect(ux + uw * 0.42, uy - 5, uw * 0.56, 5);
+      /* 雕花小窗与暖色灯笼微光 */
+      ctx.fillStyle = "rgba(54, 70, 68, 0.45)";
+      ctx.fillRect(ux + uw * 0.26, uy + 14, 9, 12);
+      ctx.fillStyle = "rgba(218, 152, 62, 0.36)";
+      ctx.fillRect(ux + uw * 0.58, uy + 15, 8, 11);
+    }
+    /* 中央青石拱桥 */
+    const bx = w * 0.5, br = w * 0.13;
+    ctx.beginPath();
+    ctx.moveTo(bx - br * 1.4, baseY);
+    ctx.quadraticCurveTo(bx, baseY - br * 0.82, bx + br * 1.4, baseY);
+    ctx.lineTo(bx + br * 1.4, baseY + 6);
+    ctx.lineTo(bx - br * 1.4, baseY + 6);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(62, 76, 74, 0.62)";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(bx, baseY + 6, br * 0.72, Math.PI, 0);
+    ctx.fillStyle = "rgba(232, 228, 214, 0.85)";
+    ctx.fill();
+    ctx.restore();
+  }
+  frame(dt) {
+    this.t += dt;
+    const { ctx, w, h } = this;
+    const pal = SCENE_PALETTES[this.scene] || SCENE_PALETTES.canal_mist;
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, pal.top); g.addColorStop(0.42, pal.mid); g.addColorStop(1, "#f2eadb");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    /* 远山淡墨两层 */
+    const drawHill = (yBase, amp, freq, alpha) => {
+      ctx.beginPath(); ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 20) {
+        const y = yBase - Math.sin(x * freq + 0.8) * amp - Math.cos(x * freq * 0.55) * (amp * 0.5);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h); ctx.closePath();
+      ctx.globalAlpha = alpha; ctx.fillStyle = pal.hill; ctx.fill(); ctx.globalAlpha = 1;
+    };
+    drawHill(h * 0.26, 26, 0.0085, 0.22);
+    drawHill(h * 0.31, 18, 0.013, 0.34);
+
+    const bankY = h * 0.34;
+    this.drawHuizhouRow(ctx, w, bankY);
+
+    /* 运河水波倒影 */
+    const wg = ctx.createLinearGradient(0, bankY, 0, bankY + 110);
+    wg.addColorStop(0, pal.water); wg.addColorStop(1, "rgba(246, 240, 227, 0)");
+    ctx.globalAlpha = 0.36; ctx.fillStyle = wg; ctx.fillRect(0, bankY, w, 110); ctx.globalAlpha = 1;
+    ctx.strokeStyle = "rgba(255, 252, 244, 0.38)"; ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      const ry = bankY + 14 + i * 14;
+      const rx = ((w * 0.16 * i + this.t * (10 + i * 2)) % (w + 60)) - 30;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + 42 - i * 4, ry); ctx.stroke();
+    }
+
+    /* 江南细雨丝 */
+    if (pal.rain > 0) {
+      ctx.strokeStyle = "rgba(54, 95, 91, 0.16)"; ctx.lineWidth = 1;
+      for (const d of this.drops) {
+        d.y += dt * d.spd * pal.rain;
+        d.x -= dt * 0.06 * pal.rain;
+        if (d.y > 0.65) { d.y = -0.04; d.x = Math.random() * 1.1; }
+        if (d.x < -0.05) d.x = 1.05;
+        const px = d.x * w, py = d.y * h;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 3, py + d.len); ctx.stroke();
+      }
+    }
+  }
+}
+
+/* 纯 Canvas 高清《江南商帮行状志》分享长卡生成（750×1200） */
+function renderShareCard(engine, metaData) {
+  const c = document.createElement("canvas");
+  c.width = 750; c.height = 1200;
+  const ctx = c.getContext("2d");
+  const W = 750, H = 1200;
+
+  /* 宣纸底纹与双框烫金边 */
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#f7f1e3"); bg.addColorStop(0.55, "#f2e8d4"); bg.addColorStop(1, "#eadbc0");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "#b68432"; ctx.lineWidth = 4; ctx.strokeRect(28, 28, W - 56, H - 56);
+  ctx.strokeStyle = "rgba(54, 95, 91, 0.35)"; ctx.lineWidth = 1.5; ctx.strokeRect(40, 40, W - 80, H - 80);
+
+  /* 顶部水墨山影 */
+  ctx.fillStyle = "rgba(54, 95, 91, 0.12)";
+  ctx.beginPath(); ctx.moveTo(40, 210);
+  ctx.quadraticCurveTo(210, 125, 385, 175);
+  ctx.quadraticCurveTo(560, 115, 710, 195);
+  ctx.lineTo(710, 240); ctx.lineTo(40, 240); ctx.closePath(); ctx.fill();
+
+  /* 卷首标题 */
+  ctx.fillStyle = "#365f5b"; ctx.font = "600 22px Songti SC, STSong, serif"; ctx.textAlign = "center";
+  ctx.fillText("江 南 商 帮 行 状 志", W / 2, 96);
+  ctx.fillStyle = "#222a2a"; ctx.font = "700 44px Songti SC, STSong, serif";
+  ctx.fillText(engine.ending.title, W / 2, 160);
+  ctx.fillStyle = "#6a5a40"; ctx.font = "500 22px PingFang SC, Microsoft YaHei, sans-serif";
+  ctx.fillText(`${engine.origin.name} · 享年 ${engine.age} 岁 · 生涯总评 ${engine.score}`, W / 2, 204);
+
+  /* 右上朱砂印章 */
+  ctx.save(); ctx.translate(615, 148); ctx.rotate(-0.1);
+  ctx.strokeStyle = "#b23428"; ctx.lineWidth = 5; ctx.strokeRect(-48, -48, 96, 96);
+  ctx.fillStyle = "rgba(178, 52, 40, 0.08)"; ctx.fillRect(-48, -48, 96, 96);
+  ctx.fillStyle = "#b23428"; ctx.font = "700 28px Songti SC, STSong, serif"; ctx.textAlign = "center";
+  const lines = engine.ending.seal.split("\n");
+  ctx.fillText(lines[0] || "", 0, -8);
+  ctx.fillText(lines[1] || "", 0, 28);
+  ctx.restore();
+
+  /* 才性词条与四维峰值条 */
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#365f5b"; ctx.font = "700 22px Songti SC, serif";
+  ctx.fillText("【本世才性】", 68, 282);
+  ctx.fillStyle = "#222a2a"; ctx.font = "500 22px Songti SC, serif";
+  ctx.fillText(engine.traits.map(t => `〔${t.name}〕`).join(" "), 212, 282, 482);
+
+  ctx.fillStyle = "#365f5b"; ctx.font = "700 22px Songti SC, serif";
+  ctx.fillText("【四维巅峰账册】", 68, 342);
+  const colors = ["#3b6662", "#b68432", "#b23428", "#3c6e4c"];
+  STAT_META.forEach((m, i) => {
+    const y = 376 + i * 48;
+    const val = engine.peak[m.key];
+    ctx.fillStyle = "#222a2a"; ctx.font = "700 21px Songti SC, serif"; ctx.fillText(m.name, 74, y + 20);
+    ctx.fillStyle = "rgba(54, 95, 91, 0.14)"; ctx.fillRect(148, y + 4, 460, 18);
+    ctx.fillStyle = colors[i]; ctx.fillRect(148, y + 4, Math.min(460, Math.max(24, (val / 20) * 460)), 18);
+    ctx.fillStyle = "#222a2a"; ctx.font = "700 21px PingFang SC, sans-serif"; ctx.fillText(String(val), 626, y + 20);
+  });
+
+  /* 生平高光记事与毒舌墓志铭 */
+  const drawWrap = (text, x, y, maxW, lh) => {
+    let line = "", cy = y;
+    for (const ch of text) {
+      if (ctx.measureText(line + ch).width > maxW) { ctx.fillText(line, x, cy); line = ch; cy += lh; }
+      else line += ch;
+    }
+    if (line) { ctx.fillText(line, x, cy); cy += lh; }
+    return cy;
+  };
+  ctx.fillStyle = "#365f5b"; ctx.font = "700 22px Songti SC, serif";
+  ctx.fillText("【生平要录】", 68, 604);
+  let y = 640;
+  ctx.fillStyle = "#2b3332"; ctx.font = "500 20px Songti SC, serif";
+  const picks = (engine.majors.length ? engine.majors.slice(-3) : ["平顺经营江南铺面，未曾亏欠一文"]).slice(0, 3);
+  for (const item of picks) {
+    const clipped = item.length > 48 ? item.slice(0, 47) + "…" : item;
+    y = drawWrap("· " + clipped, 74, y, 604, 30) + 7;
+  }
+
+  ctx.fillStyle = "rgba(255, 252, 244, 0.78)"; ctx.fillRect(64, 875, 622, 185);
+  ctx.strokeStyle = "rgba(182, 132, 50, 0.55)"; ctx.lineWidth = 2; ctx.strokeRect(64, 875, 622, 185);
+  ctx.fillStyle = "#b23428"; ctx.font = "700 22px Songti SC, serif";
+  ctx.fillText("【商帮评语 · 墓志铭】", 86, 915);
+  ctx.fillStyle = "#222a2a"; ctx.font = "500 22px Songti SC, serif";
+  drawWrap(engine.ending.epitaph, 86, 956, 578, 36);
+
+  ctx.fillStyle = "#6c7673"; ctx.font = "500 18px PingFang SC, sans-serif"; ctx.textAlign = "center";
+  const sealsCnt = (metaData && metaData.seals ? metaData.seals.length : 1);
+  const runsCnt = (metaData && metaData.runs ? metaData.runs : 1);
+  ctx.fillText(`《江南商帮浮生录》 · 历 ${runsCnt} 世 · 已集朱砂印 ${sealsCnt}/12 枚`, W / 2, 1126);
+  return c;
+}
+
+/* 界面总控（封面选帮 / 十抽三词条 / 纪年账卷 / 终局朱砂印 / 弹窗） */
+class GameUI {
+  constructor() {
+    this.meta = new MetaStore();
+    this.engine = new MerchantLifeEngine();
+    this.sfx = new SoundFX();
+    this.sfx.enabled = this.meta.data.soundOn !== false;
+    this.bg = new JiangnanCanvas(document.getElementById("bgCanvas"));
+    this.selectedOrigin = ORIGINS[0].id;
+    this.traitPool = [];
+    this.selectedTraits = [];
+    this.autoTimer = null;
+    this.choiceLock = false;
+    this.bindEvents();
+    this.renderOrigins();
+    this.showScreen("title");
+    this.updateHeaderAndStats();
+    this.startBgLoop();
+  }
+  $(id) { return document.getElementById(id); }
+  showScreen(name) {
+    ["title", "traits", "play", "ending"].forEach(s => {
+      this.$(`screen-${s}`).classList.toggle("active", s === name);
+    });
+    this.$("statsBar").style.display = name === "title" ? "none" : "grid";
+    this.$("flagsStrip").style.display = name === "play" ? "flex" : "none";
+  }
+  startBgLoop() {
+    let last = performance.now();
+    const tick = now => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      this.bg.frame(dt);
+      requestAnimationFrame(tick);
+    };
+    window.addEventListener("resize", () => this.bg.resize());
+    requestAnimationFrame(tick);
+  }
+  bindEvents() {
+    this.$("btnSound").onclick = () => {
+      this.sfx.enabled = !this.sfx.enabled;
+      this.meta.data.soundOn = this.sfx.enabled;
+      this.meta.save();
+      this.$("btnSound").textContent = this.sfx.enabled ? "声·开" : "声·静";
+      if (this.sfx.enabled) this.sfx.abacus();
+    };
+    this.$("btnSound").textContent = this.sfx.enabled ? "声·开" : "声·静";
+    this.$("btnCodex").onclick = () => { this.sfx.abacus(); this.openCodex(); };
+    this.$("btnEndCodex").onclick = () => { this.sfx.abacus(); this.openCodex(); };
+    this.$("btnGoTraits").onclick = () => { this.sfx.choice(); this.enterTraits(); };
+    this.$("btnBackOrigin").onclick = () => { this.sfx.abacus(); this.showScreen("title"); };
+    this.$("btnReroll").onclick = () => this.tryRerollTraits();
+    this.$("btnStartLife").onclick = () => this.beginLife();
+    this.$("btnNextStep").onclick = () => this.stepTimeline();
+    this.$("timeline").onclick = () => {
+      if (!this.autoTimer && !this.choiceLock && !this.engine.pendingChoice && !this.engine.ended) {
+        this.stepTimeline();
+      }
+    };
+    this.$("btnAuto").onclick = () => this.toggleAuto();
+    this.$("btnShareCard").onclick = () => this.openShareModal();
+    this.$("btnReplay").onclick = () => {
+      this.sfx.abacus();
+      this.stopAuto();
+      this.renderOrigins();
+      this.showScreen("title");
+      this.updateHeaderAndStats();
+    };
+    this.$("modalMask").onclick = e => {
+      if (e.target === this.$("modalMask")) this.closeModal();
+    };
+  }
+  getBand(meta, val) {
+    for (const [lo, hi, label] of meta.bands) if (val >= lo && val <= hi) return label;
+    return meta.bands[meta.bands.length - 1][2];
+  }
+  updateHeaderAndStats(deltas) {
+    const d = this.meta.data;
+    const isPlaying = this.$("screen-play").classList.contains("active");
+    this.$("headerSub").textContent = isPlaying
+      ? `${this.engine.origin.name} · ${this.engine.age}岁`
+      : `已历 ${d.runs} 世 · 朱砂印 ${d.seals.length}/12`;
+    this.$("legacySummary").textContent = `历 ${d.runs} 世 · 朱砂印 ${d.seals.length}/12 · 门风点 ${d.legacyPts}`;
+
+    STAT_META.forEach(m => {
+      const v = this.engine.stats[m.key];
+      const cell = this.$(`stat-${m.key}`);
+      if (!cell) return;
+      cell.querySelector(".stat-val").textContent = v;
+      const pct = Math.max(4, Math.min(100, (Math.max(0, v) / m.max) * 100));
+      cell.querySelector(".stat-fill").style.width = `${pct}%`;
+      cell.querySelector(".stat-band").textContent = this.getBand(m, v);
+      if (deltas && deltas[m.key]) {
+        const pop = document.createElement("span");
+        const n = deltas[m.key];
+        pop.className = `stat-delta ${n > 0 ? "pos" : "neg"}`;
+        pop.textContent = n > 0 ? `+${n}` : `${n}`;
+        cell.appendChild(pop);
+        setTimeout(() => pop.remove(), 1100);
+      }
+    });
+
+    const strip = this.$("flagsStrip");
+    strip.innerHTML = `<span class="flag-chip origin">${this.engine.origin.name}</span>`;
+    for (const t of this.engine.traits) {
+      strip.innerHTML += `<span class="flag-chip">${t.name}</span>`;
+    }
+    for (const f of this.engine.flags) {
+      if (FLAG_LABELS[f]) strip.innerHTML += `<span class="flag-chip">${FLAG_LABELS[f]}</span>`;
+    }
+  }
+  renderOrigins() {
+    const grid = this.$("originGrid");
+    grid.innerHTML = "";
+    ORIGINS.forEach(o => {
+      const card = document.createElement("div");
+      card.className = `origin-card ${this.selectedOrigin === o.id ? "selected" : ""}`;
+      card.innerHTML = `
+        <div class="origin-name">${o.name}</div>
+        <div class="origin-place">${o.place}</div>
+        <div class="origin-quote">${o.quote}</div>
+        <div class="origin-bonus">${o.bonusText}</div>`;
+      card.onclick = () => {
+        this.sfx.abacus();
+        this.selectedOrigin = o.id;
+        this.bg.setScene(o.scene);
+        this.renderOrigins();
+      };
+      grid.appendChild(card);
+    });
+  }
+  enterTraits() {
+    this.traitPool = this.engine.drawTraitPool(this.meta.data);
+    this.selectedTraits = [];
+    const org = ORIGINS.find(o => o.id === this.selectedOrigin) || ORIGINS[0];
+    this.engine.origin = org;
+    this.engine.stats = {
+      BIZ: org.stats.BIZ + (this.meta.data.upgrades.study || 0),
+      WLT: org.stats.WLT + (this.meta.data.upgrades.vault || 0),
+      REP: org.stats.REP + (this.meta.data.upgrades.guild || 0),
+      HLT: org.stats.HLT
+    };
+    this.showScreen("traits");
+    this.renderTraits();
+    this.updateHeaderAndStats();
+  }
+  tryRerollTraits() {
+    const rare = this.traitPool.find(t => t.grade >= 3);
+    if (rare) {
+      this.sfx.choice();
+      this.openModal("绝品留步", `
+        <div style="font-size:13.5px;line-height:1.6;">此卷中藏有绝品【<b>${rare.name}</b>】，东家当真要拂袖重抽？</div>
+        <div class="bottom-bar">
+          <button class="btn-secondary" id="mCancel" style="flex:1">留着细挑</button>
+          <button class="btn-primary" id="mConfirm" style="flex:1">执意另抽</button>
+        </div>`);
+      this.$("mCancel").onclick = () => this.closeModal();
+      this.$("mConfirm").onclick = () => {
+        this.closeModal(); this.sfx.abacus();
+        this.traitPool = this.engine.drawTraitPool(this.meta.data);
+        this.selectedTraits = []; this.renderTraits();
+      };
+      return;
+    }
+    this.sfx.abacus();
+    this.traitPool = this.engine.drawTraitPool(this.meta.data);
+    this.selectedTraits = [];
+    this.renderTraits();
+  }
+  renderTraits() {
+    const list = this.$("traitsList");
+    list.innerHTML = "";
+    const canLock = (this.meta.data.upgrades.lock || 0) > 0;
+    this.traitPool.forEach(t => {
+      const gm = GRADE_META[t.grade] || GRADE_META[0];
+      const isSel = this.selectedTraits.includes(t.id);
+      const conflictName = !isSel ? this.engine.getConflict(this.selectedTraits, t.id) : null;
+      const isLocked = this.meta.data.lockedTraitId === t.id;
+      const div = document.createElement("div");
+      div.className = `trait-item ${gm.cls} ${isSel ? "selected" : ""} ${conflictName ? "locked-out" : ""}`;
+      div.innerHTML = `
+        <div class="trait-top">
+          <div class="trait-title-wrap">
+            <span class="grade-tag ${gm.cls}">${gm.name}</span>
+            <span class="trait-name">${t.name}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${canLock ? `<button class="trait-lock-btn ${isLocked ? "active" : ""}" data-lock="${t.id}">${isLocked ? "已锁印" : "锁印"}</button>` : ""}
+            <span class="trait-status">${isSel ? "已择" : (conflictName ? `与「${conflictName}」互斥` : "")}</span>
+          </div>
+        </div>
+        <div class="trait-desc">${t.desc}</div>`;
+      div.onclick = e => {
+        const lockBtn = e.target.closest("[data-lock]");
+        if (lockBtn) {
+          e.stopPropagation();
+          this.sfx.abacus();
+          this.meta.data.lockedTraitId = isLocked ? null : t.id;
+          this.meta.save();
+          this.renderTraits();
+          return;
+        }
+        if (conflictName) { this.sfx.neg(); return; }
+        if (isSel) {
+          this.selectedTraits = this.selectedTraits.filter(id => id !== t.id);
+        } else if (this.selectedTraits.length < 3) {
+          this.selectedTraits.push(t.id);
+        } else { this.sfx.neg(); return; }
+        this.sfx.abacus();
+        this.renderTraits();
+      };
+      list.appendChild(div);
+    });
+    this.$("traitsCount").textContent = `已择 ${this.selectedTraits.length} / 3`;
+    this.$("btnStartLife").disabled = this.selectedTraits.length !== 3;
+  }
+  beginLife() {
+    this.stopAuto();
+    this.choiceLock = false;
+    const res = this.engine.startLife(this.selectedOrigin, this.selectedTraits, this.meta.data);
+    this.$("timeline").innerHTML = "";
+    this.$("choicePanel").classList.remove("open");
+    this.$("playControls").style.display = "flex";
+    this.showScreen("play");
+    this.bg.setScene(this.engine.scene);
+    this.updateHeaderAndStats();
+    this.appendCard({
+      age: 12, term: "立春", isMajor: true, tag: "立契开张",
+      text: `你出身${this.engine.origin.name}，身怀【${this.engine.traits.map(t => t.name).join("】【")}】，背起行囊踏入烟雨江南商海。`
+    });
+    if (res.unboxed) {
+      this.sfx.unbox();
+      const { to } = res.unboxed;
+      this.openModal("拆封·祖传红木算盘箱", `
+        <div style="text-align:center;padding:6px 0;">
+          <div style="font-size:12px;color:var(--celadon-dark);margin-bottom:6px;">铜锁啪嗒一声弹开，绒布里躺着祖辈留下的稀罕物——</div>
+          <div style="font-size:20px;font-weight:700;color:var(--vermilion);margin:6px 0;">【${to.name}】</div>
+          <div style="font-size:13px;line-height:1.55;color:var(--ink-soft);">${to.desc}</div>
+        </div>
+        <button class="btn-primary" id="mUnboxOk">收妥入行</button>`);
+      this.$("mUnboxOk").onclick = () => { this.closeModal(); this.sfx.abacus(); };
+    } else {
+      this.sfx.choice();
+    }
+  }
+  formatDeltas(deltas) {
+    if (!deltas) return "";
+    const names = { BIZ: "商才", WLT: "银两", REP: "商誉", HLT: "康健" };
+    return Object.entries(deltas).map(([k, v]) =>
+      `<span class="delta-pill ${v > 0 ? "pos" : "neg"}">${names[k]} ${v > 0 ? "+" + v : v}</span>`
+    ).join("");
+  }
+  appendCard({ age, term, text, postText, deltas, isMajor, isBoomerang, tag }) {
+    const tl = this.$("timeline");
+    const div = document.createElement("div");
+    div.className = `event-card ${isBoomerang ? "boomerang" : (isMajor ? "major" : "")}`;
+    const badge = isBoomerang
+      ? `<span class="tag-special">因果回响</span>`
+      : (tag ? `<span class="tag-special gold">${tag}</span>` : "");
+    div.innerHTML = `
+      <div class="event-meta">
+        <span class="age-pill"><span class="age-badge">${age}岁</span><span>${term || "烟雨"}</span></span>
+        ${badge}
+      </div>
+      <div class="event-text">${text}</div>
+      ${postText ? `<div class="event-post">${postText}</div>` : ""}
+      ${deltas && Object.keys(deltas).length ? `<div class="event-deltas">${this.formatDeltas(deltas)}</div>` : ""}`;
+    tl.appendChild(div);
+    tl.scrollTop = tl.scrollHeight;
+  }
+  stepTimeline() {
+    if (this.choiceLock || this.engine.pendingChoice || this.engine.ended) return;
+    const res = this.engine.advance();
+    if (!res) return;
+    this.bg.setScene(this.engine.scene);
+    if (res.type === "ending") {
+      this.stopAuto();
+      this.showEnding(res);
+      return;
+    }
+    if (res.type === "choice") {
+      this.stopAuto();
+      this.sfx.choice();
+      this.appendCard({ age: res.age, term: res.event.term, text: res.event.text, isMajor: true, tag: "十字路口" });
+      this.openChoicePanel(res.event);
+      this.updateHeaderAndStats();
+      return;
+    }
+    const ev = res.event;
+    if (ev.isBoomerang) this.sfx.boomerang();
+    else {
+      const sum = Object.values(res.deltas || {}).reduce((a, b) => a + b, 0);
+      if (sum >= 3) this.sfx.coin(); else if (sum < 0) this.sfx.neg(); else this.sfx.abacus();
+    }
+    this.appendCard({
+      age: res.age, term: ev.term, text: ev.text, postText: ev.postText,
+      deltas: res.deltas, isMajor: ev.isMajor, isBoomerang: ev.isBoomerang
+    });
+    this.updateHeaderAndStats(res.deltas);
+  }
+  openChoicePanel(ev) {
+    const panel = this.$("choicePanel");
+    panel.innerHTML = `<div class="choice-head"><span>❖ 人生十字路口 · 请东家落子</span><span>${this.engine.age}岁</span></div>`;
+    ev.choices.forEach((ch, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.innerHTML = `<span class="choice-label">${ch.label}</span><span class="choice-hint">${ch.subHint || ""}</span>`;
+      btn.onclick = () => this.pickChoice(idx);
+      panel.appendChild(btn);
+    });
+    panel.classList.add("open");
+    this.$("playControls").style.display = "none";
+    this.$("timeline").scrollTop = this.$("timeline").scrollHeight;
+  }
+  pickChoice(idx) {
+    if (this.choiceLock) return;
+    this.choiceLock = true;
+    const res = this.engine.resolveChoice(idx);
+    if (!res) { this.choiceLock = false; return; }
+    this.sfx.abacus();
+    const panel = this.$("choicePanel");
+    panel.innerHTML = `
+      <div class="choice-head"><span>❖ 落子：${res.choice.label}</span><span>旁人回响</span></div>
+      <div class="reaction-box">
+        <div class="reaction-quote">${res.outcome.reaction}</div>
+        ${res.queuedBoomerang ? `<div class="reaction-note">※ 暗线已埋，十余年后恐有回响……</div>` : ""}
+        <div class="reaction-deltas" id="rxDeltas">${this.formatDeltas(res.deltas)}</div>
+      </div>
+      <button class="btn-primary" id="btnAfterChoice" disabled>账房核数中……</button>`;
+    /* 先显人味反馈，320ms后再跳四维数值 */
+    setTimeout(() => {
+      const rx = this.$("rxDeltas");
+      if (rx) rx.classList.add("show");
+      const sum = Object.values(res.deltas || {}).reduce((a, b) => a + b, 0);
+      if (sum >= 2) this.sfx.coin(); else if (sum < 0) this.sfx.neg();
+      this.updateHeaderAndStats(res.deltas);
+      const btn = this.$("btnAfterChoice");
+      if (btn) {
+        btn.disabled = false; btn.textContent = "续翻下页";
+        btn.onclick = () => {
+          this.sfx.abacus();
+          panel.classList.remove("open");
+          this.$("playControls").style.display = "flex";
+          this.appendCard({
+            age: res.age, term: res.event.term,
+            text: `【抉择·${res.choice.label}】${res.outcome.reaction}`,
+            deltas: res.deltas, isMajor: true
+          });
+          this.choiceLock = false;
+        };
+      }
+    }, 320);
+  }
+  toggleAuto() {
+    if (this.autoTimer) { this.stopAuto(); return; }
+    this.sfx.abacus();
+    this.$("btnAuto").classList.add("on");
+    this.$("btnAuto").textContent = "暂停推演";
+    this.autoTimer = setInterval(() => {
+      if (this.engine.pendingChoice || this.engine.ended || this.choiceLock) { this.stopAuto(); return; }
+      this.stepTimeline();
+    }, 680);
+  }
+  stopAuto() {
+    if (this.autoTimer) { clearInterval(this.autoTimer); this.autoTimer = null; }
+    this.$("btnAuto").classList.remove("on");
+    this.$("btnAuto").textContent = "自动推演";
+  }
+  showEnding(res) {
+    this.meta.recordRun(res.score, res.ending.id, res.legacyGain);
+    this.sfx.stamp();
+    this.showScreen("ending");
+    this.$("endSeal").innerHTML = res.ending.seal.replace("\n", "<br>");
+    this.$("endSub").textContent = `${this.engine.origin.name} · 享年 ${this.engine.age} 岁 · 【${res.ending.title}】`;
+    this.$("endEpitaph").textContent = res.ending.epitaph;
+    this.$("endScore").textContent = res.score;
+    this.$("endLegacy").textContent = `+${res.legacyGain}`;
+    this.$("endSeals").textContent = `${this.meta.data.seals.length}/12`;
+    const list = this.$("endHighlights");
+    const items = this.engine.majors.length ? this.engine.majors.slice(-3) : ["平顺守业，账清人安。"];
+    list.innerHTML = items.map(s => `<li>${s}</li>`).join("");
+    this.updateHeaderAndStats();
+  }
+  openModal(title, bodyHtml) {
+    this.$("modalTitle").textContent = title;
+    this.$("modalBody").innerHTML = bodyHtml;
+    this.$("modalMask").classList.add("open");
+  }
+  closeModal() { this.$("modalMask").classList.remove("open"); }
+  openCodex() {
+    const d = this.meta.data;
+    const sealsHtml = ENDINGS.map(e => {
+      const ok = d.seals.includes(e.id);
+      return `<div class="seal-cell ${ok ? "unlocked" : ""}">
+        <div class="seal-cell-name">${ok ? e.title : "未启朱印"}</div>
+        <div class="seal-cell-hint">${e.hint}</div>
+      </div>`;
+    }).join("");
+    const upgHtml = LEGACY_UPGRADES.map(u => {
+      const lv = d.upgrades[u.id] || 0;
+      const cost = this.meta.upgradeCost(u);
+      const maxed = lv >= u.maxLv;
+      return `<div class="upgrade-row">
+        <div>
+          <div style="font-size:13px;font-weight:700;">${u.name} <span style="color:var(--celadon);font-size:11px;">Lv.${lv}/${u.maxLv}</span></div>
+          <div style="font-size:11px;color:var(--ink-soft);font-family:var(--font-sans);">${u.desc}</div>
+        </div>
+        <button class="btn-secondary" data-upg="${u.id}" ${maxed || d.legacyPts < cost ? "disabled" : ""} style="padding:6px 10px;font-size:11px;">
+          ${maxed ? "已满" : `${cost}点`}
+        </button>
+      </div>`;
+    }).join("");
+    this.openModal("多世门风谱牒 · 朱砂印图鉴", `
+      <div style="font-size:12px;color:var(--celadon-dark);font-family:var(--font-sans);">
+        历 ${d.runs} 世 · 最高总评 ${d.bestScore} · 可用门风点 <b>${d.legacyPts}</b>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">${upgHtml}</div>
+      <div style="font-size:12px;font-weight:700;color:var(--vermilion);margin-top:4px;">十二枚朱砂结局印（已集 ${d.seals.length}/12）</div>
+      <div class="seal-grid">${sealsHtml}</div>
+      <button class="btn-secondary" id="mCloseCodex">合上谱牒</button>`);
+    this.$("mCloseCodex").onclick = () => this.closeModal();
+    this.$("modalBody").querySelectorAll("[data-upg]").forEach(btn => {
+      btn.onclick = () => {
+        if (this.meta.buyUpgrade(btn.dataset.upg)) {
+          this.sfx.coin();
+          if (this.$("screen-traits").classList.contains("active")) {
+            const org = ORIGINS.find(o => o.id === this.selectedOrigin) || ORIGINS[0];
+            this.engine.stats = {
+              BIZ: org.stats.BIZ + (this.meta.data.upgrades.study || 0),
+              WLT: org.stats.WLT + (this.meta.data.upgrades.vault || 0),
+              REP: org.stats.REP + (this.meta.data.upgrades.guild || 0),
+              HLT: org.stats.HLT
+            };
+            this.renderTraits();
+          }
+          this.openCodex();
+          this.updateHeaderAndStats();
+        }
+      };
+    });
+  }
+  openShareModal() {
+    this.sfx.abacus();
+    const canvas = renderShareCard(this.engine, this.meta.data);
+    const dataUrl = canvas.toDataURL("image/png");
+    this.openModal("江南商帮行状志 · 分享长卡", `
+      <img class="share-preview" src="${dataUrl}" alt="江南商帮行状志" />
+      <div class="bottom-bar">
+        <button class="btn-secondary" id="mCloseShare" style="flex:1">返回</button>
+        <a class="btn-primary" href="${dataUrl}" download="江南商帮行状志_${this.engine.ending.title}.png" style="flex:1.4;text-align:center;text-decoration:none;">保存高清长图</a>
+      </div>`);
+    this.$("mCloseShare").onclick = () => this.closeModal();
+  }
+}
+
+if (typeof document !== "undefined") {
+  window.addEventListener("DOMContentLoaded", () => { window.__GAME__ = new GameUI(); });
+}
+})();
+</script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

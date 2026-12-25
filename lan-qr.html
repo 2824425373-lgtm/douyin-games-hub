@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>手机同 Wi-Fi 免梯子极速直连扫码页</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    background:radial-gradient(circle at 20% 0%,#1a263a 0%,#0b0f17 60%); color:#f3f6fb;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .box { max-width:520px; width:100%; background:#141b28; border:1px solid rgba(53,226,207,0.34);
+    border-radius:22px; padding:28px; text-align:center; box-shadow:0 18px 48px rgba(0,0,0,0.45); }
+  .pill { display:inline-block; padding:5px 12px; border-radius:999px; font-size:12px; font-weight:700;
+    background:rgba(53,226,207,0.16); color:#9bfaf0; margin-bottom:12px; }
+  h1 { font-size:24px; margin-bottom:8px; }
+  p { font-size:14px; color:#9aa7bd; line-height:1.6; margin-bottom:18px; }
+  .qr { width:300px; height:300px; background:#fff; padding:16px; border-radius:18px; display:block;
+    margin:0 auto 16px; image-rendering:pixelated; }
+  .url { font-size:16px; font-weight:800; color:#f0bc68; background:rgba(0,0,0,0.32); padding:10px 14px;
+    border-radius:10px; margin-bottom:16px; word-break:break-all; }
+  .btn { display:inline-block; padding:11px 22px; border-radius:11px; text-decoration:none; font-weight:800;
+    background:linear-gradient(135deg,#27d9c6,#17a59a); color:#051c19; font-size:14px; }
+  .note { margin-top:14px; font-size:12px; color:#8896ad; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="pill">📶 家里同 Wi-Fi 免梯子极速直连 · 关窗即停不留后台</div>
+    <h1>手机扫码立刻试玩全部 24 款</h1>
+    <p>确保手机和这台电脑连在同一个 Wi-Fi，用<strong>微信 / 系统相机 / 抖音扫一扫</strong>对准下方稀疏码 0.2 秒即开！</p>
+    <img class="qr" src="qr-lan.png?t=1" alt="局域网扫码" />
+    <div class="url" id="lanUrl">http://192.168.1.5:8765/</div>
+    <a class="btn" href="index.html" target="_blank">💻 也在电脑浏览器打开大厅</a>
+    <p class="note">提示：如手机提示无法访问，请检查 Windows 防火墙是否放行了 Node.js 专用网络访问。</p>
+  </div>
+  <script>
+    fetch('/__lan_info').then(r => r.json()).then(d => {
+      if (d && d.url) document.getElementById('lanUrl').textContent = d.url;
+      document.querySelector('.qr').src = 'qr-lan.png?t=' + Date.now();
+    }).catch(() => {});
+  </script>
+</body>
+</html>

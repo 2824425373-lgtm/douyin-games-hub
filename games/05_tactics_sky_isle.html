@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>绝境弈局：浮岛推落</title>
+  <style>:root {
+  --sky-top: #1b3f66;
+  --sky-mid: #3a7ab2;
+  --sky-bot: #cfe8f7;
+  --stone-light: #f4f9fd;
+  --stone-mid: #ddeaf4;
+  --stone-edge: #4c6f8f;
+  --ink: #1a2d40;
+  --ink-soft: #4e6982;
+  --jade: #0e9aa7;
+  --jade-soft: #ddf6f8;
+  --gold: #d98b1e;
+  --gold-soft: #fff3da;
+  --coral: #d9434e;
+  --coral-soft: #ffe6e8;
+  --panel-bg: rgba(246, 251, 255, 0.92);
+  --panel-border: rgba(76, 111, 143, 0.25);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  background: radial-gradient(circle at 50% 18%, #2a5f91 0%, #183654 55%, #0d2034 100%);
+  color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+}
+#app {
+  position: relative;
+  width: min(100vw, calc(100vh * 9 / 16));
+  height: min(100vh, calc(100vw * 16 / 9));
+  max-width: 460px; max-height: 920px;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 44%, var(--sky-bot) 100%);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(8, 20, 36, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+@media (max-width: 520px), (max-aspect-ratio: 10/16) {
+  #app { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; }
+}
+.hud-top {
+  position: relative; z-index: 6;
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  padding: 9px 10px 5px;
+  background: linear-gradient(180deg, rgba(16, 40, 66, 0.72) 0%, rgba(16, 40, 66, 0) 100%);
+}
+.stage-pill {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--panel-bg); border: 1px solid var(--panel-border);
+  border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(16, 36, 58, 0.16);
+  font-size: 12.5px; font-weight: 800; color: var(--ink); white-space: nowrap;
+}
+.stage-pill .num { color: var(--jade); font-weight: 900; }
+.hud-badges { display: flex; align-items: center; gap: 4px; }
+.badge {
+  background: var(--panel-bg); border: 1px solid var(--panel-border);
+  border-radius: 999px; padding: 4px 8px; font-size: 11.5px; font-weight: 800;
+  color: var(--ink); display: flex; align-items: center; gap: 3px; white-space: nowrap;
+}
+.badge.tower { color: #166ea8; border-color: rgba(30, 140, 210, 0.35); background: #e8f6ff; }
+.badge.danger { color: var(--coral); border-color: rgba(217, 67, 78, 0.38); background: var(--coral-soft); }
+.icon-btn {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid var(--panel-border); background: var(--panel-bg);
+  color: var(--ink); font-size: 13px; font-weight: 800; cursor: pointer;
+  display: grid; place-items: center; padding: 0;
+}
+.icon-btn:active { transform: scale(0.92); }
+.tip-bar {
+  position: relative; z-index: 6;
+  margin: 0 10px 4px; padding: 5px 10px;
+  border-radius: 11px; background: rgba(246, 251, 255, 0.9);
+  border: 1px solid rgba(76, 111, 143, 0.24);
+  font-size: 11.5px; line-height: 1.35; color: #1f3952;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  box-shadow: 0 4px 12px rgba(15, 36, 58, 0.12);
+}
+.tip-bar .preview-tag {
+  flex-shrink: 0; padding: 2px 7px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 900; background: var(--coral); color: #fff;
+  display: none; white-space: nowrap;
+}
+.tip-bar.has-kill .preview-tag { display: inline-block; }
+.tip-bar.has-ff .preview-tag { display: inline-block; background: #14966e; }
+.stage-wrap {
+  position: relative; flex: 1 1 auto; min-height: 0; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+#boardCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.hud-bottom {
+  position: relative; z-index: 8;
+  padding: 7px 10px calc(9px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(240, 247, 253, 0.95) 0%, rgba(224, 236, 247, 0.99) 100%);
+  border-top: 1px solid rgba(76, 111, 143, 0.28);
+  box-shadow: 0 -8px 24px rgba(15, 36, 58, 0.18);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.hero-strip { display: flex; gap: 5px; }
+.hero-chip {
+  flex: 1 1 0; min-width: 0;
+  border: 1.5px solid rgba(76, 111, 143, 0.24); border-radius: 11px;
+  background: rgba(255, 255, 255, 0.78); padding: 5px 7px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; text-align: left;
+  transition: transform 0.12s, border-color 0.12s, background 0.12s;
+}
+.hero-chip.active {
+  border-color: var(--jade); background: #fff;
+  box-shadow: 0 4px 12px rgba(14, 154, 167, 0.24); transform: translateY(-1px);
+}
+.hero-chip.done { opacity: 0.56; }
+.hero-chip.dead { opacity: 0.34; filter: grayscale(0.9); }
+.hero-chip-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; }
+.hero-chip-sub { font-size: 10px; color: var(--ink-soft); display: flex; justify-content: space-between; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+.skill-row { display: flex; gap: 5px; }
+.skill-btn {
+  flex: 1 1 0; border-radius: 10px; padding: 6px 8px;
+  border: 1.5px solid rgba(76, 111, 143, 0.25); background: rgba(255, 255, 255, 0.84);
+  cursor: pointer; text-align: left; color: var(--ink);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.skill-btn.selected {
+  border-color: var(--gold); background: var(--gold-soft);
+  box-shadow: 0 3px 10px rgba(217, 139, 30, 0.22);
+}
+.skill-btn:disabled { opacity: 0.44; cursor: not-allowed; }
+.skill-name { font-size: 11.5px; font-weight: 800; display: flex; justify-content: space-between; }
+.skill-desc { font-size: 10px; color: var(--ink-soft); line-height: 1.25; }
+.action-row { display: flex; gap: 5px; align-items: stretch; }
+.btn {
+  border-radius: 10px; border: 1px solid var(--panel-border);
+  background: #fff; color: var(--ink); font-size: 12px; font-weight: 800;
+  padding: 8px 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-sec { flex: 0 0 auto; min-width: 52px; }
+.btn-turn-reset { color: #b86b0f; border-color: rgba(217, 139, 30, 0.35); background: #fff9ec; }
+.btn-confirm {
+  flex: 1.35 1 0; background: linear-gradient(135deg, #eb5a46 0%, #cf353f 100%);
+  color: #fff; border: none; box-shadow: 0 5px 14px rgba(207, 53, 63, 0.34);
+  display: none;
+}
+.btn-confirm.show { display: flex; }
+.btn-end {
+  flex: 1 1 0; background: linear-gradient(135deg, #169dab 0%, #10738a 100%);
+  color: #fff; border: none; box-shadow: 0 5px 14px rgba(16, 115, 138, 0.3);
+}
+.btn-end.pulse { animation: endPulse 1.3s ease-in-out infinite; }
+@keyframes endPulse {
+  0%, 100% { box-shadow: 0 5px 14px rgba(16, 115, 138, 0.3); }
+  50% { box-shadow: 0 0 0 5px rgba(22, 157, 171, 0.28), 0 6px 18px rgba(16, 115, 138, 0.45); }
+}
+.overlay {
+  position: absolute; inset: 0; z-index: 20;
+  background: rgba(14, 30, 48, 0.62); backdrop-filter: blur(5px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.overlay.show { display: flex; }
+.modal {
+  width: 100%; max-width: 360px; max-height: 85%; overflow-y: auto;
+  background: linear-gradient(180deg, #f8fcff 0%, #e7f1f9 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 18px;
+  padding: 16px 15px; box-shadow: 0 20px 52px rgba(10, 24, 42, 0.42);
+  text-align: center;
+}
+.modal h2 { margin: 0 0 6px; font-size: 19px; color: var(--ink); }
+.modal p { margin: 0 0 11px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.48; }
+.modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 13px; }
+.stat-box { background: rgba(255, 255, 255, 0.85); border: 1px solid var(--panel-border); border-radius: 11px; padding: 7px 4px; }
+.stat-val { font-size: 16.5px; font-weight: 900; color: var(--jade); }
+.stat-lbl { font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
+.modal-actions { display: flex; gap: 7px; }
+.modal-actions .btn { flex: 1; padding: 10px; font-size: 13px; }
+.stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 9px 0 13px; text-align: left; }
+.stage-card {
+  border-radius: 11px; border: 1.5px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.84); padding: 7px 8px; cursor: pointer;
+}
+.stage-card.current { border-color: var(--jade); background: var(--jade-soft); }
+.stage-card.cleared { border-color: rgba(217, 139, 30, 0.55); }
+.stage-card-t { font-size: 12px; font-weight: 800; color: var(--ink); display: flex; justify-content: space-between; }
+.stage-card-s { font-size: 10px; color: var(--ink-soft); margin-top: 2px; }
+.legend-list { text-align: left; font-size: 11.5px; line-height: 1.5; color: var(--ink); margin: 7px 0 13px; display: flex; flex-direction: column; gap: 5px; }
+.legend-item { background: rgba(255, 255, 255, 0.8); border-radius: 9px; padding: 6px 8px; border: 1px solid var(--panel-border); }
+</style>
+</head>
+<body>
+  <div id="app">
+    <header class="hud-top">
+      <button id="stagePill" class="stage-pill" title="选择关卡">
+        <span class="num" id="stageNum">01/10</span>
+        <span id="stageTitle">初试推落</span>
+        <span>▾</span>
+      </button>
+      <div class="hud-badges">
+        <div class="badge" id="turnBadge">1/3回</div>
+        <div class="badge tower" id="towerBadge">◆2/2</div>
+        <div class="badge danger" id="enemyBadge">敌2</div>
+        <button id="helpBtn" class="icon-btn" title="规则">?</button>
+        <button id="muteBtn" class="icon-btn" title="静音">♪</button>
+      </div>
+    </header>
+
+    <div class="tip-bar" id="tipBar">
+      <span id="tipText">选机甲走位或出招：推落深渊秒杀，或推歪红线制造友军互殴</span>
+      <span class="preview-tag" id="previewTag">坠渊秒杀</span>
+    </div>
+
+    <main class="stage-wrap">
+      <canvas id="boardCanvas"></canvas>
+    </main>
+
+    <footer class="hud-bottom">
+      <div class="hero-strip" id="heroStrip"></div>
+      <div class="skill-row" id="skillRow"></div>
+      <div class="action-row">
+        <button id="undoBtn" class="btn btn-sec" title="无限悔步 (Z)">↩ 悔步</button>
+        <button id="turnResetBtn" class="btn btn-sec btn-turn-reset" title="每关1次整回合重置">↺ 重置回(1)</button>
+        <button id="resetBtn" class="btn btn-sec" title="重开本关 (R)">↻ 重开</button>
+        <button id="confirmBtn" class="btn btn-confirm">⚡ 确认出招</button>
+        <button id="endTurnBtn" class="btn btn-end">结束回合 ▸</button>
+      </div>
+    </footer>
+
+    <div class="overlay" id="resultOverlay">
+      <div class="modal">
+        <h2 id="resTitle">浮岛清台</h2>
+        <p id="resSub">全部构装敌兽已清出浮空岛</p>
+        <div class="modal-stats">
+          <div class="stat-box"><div class="stat-val" id="statTurns">1</div><div class="stat-lbl">耗时回合</div></div>
+          <div class="stat-box"><div class="stat-val" id="statAbyss">2</div><div class="stat-lbl">坠渊秒杀</div></div>
+          <div class="stat-box"><div class="stat-val" id="statRank">★★★</div><div class="stat-lbl">残局评级</div></div>
+        </div>
+        <div class="modal-actions">
+          <button id="resRewindBtn" class="btn btn-turn-reset" style="display:none">↺ 倒流本回</button>
+          <button id="resRetryBtn" class="btn">重开本关</button>
+          <button id="resNextBtn" class="btn btn-end">下一关 ▸</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="stageOverlay">
+      <div class="modal">
+        <h2>浮岛十局 · 选关</h2>
+        <p>7×8 浮空石岛残局，守护晶石能量塔至回合结束或全灭敌方</p>
+        <div class="stage-grid" id="stageGrid"></div>
+        <div class="modal-actions">
+          <button id="stageCloseBtn" class="btn">返回棋盘</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="helpOverlay">
+      <div class="modal">
+        <h2>战术手记</h2>
+        <div class="legend-list">
+          <div class="legend-item"><b>☁ 云海深渊与裂洞：</b>任何单位被推、拉、滑出石岛边沿或落入黑洞即刻<b>坠渊秒杀</b>，无视血量。</div>
+          <div class="legend-item"><b>◆ 守护晶石塔：</b>全灭敌方或守至回合终即胜；所有晶石塔碎毁或我方全灭即败。</div>
+          <div class="legend-item"><b>🎯 明牌红线与友军互殴：</b>敌方按 ①②③ 朝红线开火。把敌方推偏，或拉另一敌怪挡线，就能让敌军互轰！</div>
+          <div class="legend-item"><b>🌀 风柱与极冰：</b>推上风柱按箭头二次飞射 3 格；推上极冰一滑到底，撞人撞石双双掉血。</div>
+          <div class="legend-item"><b>⚡ 裂纹石板：</b>金红裂纹会在回合末崩塌化渊，把敌人卡在裂板上即绝杀。</div>
+          <div class="legend-item"><b>↩ 悔步 / ↺ 重置回：</b>当前回合无限免费悔步；每关另有 1 次整回合重置机会。</div>
+        </div>
+        <div class="modal-actions">
+          <button id="helpCloseBtn" class="btn btn-end">进入战局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>// === audio.js ===
+(function (root) {
+  'use strict';
+
+  const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+
+  function createAudio() {
+    let ctx = null;
+    let muted = false;
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        const AC = root.AudioContext || root.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function tone(freq, dur, type, vol, slideTo, delay) {
+      const c = ensure();
+      if (!c) return;
+      const t0 = c.currentTime + (delay || 0);
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol || 0.12, t0 + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    }
+
+    function noise(dur, freq, q, vol, delay) {
+      const c = ensure();
+      if (!c) return;
+      const t0 = c.currentTime + (delay || 0);
+      const len = Math.max(1, Math.floor(c.sampleRate * dur));
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(freq || 720, t0);
+      filter.Q.setValueAtTime(q || 1.6, t0);
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(vol || 0.14, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      src.start(t0);
+    }
+
+    return {
+      isMuted: () => muted,
+      toggleMute() { muted = !muted; return muted; },
+      select() { tone(659.25, 0.11, 'sine', 0.08, 783.99); },
+      move() { tone(440, 0.09, 'triangle', 0.08, 523.25); },
+      preview() { tone(783.99, 0.07, 'sine', 0.05, 880); },
+      push() {
+        noise(0.24, 980, 1.4, 0.18);
+        tone(340, 0.18, 'triangle', 0.12, 160);
+      },
+      hook() {
+        tone(520, 0.14, 'sawtooth', 0.07, 880);
+        tone(260, 0.16, 'triangle', 0.1, 190, 0.04);
+      },
+      leap() {
+        noise(0.2, 620, 1.8, 0.15);
+        tone(220, 0.14, 'sine', 0.1, 640);
+        tone(140, 0.24, 'triangle', 0.16, 65, 0.09);
+      },
+      windPad(hop) {
+        const idx = Math.min(PENTATONIC.length - 1, Math.max(0, hop || 0));
+        const f = PENTATONIC[idx];
+        noise(0.22, 1200 + idx * 180, 2.2, 0.16);
+        tone(f, 0.24, 'sine', 0.12, f * 1.35);
+      },
+      ice() { tone(1318.5, 0.16, 'sine', 0.07, 1760); },
+      bump() {
+        tone(155, 0.14, 'triangle', 0.16, 68);
+        noise(0.09, 320, 1.0, 0.14);
+      },
+      abyssKill(isBig) {
+        noise(0.45, 520, 1.3, 0.15);
+        tone(isBig ? 196 : 261.63, 0.58, 'sine', 0.18, isBig ? 98 : 130.8);
+        tone(523.25, 0.42, 'triangle', 0.12, 783.99, 0.08);
+        if (isBig) tone(1046.5, 0.5, 'sine', 0.1, 1318.5, 0.16);
+      },
+      crumble() {
+        noise(0.36, 260, 0.9, 0.2);
+        tone(110, 0.34, 'sawtooth', 0.09, 48);
+      },
+      enemyHit() {
+        tone(190, 0.18, 'sawtooth', 0.1, 92);
+        noise(0.14, 410, 1.2, 0.14);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          tone(f, 0.46, 'sine', 0.11, f * 1.01, i * 0.09);
+        });
+      },
+      lose() {
+        [392.0, 329.63, 261.63].forEach((f, i) => {
+          tone(f, 0.38, 'triangle', 0.1, f * 0.96, i * 0.12);
+        });
+      }
+    };
+  }
+
+  root.SkyIsleAudio = { createAudio };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === data.js ===
+(function (root) {
+  'use strict';
+
+  const COLS = 7;
+  const ROWS = 8;
+  // 0:上(北), 1:右(东), 2:下(南), 3:左(西)
+  const DX = [0, 1, 0, -1];
+  const DY = [-1, 0, 1, 0];
+  const DIR_ARROW = ['↑', '→', '↓', '←'];
+
+  const HERO_DEFS = {
+    fist: {
+      id: 'fist',
+      name: '巨拳推落者',
+      shortName: '巨拳',
+      color: '#1298a6',
+      accent: '#7ee6ef',
+      maxHp: 5,
+      move: 3,
+      skills: ['heavy_punch', 'quake_sweep']
+    },
+    hook: {
+      id: 'hook',
+      name: '引力勾爪手',
+      shortName: '勾爪',
+      color: '#d4861c',
+      accent: '#ffe08a',
+      maxHp: 4,
+      move: 4,
+      skills: ['mag_hook', 'suplex']
+    },
+    frost: {
+      id: 'frost',
+      name: '冰霜跳跳炮',
+      shortName: '跳炮',
+      color: '#3f72d9',
+      accent: '#b6d4ff',
+      maxHp: 3,
+      move: 3,
+      skills: ['frost_lob', 'deep_freeze']
+    }
+  };
+
+  const SKILL_DEFS = {
+    heavy_punch: {
+      id: 'heavy_punch',
+      name: '裂空重拳',
+      desc: '近战1格：2伤 + 击退2格',
+      mode: 'melee',
+      minR: 1,
+      maxR: 1,
+      dmg: 2,
+      push: 2,
+      uses: 0
+    },
+    quake_sweep: {
+      id: 'quake_sweep',
+      name: '震荡横扫',
+      desc: '正面3格齐推1格，各1伤',
+      mode: 'sweep',
+      minR: 1,
+      maxR: 1,
+      dmg: 1,
+      push: 1,
+      uses: 2
+    },
+    mag_hook: {
+      id: 'mag_hook',
+      name: '磁极勾爪',
+      desc: '直线2~5格拉至身前，跨洞坠渊',
+      mode: 'hook',
+      minR: 2,
+      maxR: 5,
+      dmg: 1,
+      uses: 0
+    },
+    suplex: {
+      id: 'suplex',
+      name: '过肩背摔',
+      desc: '近身1格：甩到身后，背靠崖即秒',
+      mode: 'suplex',
+      minR: 1,
+      maxR: 1,
+      dmg: 1,
+      uses: 2
+    },
+    frost_lob: {
+      id: 'frost_lob',
+      name: '寒霜跳弹',
+      desc: '抛射2~4格：落点1伤，十字外推1格',
+      mode: 'lob_push',
+      minR: 2,
+      maxR: 4,
+      dmg: 1,
+      push: 1,
+      uses: 0
+    },
+    deep_freeze: {
+      id: 'deep_freeze',
+      name: '急冻冰封',
+      desc: '抛射2~4格：1伤+冻结敌军并结冰',
+      mode: 'lob_freeze',
+      minR: 2,
+      maxR: 4,
+      dmg: 1,
+      uses: 2
+    }
+  };
+
+  const ENEMY_DEFS = {
+    ram: {
+      type: 'ram',
+      name: '岩甲冲锋兽',
+      shortName: '冲兽',
+      color: '#d44942',
+      accent: '#ffb29b',
+      maxHp: 4,
+      move: 3,
+      attackType: 'melee',
+      range: 1,
+      dmg: 2,
+      push: 1
+    },
+    spitter: {
+      type: 'spitter',
+      name: '炽焰炮虫',
+      shortName: '炮虫',
+      color: '#c93a6b',
+      accent: '#ff9ec2',
+      maxHp: 3,
+      move: 2,
+      attackType: 'beam',
+      range: 5,
+      dmg: 2,
+      push: 0
+    },
+    golem: {
+      type: 'golem',
+      name: '重锤巨像',
+      shortName: '巨像',
+      color: '#8e3b3b',
+      accent: '#f0b67f',
+      maxHp: 7,
+      move: 2,
+      attackType: 'melee',
+      range: 1,
+      dmg: 3,
+      push: 1
+    },
+    wasp: {
+      type: 'wasp',
+      name: '掷矛石灵',
+      shortName: '矛灵',
+      color: '#9c4ec4',
+      accent: '#e2b8ff',
+      maxHp: 3,
+      move: 3,
+      attackType: 'lob',
+      range: 3,
+      dmg: 2,
+      push: 0
+    }
+  };
+
+  function inBounds(x, y) {
+    return x >= 0 && x < COLS && y >= 0 && y < ROWS;
+  }
+
+  function idxOf(x, y) {
+    return y * COLS + x;
+  }
+
+  root.SkyIsleData = {
+    COLS,
+    ROWS,
+    DX,
+    DY,
+    DIR_ARROW,
+    HERO_DEFS,
+    SKILL_DEFS,
+    ENEMY_DEFS,
+    inBounds,
+    idxOf
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === levels.js ===
+(function (root) {
+  'use strict';
+
+  // 地图图例 (8行×7列): '#'浮空石砖 '.'云海深渊 'W'岩柱 'T'晶石塔 'I'极冰 'C'裂纹 '^>v<'风柱
+  const LEVELS = [
+    {
+      id: 1, title: '初试推落', sub: '一拳轰落7血巨像', maxTurns: 3,
+      tip: '巨拳贴身一拳，将满血重锤巨像直接轰下左方云海悬崖！',
+      map: ['.#####.', '#######', '###W###', '#######', '#T###T#', '#######', '.#####.', '..###..'],
+      heroes: [{ id: 'fist', x: 2, y: 3 }, { id: 'hook', x: 4, y: 5 }, { id: 'frost', x: 3, y: 6 }],
+      enemies: [
+        { type: 'golem', x: 1, y: 3, intent: { dir: 2 } },
+        { type: 'ram', x: 5, y: 3, intent: { dir: 2 } }
+      ]
+    },
+    {
+      id: 2, title: '借刀互殴', sub: '勾拉挡线，敌炮互轰', maxTurns: 3,
+      tip: '勾爪手把右侧炮虫拽到左侧炮线上挡枪，坐看友军互殴！',
+      map: ['.#####.', '#######', '#######', '#######', '#######', '##T#T##', '.#####.', '..###..'],
+      heroes: [{ id: 'fist', x: 3, y: 6 }, { id: 'hook', x: 1, y: 2 }, { id: 'frost', x: 2, y: 6 }],
+      enemies: [
+        { type: 'spitter', x: 2, y: 1, intent: { dir: 2 } },
+        { type: 'spitter', x: 4, y: 2, intent: { dir: 2 } },
+        { type: 'ram', x: 4, y: 6, intent: { dir: 0 } }
+      ]
+    },
+    {
+      id: 3, title: '风柱接力', sub: '踩上风眼二连飞渊', maxTurns: 4,
+      tip: '巨拳朝上推巨像踩风柱，触发双风柱接力直飞云海！',
+      map: ['..###..', '.#####.', '##>##>.', '#T#####', '####T##', '#<###^#', '.#####.', '..###..'],
+      heroes: [{ id: 'fist', x: 2, y: 4 }, { id: 'hook', x: 4, y: 6 }, { id: 'frost', x: 2, y: 6 }],
+      enemies: [
+        { type: 'golem', x: 2, y: 3, intent: { dir: 3 } },
+        { type: 'ram', x: 4, y: 3, intent: { dir: 2 } },
+        { type: 'spitter', x: 1, y: 1, intent: { dir: 2 } }
+      ]
+    },
+    {
+      id: 4, title: '极冰绝杀', sub: '一炮震滑双敌坠崖', maxTurns: 4,
+      tip: '冰霜跳跳炮瞄准冰道中央，十字震退让两只敌兽双双滑出悬崖！',
+      map: ['.#####.', '##III##', '#######', 'IIIIIII', '##T#T##', '#######', '.##I##.', '..###..'],
+      heroes: [{ id: 'fist', x: 1, y: 5 }, { id: 'hook', x: 5, y: 5 }, { id: 'frost', x: 3, y: 6 }],
+      enemies: [
+        { type: 'ram', x: 2, y: 3, intent: { dir: 2 } },
+        { type: 'golem', x: 4, y: 3, intent: { dir: 2 } },
+        { type: 'spitter', x: 3, y: 1, intent: { dir: 2 } }
+      ]
+    },
+    {
+      id: 5, title: '裂洞悬钩', sub: '隔洞直拉，瞬坠深渊', maxTurns: 4,
+      tip: '勾爪手隔着中路裂洞直接拉人，敌人过洞即刻坠渊秒杀！',
+      map: ['.#####.', '#######', '##.#.##', '###.###', '#T###T#', '###T###', '.#####.', '..###..'],
+      heroes: [{ id: 'fist', x: 2, y: 4 }, { id: 'hook', x: 4, y: 4 }, { id: 'frost', x: 3, y: 6 }],
+      enemies: [
+        { type: 'spitter', x: 2, y: 1, intent: { dir: 2 } },
+        { type: 'spitter', x: 4, y: 1, intent: { dir: 2 } },
+        { type: 'golem', x: 5, y: 3, intent: { dir: 2 } },
+        { type: 'ram', x: 1, y: 3, intent: { dir: 2 } }
+      ]
+    },
+    {
+      id: 6, title: '碎石崩岸', sub: '外圈裂纹回合末塌陷', maxTurns: 4,
+      tip: '金红裂纹回合末崩塌化渊！推上去或急冻锁死外圈敌军',
+      map: ['.CCCCC.', 'C#####C', 'C##W##C', '##T#T##', '###T###', 'C#####C', '.CCCCC.', '..###..'],
+      heroes: [{ id: 'fist', x: 2, y: 4 }, { id: 'hook', x: 4, y: 4 }, { id: 'frost', x: 3, y: 5 }],
+      enemies: [
+        { type: 'golem', x: 2, y: 2, intent: { dir: 2 } },
+        { type: 'golem', x: 4, y: 2, intent: { dir: 2 } },
+        { type: 'wasp', x: 3, y: 1, intent: { dx: 0, dy: 3 } },
+        { type: 'ram', x: 1, y: 4, intent: { dir: 1 } }
+      ]
+    },
+    {
+      id: 7, title: '双风回廊', sub: '极冰接风柱连环轨道', maxTurns: 4,
+      tip: '把上排敌军推入极冰滑道，顺势冲上风柱弹板飞出云海！',
+      map: ['..###..', '.##v##.', '#<III>#', '##T#T##', '###T###', '#<III>#', '.##^##.', '..###..'],
+      heroes: [{ id: 'fist', x: 2, y: 4 }, { id: 'hook', x: 4, y: 4 }, { id: 'frost', x: 3, y: 6 }],
+      enemies: [
+        { type: 'golem', x: 2, y: 2, intent: { dir: 2 } },
+        { type: 'ram', x: 4, y: 2, intent: { dir: 2 } },
+        { type: 'spitter', x: 3, y: 1, intent: { dir: 2 } },
+        { type: 'wasp', x: 5, y: 4, intent: { dx: -2, dy: 0 } }
+      ]
+    },
+    {
+      id: 8, title: '铁壁合围', sub: '四面受敌，横扫背摔', maxTurns: 5,
+      tip: '三座晶塔遭四方围攻，善用震荡横扫、背摔与偏转破阵',
+      map: ['.#C#C#.', '###>###', '#W###W#', '##T#T##', '###T###', '#W#I#W#', '.#<##>.', '..###..'],
+      heroes: [{ id: 'fist', x: 3, y: 3 }, { id: 'hook', x: 2, y: 4 }, { id: 'frost', x: 4, y: 4 }],
+      enemies: [
+        { type: 'golem', x: 2, y: 2, intent: { dir: 2 } },
+        { type: 'ram', x: 4, y: 2, intent: { dir: 2 } },
+        { type: 'spitter', x: 0, y: 3, intent: { dir: 1 } },
+        { type: 'spitter', x: 6, y: 3, intent: { dir: 3 } }
+      ],
+      spawns: [{ turn: 2, x: 3, y: 0, type: 'ram' }]
+    },
+    {
+      id: 9, title: '十字火网', sub: '双炮交错，借力互毁', maxTurns: 5,
+      tip: '敌方炮虫交叉锁塔，拉敌挡线或推偏弹道让敌阵自乱！',
+      map: ['.#####.', '##.#.##', '#>###<#', '##T#T##', '#I#T#I#', '#######', '.C###C.', '..###..'],
+      heroes: [{ id: 'fist', x: 3, y: 3 }, { id: 'hook', x: 2, y: 5 }, { id: 'frost', x: 4, y: 5 }],
+      enemies: [
+        { type: 'spitter', x: 2, y: 0, intent: { dir: 2 } },
+        { type: 'spitter', x: 4, y: 0, intent: { dir: 2 } },
+        { type: 'golem', x: 3, y: 2, intent: { dir: 2 } },
+        { type: 'ram', x: 1, y: 3, intent: { dir: 1 } },
+        { type: 'wasp', x: 5, y: 3, intent: { dx: -2, dy: 1 } }
+      ]
+    },
+    {
+      id: 10, title: '天穹终局', sub: '双巨像压境，全机制终战', maxTurns: 5,
+      tip: '风柱、极冰、裂洞与崩岸齐聚！倾尽三甲绝技清扫天穹！',
+      map: ['.C###C.', 'C#>I<#C', '##.#.##', '##T#T##', '#I#T#I#', '#>###<#', '.C###C.', '..###..'],
+      heroes: [{ id: 'fist', x: 3, y: 3 }, { id: 'hook', x: 2, y: 5 }, { id: 'frost', x: 4, y: 5 }],
+      enemies: [
+        { type: 'golem', x: 1, y: 3, intent: { dir: 1 } },
+        { type: 'golem', x: 5, y: 3, intent: { dir: 3 } },
+        { type: 'spitter', x: 3, y: 0, intent: { dir: 2 } },
+        { type: 'ram', x: 3, y: 5, intent: { dir: 0 } },
+        { type: 'wasp', x: 6, y: 4, intent: { dx: -2, dy: -1 } }
+      ],
+      spawns: [{ turn: 2, x: 3, y: 7, type: 'ram' }]
+    }
+  ];
+
+  root.SkyIsleLevels = { LEVELS };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === grid.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+
+  function getTile(s, x, y) {
+    if (!D.inBounds(x, y)) return null;
+    return s.tiles[D.idxOf(x, y)];
+  }
+
+  function getUnitAt(s, x, y) {
+    for (let i = 0; i < s.units.length; i++) {
+      const u = s.units[i];
+      if (u.hp > 0 && u.x === x && u.y === y) return u;
+    }
+    return null;
+  }
+
+  function getMoveRange(s, u) {
+    const start = D.idxOf(u.x, u.y);
+    const dist = new Int16Array(D.COLS * D.ROWS).fill(99);
+    const parent = new Int16Array(D.COLS * D.ROWS).fill(-1);
+    const queue = [start];
+    dist[start] = 0;
+
+    while (queue.length) {
+      const cur = queue.shift();
+      const d0 = dist[cur];
+      if (d0 >= u.move) continue;
+      const cx = cur % D.COLS;
+      const cy = (cur / D.COLS) | 0;
+      for (let d = 0; d < 4; d++) {
+        const nx = cx + D.DX[d];
+        const ny = cy + D.DY[d];
+        if (!D.inBounds(nx, ny)) continue;
+        const ni = D.idxOf(nx, ny);
+        if (dist[ni] <= d0 + 1) continue;
+        const tile = s.tiles[ni];
+        if (tile.type === 'void' || tile.type === 'wall' || tile.type === 'tower') continue;
+        const other = getUnitAt(s, nx, ny);
+        if (other && other.team !== u.team) continue;
+        dist[ni] = d0 + 1;
+        parent[ni] = cur;
+        queue.push(ni);
+      }
+    }
+
+    const reachable = {};
+    const list = [];
+    for (let i = 0; i < dist.length; i++) {
+      if (dist[i] > u.move) continue;
+      const x = i % D.COLS;
+      const y = (i / D.COLS) | 0;
+      if (i !== start && getUnitAt(s, x, y)) continue;
+      reachable[i] = { cost: dist[i], parent: parent[i] };
+      if (i !== start) list.push({ x, y, idx: i });
+    }
+    return { map: reachable, list };
+  }
+
+  function hasLobImpact(s, x, y) {
+    if (getUnitAt(s, x, y)) return true;
+    for (let d = 0; d < 4; d++) {
+      if (getUnitAt(s, x + D.DX[d], y + D.DY[d])) return true;
+    }
+    return false;
+  }
+
+  function getSkillTargets(s, u, skillId) {
+    const sk = D.SKILL_DEFS[skillId];
+    if (!sk) return [];
+    const out = [];
+    if (sk.mode === 'melee') {
+      for (let d = 0; d < 4; d++) {
+        const nx = u.x + D.DX[d];
+        const ny = u.y + D.DY[d];
+        if (!D.inBounds(nx, ny)) continue;
+        const tl = getTile(s, nx, ny);
+        if (getUnitAt(s, nx, ny) || (tl && tl.type === 'wall')) out.push({ x: nx, y: ny });
+      }
+    } else if (sk.mode === 'sweep') {
+      for (let d = 0; d < 4; d++) {
+        const nx = u.x + D.DX[d];
+        const ny = u.y + D.DY[d];
+        if (!D.inBounds(nx, ny)) continue;
+        const px = D.DY[d] !== 0 ? 1 : 0;
+        const py = D.DX[d] !== 0 ? 1 : 0;
+        const hasHit = getUnitAt(s, nx, ny) || getUnitAt(s, nx - px, ny - py) || getUnitAt(s, nx + px, ny + py);
+        if (hasHit) out.push({ x: nx, y: ny });
+      }
+    } else if (sk.mode === 'suplex') {
+      for (let d = 0; d < 4; d++) {
+        const nx = u.x + D.DX[d];
+        const ny = u.y + D.DY[d];
+        if (D.inBounds(nx, ny) && getUnitAt(s, nx, ny)) out.push({ x: nx, y: ny });
+      }
+    } else if (sk.mode === 'hook') {
+      for (let d = 0; d < 4; d++) {
+        for (let step = 1; step <= sk.maxR; step++) {
+          const nx = u.x + D.DX[d] * step;
+          const ny = u.y + D.DY[d] * step;
+          if (!D.inBounds(nx, ny)) break;
+          const t = getTile(s, nx, ny);
+          if (t.type === 'wall' || t.type === 'tower') break;
+          const hit = getUnitAt(s, nx, ny);
+          if (hit) {
+            if (step >= sk.minR) out.push({ x: nx, y: ny });
+            break;
+          }
+        }
+      }
+    } else if (sk.mode === 'lob_push') {
+      for (let y = 0; y < D.ROWS; y++) {
+        for (let x = 0; x < D.COLS; x++) {
+          const md = Math.abs(x - u.x) + Math.abs(y - u.y);
+          if (md >= sk.minR && md <= sk.maxR && hasLobImpact(s, x, y)) out.push({ x, y });
+        }
+      }
+    } else if (sk.mode === 'lob_freeze') {
+      for (let y = 0; y < D.ROWS; y++) {
+        for (let x = 0; x < D.COLS; x++) {
+          const md = Math.abs(x - u.x) + Math.abs(y - u.y);
+          const tl = getTile(s, x, y);
+          if (md >= sk.minR && md <= sk.maxR && (getUnitAt(s, x, y) || (tl && tl.type === 'plain'))) {
+            out.push({ x, y });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  root.SkyIsleGrid = { getTile, getUnitAt, getMoveRange, getSkillTargets };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === logic.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+  const G = root.SkyIsleGrid;
+
+  function cloneState(s) {
+    return JSON.parse(JSON.stringify(s));
+  }
+
+  function snapshotCore(s) {
+    const c = cloneState(s);
+    c.undoStack = [];
+    c.lastTurnSnapshot = null;
+    return JSON.stringify(c);
+  }
+
+  function getUnitById(s, id) {
+    for (let i = 0; i < s.units.length; i++) {
+      if (s.units[i].id === id) return s.units[i];
+    }
+    return null;
+  }
+
+  function countTowers(s) {
+    let n = 0;
+    for (let i = 0; i < s.tiles.length; i++) {
+      if (s.tiles[i].type === 'tower' && s.tiles[i].hp > 0) n++;
+    }
+    return n;
+  }
+
+  function countTeam(s, team) {
+    let n = 0;
+    for (let i = 0; i < s.units.length; i++) {
+      if (s.units[i].team === team && s.units[i].hp > 0) n++;
+    }
+    return n;
+  }
+
+  function damageUnit(s, u, amt, tag, events) {
+    if (!u || u.hp <= 0 || amt <= 0) return;
+    u.hp = Math.max(0, u.hp - amt);
+    events.push({ type: 'dmg', unitId: u.id, x: u.x, y: u.y, val: amt, tag: tag || '' });
+    if (u.hp <= 0) {
+      u.intent = null;
+      events.push({ type: 'kill', unitId: u.id, x: u.x, y: u.y, team: u.team, tag: '击破' });
+    }
+  }
+
+  function damageTile(s, x, y, amt, tag, events) {
+    const t = G.getTile(s, x, y);
+    if (!t || (t.type !== 'wall' && t.type !== 'tower')) return;
+    t.hp = Math.max(0, t.hp - amt);
+    events.push({
+      type: t.type === 'tower' ? 'tower_hit' : 'wall_hit',
+      x, y, val: amt, hpLeft: t.hp, tag: tag || ''
+    });
+    if (t.hp <= 0) {
+      t.type = 'plain';
+      t.hp = 0;
+    }
+  }
+
+  function killByAbyss(s, u, fromX, fromY, toX, toY, events) {
+    const wasBig = u.hp >= 5;
+    u.hp = 0;
+    u.intent = null;
+    if (u.team === 'enemy') s.stats.abyssKills++;
+    events.push({
+      type: 'fall',
+      unitId: u.id,
+      team: u.team,
+      from: { x: fromX, y: fromY },
+      to: { x: toX, y: toY },
+      isBig: wasBig,
+      tag: wasBig ? '巨像坠渊!' : '坠渊秒杀!'
+    });
+  }
+
+  function resolvePush(s, u, dir, dist, events, depth) {
+    const hop = depth || 0;
+    if (!u || u.hp <= 0 || dist <= 0 || hop > 6) return;
+    let stepsLeft = dist;
+    let slidingIce = false;
+
+    while (stepsLeft > 0 && u.hp > 0) {
+      const fx = u.x;
+      const fy = u.y;
+      const nx = fx + D.DX[dir];
+      const ny = fy + D.DY[dir];
+
+      if (!D.inBounds(nx, ny)) {
+        killByAbyss(s, u, fx, fy, nx, ny, events);
+        return;
+      }
+
+      const tile = G.getTile(s, nx, ny);
+      const blocker = G.getUnitAt(s, nx, ny);
+
+      if (blocker) {
+        events.push({ type: 'bump', unitId: u.id, targetId: blocker.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, tag: '撞击!' });
+        damageUnit(s, u, 1, '撞伤', events);
+        damageUnit(s, blocker, 1, '被撞', events);
+        return;
+      }
+
+      if (tile.type === 'wall' || tile.type === 'tower') {
+        const bumpDmg = slidingIce ? 2 : 1;
+        events.push({ type: 'bump', unitId: u.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, tag: tile.type === 'tower' ? '撞塔!' : '撞岩!' });
+        damageUnit(s, u, bumpDmg, '撞岩', events);
+        damageTile(s, nx, ny, 1, '撞损', events);
+        return;
+      }
+
+      u.x = nx;
+      u.y = ny;
+      events.push({ type: 'slide', unitId: u.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, ice: slidingIce });
+
+      if (tile.type === 'void') {
+        killByAbyss(s, u, fx, fy, nx, ny, events);
+        return;
+      }
+      if (tile.type === 'wind') {
+        events.push({ type: 'wind', unitId: u.id, x: nx, y: ny, dir: tile.windDir, hop: hop, tag: '风柱飞射!' });
+        resolvePush(s, u, tile.windDir, 3, events, hop + 1);
+        return;
+      }
+      if (tile.type === 'ice') {
+        if (!slidingIce) {
+          slidingIce = true;
+          events.push({ type: 'ice', unitId: u.id, x: nx, y: ny, tag: '极冰滑行' });
+        }
+        stepsLeft = Math.max(stepsLeft, 1);
+        continue;
+      }
+      slidingIce = false;
+      stepsLeft--;
+    }
+  }
+
+  function computeIntentEffect(s, enemy) {
+    if (!enemy || enemy.hp <= 0 || enemy.frozen || !enemy.intent) return null;
+    const def = D.ENEMY_DEFS[enemy.type];
+    const it = enemy.intent;
+    const cells = [];
+    let hitUnit = null;
+    let hitTile = null;
+
+    if (def.attackType === 'melee') {
+      const tx = enemy.x + D.DX[it.dir];
+      const ty = enemy.y + D.DY[it.dir];
+      if (D.inBounds(tx, ty)) {
+        cells.push({ x: tx, y: ty });
+        hitUnit = G.getUnitAt(s, tx, ty);
+        const tl = G.getTile(s, tx, ty);
+        if (!hitUnit && tl && (tl.type === 'tower' || tl.type === 'wall')) hitTile = { x: tx, y: ty, type: tl.type };
+      }
+    } else if (def.attackType === 'beam') {
+      for (let step = 1; step <= def.range; step++) {
+        const tx = enemy.x + D.DX[it.dir] * step;
+        const ty = enemy.y + D.DY[it.dir] * step;
+        if (!D.inBounds(tx, ty)) break;
+        cells.push({ x: tx, y: ty });
+        const u = G.getUnitAt(s, tx, ty);
+        const tl = G.getTile(s, tx, ty);
+        if (u) { hitUnit = u; break; }
+        if (tl && (tl.type === 'tower' || tl.type === 'wall')) { hitTile = { x: tx, y: ty, type: tl.type }; break; }
+      }
+    } else if (def.attackType === 'lob') {
+      const tx = enemy.x + (it.dx || 0);
+      const ty = enemy.y + (it.dy || 0);
+      if (D.inBounds(tx, ty)) {
+        cells.push({ x: tx, y: ty });
+        hitUnit = G.getUnitAt(s, tx, ty);
+        const tl = G.getTile(s, tx, ty);
+        if (!hitUnit && tl && (tl.type === 'tower' || tl.type === 'wall')) hitTile = { x: tx, y: ty, type: tl.type };
+      }
+    }
+
+    return {
+      order: it.order || 1,
+      attackType: def.attackType,
+      dir: it.dir,
+      dmg: def.dmg,
+      push: def.push,
+      cells,
+      hitUnitId: hitUnit ? hitUnit.id : null,
+      hitTeam: hitUnit ? hitUnit.team : null,
+      hitTile,
+      friendlyFire: !!(hitUnit && hitUnit.team === 'enemy')
+    };
+  }
+
+  root.SkyIsleLogic = {
+    cloneState, snapshotCore,
+    getTile: G.getTile, getUnitAt: G.getUnitAt,
+    getMoveRange: G.getMoveRange, getSkillTargets: G.getSkillTargets,
+    getUnitById, countTowers, countTeam,
+    damageUnit, damageTile, killByAbyss, resolvePush, computeIntentEffect
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === skills.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+  const L = root.SkyIsleLogic;
+
+  function dirBetween(x0, y0, x1, y1) {
+    const dx = Math.sign(x1 - x0);
+    const dy = Math.sign(y1 - y0);
+    for (let d = 0; d < 4; d++) {
+      if (D.DX[d] === dx && D.DY[d] === dy) return d;
+    }
+    return 0;
+  }
+
+  function resolveHook(s, caster, target, events) {
+    const dx = Math.sign(caster.x - target.x);
+    const dy = Math.sign(caster.y - target.y);
+    events.push({ type: 'hook', from: { x: caster.x, y: caster.y }, to: { x: target.x, y: target.y }, unitId: target.id });
+
+    while (target.hp > 0) {
+      const fx = target.x;
+      const fy = target.y;
+      const nx = fx + dx;
+      const ny = fy + dy;
+      if (nx === caster.x && ny === caster.y) break;
+      const blocker = L.getUnitAt(s, nx, ny);
+      if (blocker) {
+        events.push({ type: 'bump', unitId: target.id, targetId: blocker.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, tag: '勾撞!' });
+        L.damageUnit(s, target, 1, '撞伤', events);
+        L.damageUnit(s, blocker, 1, '被撞', events);
+        break;
+      }
+      const tile = L.getTile(s, nx, ny);
+      target.x = nx;
+      target.y = ny;
+      events.push({ type: 'slide', unitId: target.id, from: { x: fx, y: fy }, to: { x: nx, y: ny } });
+      if (tile.type === 'void') {
+        L.killByAbyss(s, target, fx, fy, nx, ny, events);
+        return;
+      }
+      if (tile.type === 'wind') {
+        events.push({ type: 'wind', unitId: target.id, x: nx, y: ny, dir: tile.windDir, hop: 0, tag: '风柱飞射!' });
+        L.resolvePush(s, target, tile.windDir, 3, events, 1);
+        return;
+      }
+    }
+    if (target.hp > 0 && target.team !== caster.team) {
+      L.damageUnit(s, target, 1, '勾爪', events);
+    }
+  }
+
+  function resolveSuplex(s, caster, target, events) {
+    const bx = caster.x - (target.x - caster.x);
+    const by = caster.y - (target.y - caster.y);
+    const backDir = dirBetween(caster.x, caster.y, bx, by);
+    const fx = target.x;
+    const fy = target.y;
+
+    if (target.team !== caster.team) L.damageUnit(s, target, 1, '背摔', events);
+    if (target.hp <= 0) return;
+
+    if (!D.inBounds(bx, by)) {
+      L.killByAbyss(s, target, fx, fy, bx, by, events);
+      return;
+    }
+    const tile = L.getTile(s, bx, by);
+    const blocker = L.getUnitAt(s, bx, by);
+    if (blocker) {
+      events.push({ type: 'bump', unitId: target.id, targetId: blocker.id, from: { x: fx, y: fy }, to: { x: bx, y: by }, tag: '背摔砸人!' });
+      L.damageUnit(s, target, 1, '撞伤', events);
+      L.damageUnit(s, blocker, 1, '被砸', events);
+      L.resolvePush(s, blocker, backDir, 1, events, 1);
+      if (!L.getUnitAt(s, bx, by) && target.hp > 0) {
+        target.x = bx;
+        target.y = by;
+        events.push({ type: 'slide', unitId: target.id, from: { x: fx, y: fy }, to: { x: bx, y: by } });
+      }
+      return;
+    }
+    if (tile.type === 'wall' || tile.type === 'tower') {
+      events.push({ type: 'bump', unitId: target.id, from: { x: fx, y: fy }, to: { x: bx, y: by }, tag: '摔撞!' });
+      L.damageUnit(s, target, 1, '撞伤', events);
+      L.damageTile(s, bx, by, 1, '撞损', events);
+      return;
+    }
+    target.x = bx;
+    target.y = by;
+    events.push({ type: 'leap', unitId: target.id, from: { x: fx, y: fy }, to: { x: bx, y: by }, tag: '过肩背摔!' });
+    if (tile.type === 'void') {
+      L.killByAbyss(s, target, fx, fy, bx, by, events);
+    } else if (tile.type === 'wind') {
+      events.push({ type: 'wind', unitId: target.id, x: bx, y: by, dir: tile.windDir, hop: 0, tag: '风柱飞射!' });
+      L.resolvePush(s, target, tile.windDir, 3, events, 1);
+    } else if (tile.type === 'ice') {
+      events.push({ type: 'ice', unitId: target.id, x: bx, y: by, tag: '极冰滑行' });
+      L.resolvePush(s, target, backDir, 1, events, 1);
+    }
+  }
+
+  function applySkill(s, unitId, skillId, tx, ty) {
+    const u = L.getUnitById(s, unitId);
+    const sk = D.SKILL_DEFS[skillId];
+    const events = [];
+    if (!u || !sk || u.hp <= 0 || u.acted) return { ok: false, events };
+    if (sk.uses > 0 && (u.skillUses[skillId] || 0) <= 0) return { ok: false, events };
+
+    events.push({ type: 'cast', unitId: u.id, skillId, from: { x: u.x, y: u.y }, to: { x: tx, y: ty } });
+
+    if (sk.mode === 'melee') {
+      const dir = dirBetween(u.x, u.y, tx, ty);
+      const t = L.getUnitAt(s, tx, ty);
+      if (t) {
+        L.damageUnit(s, t, sk.dmg, '重拳', events);
+        if (t.hp > 0) L.resolvePush(s, t, dir, sk.push, events, 0);
+      } else {
+        L.damageTile(s, tx, ty, sk.dmg, '拳碎', events);
+      }
+    } else if (sk.mode === 'sweep') {
+      const dir = dirBetween(u.x, u.y, tx, ty);
+      const px = D.DY[dir] !== 0 ? 1 : 0;
+      const py = D.DX[dir] !== 0 ? 1 : 0;
+      const cells = [
+        { x: tx - px, y: ty - py },
+        { x: tx, y: ty },
+        { x: tx + px, y: ty + py }
+      ];
+      for (let i = 0; i < cells.length; i++) {
+        const c = cells[i];
+        if (!D.inBounds(c.x, c.y)) continue;
+        const t = L.getUnitAt(s, c.x, c.y);
+        if (t) {
+          L.damageUnit(s, t, sk.dmg, '横扫', events);
+          if (t.hp > 0) L.resolvePush(s, t, dir, sk.push, events, 0);
+        }
+      }
+    } else if (sk.mode === 'hook') {
+      const t = L.getUnitAt(s, tx, ty);
+      if (t) resolveHook(s, u, t, events);
+    } else if (sk.mode === 'suplex') {
+      const t = L.getUnitAt(s, tx, ty);
+      if (t) resolveSuplex(s, u, t, events);
+    } else if (sk.mode === 'lob_push') {
+      const center = L.getUnitAt(s, tx, ty);
+      if (center) L.damageUnit(s, center, sk.dmg, '冰炮', events);
+      for (let d = 0; d < 4; d++) {
+        const nx = tx + D.DX[d];
+        const ny = ty + D.DY[d];
+        if (!D.inBounds(nx, ny)) continue;
+        const adj = L.getUnitAt(s, nx, ny);
+        if (adj) L.resolvePush(s, adj, d, sk.push, events, 0);
+      }
+    } else if (sk.mode === 'lob_freeze') {
+      const tile = L.getTile(s, tx, ty);
+      const target = L.getUnitAt(s, tx, ty);
+      if (target) {
+        L.damageUnit(s, target, sk.dmg, '冰封', events);
+        if (target.hp > 0) {
+          target.frozen = true;
+          events.push({ type: 'freeze', unitId: target.id, x: tx, y: ty, tag: '冻结破招!' });
+        }
+      }
+      if (tile && tile.type === 'plain') {
+        tile.type = 'ice';
+        events.push({ type: 'tile_ice', x: tx, y: ty, tag: '结冰' });
+      }
+    }
+
+    if (sk.uses > 0) u.skillUses[skillId] = Math.max(0, (u.skillUses[skillId] || 0) - 1);
+    u.acted = true;
+
+    if (L.countTeam(s, 'enemy') === 0 && L.countTowers(s) > 0 && L.countTeam(s, 'player') > 0) {
+      s.phase = 'won';
+    } else if (L.countTowers(s) <= 0 || L.countTeam(s, 'player') <= 0) {
+      s.phase = 'lost';
+    }
+    return { ok: true, events };
+  }
+
+  function countThreatHits(state) {
+    let threats = 0;
+    let friendly = 0;
+    for (let i = 0; i < state.units.length; i++) {
+      const e = state.units[i];
+      if (e.team !== 'enemy' || e.hp <= 0 || e.frozen || !e.intent) continue;
+      const ef = L.computeIntentEffect(state, e);
+      if (!ef) continue;
+      if (ef.friendlyFire) friendly++;
+      else if (ef.hitTeam === 'player' || (ef.hitTile && ef.hitTile.type === 'tower')) threats++;
+    }
+    return { threats, friendly };
+  }
+
+  function previewSkill(s, unitId, skillId, tx, ty) {
+    const beforeT = countThreatHits(s);
+    const sim = L.cloneState(s);
+    const res = applySkill(sim, unitId, skillId, tx, ty);
+    if (!res.ok) return null;
+
+    const afterT = countThreatHits(sim);
+    const arrows = [];
+    const falls = [];
+    const bumps = [];
+    let enemyAbyss = 0;
+    let towerHurt = false;
+
+    for (let i = 0; i < res.events.length; i++) {
+      const ev = res.events[i];
+      if (ev.type === 'slide' || ev.type === 'leap') {
+        arrows.push({ from: ev.from, to: ev.to, kind: ev.ice ? 'ice' : 'push' });
+      } else if (ev.type === 'fall') {
+        arrows.push({ from: ev.from, to: ev.to, kind: 'fall' });
+        falls.push({ x: ev.to.x, y: ev.to.y, from: ev.from, team: ev.team, tag: ev.tag });
+        if (ev.team === 'enemy') enemyAbyss++;
+      } else if (ev.type === 'bump') {
+        bumps.push({ from: ev.from, to: ev.to });
+      } else if (ev.type === 'tower_hit') {
+        towerHurt = true;
+      }
+    }
+
+    const hpDeltas = [];
+    for (let i = 0; i < s.units.length; i++) {
+      const bu = s.units[i];
+      const au = sim.units[i];
+      if (bu.hp > 0 && (au.hp !== bu.hp || au.frozen !== bu.frozen)) {
+        hpDeltas.push({
+          unitId: bu.id,
+          x: au.hp > 0 ? au.x : bu.x,
+          y: au.hp > 0 ? au.y : bu.y,
+          delta: au.hp - bu.hp,
+          killed: au.hp <= 0,
+          frozen: au.frozen && !bu.frozen
+        });
+      }
+    }
+
+    const saved = Math.max(0, beforeT.threats - afterT.threats);
+    let badge = '';
+    if (enemyAbyss > 0) badge = enemyAbyss > 1 ? `双杀坠渊 ×${enemyAbyss}` : '坠渊秒杀!';
+    else if (afterT.friendly > beforeT.friendly) badge = '友军互殴!';
+    else if (saved > 0) badge = `化解威胁 ×${saved}`;
+    else if (bumps.length > 0) badge = '撞击双伤!';
+    else if (towerHurt) badge = '警告:伤及晶塔';
+
+    return {
+      unitId, skillId, tx, ty, sim,
+      events: res.events, arrows, falls, bumps, hpDeltas,
+      enemyAbyss,
+      friendlyFireNew: afterT.friendly > beforeT.friendly,
+      threatsSaved: saved,
+      towerHurt,
+      badge
+    };
+  }
+
+  root.SkyIsleSkills = { applySkill, previewSkill, resolveHook, resolveSuplex };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === ai.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+  const L = root.SkyIsleLogic;
+
+  function distToNearestTarget(s, x, y) {
+    let best = 99;
+    for (let i = 0; i < s.tiles.length; i++) {
+      if (s.tiles[i].type === 'tower' && s.tiles[i].hp > 0) {
+        const d = Math.abs((i % D.COLS) - x) + Math.abs(((i / D.COLS) | 0) - y);
+        if (d < best) best = d;
+      }
+    }
+    for (let i = 0; i < s.units.length; i++) {
+      const u = s.units[i];
+      if (u.team === 'player' && u.hp > 0) {
+        const d = Math.abs(u.x - x) + Math.abs(u.y - y);
+        if (d < best) best = d;
+      }
+    }
+    return best;
+  }
+
+  function planEnemyIntents(s) {
+    const claimed = {};
+    let order = 1;
+    const enemies = s.units.filter(u => u.team === 'enemy' && u.hp > 0 && !u.frozen);
+
+    for (let ei = 0; ei < enemies.length; ei++) {
+      const e = enemies[ei];
+      const def = D.ENEMY_DEFS[e.type];
+      e.intent = null;
+      const reach = L.getMoveRange(s, e);
+      const spots = [{ x: e.x, y: e.y }].concat(reach.list);
+      let bestScore = -1e9;
+      let bestPos = { x: e.x, y: e.y };
+      let bestIntent = null;
+
+      for (let si = 0; si < spots.length; si++) {
+        const p = spots[si];
+        const tile = L.getTile(s, p.x, p.y);
+        let safe = 0;
+        if (tile.type === 'cracked') safe -= 22;
+        if (tile.type === 'wind') safe -= 6;
+        if (p.x === 0 || p.x === D.COLS - 1 || p.y === 0 || p.y === D.ROWS - 1) safe -= 2;
+
+        const candidates = [];
+        if (def.attackType === 'lob') {
+          for (let dy = -def.range; dy <= def.range; dy++) {
+            for (let dx = -def.range; dx <= def.range; dx++) {
+              const md = Math.abs(dx) + Math.abs(dy);
+              if (md >= 2 && md <= def.range && D.inBounds(p.x + dx, p.y + dy)) {
+                candidates.push({ dx, dy, dir: 2 });
+              }
+            }
+          }
+        } else {
+          for (let d = 0; d < 4; d++) candidates.push({ dir: d });
+        }
+
+        const ox = e.x;
+        const oy = e.y;
+        e.x = p.x;
+        e.y = p.y;
+
+        for (let ci = 0; ci < candidates.length; ci++) {
+          e.intent = Object.assign({ order }, candidates[ci]);
+          const ef = L.computeIntentEffect(s, e);
+          if (!ef) continue;
+          let atk = -40;
+          let key = '';
+          if (ef.hitTile && ef.hitTile.type === 'tower') {
+            key = 'T_' + ef.hitTile.x + '_' + ef.hitTile.y;
+            atk = (claimed[key] ? 10 : 28) + def.dmg * 3;
+          } else if (ef.hitTeam === 'player') {
+            key = 'U_' + ef.hitUnitId;
+            atk = (claimed[key] ? 9 : 22) + def.dmg * 3;
+          } else if (ef.friendlyFire) {
+            atk = -30;
+          }
+          const score = safe + atk;
+          if (score > bestScore && atk > 0) {
+            bestScore = score;
+            bestPos = { x: p.x, y: p.y };
+            bestIntent = { intent: Object.assign({ order }, candidates[ci]), key };
+          }
+        }
+
+        const approach = safe - distToNearestTarget(s, p.x, p.y) * 2 - 5;
+        if (approach > bestScore) {
+          bestScore = approach;
+          bestPos = { x: p.x, y: p.y };
+          bestIntent = null;
+        }
+        e.x = ox;
+        e.y = oy;
+      }
+
+      e.x = bestPos.x;
+      e.y = bestPos.y;
+      if (bestIntent) {
+        e.intent = bestIntent.intent;
+        if (bestIntent.key) claimed[bestIntent.key] = true;
+        order++;
+      } else {
+        e.intent = null;
+      }
+    }
+  }
+
+  function markNextCracks(s) {
+    const edgeTiles = [];
+    for (let y = 0; y < D.ROWS; y++) {
+      for (let x = 0; x < D.COLS; x++) {
+        const t = L.getTile(s, x, y);
+        if (t.type !== 'plain') continue;
+        let nearVoid = (x === 0 || x === D.COLS - 1 || y === 0 || y === D.ROWS - 1);
+        for (let d = 0; d < 4 && !nearVoid; d++) {
+          const nt = L.getTile(s, x + D.DX[d], y + D.DY[d]);
+          if (nt && nt.type === 'void') nearVoid = true;
+        }
+        if (nearVoid) edgeTiles.push({ x, y });
+      }
+    }
+    const count = Math.min(2, edgeTiles.length);
+    for (let i = 0; i < count; i++) {
+      const pick = edgeTiles[(s.turn * 5 + i * 3) % edgeTiles.length];
+      L.getTile(s, pick.x, pick.y).type = 'cracked';
+    }
+  }
+
+  root.SkyIsleAI = { planEnemyIntents, markNextCracks };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === turn.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+  const L = root.SkyIsleLogic;
+  const LV = root.SkyIsleLevels;
+  const AI = root.SkyIsleAI;
+
+  function parseTile(ch) {
+    if (ch === '.') return { type: 'void', hp: 0, maxHp: 0, windDir: 0 };
+    if (ch === 'W') return { type: 'wall', hp: 2, maxHp: 2, windDir: 0 };
+    if (ch === 'T') return { type: 'tower', hp: 2, maxHp: 2, windDir: 0 };
+    if (ch === 'I') return { type: 'ice', hp: 0, maxHp: 0, windDir: 0 };
+    if (ch === 'C') return { type: 'cracked', hp: 1, maxHp: 1, windDir: 0 };
+    const wi = '^>v<'.indexOf(ch);
+    if (wi >= 0) return { type: 'wind', hp: 0, maxHp: 0, windDir: wi };
+    return { type: 'plain', hp: 0, maxHp: 0, windDir: 0 };
+  }
+
+  function initStage(stageIdx) {
+    const cfg = LV.LEVELS[stageIdx] || LV.LEVELS[0];
+    const tiles = [];
+    for (let y = 0; y < D.ROWS; y++) {
+      for (let x = 0; x < D.COLS; x++) tiles.push(parseTile(cfg.map[y][x]));
+    }
+
+    const units = [];
+    let nextId = 1;
+    for (let i = 0; i < cfg.heroes.length; i++) {
+      const h = cfg.heroes[i];
+      const def = D.HERO_DEFS[h.id];
+      const skillUses = {};
+      for (let k = 0; k < def.skills.length; k++) {
+        skillUses[def.skills[k]] = D.SKILL_DEFS[def.skills[k]].uses;
+      }
+      units.push({
+        id: nextId++, team: 'player', type: def.id,
+        name: def.name, shortName: def.shortName,
+        x: h.x, y: h.y, hp: def.maxHp, maxHp: def.maxHp, move: def.move,
+        moved: false, acted: false, frozen: false,
+        skills: def.skills.slice(), skillUses, intent: null
+      });
+    }
+
+    let order = 1;
+    for (let i = 0; i < cfg.enemies.length; i++) {
+      const e = cfg.enemies[i];
+      const def = D.ENEMY_DEFS[e.type];
+      const intent = e.intent ? Object.assign({ order: order++ }, e.intent) : null;
+      units.push({
+        id: nextId++, team: 'enemy', type: def.type,
+        name: def.name, shortName: def.shortName,
+        x: e.x, y: e.y, hp: def.maxHp, maxHp: def.maxHp, move: def.move,
+        moved: false, acted: false, frozen: false,
+        skills: [], skillUses: {}, intent
+      });
+    }
+
+    const state = {
+      stageIdx, stageId: cfg.id, title: cfg.title, tip: cfg.tip,
+      turn: 1, maxTurns: cfg.maxTurns, maxTowers: 0, phase: 'player',
+      tiles, units, nextUnitId: nextId,
+      spawns: (cfg.spawns || []).map(sp => Object.assign({}, sp)),
+      turnResetUsed: false, lastTurnSnapshot: null, undoStack: [],
+      stats: { abyssKills: 0, friendlyFireHits: 0 }
+    };
+    state.maxTowers = L.countTowers(state);
+
+    if (state.units.some(u => u.team === 'enemy' && !u.intent)) AI.planEnemyIntents(state);
+    state.lastTurnSnapshot = L.snapshotCore(state);
+    return state;
+  }
+
+  function pushUndo(s) {
+    s.undoStack.push(L.snapshotCore(s));
+  }
+
+  function undoStep(s) {
+    if (!s.undoStack || !s.undoStack.length) return null;
+    const prevJson = s.undoStack.pop();
+    const restored = JSON.parse(prevJson);
+    restored.undoStack = s.undoStack;
+    restored.lastTurnSnapshot = s.lastTurnSnapshot;
+    restored.turnResetUsed = s.turnResetUsed;
+    return restored;
+  }
+
+  function resetTurn(s) {
+    if (s.turnResetUsed || !s.lastTurnSnapshot) return null;
+    const restored = JSON.parse(s.lastTurnSnapshot);
+    restored.turnResetUsed = true;
+    restored.lastTurnSnapshot = s.lastTurnSnapshot;
+    restored.undoStack = [];
+    return restored;
+  }
+
+  function movePlayerUnit(s, unitId, tx, ty) {
+    const u = L.getUnitById(s, unitId);
+    if (!u || u.team !== 'player' || u.hp <= 0 || u.moved || u.acted) return false;
+    const range = L.getMoveRange(s, u);
+    const ti = D.idxOf(tx, ty);
+    if (!range.map[ti] || (tx === u.x && ty === u.y)) return false;
+    pushUndo(s);
+    u.x = tx;
+    u.y = ty;
+    u.moved = true;
+    return true;
+  }
+
+  function executeEnemyPhase(s) {
+    const events = [];
+
+    for (let y = 0; y < D.ROWS; y++) {
+      for (let x = 0; x < D.COLS; x++) {
+        const t = L.getTile(s, x, y);
+        if (t.type === 'cracked') {
+          t.type = 'void';
+          events.push({ type: 'crumble', x, y, tag: '石板崩塌' });
+          const u = L.getUnitAt(s, x, y);
+          if (u) L.killByAbyss(s, u, x, y, x, y, events);
+        }
+      }
+    }
+
+    const attackers = s.units
+      .filter(u => u.team === 'enemy' && u.hp > 0 && !u.frozen && u.intent)
+      .sort((a, b) => (a.intent.order || 9) - (b.intent.order || 9));
+
+    for (let i = 0; i < attackers.length; i++) {
+      const e = attackers[i];
+      if (e.hp <= 0 || e.frozen || !e.intent) continue;
+      const ef = L.computeIntentEffect(s, e);
+      if (!ef || !ef.cells.length) continue;
+      const endCell = ef.cells[ef.cells.length - 1];
+      events.push({
+        type: 'enemy_attack', unitId: e.id,
+        from: { x: e.x, y: e.y }, to: endCell,
+        friendlyFire: ef.friendlyFire, tag: ef.friendlyFire ? '友军互殴!' : ''
+      });
+      if (ef.hitUnitId) {
+        const tgt = L.getUnitById(s, ef.hitUnitId);
+        if (tgt && tgt.hp > 0) {
+          if (ef.friendlyFire) s.stats.friendlyFireHits++;
+          L.damageUnit(s, tgt, ef.dmg, ef.friendlyFire ? '友军互殴!' : '受击', events);
+          if (tgt.hp > 0 && ef.push > 0) L.resolvePush(s, tgt, ef.dir, ef.push, events, 0);
+        }
+      } else if (ef.hitTile) {
+        L.damageTile(s, ef.hitTile.x, ef.hitTile.y, ef.dmg, '塔受损!', events);
+      }
+    }
+
+    for (let i = 0; i < s.units.length; i++) {
+      const u = s.units[i];
+      if (u.team === 'enemy') { u.frozen = false; u.intent = null; }
+    }
+
+    if (L.countTowers(s) <= 0 || L.countTeam(s, 'player') <= 0) {
+      s.phase = 'lost';
+      return { events, phase: s.phase };
+    }
+    if (L.countTeam(s, 'enemy') <= 0 || s.turn >= s.maxTurns) {
+      s.phase = 'won';
+      return { events, phase: s.phase };
+    }
+
+    s.turn++;
+    for (let i = 0; i < s.spawns.length; i++) {
+      const sp = s.spawns[i];
+      if (sp.turn !== s.turn) continue;
+      const tl = L.getTile(s, sp.x, sp.y);
+      if (!tl || tl.type === 'void' || tl.type === 'wall' || tl.type === 'tower') continue;
+      const occ = L.getUnitAt(s, sp.x, sp.y);
+      if (occ) {
+        L.damageUnit(s, occ, 1, '堵门成功!', events);
+      } else {
+        const def = D.ENEMY_DEFS[sp.type];
+        s.units.push({
+          id: s.nextUnitId++, team: 'enemy', type: def.type,
+          name: def.name, shortName: def.shortName,
+          x: sp.x, y: sp.y, hp: def.maxHp, maxHp: def.maxHp, move: def.move,
+          moved: false, acted: false, frozen: false, skills: [], skillUses: {}, intent: null
+        });
+        events.push({ type: 'spawn', x: sp.x, y: sp.y, tag: '敌军现身' });
+      }
+    }
+
+    if (s.turn >= 2) AI.markNextCracks(s);
+    for (let i = 0; i < s.units.length; i++) {
+      const u = s.units[i];
+      if (u.team === 'player' && u.hp > 0) { u.moved = false; u.acted = false; }
+    }
+    AI.planEnemyIntents(s);
+    s.undoStack = [];
+    s.lastTurnSnapshot = L.snapshotCore(s);
+    return { events, phase: s.phase };
+  }
+
+  root.SkyIsleTurn = { initStage, pushUndo, undoStep, resetTurn, movePlayerUnit, executeEnemyPhase };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === render_fx.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawSkyBackdrop(ctx, w, h, now) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#183b62');
+    g.addColorStop(0.45, '#3b7cb5');
+    g.addColorStop(0.84, '#9dd0ec');
+    g.addColorStop(1, '#dcf1fc');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    for (let i = 0; i < 6; i++) {
+      const speed = 6 + (i % 3) * 4;
+      const cx = ((now * 0.001 * speed + i * 115) % (w + 180)) - 90;
+      const cy = h * (0.14 + (i * 0.15) % 0.78);
+      const rw = 52 + (i % 3) * 26;
+      const rh = 16 + (i % 2) * 8;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(220,242,255,0.16)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - rw * 0.45, cy + 5, rw * 0.55, rh * 0.7, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + rw * 0.45, cy + 4, rw * 0.5, rh * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawTile(ctx, tile, gx, gy, px, py, sz, now) {
+    const depth = Math.max(7, sz * 0.19);
+    const x = px + 1.5;
+    const y = py + 1.5;
+    const s = sz - 3;
+
+    if (tile.type === 'void') {
+      ctx.fillStyle = 'rgba(13, 34, 58, 0.22)';
+      roundRect(ctx, x + 3, y + 3, s - 6, s - 6, 6);
+      ctx.fill();
+      return;
+    }
+
+    ctx.fillStyle = tile.type === 'ice' ? '#568bb8' : (tile.type === 'cracked' ? '#7a4a46' : '#4a6e91');
+    roundRect(ctx, x, y + 4, s, s + depth - 4, 6);
+    ctx.fill();
+
+    let topCol = (gx + gy) % 2 === 0 ? '#f3f9fd' : '#e2eff8';
+    if (tile.type === 'ice') topCol = '#bdeeff';
+    else if (tile.type === 'cracked') topCol = '#f7e5df';
+    else if (tile.type === 'wind') topCol = '#dcf8f4';
+
+    ctx.fillStyle = topCol;
+    roundRect(ctx, x, y, s, s, 6);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(72, 110, 145, 0.34)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.beginPath();
+    ctx.moveTo(x + 5, y + 1.5);
+    ctx.lineTo(x + s - 5, y + 1.5);
+    ctx.stroke();
+
+    const cx = px + sz / 2;
+    const cy = py + sz / 2;
+
+    if (tile.type === 'ice') {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 8, y + s - 9); ctx.lineTo(x + s - 12, y + 7);
+      ctx.moveTo(x + 15, y + s - 6); ctx.lineTo(x + s - 6, y + 14);
+      ctx.stroke();
+    } else if (tile.type === 'wind') {
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.006);
+      ctx.strokeStyle = `rgba(14, 165, 158, ${0.45 + pulse * 0.35})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, s * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#0d8f8c';
+      ctx.font = `900 ${Math.round(sz * 0.44)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(D.DIR_ARROW[tile.windDir], cx, cy + 1);
+    } else if (tile.type === 'cracked') {
+      const glow = 0.55 + 0.45 * Math.sin(now * 0.009);
+      ctx.strokeStyle = `rgba(225, 76, 46, ${glow})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(x + 6, y + 7); ctx.lineTo(cx - 2, cy - 2); ctx.lineTo(x + s - 6, y + 10);
+      ctx.moveTo(cx - 2, cy - 2); ctx.lineTo(cx + 3, y + s - 7);
+      ctx.stroke();
+    } else if (tile.type === 'wall') {
+      ctx.fillStyle = '#5f768c';
+      roundRect(ctx, x + 5, y + 4, s - 10, s - 7, 5);
+      ctx.fill();
+      ctx.fillStyle = '#9bb3c7';
+      roundRect(ctx, x + 7, y + 2, s - 14, s - 14, 4);
+      ctx.fill();
+      if (tile.hp === 1) {
+        ctx.strokeStyle = '#2c3d4f';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, cy - 6); ctx.lineTo(cx + 5, cy + 6);
+        ctx.stroke();
+      }
+    } else if (tile.type === 'tower') {
+      const bob = Math.sin(now * 0.004 + gx) * 2.5;
+      ctx.fillStyle = '#385d82';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + s * 0.25, s * 0.34, s * 0.14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const cg = ctx.createLinearGradient(cx, cy - s * 0.36 + bob, cx, cy + s * 0.2 + bob);
+      cg.addColorStop(0, '#c8f8ff'); cg.addColorStop(0.5, '#25b5e8'); cg.addColorStop(1, '#12599c');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s * 0.38 + bob); ctx.lineTo(cx + s * 0.23, cy - 2 + bob);
+      ctx.lineTo(cx, cy + s * 0.22 + bob); ctx.lineTo(cx - s * 0.23, cy - 2 + bob);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.stroke();
+      for (let i = 0; i < tile.maxHp; i++) {
+        ctx.fillStyle = i < tile.hp ? '#44e5ff' : 'rgba(20,40,60,0.45)';
+        ctx.fillRect(cx - 8 + i * 9, py + sz - 7, 7, 4);
+      }
+    }
+  }
+
+  function drawUnit(ctx, u, cx, cy, sz, now, selected, scaleOpt, rotOpt) {
+    const isHero = u.team === 'player';
+    const def = isHero ? D.HERO_DEFS[u.type] : D.ENEMY_DEFS[u.type];
+    const r = sz * 0.36;
+    const bob = u.acted ? 0 : Math.sin(now * 0.005 + u.id * 1.7) * 1.8;
+
+    ctx.save();
+    ctx.translate(cx, cy + bob);
+    if (rotOpt) ctx.rotate(rotOpt);
+    if (scaleOpt && scaleOpt !== 1) ctx.scale(scaleOpt, scaleOpt);
+
+    ctx.fillStyle = 'rgba(18, 38, 60, 0.26)';
+    ctx.beginPath();
+    ctx.ellipse(0, r * 0.78, r * 0.85, r * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (selected) {
+      ctx.strokeStyle = '#0de0d8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.fillStyle = u.acted && isHero ? '#7c96aa' : def.color;
+    ctx.strokeStyle = '#142638'; ctx.lineWidth = 2;
+    if (isHero) {
+      roundRect(ctx, -r * 0.86, -r * 0.9, r * 1.72, r * 1.66, 7);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = def.accent;
+      ctx.fillRect(-r * 0.56, -r * 0.62, r * 1.12, r * 0.38);
+    } else if (u.type === 'golem') {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.95, r * 0.65); ctx.lineTo(-r * 0.78, -r * 0.88);
+      ctx.lineTo(0, -r * 1.04); ctx.lineTo(r * 0.78, -r * 0.88); ctx.lineTo(r * 0.95, r * 0.65);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = def.accent;
+      ctx.fillRect(-r * 0.45, -r * 0.45, r * 0.9, r * 0.3);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.98); ctx.lineTo(r * 0.92, -r * 0.1);
+      ctx.lineTo(r * 0.62, r * 0.75); ctx.lineTo(-r * 0.62, r * 0.75); ctx.lineTo(-r * 0.92, -r * 0.1);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = def.accent;
+      ctx.beginPath(); ctx.arc(0, -r * 0.15, r * 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 ${Math.max(10, Math.round(sz * 0.24))}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lbl = { fist: '拳', hook: '爪', frost: '炮', golem: '巨', spitter: '焰', wasp: '矛', ram: '冲' }[u.type] || '兵';
+    ctx.fillText(lbl, 0, r * 0.18);
+
+    if (u.frozen) {
+      ctx.fillStyle = 'rgba(130, 224, 255, 0.56)'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+      roundRect(ctx, -r, -r, r * 2, r * 1.9, 6); ctx.fill(); ctx.stroke();
+    }
+
+    const maxW = sz * 0.78;
+    const pipW = Math.min(8, (maxW - (u.maxHp - 1) * 1.5) / u.maxHp);
+    const totalW = u.maxHp * pipW + (u.maxHp - 1) * 1.5;
+    const bx = -totalW / 2; const by = -r * 1.24;
+    ctx.fillStyle = 'rgba(14, 28, 44, 0.76)';
+    ctx.fillRect(bx - 2, by - 1.5, totalW + 4, 7);
+    for (let i = 0; i < u.maxHp; i++) {
+      ctx.fillStyle = i < u.hp ? (isHero ? '#3df2d8' : '#ff6b57') : 'rgba(255,255,255,0.22)';
+      ctx.fillRect(bx + i * (pipW + 1.5), by, pipW, 4);
+    }
+    ctx.restore();
+  }
+
+  root.SkyIsleFX = { roundRect, drawSkyBackdrop, drawTile, drawUnit };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === render_overlay.js ===
+(function (root) {
+  'use strict';
+
+  const L = root.SkyIsleLogic;
+  const FX = root.SkyIsleFX;
+
+  function drawArrow(ctx, x0, y0, x1, y1, color, width, dashed) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width || 3;
+    ctx.lineCap = 'round';
+    if (dashed) ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const ang = Math.atan2(y1 - y0, x1 - x0);
+    const head = 9;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - head * Math.cos(ang - 0.5), y1 - head * Math.sin(ang - 0.5));
+    ctx.lineTo(x1 - head * Math.cos(ang + 0.5), y1 - head * Math.sin(ang + 0.5));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawIntents(ctx, metrics, cellCenter, state, now, alpha, isPreview) {
+    const pulse = 0.65 + 0.35 * Math.sin(now * 0.008);
+    for (let i = 0; i < state.units.length; i++) {
+      const e = state.units[i];
+      if (e.team !== 'enemy' || e.hp <= 0 || e.frozen || !e.intent) continue;
+      const ef = L.computeIntentEffect(state, e);
+      if (!ef || !ef.cells.length) continue;
+      const end = ef.cells[ef.cells.length - 1];
+      const p0 = cellCenter(e.x, e.y);
+      const p1 = cellCenter(end.x, end.y);
+      const col = ef.friendlyFire ? `rgba(18, 186, 130, ${alpha})` : `rgba(232, 58, 66, ${alpha})`;
+
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.fillStyle = ef.friendlyFire
+        ? `rgba(22, 200, 140, ${0.18 * alpha})`
+        : `rgba(232, 58, 66, ${0.16 * pulse * alpha})`;
+      ctx.lineWidth = 2.2;
+      const rx = metrics.ox + end.x * metrics.sz + 3;
+      const ry = metrics.oy + end.y * metrics.sz + 3;
+      FX.roundRect(ctx, rx, ry, metrics.sz - 6, metrics.sz - 6, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      if (ef.attackType === 'lob') {
+        ctx.save();
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(p0.cx, p0.cy);
+        ctx.quadraticCurveTo((p0.cx + p1.cx) / 2, Math.min(p0.cy, p1.cy) - 26, p1.cx, p1.cy);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        drawArrow(ctx, p0.cx, p0.cy, p1.cx, p1.cy, col, isPreview ? 3.2 : 2.6, true);
+      }
+
+      ctx.save();
+      const bx = p0.cx + metrics.sz * 0.28;
+      const by = p0.cy - metrics.sz * 0.28;
+      ctx.fillStyle = ef.friendlyFire ? '#149e72' : '#d93744';
+      ctx.beginPath();
+      ctx.arc(bx, by, 8.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(ef.order), bx, by + 0.5);
+      if (ef.friendlyFire) {
+        ctx.fillStyle = '#0f8c64';
+        ctx.font = '900 10px sans-serif';
+        ctx.fillText('互殴', p1.cx, p1.cy - metrics.sz * 0.36);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPreview(ctx, metrics, cellCenter, preview, now) {
+    if (!preview) return;
+    const pulse = 0.6 + 0.4 * Math.sin(now * 0.012);
+
+    ctx.save();
+    ctx.strokeStyle = '#ff9d1c';
+    ctx.lineWidth = 3;
+    FX.roundRect(ctx, metrics.ox + preview.tx * metrics.sz + 2, metrics.oy + preview.ty * metrics.sz + 2, metrics.sz - 4, metrics.sz - 4, 6);
+    ctx.stroke();
+    ctx.restore();
+
+    drawIntents(ctx, metrics, cellCenter, preview.sim, now, 0.92, true);
+
+    for (let i = 0; i < preview.arrows.length; i++) {
+      const a = preview.arrows[i];
+      const p0 = cellCenter(a.from.x, a.from.y);
+      const p1 = cellCenter(a.to.x, a.to.y);
+      const col = a.kind === 'fall' ? '#ff3b4a' : (a.kind === 'ice' ? '#00b4e8' : '#12a8b8');
+      drawArrow(ctx, p0.cx, p0.cy, p1.cx, p1.cy, col, 3.6, false);
+    }
+
+    for (let i = 0; i < preview.bumps.length; i++) {
+      const b = preview.bumps[i];
+      const p = cellCenter((b.from.x + b.to.x) / 2, (b.from.y + b.to.y) / 2);
+      ctx.fillStyle = '#ffae00';
+      ctx.font = '900 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✦撞-1', p.cx, p.cy);
+    }
+
+    for (let i = 0; i < preview.falls.length; i++) {
+      const f = preview.falls[i];
+      const p = cellCenter(f.x, f.y);
+      ctx.save();
+      ctx.fillStyle = `rgba(220, 38, 56, ${0.85 * pulse + 0.15})`;
+      ctx.beginPath();
+      ctx.arc(p.cx, p.cy, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('☠', p.cx, p.cy + 1);
+      ctx.restore();
+    }
+
+    for (let i = 0; i < preview.hpDeltas.length; i++) {
+      const d = preview.hpDeltas[i];
+      const p = cellCenter(d.x, d.y);
+      ctx.fillStyle = d.frozen ? '#1490d8' : '#e0283b';
+      ctx.font = '900 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(d.killed ? '秒杀!' : (d.frozen ? '冰封' : String(d.delta)), p.cx, p.cy - metrics.sz * 0.42);
+    }
+  }
+
+  root.SkyIsleOverlay = { drawIntents, drawPreview };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === render.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+  const FX = root.SkyIsleFX;
+  const OV = root.SkyIsleOverlay;
+
+  function createRenderer(canvas) {
+    const ctx = canvas.getContext('2d');
+    let metrics = { w: 360, h: 520, sz: 44, ox: 26, oy: 40, dpr: 1 };
+    let shake = 0;
+    const floats = [];
+    const falling = [];
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(2, root.devicePixelRatio || 1);
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(280, Math.floor(rect.height));
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const sz = Math.floor(Math.min((w - 28) / D.COLS, (h - 38) / D.ROWS));
+      const ox = Math.floor((w - sz * D.COLS) / 2);
+      const oy = Math.floor((h - sz * D.ROWS) / 2) - 4;
+      metrics = { w, h, sz, ox, oy, dpr };
+    }
+
+    function cellCenter(x, y) {
+      return { cx: metrics.ox + (x + 0.5) * metrics.sz, cy: metrics.oy + (y + 0.5) * metrics.sz };
+    }
+
+    function hitCell(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const gx = Math.floor((clientX - rect.left - metrics.ox) / metrics.sz);
+      const gy = Math.floor((clientY - rect.top - metrics.oy) / metrics.sz);
+      return D.inBounds(gx, gy) ? { x: gx, y: gy } : null;
+    }
+
+    function addFloat(x, y, text, color) {
+      const p = cellCenter(x, y);
+      floats.push({ x: p.cx, y: p.cy - 10, text, color: color || '#fff', born: performance.now(), life: 980 });
+    }
+
+    function addFall(unit, from, to) {
+      const p0 = cellCenter(from.x, from.y);
+      const p1 = cellCenter(to.x, to.y);
+      falling.push({ unit: Object.assign({}, unit, { hp: Math.max(1, unit.hp) }), p0, p1, born: performance.now(), life: 680 });
+    }
+
+    function triggerShake(power) {
+      shake = Math.max(shake, power || 6);
+    }
+
+    function render(view) {
+      const now = performance.now();
+      const s = view.state;
+      ctx.save();
+      if (shake > 0.3) {
+        ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        shake *= 0.84;
+      }
+
+      FX.drawSkyBackdrop(ctx, metrics.w, metrics.h, now);
+
+      for (let y = 0; y < D.ROWS; y++) {
+        for (let x = 0; x < D.COLS; x++) {
+          FX.drawTile(ctx, s.tiles[D.idxOf(x, y)], x, y, metrics.ox + x * metrics.sz, metrics.oy + y * metrics.sz, metrics.sz, now);
+        }
+      }
+
+      for (let i = 0; i < s.spawns.length; i++) {
+        const sp = s.spawns[i];
+        if (sp.turn !== s.turn + 1) continue;
+        const p = cellCenter(sp.x, sp.y);
+        ctx.strokeStyle = 'rgba(217, 67, 78, 0.78)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.cx, p.cy, metrics.sz * 0.28, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#c92e3e';
+        ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('援', p.cx, p.cy + 3);
+      }
+
+      for (let i = 0; i < view.moveCells.length; i++) {
+        const c = view.moveCells[i];
+        ctx.fillStyle = 'rgba(22, 184, 200, 0.28)';
+        ctx.strokeStyle = 'rgba(14, 148, 165, 0.85)';
+        ctx.lineWidth = 1.8;
+        FX.roundRect(ctx, metrics.ox + c.x * metrics.sz + 3, metrics.oy + c.y * metrics.sz + 3, metrics.sz - 6, metrics.sz - 6, 5);
+        ctx.fill(); ctx.stroke();
+      }
+
+      for (let i = 0; i < view.skillCells.length; i++) {
+        const c = view.skillCells[i];
+        ctx.fillStyle = 'rgba(242, 138, 34, 0.24)';
+        ctx.strokeStyle = 'rgba(224, 96, 36, 0.88)';
+        ctx.lineWidth = 1.8;
+        FX.roundRect(ctx, metrics.ox + c.x * metrics.sz + 4, metrics.oy + c.y * metrics.sz + 4, metrics.sz - 8, metrics.sz - 8, 5);
+        ctx.fill(); ctx.stroke();
+      }
+
+      OV.drawIntents(ctx, metrics, cellCenter, s, now, view.preview ? 0.25 : 0.9, false);
+
+      for (let i = 0; i < s.units.length; i++) {
+        const u = s.units[i];
+        if (u.hp <= 0) continue;
+        const p = cellCenter(u.x, u.y);
+        FX.drawUnit(ctx, u, p.cx, p.cy, metrics.sz, now, u.id === view.selectedId, 1, 0);
+      }
+
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const f = falling[i];
+        const t = (now - f.born) / f.life;
+        if (t >= 1) { falling.splice(i, 1); continue; }
+        const cx = f.p0.cx + (f.p1.cx - f.p0.cx) * Math.min(1, t * 1.4);
+        const cy = f.p0.cy + (f.p1.cy - f.p0.cy) * Math.min(1, t * 1.4) + t * t * 44;
+        ctx.save();
+        ctx.globalAlpha = 1 - t;
+        FX.drawUnit(ctx, f.unit, cx, cy, metrics.sz, now, false, 1 - t * 0.72, t * 4.2);
+        ctx.restore();
+      }
+
+      OV.drawPreview(ctx, metrics, cellCenter, view.preview, now);
+
+      for (let i = floats.length - 1; i >= 0; i--) {
+        const fl = floats[i];
+        const t = (now - fl.born) / fl.life;
+        if (t >= 1) { floats.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = 1 - t * t;
+        ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(14, 28, 44, 0.85)'; ctx.lineWidth = 3.5;
+        ctx.strokeText(fl.text, fl.x, fl.y - t * 30);
+        ctx.fillStyle = fl.color;
+        ctx.fillText(fl.text, fl.x, fl.y - t * 30);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    return { resize, hitCell, addFloat, addFall, triggerShake, render };
+  }
+
+  root.SkyIsleRender = { createRenderer };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === ui.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+  const LV = root.SkyIsleLevels;
+  const L = root.SkyIsleLogic;
+
+  function createUI(handlers) {
+    const $ = id => document.getElementById(id);
+
+    function sync(state, selectedId, selectedSkill, preview, busy) {
+      $('stageNum').textContent = String(state.stageId).padStart(2, '0') + '/' + LV.LEVELS.length;
+      $('stageTitle').textContent = state.title;
+      $('turnBadge').textContent = state.turn + '/' + state.maxTurns + '回';
+      $('towerBadge').textContent = '◆' + L.countTowers(state) + '/' + state.maxTowers;
+      $('enemyBadge').textContent = '敌' + L.countTeam(state, 'enemy');
+
+      const tipBar = $('tipBar');
+      tipBar.classList.remove('has-kill', 'has-ff');
+      if (preview) {
+        $('tipText').textContent = '再次点击高亮格或点「确认出招」执行，推撞结果 100% 精准';
+        if (preview.badge) {
+          $('previewTag').textContent = preview.badge;
+          tipBar.classList.add(preview.friendlyFireNew ? 'has-ff' : 'has-kill');
+        }
+      } else {
+        $('tipText').textContent = state.tip;
+      }
+
+      const strip = $('heroStrip');
+      strip.innerHTML = '';
+      state.units.filter(u => u.team === 'player').forEach(u => {
+        const def = D.HERO_DEFS[u.type];
+        const btn = document.createElement('button');
+        btn.className = 'hero-chip' + (u.id === selectedId ? ' active' : '') + (u.acted ? ' done' : '') + (u.hp <= 0 ? ' dead' : '');
+        btn.innerHTML = `<div class="hero-chip-top"><span><i class="dot" style="background:${def.color}"></i>${u.shortName}</span><span>${u.hp}/${u.maxHp}</span></div>` +
+          `<div class="hero-chip-sub"><span>${u.hp <= 0 ? '损毁' : (u.acted ? '已出手' : (u.moved ? '待出招' : '可移可攻'))}</span><span>移${u.move}</span></div>`;
+        btn.onclick = () => handlers.onSelectHero(u.id);
+        strip.appendChild(btn);
+      });
+
+      const skillRow = $('skillRow');
+      skillRow.innerHTML = '';
+      const selUnit = L.getUnitById(state, selectedId);
+      if (selUnit && selUnit.team === 'player' && selUnit.hp > 0) {
+        selUnit.skills.forEach(sid => {
+          const sk = D.SKILL_DEFS[sid];
+          const left = sk.uses > 0 ? (selUnit.skillUses[sid] || 0) : -1;
+          const b = document.createElement('button');
+          b.className = 'skill-btn' + (selectedSkill === sid ? ' selected' : '');
+          b.disabled = selUnit.acted || (sk.uses > 0 && left <= 0);
+          b.innerHTML = `<div class="skill-name"><span>${sk.name}</span><span>${sk.uses > 0 ? '剩' + left + '次' : '常驻'}</span></div><div class="skill-desc">${sk.desc}</div>`;
+          b.onclick = () => { if (!b.disabled) handlers.onSelectSkill(sid); };
+          skillRow.appendChild(b);
+        });
+      }
+
+      $('undoBtn').disabled = busy || !state.undoStack.length || state.phase !== 'player';
+      $('turnResetBtn').disabled = busy || state.turnResetUsed || !state.lastTurnSnapshot;
+      $('turnResetBtn').textContent = state.turnResetUsed ? '↺ 已用完' : '↺ 重置回(1)';
+      $('confirmBtn').classList.toggle('show', !!preview);
+      const anyLeft = state.units.some(u => u.team === 'player' && u.hp > 0 && !u.acted);
+      $('endTurnBtn').classList.toggle('pulse', !anyLeft && state.phase === 'player');
+    }
+
+    function showResult(state, stars) {
+      const won = state.phase === 'won';
+      const towersLeft = L.countTowers(state);
+      $('resTitle').textContent = won ? '浮岛清台' : '防线失守';
+      $('resSub').textContent = won
+        ? (L.countTeam(state, 'enemy') === 0 ? '敌方构装全数清出浮空岛' : '成功守住晶石能量塔至回合终')
+        : (towersLeft <= 0 ? '所有晶石能量塔均已碎毁' : '全部符文机甲已失去机能');
+      $('statTurns').textContent = state.turn + '/' + state.maxTurns;
+      $('statAbyss').textContent = String(state.stats.abyssKills);
+      $('statRank').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '败北';
+      $('resNextBtn').style.display = won && state.stageIdx < LV.LEVELS.length - 1 ? 'flex' : 'none';
+      $('resRewindBtn').style.display = !won && !state.turnResetUsed ? 'flex' : 'none';
+      $('resultOverlay').classList.add('show');
+    }
+
+    function openStages(currentIdx, progress) {
+      const grid = $('stageGrid');
+      grid.innerHTML = '';
+      LV.LEVELS.forEach((lv, i) => {
+        const st = progress[lv.id] || 0;
+        const card = document.createElement('button');
+        card.className = 'stage-card' + (i === currentIdx ? ' current' : '') + (st ? ' cleared' : '');
+        card.innerHTML = `<div class="stage-card-t"><span>${String(lv.id).padStart(2, '0')} ${lv.title}</span><span>${st ? '★'.repeat(st) : lv.maxTurns + '回'}</span></div><div class="stage-card-s">${lv.sub}</div>`;
+        card.onclick = () => handlers.onLoadStage(i);
+        grid.appendChild(card);
+      });
+      $('stageOverlay').classList.add('show');
+    }
+
+    return { $, sync, showResult, openStages };
+  }
+
+  root.SkyIsleUI = { createUI };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === engine.js ===
+(function (root) {
+  'use strict';
+
+  const LV = root.SkyIsleLevels;
+  const L = root.SkyIsleLogic;
+  const SK = root.SkyIsleSkills;
+  const T = root.SkyIsleTurn;
+
+  function boot() {
+    const canvas = document.getElementById('boardCanvas');
+    if (!canvas) return;
+
+    const audio = root.SkyIsleAudio.createAudio();
+    const renderer = root.SkyIsleRender.createRenderer(canvas);
+    const STORE_KEY = 'sky_isle_tactics_v1';
+
+    let progress = {};
+    try { progress = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { progress = {}; }
+
+    let state = null;
+    let selectedId = null;
+    let selectedSkill = null;
+    let preview = null;
+    let busy = false;
+
+    const ui = root.SkyIsleUI.createUI({
+      onSelectHero(id) {
+        const u = L.getUnitById(state, id);
+        if (busy || !u || u.hp <= 0 || state.phase !== 'player') return;
+        audio.select();
+        selectedId = u.id;
+        selectedSkill = u.skills[0];
+        preview = null;
+        refresh();
+      },
+      onSelectSkill(sid) {
+        if (busy) return;
+        audio.select();
+        selectedSkill = (selectedSkill === sid) ? null : sid;
+        preview = null;
+        refresh();
+      },
+      onLoadStage(idx) {
+        loadStage(idx);
+      }
+    });
+    const $ = ui.$;
+
+    function refresh() {
+      ui.sync(state, selectedId, selectedSkill, preview, busy);
+    }
+
+    function saveClear(stageId, stars) {
+      progress[stageId] = Math.max(progress[stageId] || 0, stars);
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (e) {}
+    }
+
+    function autoSelectHero() {
+      const next = state.units.find(u => u.team === 'player' && u.hp > 0 && !u.acted);
+      selectedId = next ? next.id : null;
+      selectedSkill = next ? next.skills[0] : null;
+      preview = null;
+    }
+
+    function loadStage(idx) {
+      busy = false;
+      state = T.initStage(idx);
+      autoSelectHero();
+      $('resultOverlay').classList.remove('show');
+      $('stageOverlay').classList.remove('show');
+      refresh();
+    }
+
+    function playEvents(events, unitMapBefore) {
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        if (ev.type === 'fall') {
+          audio.abyssKill(ev.isBig);
+          renderer.triggerShake(ev.isBig ? 10 : 7);
+          const u = unitMapBefore[ev.unitId] || L.getUnitById(state, ev.unitId);
+          if (u) renderer.addFall(u, ev.from, ev.to);
+          renderer.addFloat(ev.from.x, ev.from.y, ev.tag || '坠渊秒杀!', '#ffe066');
+        } else if (ev.type === 'bump') {
+          audio.bump(); renderer.triggerShake(5);
+          renderer.addFloat(ev.to.x, ev.to.y, ev.tag || '撞击!', '#ffae33');
+        } else if (ev.type === 'wind') {
+          audio.windPad(ev.hop); renderer.addFloat(ev.x, ev.y, '风柱飞射!', '#59f2e6');
+        } else if (ev.type === 'ice') { audio.ice(); }
+        else if (ev.type === 'hook') { audio.hook(); }
+        else if (ev.type === 'leap') { audio.leap(); renderer.addFloat(ev.to.x, ev.to.y, ev.tag || '背摔!', '#ffe08a'); }
+        else if (ev.type === 'crumble') { audio.crumble(); renderer.triggerShake(6); }
+        else if (ev.type === 'tower_hit') {
+          audio.enemyHit(); renderer.triggerShake(7);
+          renderer.addFloat(ev.x, ev.y, '晶塔 -' + ev.val, '#ff6b6b');
+        } else if (ev.type === 'enemy_attack' && ev.friendlyFire) {
+          renderer.addFloat(ev.to.x, ev.to.y, '友军互殴!', '#44f2a8');
+        } else if (ev.type === 'freeze') {
+          audio.ice(); renderer.addFloat(ev.x, ev.y, '急冻破招!', '#8ce6ff');
+        } else if (ev.type === 'dmg' && ev.tag) {
+          if (ev.tag === '重拳' || ev.tag === '横扫') audio.push();
+          renderer.addFloat(ev.x, ev.y, ev.tag + ' -' + ev.val, '#ffffff');
+        }
+      }
+    }
+
+    function finishCheck() {
+      const won = state.phase === 'won';
+      const tl = L.countTowers(state);
+      const stars = !won ? 0 : (tl === state.maxTowers && state.stats.abyssKills >= 1 ? 3 : (tl >= 1 ? 2 : 1));
+      if (won) { audio.win(); saveClear(state.stageId, stars); } else { audio.lose(); }
+      ui.showResult(state, stars);
+    }
+
+    function executePreview() {
+      if (!preview || busy || state.phase !== 'player') return;
+      const beforeMap = {};
+      state.units.forEach(u => { beforeMap[u.id] = Object.assign({}, u); });
+      T.pushUndo(state);
+      const res = SK.applySkill(state, preview.unitId, preview.skillId, preview.tx, preview.ty);
+      preview = null;
+      if (res.ok) {
+        playEvents(res.events, beforeMap);
+        if (state.phase === 'won' || state.phase === 'lost') {
+          refresh();
+          setTimeout(finishCheck, 420);
+          return;
+        }
+        autoSelectHero();
+      }
+      refresh();
+    }
+
+    function onEndTurn() {
+      if (busy || state.phase !== 'player') return;
+      busy = true;
+      preview = null;
+      const beforeMap = {};
+      state.units.forEach(u => { beforeMap[u.id] = Object.assign({}, u); });
+      const res = T.executeEnemyPhase(state);
+      playEvents(res.events, beforeMap);
+      refresh();
+      setTimeout(() => {
+        busy = false;
+        if (state.phase === 'won' || state.phase === 'lost') finishCheck();
+        else { autoSelectHero(); refresh(); }
+      }, 360);
+    }
+
+    canvas.addEventListener('pointerdown', ev => {
+      if (busy || state.phase !== 'player') return;
+      const cell = renderer.hitCell(ev.clientX, ev.clientY);
+      if (!cell) { preview = null; refresh(); return; }
+      if (preview && preview.tx === cell.x && preview.ty === cell.y) { executePreview(); return; }
+
+      const sel = L.getUnitById(state, selectedId);
+      if (sel && sel.team === 'player' && sel.hp > 0 && !sel.acted) {
+        const targets = selectedSkill ? L.getSkillTargets(state, sel, selectedSkill) : [];
+        if (targets.some(t => t.x === cell.x && t.y === cell.y)) {
+          preview = SK.previewSkill(state, sel.id, selectedSkill, cell.x, cell.y);
+          audio.preview(); refresh(); return;
+        }
+        if (!sel.moved && T.movePlayerUnit(state, sel.id, cell.x, cell.y)) {
+          audio.move();
+          if (!selectedSkill) selectedSkill = sel.skills[0];
+          preview = null; refresh(); return;
+        }
+      }
+
+      const clicked = L.getUnitAt(state, cell.x, cell.y);
+      if (clicked && clicked.team === 'player' && clicked.hp > 0) {
+        audio.select(); selectedId = clicked.id; selectedSkill = clicked.skills[0]; preview = null; refresh();
+        return;
+      }
+      preview = null; refresh();
+    });
+
+    $('confirmBtn').onclick = executePreview;
+    $('endTurnBtn').onclick = onEndTurn;
+    $('undoBtn').onclick = () => {
+      if (busy) return;
+      const prev = T.undoStep(state);
+      if (prev) { state = prev; preview = null; audio.select(); refresh(); }
+    };
+    const doTurnReset = () => {
+      if (busy) return;
+      const prev = T.resetTurn(state);
+      if (prev) { state = prev; $('resultOverlay').classList.remove('show'); autoSelectHero(); audio.select(); refresh(); }
+    };
+    $('turnResetBtn').onclick = doTurnReset;
+    $('resRewindBtn').onclick = doTurnReset;
+    $('resetBtn').onclick = () => loadStage(state.stageIdx);
+    $('resRetryBtn').onclick = () => loadStage(state.stageIdx);
+    $('resNextBtn').onclick = () => loadStage(Math.min(LV.LEVELS.length - 1, state.stageIdx + 1));
+    $('helpBtn').onclick = () => $('helpOverlay').classList.add('show');
+    $('helpCloseBtn').onclick = () => $('helpOverlay').classList.remove('show');
+    $('muteBtn').onclick = () => { $('muteBtn').textContent = audio.toggleMute() ? '✕' : '♪'; };
+    $('stageCloseBtn').onclick = () => $('stageOverlay').classList.remove('show');
+    $('stagePill').onclick = () => ui.openStages(state.stageIdx, progress);
+
+    root.addEventListener('keydown', e => {
+      if (e.key === 'z' || e.key === 'Z') $('undoBtn').click();
+      else if (e.key === 'r' || e.key === 'R') $('resetBtn').click();
+      else if (e.key === 'Enter' && preview) executePreview();
+    });
+    root.addEventListener('resize', () => renderer.resize());
+
+    renderer.resize();
+    loadStage(0);
+
+    function frame() {
+      const sel = L.getUnitById(state, selectedId);
+      const canAct = !!(sel && sel.team === 'player' && sel.hp > 0 && !sel.acted && state.phase === 'player');
+      const moveCells = (canAct && !sel.moved) ? L.getMoveRange(state, sel).list : [];
+      const skillCells = canAct ? L.getSkillTargets(state, sel, selectedSkill) : [];
+      renderer.render({ state, selectedId, moveCells, skillCells, preview });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

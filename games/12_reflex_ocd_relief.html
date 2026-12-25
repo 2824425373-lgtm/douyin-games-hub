@@ -1,0 +1,3330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>强迫症极限解压：30秒极度舒适</title>
+  <style>
+:root {
+  --bg-outer: #141720;
+  --bg-stage: #f4f6fa;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-solid: #ffffff;
+  --ink: #1b2234;
+  --ink-sub: #64708a;
+  --red: #ff2e4d;
+  --red-soft: rgba(255, 46, 77, 0.14);
+  --amber: #f59e0b;
+  --green: #00bd7e;
+  --green-soft: rgba(0, 189, 126, 0.14);
+  --blue: #2f7cf6;
+  --gold: #eab308;
+  --radius-lg: 22px;
+  --radius-md: 15px;
+  --shadow-card: 0 12px 32px rgba(20, 32, 60, 0.10);
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #232a3d 0%, #11141c 100%);
+  font-family: var(--font-sans);
+  color: var(--ink);
+  touch-action: none;
+}
+
+#viewport {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+#phone-shell {
+  position: relative;
+  width: min(100vw, calc(100vh * 9 / 16));
+  height: min(100vh, calc(100vw * 16 / 9));
+  max-width: 460px;
+  max-height: 820px;
+  background: var(--bg-stage);
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  border-radius: 28px;
+}
+
+@media (max-width: 520px), (max-aspect-ratio: 10/16) {
+  #phone-shell {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* Stress vignette driven by BPM */
+#stress-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 70px rgba(255, 36, 72, 0.48);
+  transition: opacity 0.18s linear;
+  z-index: 3;
+}
+
+/* Top HUD bar */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: max(12px, env(safe-area-inset-top)) 12px 8px;
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#hud.visible {
+  display: flex;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hud-pill {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(18, 28, 52, 0.08);
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.bpm-pill {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 9px;
+}
+
+.bpm-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.bpm-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-sub);
+}
+
+.bpm-val {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--red);
+  transition: color 0.2s;
+}
+
+.bpm-val.calm {
+  color: var(--green);
+}
+
+.bpm-val.warn {
+  color: var(--amber);
+}
+
+#ecg-canvas {
+  width: 58px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.timer-pill {
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 12px;
+  min-width: 82px;
+}
+
+.timer-val {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.timer-val.urgent {
+  color: var(--red);
+  animation: pulseFast 0.45s infinite alternate;
+}
+
+.timer-sub {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+
+.hud-actions {
+  display: flex;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(18, 28, 52, 0.08);
+  transition: transform 0.12s;
+}
+
+.icon-btn:active {
+  transform: scale(0.9);
+}
+
+/* Comfort meter + stage stepper */
+.comfort-wrap {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 13px;
+  padding: 6px 10px 7px;
+  box-shadow: 0 4px 14px rgba(18, 28, 52, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.comfort-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+}
+
+.stage-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.stage-dot {
+  width: 14px;
+  height: 5px;
+  border-radius: 99px;
+  background: #dce2ee;
+  transition: all 0.25s;
+}
+
+.stage-dot.active {
+  width: 22px;
+  background: var(--blue);
+}
+
+.stage-dot.done {
+  background: var(--green);
+}
+
+.score-inline {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 900;
+}
+
+.comfort-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(255, 46, 77, 0.18), rgba(245, 158, 11, 0.18), rgba(0, 189, 126, 0.2));
+  overflow: hidden;
+}
+
+#comfort-fill {
+  height: 100%;
+  width: 22%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ff3b5c 0%, #f59e0b 48%, #00c982 100%);
+  transition: width 0.18s ease-out;
+}
+
+/* Stage banner toast */
+#stage-toast {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 122px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#stage-toast.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.toast-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(24, 30, 46, 0.88);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(15, 22, 40, 0.22);
+}
+
+/* Overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 18px;
+  background: linear-gradient(180deg, rgba(244, 246, 250, 0.94) 0%, rgba(235, 240, 248, 0.97) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.24s ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Title screen interactive OCD easter eggs */
+.title-card {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 26px;
+  padding: 22px 18px 18px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  text-align: center;
+  position: relative;
+}
+
+.title-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transform: rotate(-4.5deg);
+  transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1), background 0.2s, color 0.2s;
+}
+
+.title-tag.fixed {
+  transform: rotate(0deg);
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.title-h1 {
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--ink);
+  position: relative;
+  display: inline-block;
+}
+
+#title-badge-egg {
+  position: absolute;
+  top: -11px;
+  right: -24px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(255, 46, 77, 0.42);
+  cursor: pointer;
+  transition: transform 0.16s, opacity 0.16s;
+  animation: nudgePop 1.6s infinite ease-in-out;
+}
+
+#title-badge-egg.popped {
+  transform: scale(1.7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.title-sub {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--ink-sub);
+  line-height: 1.5;
+}
+
+.egg-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--green);
+  min-height: 16px;
+}
+
+.primary-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #1b2438 0%, #2b3856 100%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(27, 36, 56, 0.28);
+  transition: transform 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+
+.primary-btn.emerald {
+  background: linear-gradient(135deg, #00b87a 0%, #009c68 100%);
+  box-shadow: 0 10px 24px rgba(0, 184, 122, 0.28);
+}
+
+.mode-grid {
+  width: 100%;
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mode-btn {
+  background: #f5f7fc;
+  border: 1px solid #e3e8f2;
+  border-radius: 14px;
+  padding: 10px 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s;
+}
+
+.mode-btn:active {
+  transform: scale(0.96);
+}
+
+.mode-btn strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.mode-btn span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ink-sub);
+}
+
+.best-strip {
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--ink-sub);
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+}
+
+/* Result modal & Certificate preview */
+#result-overlay {
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding: max(14px, env(safe-area-inset-top)) 14px 18px;
+}
+
+.result-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.cert-preview-wrap {
+  width: 100%;
+  max-width: 342px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(18, 28, 52, 0.18);
+  background: #fbfaf5;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#cert-preview-img {
+  width: 100%;
+  display: block;
+}
+
+.result-actions {
+  width: 100%;
+  max-width: 342px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sec-btn {
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1.5px solid #d7dfec;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.sec-btn:active {
+  transform: scale(0.96);
+}
+
+.copy-tip {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--green);
+  min-height: 16px;
+}
+
+@keyframes pulseFast {
+  from { transform: scale(1); }
+  to { transform: scale(1.09); }
+}
+
+@keyframes nudgePop {
+  0%, 75%, 100% { transform: scale(1); }
+  85% { transform: scale(1.16) rotate(-5deg); }
+  92% { transform: scale(0.94) rotate(4deg); }
+}
+
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="phone-shell">
+      <canvas id="game-canvas"></canvas>
+      <div id="stress-vignette"></div>
+
+      <!-- In-game HUD -->
+      <div id="hud">
+        <div class="hud-row">
+          <div class="hud-pill bpm-pill">
+            <div class="bpm-meta">
+              <span class="bpm-label">强迫症心率</span>
+              <span id="bpm-val" class="bpm-val">118 BPM</span>
+            </div>
+            <canvas id="ecg-canvas" width="116" height="48"></canvas>
+          </div>
+
+          <div class="hud-pill timer-pill">
+            <span id="timer-val" class="timer-val">30.00</span>
+            <span id="timer-sub" class="timer-sub">剩余秒数</span>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btn-sound" class="icon-btn" title="声音开关" aria-label="声音开关">🔊</button>
+            <button id="btn-home" class="icon-btn" title="返回科室大厅" aria-label="返回大厅">⌂</button>
+          </div>
+        </div>
+
+        <div class="comfort-wrap">
+          <div class="comfort-top">
+            <span class="stage-badge">
+              <span id="stage-name">科室 1/4 · 清红点狂潮</span>
+              <span class="stage-dots" id="stage-dots">
+                <i class="stage-dot active"></i>
+                <i class="stage-dot"></i>
+                <i class="stage-dot"></i>
+                <i class="stage-dot"></i>
+              </span>
+            </span>
+            <span id="score-val" class="score-inline">舒适度 0</span>
+          </div>
+          <div class="comfort-track">
+            <div id="comfort-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stage-toast"><span id="toast-text" class="toast-chip"></span></div>
+
+      <!-- Start Overlay -->
+      <div id="start-overlay" class="overlay">
+        <div class="title-card">
+          <div id="title-tag-egg" class="title-tag" title="点我扶正！">歪了 4.5° · 急诊挂号中</div>
+          <div>
+            <h1 class="title-h1">
+              强迫症极限解压
+              <span id="title-badge-egg" title="戳爆它！">99+</span>
+            </h1>
+          </div>
+          <p class="title-sub">
+            30秒连闯 4 大强迫症重灾区：爆红点 · 扶歪画 · 解乱线 · 齐彩虹墙<br />
+            治愈全屏，现场颁发【强迫症临床鉴定证书】
+          </p>
+          <div id="egg-hint" class="egg-hint"></div>
+
+          <button id="btn-start-rush" class="primary-btn">
+            <span>⚡ 开启 30 秒极度舒适急诊（4合1）</span>
+          </button>
+
+          <div class="mode-grid">
+            <button class="mode-btn" data-mode="dots">
+              <strong>🔴 清红点狂潮</strong>
+              <span>点爆/滑扫 99+ 全清零</span>
+            </button>
+            <button class="mode-btn" data-mode="level">
+              <strong>📐 歪画强迫扶正</strong>
+              <span>轻滑卡进 0.0° 磁吸咔哒</span>
+            </button>
+            <button class="mode-btn" data-mode="tangle">
+              <strong>🟢 拓扑理线解结</strong>
+              <span>拖开红结，秒变翡翠绿</span>
+            </button>
+            <button class="mode-btn" data-mode="color">
+              <strong>🌈 色块归位对齐</strong>
+              <span>把刺眼异色块焊回彩虹墙</span>
+            </button>
+          </div>
+
+          <div class="best-strip" id="best-strip">
+            <span>历史最高舒适分: 0</span>
+            <span>最快4科通关: --</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result & Certificate Overlay -->
+      <div id="result-overlay" class="overlay hidden">
+        <div class="result-box">
+          <div class="cert-preview-wrap">
+            <img id="cert-preview-img" alt="强迫症临床鉴定证书" />
+          </div>
+          <div id="copy-tip" class="copy-tip"></div>
+          <div class="result-actions">
+            <button id="btn-save-cert" class="sec-btn">💾 保存鉴定证书</button>
+            <button id="btn-copy-text" class="sec-btn">📋 复制挑衅战报</button>
+          </div>
+          <button id="btn-retry" class="primary-btn emerald" style="max-width:342px;margin-top:2px;">
+            <span>🔄 0.1秒复诊（再来一把）</span>
+          </button>
+          <button id="btn-back-menu" class="sec-btn" style="width:100%;max-width:342px;">
+            返回急诊大厅 / 切换单科
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+// --- src/audio_data.js ---
+/* =========================================================
+   audio_data.js
+   - Web Audio ASMR 解压合成器（4科室专属物理声学）
+   - 零 AI 味犀利评语库 & 确定性段位鉴定系统（0 假百分比）
+   - 拓扑线段严格相交算法 & 8 套 100% 平面可解拓扑关卡库
+   ========================================================= */
+
+const PENTA_SEMITONES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
+
+const SoundFX = (() => {
+  let ctx = null;
+  let muted = false;
+  let noiseBuf = null;
+
+  function ensure() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const len = Math.floor(ctx.sampleRate * 0.25);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function unlock() {
+    ensure();
+  }
+
+  function setMuted(m) {
+    muted = !!m;
+  }
+
+  function isMuted() {
+    return muted;
+  }
+
+  // 1. 清红点：清脆“啵啵”气泡破灭 + 递增音阶
+  function popBubble(combo = 0) {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const semi = PENTA_SEMITONES[Math.min(combo, PENTA_SEMITONES.length - 1)];
+    const base = 360 * Math.pow(2, semi / 12);
+
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.56, now + 0.048);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.24, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.068);
+    osc.connect(g).connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.072);
+
+    // 极短高频气泡破壳白噪
+    if (noiseBuf) {
+      const src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      const bp = c.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(2600 + combo * 90, now);
+      bp.Q.value = 3.2;
+      const ng = c.createGain();
+      ng.gain.setValueAtTime(0.11, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+      src.connect(bp).connect(ng).connect(c.destination);
+      src.start(now);
+      src.stop(now + 0.02);
+    }
+  }
+
+  // 2a. 歪画滑动微调：机械表冠细微棘轮声
+  function tickDial(nearZero = false) {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(nearZero ? 1950 : 1280, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.014);
+    g.gain.setValueAtTime(nearZero ? 0.09 : 0.055, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
+    osc.connect(g).connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.018);
+  }
+
+  // 2b. 歪画 0.0° 磁吸锁止：“咔哒”机械咬合 + 金光大三和弦
+  function snapPerfect() {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    // 低频机械咬合
+    const click = c.createOscillator();
+    const cg = c.createGain();
+    click.type = "square";
+    click.frequency.setValueAtTime(240, now);
+    click.frequency.exponentialRampToValueAtTime(75, now + 0.028);
+    cg.gain.setValueAtTime(0.16, now);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+    click.connect(cg).connect(c.destination);
+    click.start(now);
+    click.stop(now + 0.036);
+
+    // 清脆金属回正叮音
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = "sine";
+      const t0 = now + idx * 0.022;
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.linearRampToValueAtTime(0.11, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.34);
+      o.connect(g).connect(c.destination);
+      o.start(t0);
+      o.stop(t0 + 0.36);
+    });
+  }
+
+  // 3. 拓扑理线：交叉减少瞬间清脆竖琴拨弦
+  function untanglePluck(progressIndex = 0) {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const semi = PENTA_SEMITONES[Math.min(progressIndex, PENTA_SEMITONES.length - 1)];
+    const f = 392 * Math.pow(2, semi / 12);
+    [1, 2].forEach((mult, idx) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = idx === 0 ? "triangle" : "sine";
+      o.frequency.setValueAtTime(f * mult, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(idx === 0 ? 0.16 : 0.06, now + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      o.connect(g).connect(c.destination);
+      o.start(now);
+      o.stop(now + 0.3);
+    });
+  }
+
+  // 4. 色块互换与归位木琴音
+  function tileSwap(locked = false, lockCount = 0) {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    const semi = PENTA_SEMITONES[Math.min(lockCount, PENTA_SEMITONES.length - 1)];
+    const freq = locked ? 440 * Math.pow(2, semi / 12) : 290;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(freq, now);
+    if (!locked) o.frequency.exponentialRampToValueAtTime(210, now + 0.05);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(locked ? 0.18 : 0.09, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.001, now + (locked ? 0.26 : 0.06));
+    o.connect(g).connect(c.destination);
+    o.start(now);
+    o.stop(now + (locked ? 0.28 : 0.07));
+  }
+
+  // 科室通关：极度舒适升华大九和弦
+  function stageClear() {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((freq, i) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = "triangle";
+      const t = now + i * 0.048;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.13, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+      o.connect(g).connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.55);
+    });
+  }
+
+  function timeOutAlarm() {
+    const c = ensure();
+    if (!c) return;
+    const now = c.currentTime;
+    [330, 261.6].forEach((freq, i) => {
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = "sawtooth";
+      const t = now + i * 0.13;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.08, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.2);
+    });
+  }
+
+  return { unlock, setMuted, isMuted, popBubble, tickDial, snapPerfect, untanglePluck, tileSwap, stageClear, timeOutAlarm };
+})();
+
+/* ---------- 零 AI 味犀利短评库 ---------- */
+const QUIPS = {
+  dots: ["99+滚蛋！", "全清！舒坦了", "红点原地蒸发", "破通知闭嘴！", "桌面清净了", "这波连扫太爽"],
+  level: ["0.0° 焊死！", "强迫症当场泪目", "差0.2°我都要发疯", "这咔哒声我听十遍", "直得像激光尺"],
+  tangle: ["乱麻顺了！", "全绿！原地升天", "比耳机线听话多了", "丝滑得像抹了油", "脑子一下子透亮"],
+  color: ["异色块滚回去了", "眼睛被洗了一遍", "色阶焊死！", "极度舒适达成", "这彩虹真治病"]
+};
+
+function pickQuip(cat) {
+  const arr = QUIPS[cat] || QUIPS.dots;
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+/* ---------- 确定性段位鉴定（严守0假百分比底线） ---------- */
+function evaluateDiagnosis(stats) {
+  const { mode, score, allCleared, elapsed, timeLeft, bpm } = stats;
+  const isRush = mode === "rush30";
+
+  if (isRush && allCleared && (score >= 2250 || timeLeft >= 7.5)) {
+    return {
+      grade: "S+",
+      title: "极度舒适 · 特级院长",
+      stamp: "已根治·极度舒适",
+      stampColor: "#00a870",
+      verdict: "你不是来解压的，你是来给屏幕做微创手术的。红点活不过半秒，0.1°歪斜都被你按在地上摩擦，建议直接持证上岗专治全网乱摆摊。",
+      taunt: `4科全通仅用 ${elapsed.toFixed(2)}s！血压直接干回 ${Math.round(bpm)} BPM，评论区敢不敢贴你的鉴定证书来破我纪录？`
+    };
+  }
+  if ((isRush && allCleared) || (!isRush && score >= 1400)) {
+    return {
+      grade: "S",
+      title: "强迫症主任医师",
+      stamp: "临床治愈·舒坦",
+      stampColor: "#00a870",
+      verdict: "红点见你绕道走，乱线看你自动直。这种眼里揉不得半粒沙子的狠劲，这辈子肯定没留过一个未读消息过夜。",
+      taunt: `拿了 ${score} 舒适分！全屏强迫症噩梦一口气清理干净，不服的把你的证书截图拍在评论区！`
+    };
+  }
+  if (score >= 1200) {
+    return {
+      grade: "A",
+      title: "资深对齐强迫患者",
+      stamp: "基本稳住·可出院",
+      stampColor: "#2563eb",
+      verdict: "该爆的爆了，该直的直了，就是中途差点把自己急出内伤。别装淡定，刚才画框差0.8°那一下你眉心都皱成川字了。",
+      taunt: `舒适分 ${score}，差一口气就能拿特级院长！这关歪画和乱线谁能比我快？评论区贴图接战！`
+    };
+  }
+  if (score >= 650) {
+    return {
+      grade: "B",
+      title: "轻度红点过敏体质",
+      stamp: "仍需复诊·别忍",
+      stampColor: "#d97706",
+      verdict: "嘴上说着无所谓，手指倒很诚实把红点戳到冒烟。理线和换色稍微卡了一下壳——少喘那口气，下把稳上A级。",
+      taunt: `30秒狂抢 ${score} 分还是差一点全清！心里膈应死了，谁帮我看看这乱线几秒能解开？`
+    };
+  }
+  return {
+    grade: "C",
+    title: "血压飙升急诊留观",
+    stamp: "血压告警·速复诊",
+    stampColor: "#e11d48",
+    verdict: "30秒过去，红点还在嘲笑你，画框还歪着瞪你。别急着关页面，你现在合上手机心里肯定浑身难受，点复诊把场子找回来！",
+    taunt: `血压飙到 ${Math.round(bpm)} BPM，只拿到 ${score} 分！强迫症彻底犯了，评论区谁能一口气全清救救我？`
+  };
+}
+
+/* ---------- 精确平面线段相交算法（供拓扑理线 & Node 自检共用） ---------- */
+function orient2d(a, b, c) {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+function onSegmentStrict(a, b, p) {
+  const eps = 1e-6;
+  return (
+    p.x >= Math.min(a.x, b.x) - eps &&
+    p.x <= Math.max(a.x, b.x) + eps &&
+    p.y >= Math.min(a.y, b.y) - eps &&
+    p.y <= Math.max(a.y, b.y) + eps
+  );
+}
+
+function segmentsIntersect(a, b, c, d) {
+  const eps = 1e-6;
+  const o1 = orient2d(a, b, c);
+  const o2 = orient2d(a, b, d);
+  const o3 = orient2d(c, d, a);
+  const o4 = orient2d(c, d, b);
+
+  if (((o1 > eps && o2 < -eps) || (o1 < -eps && o2 > eps)) &&
+      ((o3 > eps && o4 < -eps) || (o3 < -eps && o4 > eps))) {
+    return true;
+  }
+  if (Math.abs(o1) <= eps && onSegmentStrict(a, b, c)) return true;
+  if (Math.abs(o2) <= eps && onSegmentStrict(a, b, d)) return true;
+  if (Math.abs(o3) <= eps && onSegmentStrict(c, d, a)) return true;
+  if (Math.abs(o4) <= eps && onSegmentStrict(c, d, b)) return true;
+  return false;
+}
+
+function evaluateGraphCrossings(nodes, edges) {
+  const edgeCross = new Array(edges.length).fill(0);
+  let total = 0;
+  for (let i = 0; i < edges.length; i++) {
+    const [u1, v1] = edges[i];
+    for (let j = i + 1; j < edges.length; j++) {
+      const [u2, v2] = edges[j];
+      // 共用端点的两条边不算交叉
+      if (u1 === u2 || u1 === v2 || v1 === u2 || v1 === v2) continue;
+      if (segmentsIntersect(nodes[u1], nodes[v1], nodes[u2], nodes[v2])) {
+        edgeCross[i]++;
+        edgeCross[j]++;
+        total++;
+      }
+    }
+  }
+  return { total, edgeCross };
+}
+
+/* ---------- 8 套 100% 严格平面可解拓扑题库（均附验证过 0 交叉的 solved 坐标） ---------- */
+const TANGLE_LEVELS = [
+  {
+    name: "初阶·蝴蝶结",
+    edges: [[0,1],[1,2],[2,3],[3,0],[0,2]],
+    solved: [{x:0.20,y:0.22},{x:0.80,y:0.22},{x:0.80,y:0.78},{x:0.20,y:0.78}],
+    start:  [{x:0.22,y:0.22},{x:0.80,y:0.78},{x:0.22,y:0.78},{x:0.78,y:0.22}]
+  },
+  {
+    name: "双翼·五角结",
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,0],[0,2],[2,4]],
+    solved: [{x:0.50,y:0.14},{x:0.86,y:0.42},{x:0.72,y:0.84},{x:0.28,y:0.84},{x:0.14,y:0.42}],
+    start:  [{x:0.20,y:0.78},{x:0.80,y:0.22},{x:0.18,y:0.26},{x:0.82,y:0.76},{x:0.50,y:0.16}]
+  },
+  {
+    name: "六棱·晶格结",
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,3],[1,3],[3,5]],
+    solved: [{x:0.50,y:0.12},{x:0.85,y:0.32},{x:0.85,y:0.68},{x:0.50,y:0.88},{x:0.15,y:0.68},{x:0.15,y:0.32}],
+    start:  [{x:0.18,y:0.74},{x:0.84,y:0.72},{x:0.50,y:0.14},{x:0.52,y:0.34},{x:0.82,y:0.26},{x:0.18,y:0.26}]
+  },
+  {
+    name: "双环·星核结",
+    edges: [[0,1],[1,2],[2,3],[3,0],[4,0],[4,1],[4,2],[4,3]],
+    solved: [{x:0.50,y:0.12},{x:0.88,y:0.50},{x:0.50,y:0.88},{x:0.12,y:0.50},{x:0.50,y:0.50}],
+    start:  [{x:0.82,y:0.80},{x:0.18,y:0.22},{x:0.20,y:0.80},{x:0.82,y:0.22},{x:0.50,y:0.16}]
+  },
+  {
+    name: "双钻·耳机线",
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,2],[2,4],[4,0]],
+    solved: [{x:0.50,y:0.12},{x:0.86,y:0.28},{x:0.86,y:0.72},{x:0.50,y:0.88},{x:0.14,y:0.72},{x:0.14,y:0.28}],
+    start:  [{x:0.80,y:0.78},{x:0.18,y:0.30},{x:0.20,y:0.78},{x:0.50,y:0.16},{x:0.82,y:0.28},{x:0.50,y:0.86}]
+  },
+  {
+    name: "七星·折纸结",
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,0],[6,2],[6,4]],
+    solved: [{x:0.50,y:0.12},{x:0.86,y:0.30},{x:0.86,y:0.70},{x:0.50,y:0.88},{x:0.14,y:0.70},{x:0.14,y:0.30},{x:0.50,y:0.50}],
+    start:  [{x:0.82,y:0.72},{x:0.18,y:0.72},{x:0.20,y:0.22},{x:0.80,y:0.24},{x:0.52,y:0.86},{x:0.50,y:0.14},{x:0.22,y:0.50}]
+  },
+  {
+    name: "棱镜·双心结",
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,0],[6,1],[6,2],[6,5],[2,5],[3,5]],
+    solved: [{x:0.50,y:0.10},{x:0.88,y:0.28},{x:0.86,y:0.72},{x:0.50,y:0.90},{x:0.14,y:0.72},{x:0.12,y:0.28},{x:0.50,y:0.36}],
+    start:  [{x:0.18,y:0.78},{x:0.82,y:0.76},{x:0.50,y:0.14},{x:0.18,y:0.24},{x:0.82,y:0.24},{x:0.50,y:0.86},{x:0.50,y:0.54}]
+  },
+  {
+    name: "终极·万花筒",
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],[0,2],[2,4],[4,6],[6,0]],
+    solved: [
+      {x:0.50,y:0.10},{x:0.79,y:0.21},{x:0.90,y:0.50},{x:0.79,y:0.79},
+      {x:0.50,y:0.90},{x:0.21,y:0.79},{x:0.10,y:0.50},{x:0.21,y:0.21}
+    ],
+    start: [
+      {x:0.82,y:0.78},{x:0.20,y:0.22},{x:0.18,y:0.78},{x:0.82,y:0.22},
+      {x:0.50,y:0.14},{x:0.88,y:0.50},{x:0.50,y:0.86},{x:0.12,y:0.50}
+    ]
+  }
+];
+
+
+// --- src/stages_ab.js ---
+/* =========================================================
+   stages_ab.js
+   - 科室一：清红点狂潮（16枚100%原创几何图标 + 点爆/滑扫连爆）
+   - 科室二：歪画强迫扶正（3种拟物歪物件 + 玻璃气泡水平仪 + 0.0°磁吸金光）
+   ========================================================= */
+
+function drawRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ---------- 16 枚 100% 原创极简圆润几何图标（零真实商业商标） ---------- */
+const ORIGINAL_ICONS = [
+  { bg: ["#ff7e9d", "#ff5378"], kind: "mail" },
+  { bg: ["#63a4ff", "#3878f6"], kind: "cloud" },
+  { bg: ["#ffd15c", "#f5a623"], kind: "bell" },
+  { bg: ["#53e0b6", "#16b78a"], kind: "leaf" },
+  { bg: ["#a78bfa", "#7c5dfa"], kind: "note" },
+  { bg: ["#ff9f68", "#f97316"], kind: "sun" },
+  { bg: ["#4adede", "#18a8c4"], kind: "compass" },
+  { bg: ["#f472b6", "#db2777"], kind: "heart" },
+  { bg: ["#7dd3fc", "#0284c7"], kind: "plane" },
+  { bg: ["#86efac", "#16a34a"], kind: "chat" },
+  { bg: ["#fca5a5", "#ef4444"], kind: "clock" },
+  { bg: ["#c4b5fd", "#6d28d9"], kind: "moon" },
+  { bg: ["#fde047", "#eab308"], kind: "bolt" },
+  { bg: ["#93c5fd", "#2563eb"], kind: "bookmark" },
+  { bg: ["#fdba74", "#ea580c"], kind: "camera" },
+  { bg: ["#94a3b8", "#475569"], kind: "gear" }
+];
+
+function drawOriginalGlyph(ctx, kind, cx, cy, r) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = "#ffffff";
+  ctx.fillStyle = "#ffffff";
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  switch (kind) {
+    case "mail":
+      drawRoundRect(ctx, -r * 0.68, -r * 0.46, r * 1.36, r * 0.92, 5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.62, -r * 0.36);
+      ctx.lineTo(0, r * 0.08);
+      ctx.lineTo(r * 0.62, -r * 0.36);
+      ctx.stroke();
+      break;
+    case "cloud":
+      ctx.beginPath();
+      ctx.arc(-r * 0.28, r * 0.08, r * 0.34, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.arc(0, -r * 0.14, r * 0.4, Math.PI, 0);
+      ctx.arc(r * 0.32, r * 0.08, r * 0.32, Math.PI * 1.5, Math.PI * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case "bell":
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.08, r * 0.42, Math.PI, 0);
+      ctx.lineTo(r * 0.52, r * 0.36);
+      ctx.lineTo(-r * 0.52, r * 0.36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, r * 0.48, r * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case "leaf":
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.46, r * 0.42);
+      ctx.quadraticCurveTo(-r * 0.48, -r * 0.42, r * 0.48, -r * 0.46);
+      ctx.quadraticCurveTo(r * 0.44, r * 0.42, -r * 0.46, r * 0.42);
+      ctx.fill();
+      break;
+    case "note":
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.14, r * 0.34);
+      ctx.lineTo(-r * 0.14, -r * 0.42);
+      ctx.lineTo(r * 0.46, -r * 0.54);
+      ctx.lineTo(r * 0.46, r * 0.22);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-r * 0.28, r * 0.36, r * 0.18, 0, Math.PI * 2);
+      ctx.arc(r * 0.32, r * 0.24, r * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    case "sun":
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45);
+        ctx.lineTo(Math.cos(a) * r * 0.64, Math.sin(a) * r * 0.64);
+        ctx.stroke();
+      }
+      break;
+    case "compass":
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.56, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.38);
+      ctx.lineTo(r * 0.16, 0);
+      ctx.lineTo(0, r * 0.38);
+      ctx.lineTo(-r * 0.16, 0);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case "heart":
+      ctx.beginPath();
+      ctx.moveTo(0, r * 0.46);
+      ctx.bezierCurveTo(-r * 0.72, 0, -r * 0.58, -r * 0.62, 0, -r * 0.18);
+      ctx.bezierCurveTo(r * 0.58, -r * 0.62, r * 0.72, 0, 0, r * 0.46);
+      ctx.fill();
+      break;
+    case "plane":
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.56, 0);
+      ctx.lineTo(r * 0.56, -r * 0.46);
+      ctx.lineTo(r * 0.16, r * 0.54);
+      ctx.lineTo(-r * 0.06, r * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case "chat":
+      drawRoundRect(ctx, -r * 0.56, -r * 0.42, r * 1.12, r * 0.74, 8);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.2, r * 0.3);
+      ctx.lineTo(-r * 0.42, r * 0.56);
+      ctx.lineTo(r * 0.04, r * 0.3);
+      ctx.fill();
+      break;
+    case "clock":
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.54, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.32);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(r * 0.28, r * 0.14);
+      ctx.stroke();
+      break;
+    case "moon":
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.48, 0.4, Math.PI * 1.78);
+      ctx.quadraticCurveTo(-r * 0.1, 0, Math.cos(0.4) * r * 0.48, Math.sin(0.4) * r * 0.48);
+      ctx.fill();
+      break;
+    case "bolt":
+      ctx.beginPath();
+      ctx.moveTo(r * 0.1, -r * 0.56);
+      ctx.lineTo(-r * 0.42, r * 0.06);
+      ctx.lineTo(0, r * 0.06);
+      ctx.lineTo(-r * 0.12, r * 0.56);
+      ctx.lineTo(r * 0.42, -r * 0.06);
+      ctx.lineTo(0, -r * 0.06);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case "bookmark":
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.38, -r * 0.52);
+      ctx.lineTo(r * 0.38, -r * 0.52);
+      ctx.lineTo(r * 0.38, r * 0.52);
+      ctx.lineTo(0, r * 0.24);
+      ctx.lineTo(-r * 0.38, r * 0.52);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case "camera":
+      drawRoundRect(ctx, -r * 0.58, -r * 0.36, r * 1.16, r * 0.78, 7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, r * 0.03, r * 0.22, 0, Math.PI * 2);
+      ctx.stroke();
+      break;
+    default: // gear
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2);
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      break;
+  }
+  ctx.restore();
+}
+
+/* =========================================================
+   科室一：清红点狂潮 (StageDots)
+   ========================================================= */
+function createDotsStage(isRush, onEvent) {
+  const TARGET_TOTAL = isRush ? 18 : 999;
+  const BADGE_LABELS = ["99+", "1", "99+", "88", "12", "1", "66", "99+", "3", "42"];
+  const cells = [];
+  for (let i = 0; i < 16; i++) {
+    cells.push({
+      idx: i,
+      icon: ORIGINAL_ICONS[i],
+      badge: null,
+      spawnAge: 0,
+      squish: 0,
+      x: 0,
+      y: 0,
+      size: 64
+    });
+  }
+
+  let spawnedTotal = 0;
+  let clearedTotal = 0;
+  let spawnTimer = 0.2;
+  let swiping = false;
+  let sweepFlash = 0;
+  let doneLock = false;
+
+  function spawnOne() {
+    if (isRush && spawnedTotal >= TARGET_TOTAL) return false;
+    const empty = cells.filter(c => !c.badge);
+    if (!empty.length) return false;
+    const pick = empty[Math.floor(Math.random() * empty.length)];
+    pick.badge = BADGE_LABELS[Math.floor(Math.random() * BADGE_LABELS.length)];
+    pick.spawnAge = 0;
+    spawnedTotal++;
+    return true;
+  }
+
+  // 开局直接弹出 6 个刺眼红点，1秒拉满血压！
+  for (let k = 0; k < 6; k++) spawnOne();
+
+  function layout(W, H) {
+    const padX = 28;
+    const gap = 14;
+    const gridW = Math.min(W - padX * 2, 336);
+    const cellSize = (gridW - gap * 3) / 4;
+    const startX = (W - gridW) / 2;
+    const startY = Math.max(176, (H - gridW) * 0.54);
+    for (let i = 0; i < 16; i++) {
+      const col = i % 4;
+      const row = Math.floor(i / 4);
+      cells[i].x = startX + col * (cellSize + gap);
+      cells[i].y = startY + row * (cellSize + gap);
+      cells[i].size = cellSize;
+    }
+  }
+
+  function popAt(px, py) {
+    if (doneLock) return;
+    for (const c of cells) {
+      if (!c.badge) continue;
+      // 扩大命中区：整张卡片及右上角红点都可一击爆破
+      const hitX = px >= c.x - 10 && px <= c.x + c.size + 14;
+      const hitY = py >= c.y - 14 && py <= c.y + c.size + 10;
+      if (hitX && hitY) {
+        const bx = c.x + c.size - 4;
+        const by = c.y + 4;
+        const label = c.badge;
+        c.badge = null;
+        c.squish = 1;
+        clearedTotal++;
+        onEvent("dot_pop", { x: bx, y: by, label, clearedTotal, target: TARGET_TOTAL });
+
+        const activeLeft = cells.reduce((s, it) => s + (it.badge ? 1 : 0), 0);
+        if (activeLeft === 0) {
+          sweepFlash = 1;
+          if (isRush && spawnedTotal >= TARGET_TOTAL) {
+            doneLock = true;
+            onEvent("stage_clear", { stage: "dots", bonus: 150 });
+          } else {
+            onEvent("board_clean", { x: 195, y: 340 });
+            for (let k = 0; k < (isRush ? 4 : 6); k++) spawnOne();
+            spawnTimer = 0.55;
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  return {
+    id: "dots",
+    title: "清红点狂潮",
+    hint: "手指点爆或滑扫连消，清空所有 99+ 红点！",
+    getStress() {
+      const active = cells.reduce((s, it) => s + (it.badge ? 1 : 0), 0);
+      return Math.min(1, active / 9);
+    },
+    getProgress() {
+      return isRush ? Math.min(1, clearedTotal / TARGET_TOTAL) : 0;
+    },
+    onPointerDown(x, y) {
+      swiping = true;
+      popAt(x, y);
+    },
+    onPointerMove(x, y) {
+      if (swiping) popAt(x, y);
+    },
+    onPointerUp() {
+      swiping = false;
+    },
+    update(dt) {
+      sweepFlash = Math.max(0, sweepFlash - dt * 2.4);
+      for (const c of cells) {
+        if (c.badge) c.spawnAge += dt;
+        if (c.squish > 0) c.squish = Math.max(0, c.squish - dt * 5.2);
+      }
+      if (doneLock) return;
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        const active = cells.reduce((s, it) => s + (it.badge ? 1 : 0), 0);
+        if (isRush) {
+          if (spawnedTotal < TARGET_TOTAL && active < 10) {
+            spawnOne();
+            if (active < 3) spawnOne();
+          }
+          spawnTimer = 0.42;
+        } else {
+          const burst = active < 3 ? 3 : 1;
+          for (let b = 0; b < burst; b++) spawnOne();
+          spawnTimer = Math.max(0.24, 0.72 - clearedTotal * 0.008);
+        }
+      }
+    },
+    render(ctx, W, H) {
+      layout(W, H);
+      // 柔和桌面托盘背景
+      const c0 = cells[0];
+      const gridW = c0.size * 4 + 14 * 3;
+      ctx.save();
+      drawRoundRect(ctx, c0.x - 14, c0.y - 16, gridW + 28, gridW + 32, 26);
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.95)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 进度副标题
+      ctx.fillStyle = "#5b6782";
+      ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      const active = cells.reduce((s, it) => s + (it.badge ? 1 : 0), 0);
+      const subText = isRush
+        ? `待清红点：${TARGET_TOTAL - clearedTotal} 个 · 屏幕上还剩 ${active} 个（支持滑扫！）`
+        : `已爆红点：${clearedTotal} 个 · 屏幕上现存 ${active} 个（滑扫连爆！）`;
+      ctx.fillText(subText, W / 2, c0.y - 28);
+
+      for (const c of cells) {
+        const cx = c.x + c.size / 2;
+        const cy = c.y + c.size / 2;
+        const sc = 1 - Math.sin(c.squish * Math.PI) * 0.14;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(sc, sc);
+
+        // 图标底卡
+        const grad = ctx.createLinearGradient(-c.size / 2, -c.size / 2, c.size / 2, c.size / 2);
+        grad.addColorStop(0, c.icon.bg[0]);
+        grad.addColorStop(1, c.icon.bg[1]);
+        ctx.shadowColor = "rgba(20,30,55,0.14)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 5;
+        drawRoundRect(ctx, -c.size / 2, -c.size / 2, c.size, c.size, 17);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+
+        // 高光内边
+        drawRoundRect(ctx, -c.size / 2 + 1, -c.size / 2 + 1, c.size - 2, c.size - 2, 16);
+        ctx.strokeStyle = "rgba(255,255,255,0.38)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // 原创矢量图标
+        drawOriginalGlyph(ctx, c.icon.kind, 0, 0, c.size * 0.42);
+        ctx.restore();
+
+        // 红点角标（弹性果冻入场 + 轻微抖动诱发强迫症）
+        if (c.badge) {
+          const t = c.spawnAge;
+          const elastic = 1 + 0.35 * Math.exp(-10 * t) * Math.sin(24 * t);
+          const wobble = Math.sin(t * 9 + c.idx) * 0.04;
+          const bx = c.x + c.size - 3;
+          const by = c.y + 3;
+          const isWide = c.badge.length >= 3;
+          const bw = isWide ? 34 : 23;
+          const bh = 22;
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(wobble);
+          ctx.scale(elastic, elastic);
+          ctx.shadowColor = "rgba(255, 36, 72, 0.45)";
+          ctx.shadowBlur = 10;
+          drawRoundRect(ctx, -bw / 2, -bh / 2, bw, bh, 11);
+          ctx.fillStyle = "#ff2448";
+          ctx.fill();
+          ctx.shadowColor = "transparent";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 11px ui-monospace, Menlo, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(c.badge, 0, 0.5);
+          ctx.restore();
+        }
+      }
+
+      if (sweepFlash > 0) {
+        ctx.fillStyle = `rgba(0, 205, 134, ${sweepFlash * 0.22})`;
+        drawRoundRect(ctx, c0.x - 14, c0.y - 16, gridW + 28, gridW + 32, 26);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  };
+}
+
+/* =========================================================
+   科室二：歪画强迫扶正 (StageLevel)
+   ========================================================= */
+function createLevelStage(isRush, onEvent) {
+  const TARGET_ITEMS = isRush ? 2 : 999;
+  const KINDS = ["painting", "bookshelf", "clock"];
+  let itemIndex = 0;
+  let angle = 13.4;
+  let lastTickStep = 0;
+  let dragging = false;
+  let lastX = 0;
+  let holdNearZero = 0;
+  let snapped = false;
+  let snapAnim = 0;
+  let driftPhase = 0;
+  let doneLock = false;
+
+  function setupNext() {
+    snapped = false;
+    snapAnim = 0;
+    holdNearZero = 0;
+    const sign = itemIndex % 2 === 0 ? 1 : -1;
+    angle = sign * (10.5 + Math.random() * 8.5);
+    lastTickStep = Math.round(angle / 1.2);
+  }
+  setupNext();
+
+  function lockPerfect(W, H) {
+    if (snapped) return;
+    snapped = true;
+    angle = 0;
+    snapAnim = 1;
+    itemIndex++;
+    onEvent("level_snap", { x: W / 2, y: H * 0.46, count: itemIndex, target: TARGET_ITEMS });
+    if (isRush && itemIndex >= TARGET_ITEMS) {
+      doneLock = true;
+      setTimeout(() => onEvent("stage_clear", { stage: "level", bonus: 180 }), 380);
+    } else {
+      setTimeout(() => {
+        if (!doneLock) setupNext();
+      }, 460);
+    }
+  }
+
+  function drawArtwork(ctx, kind) {
+    if (kind === "painting") {
+      // 精致极简几何挂画
+      ctx.shadowColor = "rgba(18, 28, 52, 0.18)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 12;
+      drawRoundRect(ctx, -108, -78, 216, 156, 12);
+      ctx.fillStyle = "#262d3d";
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+
+      drawRoundRect(ctx, -96, -66, 192, 132, 6);
+      ctx.fillStyle = "#faf8f3";
+      ctx.fill();
+
+      // 抽象几何构图（包豪斯风）
+      ctx.fillStyle = "#ff5b6e";
+      ctx.beginPath();
+      ctx.arc(-34, -8, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#2f7cf6";
+      drawRoundRect(ctx, 8, -42, 62, 86, 6);
+      ctx.fill();
+
+      ctx.fillStyle = "#f5b82e";
+      ctx.beginPath();
+      ctx.moveTo(-64, 46);
+      ctx.lineTo(18, 46);
+      ctx.lineTo(-22, -6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#1b2234";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-76, 46);
+      ctx.lineTo(76, 46);
+      ctx.stroke();
+    } else if (kind === "bookshelf") {
+      // 歪掉的极简书架与一排彩脊精装书
+      ctx.shadowColor = "rgba(18, 28, 52, 0.16)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 10;
+      drawRoundRect(ctx, -118, 44, 236, 20, 7);
+      ctx.fillStyle = "#9c6d49";
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+
+      const books = [
+        { x: -100, w: 26, h: 98, c: "#ef476f" },
+        { x: -72, w: 22, h: 86, c: "#ffd166" },
+        { x: -48, w: 28, h: 108, c: "#06d6a0" },
+        { x: -18, w: 24, h: 94, c: "#118ab2" },
+        { x: 8, w: 30, h: 112, c: "#3b4d70" },
+        { x: 40, w: 22, h: 88, c: "#f78c6b" },
+        { x: 64, w: 32, h: 102, c: "#8338ec" }
+      ];
+      for (const b of books) {
+        drawRoundRect(ctx, b.x, 44 - b.h, b.w, b.h, 4);
+        ctx.fillStyle = b.c;
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillRect(b.x + 4, 44 - b.h + 14, b.w - 8, 4);
+        ctx.fillRect(b.x + 4, 44 - b.h + 23, b.w - 8, 2);
+      }
+    } else {
+      // 极简强迫症精密表盘
+      ctx.shadowColor = "rgba(18, 28, 52, 0.16)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, 90, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#262d3d";
+      ctx.stroke();
+      ctx.shadowColor = "transparent";
+
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6 - Math.PI / 2;
+        const big = i % 3 === 0;
+        ctx.strokeStyle = i === 0 ? "#ff2e4d" : "#262d3d";
+        ctx.lineWidth = big ? 4 : 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (big ? 62 : 70), Math.sin(a) * (big ? 62 : 70));
+        ctx.lineTo(Math.cos(a) * 78, Math.sin(a) * 78);
+        ctx.stroke();
+      }
+      // 12点水平标志线
+      ctx.strokeStyle = "#2f7cf6";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-64, 0);
+      ctx.lineTo(64, 0);
+      ctx.stroke();
+      ctx.fillStyle = "#1b2234";
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  return {
+    id: "level",
+    title: "歪画强迫扶正",
+    hint: "左右轻滑微调角度，卡入 0.0° 触发磁吸咔哒！",
+    getStress() {
+      return snapped ? 0 : Math.min(1, Math.abs(angle) / 14);
+    },
+    getProgress() {
+      return isRush ? Math.min(1, itemIndex / TARGET_ITEMS) : 0;
+    },
+    onPointerDown(x) {
+      if (snapped || doneLock) return;
+      dragging = true;
+      lastX = x;
+    },
+    onPointerMove(x) {
+      if (!dragging || snapped || doneLock) return;
+      const dx = x - lastX;
+      lastX = x;
+      // 接近 0.0° 时自动增强阻尼，手感像旋拧精密旋钮
+      const sensitivity = Math.abs(angle) < 3.0 ? 0.072 : 0.125;
+      angle = Math.max(-24, Math.min(24, angle + dx * sensitivity));
+      const step = Math.round(angle / 1.2);
+      if (step !== lastTickStep) {
+        lastTickStep = step;
+        SoundFX.tickDial(Math.abs(angle) < 2.2);
+      }
+    },
+    onPointerUp(x, y, W, H) {
+      dragging = false;
+      if (!snapped && !doneLock && Math.abs(angle) <= 1.45) {
+        lockPerfect(W, H);
+      }
+    },
+    update(dt, W, H) {
+      driftPhase += dt;
+      if (snapAnim > 0) snapAnim = Math.max(0, snapAnim - dt * 2.1);
+      if (snapped || doneLock) return;
+
+      // 轻微晃动干扰（拖动时静止以便精准对齐）
+      if (!dragging && itemIndex >= 1) {
+        angle += Math.sin(driftPhase * 3.1) * dt * 1.4;
+      }
+      if (Math.abs(angle) <= 0.72) {
+        holdNearZero += dt;
+        if (holdNearZero >= 0.095) lockPerfect(W, H);
+      } else {
+        holdNearZero = 0;
+      }
+    },
+    render(ctx, W, H) {
+      const cx = W / 2;
+      const cy = H * 0.49;
+
+      // 水平参考虚线
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = snapped ? "rgba(0, 200, 130, 0.85)" : "rgba(100, 116, 148, 0.35)";
+      ctx.lineWidth = snapped ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(22, cy);
+      ctx.lineTo(W - 22, cy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 墙面水平气泡仪 + 角度大读数
+      const degText = (angle > 0.05 ? "+" : "") + angle.toFixed(1) + "°";
+      const near = Math.abs(angle) <= 1.45;
+      ctx.font = "900 32px ui-monospace, Menlo, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = snapped ? "#00bd7e" : near ? "#f59e0b" : "#ff2e4d";
+      ctx.fillText(snapped ? "0.0°" : degText, cx, 184);
+
+      // 玻璃管气泡水平仪
+      const tubeW = 176;
+      const tubeH = 22;
+      const tx = cx - tubeW / 2;
+      const ty = 198;
+      drawRoundRect(ctx, tx, ty, tubeW, tubeH, 11);
+      ctx.fillStyle = snapped ? "#d6fae9" : "#e7edf7";
+      ctx.fill();
+      ctx.strokeStyle = snapped ? "#00c982" : "#c5d0e4";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 气泡位置随倾角滑动
+      const bubbleOffset = Math.max(-68, Math.min(68, (angle / 20) * 68));
+      drawRoundRect(ctx, cx + bubbleOffset - 17, ty + 3, 34, tubeH - 6, 8);
+      ctx.fillStyle = snapped ? "#00c982" : near ? "#f59e0b" : "#ff3b5c";
+      ctx.fill();
+
+      // 居中校准刻线
+      ctx.strokeStyle = "#1b2234";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 19, ty);
+      ctx.lineTo(cx - 19, ty + tubeH);
+      ctx.moveTo(cx + 19, ty);
+      ctx.lineTo(cx + 19, ty + tubeH);
+      ctx.stroke();
+
+      // 顶部挂钉与挂绳
+      const nailY = cy - 118;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 48, cy - 72);
+      ctx.lineTo(cx, nailY);
+      ctx.lineTo(cx + 48, cy - 72);
+      ctx.stroke();
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.arc(cx, nailY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 旋转的主体物件
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((angle * Math.PI) / 180);
+      drawArtwork(ctx, KINDS[itemIndex % KINDS.length]);
+      ctx.restore();
+
+      // 磁吸金光激光扫描线
+      if (snapAnim > 0) {
+        const sweepX = (1 - snapAnim) * (W + 120) - 60;
+        const grad = ctx.createLinearGradient(sweepX - 50, 0, sweepX + 50, 0);
+        grad.addColorStop(0, "rgba(250, 204, 21, 0)");
+        grad.addColorStop(0.5, `rgba(250, 204, 21, ${snapAnim * 0.72})`);
+        grad.addColorStop(1, "rgba(250, 204, 21, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, cy - 108, W, 216);
+      }
+
+      // 底部轻滑微调滑轨引导
+      const barY = H - 84;
+      const barW = 248;
+      drawRoundRect(ctx, cx - barW / 2, barY, barW, 44, 22);
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.fill();
+      ctx.strokeStyle = "#d9e1ef";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const knobX = cx + Math.max(-96, Math.min(96, (angle / 22) * 96));
+      ctx.beginPath();
+      ctx.arc(knobX, barY + 22, 16, 0, Math.PI * 2);
+      ctx.fillStyle = snapped ? "#00c982" : "#1b2234";
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "800 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("⇄", knobX, barY + 22);
+
+      ctx.fillStyle = "#64708a";
+      ctx.font = "700 11.5px -apple-system, sans-serif";
+      const progTxt = isRush
+        ? `已扶正 ${Math.min(itemIndex, TARGET_ITEMS)} / ${TARGET_ITEMS} · 屏幕任意处左右轻滑对齐`
+        : `连续扶正 ${itemIndex} 件 · 左右轻滑卡进 0.0°`;
+      ctx.fillText(progTxt, cx, barY - 14);
+      ctx.restore();
+    }
+  };
+}
+
+
+// --- src/stages_cd.js ---
+/* =========================================================
+   stages_cd.js
+   - 科室三：拓扑理线解结（融合 ygj 精华，120Hz 每帧实时红→翡翠绿判交）
+   - 科室四：色块归位对齐（丝滑二维双线性彩虹渐变墙 + 拖拽/点选双模式）
+   ========================================================= */
+
+/* =========================================================
+   科室三：拓扑理线解结 (StageTangle)
+   ========================================================= */
+function createTangleStage(isRush, onEvent) {
+  const TARGET_SOLVES = isRush ? 2 : 999;
+  const ORDER_RUSH = [3, 1]; // 第1结: 星核双环结(3交叉速热), 第2结: 五角双翼结(5交叉高潮)
+  let solveCount = 0;
+  let currentLevel = null;
+  let nodes = [];
+  let edges = [];
+  let edgeCross = [];
+  let totalCross = 0;
+  let prevCross = 0;
+  let maxInitCross = 1;
+  let dragIdx = -1;
+  let solvedAnim = 0;
+  let levelSolved = false;
+  let doneLock = false;
+  let pulseTime = 0;
+  let box = { x: 34, y: 184, w: 322, h: 372 };
+
+  function computeBox(W, H) {
+    const padX = 32;
+    const topY = 186;
+    const botY = H - 82;
+    box = { x: padX, y: topY, w: W - padX * 2, h: Math.max(280, botY - topY) };
+  }
+
+  function loadLevel(idx, W, H) {
+    computeBox(W || 390, H || 693);
+    const lvIdx = isRush ? ORDER_RUSH[idx % ORDER_RUSH.length] : idx % TANGLE_LEVELS.length;
+    currentLevel = TANGLE_LEVELS[lvIdx];
+    edges = currentLevel.edges;
+    nodes = currentLevel.start.map(p => ({
+      x: box.x + p.x * box.w,
+      y: box.y + p.y * box.h,
+      tx: 0,
+      ty: 0
+    }));
+    dragIdx = -1;
+    levelSolved = false;
+    solvedAnim = 0;
+    const res = evaluateGraphCrossings(nodes, edges);
+    totalCross = res.total;
+    prevCross = res.total;
+    maxInitCross = Math.max(1, res.total);
+    edgeCross = res.edgeCross;
+  }
+
+  loadLevel(0, 390, 693);
+
+  function recalc(W, H) {
+    const res = evaluateGraphCrossings(nodes, edges);
+    totalCross = res.total;
+    edgeCross = res.edgeCross;
+
+    if (totalCross < prevCross && !levelSolved) {
+      const gained = maxInitCross - totalCross;
+      SoundFX.untanglePluck(gained);
+      onEvent("tangle_reduce", {
+        x: dragIdx >= 0 ? nodes[dragIdx].x : W / 2,
+        y: dragIdx >= 0 ? nodes[dragIdx].y : H / 2,
+        reduced: prevCross - totalCross,
+        left: totalCross
+      });
+    }
+    prevCross = totalCross;
+
+    if (totalCross === 0 && !levelSolved) {
+      levelSolved = true;
+      dragIdx = -1;
+      solvedAnim = 1;
+      solveCount++;
+      // 展开成对称美学坐标
+      for (let i = 0; i < nodes.length; i++) {
+        nodes[i].tx = box.x + currentLevel.solved[i].x * box.w;
+        nodes[i].ty = box.y + currentLevel.solved[i].y * box.h;
+      }
+      onEvent("tangle_clear", { x: W / 2, y: box.y + box.h / 2, count: solveCount, target: TARGET_SOLVES });
+
+      if (isRush && solveCount >= TARGET_SOLVES) {
+        doneLock = true;
+        setTimeout(() => onEvent("stage_clear", { stage: "tangle", bonus: 220 }), 520);
+      } else {
+        setTimeout(() => {
+          if (!doneLock) loadLevel(solveCount, W, H);
+        }, 620);
+      }
+    }
+  }
+
+  return {
+    id: "tangle",
+    title: "拓扑理线解结",
+    hint: "拖动发光圆点，让所有红线解开变成翡翠绿！",
+    getStress() {
+      return levelSolved ? 0 : Math.min(1, totalCross / Math.max(4, maxInitCross));
+    },
+    getProgress() {
+      return isRush ? Math.min(1, solveCount / TARGET_SOLVES) : 0;
+    },
+    onPointerDown(x, y) {
+      if (levelSolved || doneLock) return;
+      let best = -1;
+      let bestD = 38 * 38;
+      for (let i = 0; i < nodes.length; i++) {
+        const dx = nodes[i].x - x;
+        const dy = nodes[i].y - y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD) {
+          bestD = d2;
+          best = i;
+        }
+      }
+      dragIdx = best;
+    },
+    onPointerMove(x, y, W, H) {
+      if (dragIdx < 0 || levelSolved || doneLock) return;
+      const pad = 16;
+      // 微微上移 12px 避免拇指遮挡发光节点
+      nodes[dragIdx].x = Math.max(box.x + pad, Math.min(box.x + box.w - pad, x));
+      nodes[dragIdx].y = Math.max(box.y + pad, Math.min(box.y + box.h - pad, y - 12));
+      recalc(W, H);
+    },
+    onPointerUp() {
+      dragIdx = -1;
+    },
+    update(dt) {
+      pulseTime += dt;
+      if (solvedAnim > 0) {
+        solvedAnim = Math.max(0, solvedAnim - dt * 1.8);
+        // 丝滑向对称几何体磁吸展开
+        for (const n of nodes) {
+          n.x += (n.tx - n.x) * Math.min(1, dt * 11);
+          n.y += (n.ty - n.y) * Math.min(1, dt * 11);
+        }
+      }
+    },
+    render(ctx, W, H) {
+      // 如果视口尺寸与初次不同，等比映射一次节点坐标
+      const oldBox = { ...box };
+      computeBox(W, H);
+      if (Math.abs(oldBox.w - box.w) > 2 || Math.abs(oldBox.h - box.h) > 2) {
+        for (const n of nodes) {
+          const rx = (n.x - oldBox.x) / oldBox.w;
+          const ry = (n.y - oldBox.y) / oldBox.h;
+          n.x = box.x + rx * box.w;
+          n.y = box.y + ry * box.h;
+        }
+      }
+
+      ctx.save();
+      // 深邃高级暗玻璃理线板（让红线与翡翠绿发光线极致对比！）
+      drawRoundRect(ctx, box.x - 10, box.y - 10, box.w + 20, box.h + 20, 24);
+      const boardGrad = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
+      boardGrad.addColorStop(0, "#141a2b");
+      boardGrad.addColorStop(1, "#1c243a");
+      ctx.fillStyle = boardGrad;
+      ctx.fill();
+      ctx.strokeStyle = levelSolved ? "rgba(0, 214, 143, 0.85)" : "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = levelSolved ? 2.5 : 1.5;
+      ctx.stroke();
+
+      // 极淡背景点阵网格
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      for (let gx = box.x + 16; gx < box.x + box.w; gx += 26) {
+        for (let gy = box.y + 16; gy < box.y + box.h; gy += 26) {
+          ctx.fillRect(gx, gy, 2, 2);
+        }
+      }
+
+      // 顶部状态字幕
+      ctx.fillStyle = "#5b6782";
+      ctx.font = "700 12px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      const statusText = levelSolved
+        ? `✨ ${currentLevel.name} · 全翡翠绿零交叉！`
+        : `${currentLevel.name} · 剩余交叉点：${totalCross} 处（拖圆点解结）`;
+      ctx.fillText(statusText, W / 2, box.y - 22);
+
+      // 绘制每一条拓扑发光连线
+      for (let i = 0; i < edges.length; i++) {
+        const [u, v] = edges[i];
+        const a = nodes[u];
+        const b = nodes[v];
+        const c = edgeCross[i];
+        const isGreen = c === 0;
+        const color = isGreen ? "#00e396" : c === 1 ? "#ffb020" : "#ff3358";
+        const glow = isGreen ? "rgba(0,227,150,0.65)" : c === 1 ? "rgba(255,176,32,0.5)" : "rgba(255,51,88,0.6)";
+
+        // 红线轻微焦虑颤动
+        const jitter = !isGreen ? Math.sin(pulseTime * 36 + i * 2) * 0.8 : 0;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = isGreen ? 14 : 10;
+        ctx.lineWidth = isGreen ? 4.2 : 3.4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(a.x + jitter, a.y);
+        ctx.lineTo(b.x - jitter, b.y);
+        ctx.stroke();
+
+        // 翡翠绿线条中心流光脉冲
+        if (isGreen) {
+          const t = (pulseTime * 0.9 + i * 0.17) % 1;
+          const px = a.x + (b.x - a.x) * t;
+          const py = a.y + (b.y - a.y) * t;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(px, py, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 绘制可拖拽节点
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const active = i === dragIdx;
+        let hasCross = false;
+        for (let e = 0; e < edges.length; e++) {
+          if ((edges[e][0] === i || edges[e][1] === i) && edgeCross[e] > 0) {
+            hasCross = true;
+            break;
+          }
+        }
+        const coreColor = levelSolved || !hasCross ? "#00e396" : "#ff3b5c";
+
+        ctx.save();
+        if (active) {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 26, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          ctx.fill();
+        }
+        ctx.shadowColor = coreColor;
+        ctx.shadowBlur = active ? 20 : 12;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, active ? 16 : 13.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, active ? 10 : 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = coreColor;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 全绿解锁冲击波
+      if (solvedAnim > 0) {
+        const rad = (1 - solvedAnim) * 200;
+        ctx.strokeStyle = `rgba(0, 227, 150, ${solvedAnim * 0.8})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(box.x + box.w / 2, box.y + box.h / 2, rad, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  };
+}
+
+/* =========================================================
+   科室四：色块归位对齐 (StageColorWall)
+   ========================================================= */
+const COLOR_PALETTES = [
+  {
+    name: "落日海盐彩虹",
+    tl: [255, 76, 118],   // 珊瑚红
+    tr: [255, 198, 70],   // 琥珀金
+    bl: [108, 92, 231],   // 魅影紫
+    br: [0, 212, 165]     // 翡翠薄荷
+  },
+  {
+    name: "极光青柠渐变",
+    tl: [255, 94, 156],
+    tr: [92, 225, 230],
+    bl: [255, 180, 66],
+    br: [76, 110, 245]
+  },
+  {
+    name: "蜜桃冰川光谱",
+    tl: [255, 118, 90],
+    tr: [255, 224, 102],
+    bl: [240, 82, 160],
+    br: [45, 204, 182]
+  }
+];
+
+function lerpRGB(c1, c2, t) {
+  return [
+    Math.round(c1[0] + (c2[0] - c1[0]) * t),
+    Math.round(c1[1] + (c2[1] - c1[1]) * t),
+    Math.round(c1[2] + (c2[2] - c1[2]) * t)
+  ];
+}
+
+function createColorStage(isRush, onEvent) {
+  const N = 4;
+  const ANCHORS = new Set([0, 3, 12, 15]);
+  let waveCount = 0;
+  let palette = COLOR_PALETTES[0];
+  let tiles = []; // 每个槽位存放的 colorId (0..15)
+  let colors = [];
+  let selectedSlot = -1;
+  let dragSlot = -1;
+  let dragPos = { x: 0, y: 0 };
+  let isDraggingMove = false;
+  let downPos = { x: 0, y: 0 };
+  let idleTime = 0;
+  let winSweep = 0;
+  let wallSolved = false;
+  let doneLock = false;
+  let gridRect = { x: 26, y: 186, size: 338, cell: 80, gap: 6 };
+
+  function buildWave(wIdx) {
+    palette = COLOR_PALETTES[wIdx % COLOR_PALETTES.length];
+    colors = [];
+    for (let r = 0; r < N; r++) {
+      const ty = r / (N - 1);
+      for (let c = 0; c < N; c++) {
+        const tx = c / (N - 1);
+        const top = lerpRGB(palette.tl, palette.tr, tx);
+        const bot = lerpRGB(palette.bl, palette.br, tx);
+        const rgb = lerpRGB(top, bot, ty);
+        colors.push(`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`);
+      }
+    }
+    tiles = Array.from({ length: 16 }, (_, i) => i);
+
+    // 挑选色差最大、最刺眼的几对色块互换（让强迫症一眼就看到）
+    const pairs = wIdx === 0
+      ? [[1, 14], [4, 11], [5, 10]]             // 3组=6块刺眼错位，30秒内6秒丝滑爽清
+      : [[1, 14], [2, 13], [4, 11], [6, 9]];    // 进阶4组=8块错位
+    for (const [a, b] of pairs) {
+      const tmp = tiles[a];
+      tiles[a] = tiles[b];
+      tiles[b] = tmp;
+    }
+    selectedSlot = -1;
+    dragSlot = -1;
+    wallSolved = false;
+    winSweep = 0;
+    idleTime = 0;
+  }
+
+  buildWave(0);
+
+  function computeGrid(W, H) {
+    const size = Math.min(W - 44, 342);
+    const gap = wallSolved ? 0 : 6;
+    const cell = (size - gap * (N - 1)) / N;
+    gridRect = {
+      x: (W - size) / 2,
+      y: Math.max(182, (H - size) * 0.53),
+      size,
+      cell,
+      gap
+    };
+  }
+
+  function slotRect(slot) {
+    const r = Math.floor(slot / N);
+    const c = slot % N;
+    return {
+      x: gridRect.x + c * (gridRect.cell + gridRect.gap),
+      y: gridRect.y + r * (gridRect.cell + gridRect.gap),
+      w: gridRect.cell,
+      h: gridRect.cell
+    };
+  }
+
+  function slotAt(px, py) {
+    for (let i = 0; i < 16; i++) {
+      const rc = slotRect(i);
+      if (px >= rc.x && px <= rc.x + rc.w && py >= rc.y && py <= rc.y + rc.h) return i;
+    }
+    return -1;
+  }
+
+  function isLockedSlot(slot) {
+    return ANCHORS.has(slot) || tiles[slot] === slot;
+  }
+
+  function wrongCount() {
+    let w = 0;
+    for (let i = 0; i < 16; i++) if (tiles[i] !== i) w++;
+    return w;
+  }
+
+  function doSwap(a, b, W, H) {
+    if (a < 0 || b < 0 || a === b || isLockedSlot(a) || isLockedSlot(b)) return;
+    const tmp = tiles[a];
+    tiles[a] = tiles[b];
+    tiles[b] = tmp;
+    idleTime = 0;
+
+    let newlyLocked = 0;
+    if (tiles[a] === a) newlyLocked++;
+    if (tiles[b] === b) newlyLocked++;
+
+    const lockedTotal = 16 - wrongCount();
+    SoundFX.tileSwap(newlyLocked > 0, lockedTotal - 4);
+    const rb = slotRect(b);
+    onEvent("color_swap", { x: rb.x + rb.w / 2, y: rb.y + rb.h / 2, newlyLocked });
+
+    if (wrongCount() === 0) {
+      wallSolved = true;
+      winSweep = 1;
+      waveCount++;
+      onEvent("color_clear", { x: W / 2, y: gridRect.y + gridRect.size / 2, wave: waveCount });
+      if (isRush) {
+        doneLock = true;
+        setTimeout(() => onEvent("stage_clear", { stage: "color", bonus: 260 }), 600);
+      } else {
+        setTimeout(() => {
+          if (!doneLock) buildWave(waveCount);
+        }, 720);
+      }
+    }
+  }
+
+  return {
+    id: "color",
+    title: "色块归位对齐",
+    hint: "拖动或点击互换刺眼异色块，拼出丝滑彩虹墙！",
+    getStress() {
+      return wallSolved ? 0 : Math.min(1, wrongCount() / 7);
+    },
+    getProgress() {
+      return Math.max(0, 1 - wrongCount() / 6);
+    },
+    onPointerDown(x, y) {
+      if (wallSolved || doneLock) return;
+      const slot = slotAt(x, y);
+      if (slot < 0 || isLockedSlot(slot)) return;
+      dragSlot = slot;
+      downPos = { x, y };
+      dragPos = { x, y };
+      isDraggingMove = false;
+    },
+    onPointerMove(x, y) {
+      if (dragSlot < 0) return;
+      dragPos = { x, y };
+      if (Math.hypot(x - downPos.x, y - downPos.y) > 10) {
+        isDraggingMove = true;
+      }
+    },
+    onPointerUp(x, y, W, H) {
+      if (dragSlot < 0 || wallSolved || doneLock) {
+        dragSlot = -1;
+        return;
+      }
+      const target = slotAt(x, y);
+      if (isDraggingMove) {
+        if (target >= 0 && target !== dragSlot && !isLockedSlot(target)) {
+          doSwap(dragSlot, target, W, H);
+          selectedSlot = -1;
+        }
+      } else {
+        // 轻点交换模式
+        if (selectedSlot < 0) {
+          selectedSlot = dragSlot;
+        } else if (selectedSlot === dragSlot) {
+          selectedSlot = -1;
+        } else {
+          doSwap(selectedSlot, dragSlot, W, H);
+          selectedSlot = -1;
+        }
+      }
+      dragSlot = -1;
+      isDraggingMove = false;
+    },
+    update(dt) {
+      if (!wallSolved) idleTime += dt;
+      if (winSweep > 0) winSweep = Math.max(0, winSweep - dt * 1.45);
+    },
+    render(ctx, W, H) {
+      computeGrid(W, H);
+      ctx.save();
+
+      // 外框底座
+      drawRoundRect(ctx, gridRect.x - 10, gridRect.y - 10, gridRect.size + 20, gridRect.size + 20, 22);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fill();
+      ctx.strokeStyle = wallSolved ? "#00c982" : "#dde4f0";
+      ctx.lineWidth = wallSolved ? 2.5 : 1.5;
+      ctx.stroke();
+
+      // 顶部状态说明
+      const leftWrong = wrongCount();
+      ctx.fillStyle = "#5b6782";
+      ctx.font = "700 12px -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        wallSolved
+          ? `🌈 ${palette.name} · 彩虹焊死，极度舒适！`
+          : `还剩 ${leftWrong} 块刺眼异色块 · 拖放或点击互换（带点=已锚定）`,
+        W / 2,
+        gridRect.y - 22
+      );
+
+      // 绘制 16 块色砖
+      for (let i = 0; i < 16; i++) {
+        if (isDraggingMove && i === dragSlot) continue;
+        const rc = slotRect(i);
+        const locked = isLockedSlot(i);
+        const sel = i === selectedSlot;
+        const wobble = !locked && idleTime > 3.5 ? Math.sin(idleTime * 16 + i) * 1.6 : 0;
+
+        ctx.save();
+        drawRoundRect(ctx, rc.x + wobble, rc.y, rc.w, rc.h, wallSolved ? 4 : 12);
+        ctx.fillStyle = colors[tiles[i]];
+        ctx.fill();
+
+        if (sel) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          ctx.strokeStyle = "#1b2234";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else if (!locked && !wallSolved) {
+          // 未归位异色块带轻微虚线白框，一眼辨识待挪动目标
+          ctx.strokeStyle = "rgba(255,255,255,0.62)";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+
+        // 锚点钉或已归位微点标记
+        if (ANCHORS.has(i) && !wallSolved) {
+          ctx.fillStyle = "rgba(255,255,255,0.86)";
+          ctx.beginPath();
+          ctx.arc(rc.x + rc.w / 2, rc.y + rc.h / 2, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (locked && !wallSolved) {
+          ctx.fillStyle = "rgba(255,255,255,0.55)";
+          ctx.beginPath();
+          ctx.arc(rc.x + rc.w - 11, rc.y + 11, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 正在拖动的浮起色块
+      if (isDraggingMove && dragSlot >= 0) {
+        const s = gridRect.cell * 1.08;
+        ctx.save();
+        ctx.shadowColor = "rgba(18, 28, 52, 0.34)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+        drawRoundRect(ctx, dragPos.x - s / 2, dragPos.y - s / 2, s, s, 14);
+        ctx.fillStyle = colors[tiles[dragSlot]];
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 彩虹归位终极玻璃斜扫高光
+      if (winSweep > 0) {
+        ctx.save();
+        drawRoundRect(ctx, gridRect.x, gridRect.y, gridRect.size, gridRect.size, 8);
+        ctx.clip();
+        const prog = 1 - winSweep;
+        const sx = gridRect.x - 100 + prog * (gridRect.size + 240);
+        const grad = ctx.createLinearGradient(sx - 60, gridRect.y, sx + 60, gridRect.y + 80);
+        grad.addColorStop(0, "rgba(255,255,255,0)");
+        grad.addColorStop(0.5, `rgba(255,255,255,${winSweep * 0.72})`);
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(gridRect.x, gridRect.y, gridRect.size, gridRect.size);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+  };
+}
+
+
+// --- src/certificate.js ---
+/* =========================================================
+   certificate.js
+   - 生成 750x1000 高清「强迫症临床鉴定证书」PNG 晒图战绩卡
+   - 0 假百分比、100% 客观实测数据 + 朱红防伪公章 + 毒舌诊断书
+   ========================================================= */
+
+function wrapCanvasText(ctx, text, x, y, maxW, lineH) {
+  let line = "";
+  let cy = y;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxW && line.length > 0) {
+      ctx.fillText(line, x, cy);
+      line = ch;
+      cy += lineH;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, x, cy);
+  return cy;
+}
+
+function makeCertSerial(stats) {
+  const hash = ((stats.score * 37 + Math.round(stats.elapsed * 100) * 13 + stats.dotsPopped * 7) % 65535)
+    .toString(16)
+    .toUpperCase()
+    .padStart(4, "0");
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `OCD-${y}${m}${day}-${hash}`;
+}
+
+function renderCertificateDataURL(stats, diag) {
+  const W = 750;
+  const H = 1000;
+  const cvs = document.createElement("canvas");
+  cvs.width = W;
+  cvs.height = H;
+  const ctx = cvs.getContext("2d");
+
+  // 1. 温润防伪米白证纸底色 + 细腻安全斜纹
+  ctx.fillStyle = "#faf7ef";
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(180, 165, 130, 0.09)";
+  ctx.lineWidth = 1;
+  for (let i = -H; i < W + H; i += 22) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i - H * 0.45, H);
+    ctx.stroke();
+  }
+
+  // 2. 顶部红蓝临床急诊条纹
+  ctx.fillStyle = "#1b2438";
+  ctx.fillRect(0, 0, W, 18);
+  ctx.fillStyle = diag.stampColor;
+  ctx.fillRect(0, 18, W, 6);
+
+  // 双层证书金墨边框
+  drawRoundRect(ctx, 28, 44, W - 56, H - 72, 22);
+  ctx.strokeStyle = "#1b2438";
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  drawRoundRect(ctx, 38, 54, W - 76, H - 92, 16);
+  ctx.strokeStyle = "rgba(27, 36, 56, 0.28)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // 3. 机构抬头与防伪编号
+  const serial = makeCertSerial(stats);
+  ctx.fillStyle = "#64708a";
+  ctx.font = "700 18px ui-monospace, Menlo, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(`NO. ${serial}`, 64, 96);
+
+  ctx.textAlign = "right";
+  ctx.fillText("强迫症30秒急诊中心 · 实测签发", W - 64, 96);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#1b2438";
+  ctx.font = "900 40px -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif";
+  ctx.fillText("强迫症临床鉴定证书", W / 2, 162);
+
+  ctx.fillStyle = "#64708a";
+  ctx.font = "700 20px -apple-system, BlinkMacSystemFont, sans-serif";
+  const modeLabel = stats.mode === "rush30" ? "【30秒极度舒适 · 4合1连闯实测】" : `【单项科室专治 · ${stats.modeName}】`;
+  ctx.fillText(modeLabel, W / 2, 198);
+
+  // 4. 巨型确定性段位牌匾
+  drawRoundRect(ctx, 64, 224, W - 128, 152, 20);
+  const bannerGrad = ctx.createLinearGradient(64, 224, W - 64, 376);
+  bannerGrad.addColorStop(0, "#1a2234");
+  bannerGrad.addColorStop(1, "#2a3756");
+  ctx.fillStyle = bannerGrad;
+  ctx.fill();
+
+  // 段位等级徽章
+  drawRoundRect(ctx, 90, 250, 102, 100, 18);
+  ctx.fillStyle = diag.stampColor;
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 54px ui-monospace, Menlo, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(diag.grade, 141, 302);
+
+  // 称号文案
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "rgba(255,255,255,0.68)";
+  ctx.font = "700 18px sans-serif";
+  ctx.fillText("临床鉴定段位称号", 214, 282);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 34px -apple-system, PingFang SC, Microsoft YaHei, sans-serif";
+  ctx.fillText(diag.title, 214, 330);
+
+  // 5. 四宫格真实客观成绩卡
+  const metrics = [
+    { k: "总舒适治愈分", v: `${stats.score}`, c: "#00a870" },
+    { k: stats.allCleared ? "4科全通耗时" : "本次坚持用时", v: `${stats.elapsed.toFixed(2)}s`, c: "#1b2438" },
+    { k: "终局实测血压", v: `${Math.round(stats.bpm)} BPM`, c: stats.bpm > 105 ? "#e11d48" : "#00a870" },
+    { k: "最高解压连击", v: `×${stats.maxCombo}`, c: "#2563eb" }
+  ];
+  const cardW = (W - 128 - 18) / 2;
+  const cardH = 98;
+  metrics.forEach((m, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const x = 64 + col * (cardW + 18);
+    const y = 398 + row * (cardH + 14);
+    drawRoundRect(ctx, x, y, cardW, cardH, 16);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#e4e0d5";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#6e7891";
+    ctx.font = "700 18px sans-serif";
+    ctx.fillText(m.k, x + 22, y + 36);
+
+    ctx.fillStyle = m.c;
+    ctx.font = "900 34px ui-monospace, Menlo, sans-serif";
+    ctx.fillText(m.v, x + 22, y + 78);
+  });
+
+  // 6. 四大科室实证打钩证据条
+  const items = [
+    { icon: "🔴", name: "清红点", val: `${stats.dotsPopped}个爆破`, ok: stats.clearedStages.dots },
+    { icon: "📐", name: "歪画扶正", val: `${stats.levelsSnapped}件0.0°`, ok: stats.clearedStages.level },
+    { icon: "🟢", name: "拓扑理线", val: `${stats.tanglesSolved}结全绿`, ok: stats.clearedStages.tangle },
+    { icon: "🌈", name: "彩虹归位", val: `${stats.colorsCleared}墙对齐`, ok: stats.clearedStages.color }
+  ];
+  const pillW = (W - 128 - 24) / 4;
+  items.forEach((it, idx) => {
+    const x = 64 + idx * (pillW + 8);
+    const y = 626;
+    drawRoundRect(ctx, x, y, pillW, 92, 14);
+    ctx.fillStyle = it.ok ? "#e7faf3" : "#f3f1ea";
+    ctx.fill();
+    ctx.strokeStyle = it.ok ? "#00bd7e" : "#dcd7c9";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#1b2438";
+    ctx.font = "800 18px sans-serif";
+    ctx.fillText(`${it.icon} ${it.name}`, x + pillW / 2, y + 36);
+
+    ctx.fillStyle = it.ok ? "#009965" : "#6b7280";
+    ctx.font = "800 16px ui-monospace, sans-serif";
+    ctx.fillText(it.val, x + pillW / 2, y + 68);
+  });
+
+  // 7. 零 AI 味犀利临床诊断书
+  drawRoundRect(ctx, 64, 738, W - 128, 154, 16);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.strokeStyle = "#e4e0d5";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#e11d48";
+  ctx.font = "900 19px sans-serif";
+  ctx.fillText("【主治医师毒舌诊断书】", 84, 772);
+
+  ctx.fillStyle = "#262f44";
+  ctx.font = "700 21px -apple-system, PingFang SC, Microsoft YaHei, sans-serif";
+  wrapCanvasText(ctx, diag.verdict, 84, 808, W - 172, 32);
+
+  // 8. 倾斜朱红防伪圆章（盖在右侧极有仪式感）
+  ctx.save();
+  ctx.translate(W - 140, 212);
+  ctx.rotate(-0.26);
+  ctx.strokeStyle = diag.stampColor;
+  ctx.fillStyle = diag.stampColor;
+  ctx.globalAlpha = 0.88;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(0, 0, 64, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 56, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.font = "900 16px sans-serif";
+  ctx.fillText("强迫症急诊鉴定章", 0, -24);
+  ctx.font = "900 22px sans-serif";
+  ctx.fillText("★", 0, 4);
+  ctx.font = "900 15px sans-serif";
+  ctx.fillText(diag.stamp, 0, 28);
+  ctx.restore();
+
+  // 9. 底部挑衅晒图签名条
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#5b6782";
+  ctx.font = "800 19px -apple-system, PingFang SC, sans-serif";
+  ctx.fillText("《强迫症极限解压：30秒极度舒适》 · 评论区贴图接战！", W / 2, 938);
+
+  return cvs.toDataURL("image/png");
+}
+
+
+// --- src/engine.js ---
+/* =========================================================
+   engine.js
+   - 120Hz 固定步长主循环 + DPR 高清适配
+   - 实时血压/心率动态模型 + ECG 心电图绘制
+   - 粒子爆发与犀利毒舌飘字系统
+   - 30秒 4合1 连闯 + 4单科独立模式 + 标题强迫症彩蛋 + 证书导出
+   ========================================================= */
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $("game-canvas");
+  const ctx = canvas.getContext("2d");
+  const ecgCanvas = $("ecg-canvas");
+  const ecgCtx = ecgCanvas.getContext("2d");
+
+  const hud = $("hud");
+  const stressVignette = $("stress-vignette");
+  const bpmEl = $("bpm-val");
+  const timerEl = $("timer-val");
+  const timerSubEl = $("timer-sub");
+  const stageNameEl = $("stage-name");
+  const stageDotsEl = $("stage-dots");
+  const scoreEl = $("score-val");
+  const comfortFill = $("comfort-fill");
+  const stageToast = $("stage-toast");
+  const toastText = $("toast-text");
+
+  const startOverlay = $("start-overlay");
+  const resultOverlay = $("result-overlay");
+  const certImg = $("cert-preview-img");
+  const copyTip = $("copy-tip");
+  const bestStrip = $("best-strip");
+
+  const RUSH_ORDER = ["dots", "level", "tangle", "color"];
+  const STAGE_META = {
+    dots:   { name: "清红点狂潮",   create: createDotsStage },
+    level:  { name: "歪画强迫扶正", create: createLevelStage },
+    tangle: { name: "拓扑理线解结", create: createTangleStage },
+    color:  { name: "色块归位对齐", create: createColorStage }
+  };
+
+  let W = 390;
+  let H = 693;
+  let running = false;
+  let paused = false;
+  let runToken = 0;
+  let mode = "rush30";
+  let stageIdx = 0;
+  let activeStage = null;
+
+  let timeLimit = 30.0;
+  let timeLeft = 30.0;
+  let elapsed = 0;
+  let score = 0;
+  let bpm = 112;
+  let targetBpm = 112;
+  let comfortVal = 22;
+  let combo = 0;
+  let maxCombo = 0;
+  let comboTimer = 0;
+  let shakeMag = 0;
+  let toastTimer = 0;
+  let lastCertDataURL = "";
+  let lastShareText = "";
+
+  let stats = makeEmptyStats("rush30");
+  const particles = [];
+  const floatTexts = [];
+  const ecgPoints = new Array(58).fill(0);
+  let ecgPhase = 0;
+
+  function makeEmptyStats(m) {
+    return {
+      mode: m,
+      modeName: m === "rush30" ? "4合1急诊" : STAGE_META[m].name,
+      score: 0,
+      elapsed: 0,
+      timeLeft: 30,
+      bpm: 112,
+      maxCombo: 0,
+      dotsPopped: 0,
+      levelsSnapped: 0,
+      tanglesSolved: 0,
+      colorsCleared: 0,
+      allCleared: false,
+      clearedStages: { dots: false, level: false, tangle: false, color: false }
+    };
+  }
+
+  /* ---------- 本地最佳记录读写 ---------- */
+  const STORE_KEY = "ocd_relief_best_v1";
+  function loadBest() {
+    try {
+      return JSON.parse(localStorage.getItem(STORE_KEY)) || { bestScore: 0, bestTime: null };
+    } catch {
+      return { bestScore: 0, bestTime: null };
+    }
+  }
+  function saveBest(sc, clearSec) {
+    const cur = loadBest();
+    if (sc > cur.bestScore) cur.bestScore = sc;
+    if (clearSec !== null && (cur.bestTime === null || clearSec < cur.bestTime)) cur.bestTime = clearSec;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(cur)); } catch {}
+    refreshBestStrip();
+  }
+  function refreshBestStrip() {
+    const b = loadBest();
+    const tStr = b.bestTime !== null ? `${b.bestTime.toFixed(2)}s` : "--";
+    bestStrip.innerHTML = `<span>历史最高舒适分: ${b.bestScore}</span><span>最快4科通关: ${tStr}</span>`;
+  }
+
+  /* ---------- 高清视口适配 ---------- */
+  function resizeCanvas() {
+    const shell = $("phone-shell");
+    const rect = shell.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, rect.width);
+    H = Math.max(540, rect.height);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
+  /* ---------- 特效与飘字 ---------- */
+  function spawnBurst(x, y, color, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 70 + Math.random() * 190;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 35,
+        r: 2.5 + Math.random() * 4.5,
+        life: 0.45 + Math.random() * 0.3,
+        maxLife: 0.75,
+        color
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color = "#00b377", big = false) {
+    floatTexts.push({
+      x: Math.max(66, Math.min(W - 66, x)),
+      y: Math.max(150, Math.min(H - 90, y)),
+      text,
+      color,
+      big,
+      life: big ? 1.15 : 0.82,
+      maxLife: big ? 1.15 : 0.82
+    });
+  }
+
+  function showToast(msg, dur = 1.9) {
+    toastText.textContent = msg;
+    stageToast.classList.add("show");
+    toastTimer = dur;
+  }
+
+  function vibrate(ms) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch {}
+    }
+  }
+
+  /* ---------- 科室装载 ---------- */
+  function mountStage(stageKey) {
+    const token = runToken;
+    const isRush = mode === "rush30";
+    const meta = STAGE_META[stageKey];
+    activeStage = meta.create(isRush, (evt, payload) => {
+      if (token !== runToken || !running) return;
+      handleStageEvent(evt, payload);
+    });
+
+    if (isRush) {
+      stageNameEl.textContent = `科室 ${stageIdx + 1}/4 · ${meta.name}`;
+      stageDotsEl.style.display = "inline-flex";
+      const dots = stageDotsEl.querySelectorAll(".stage-dot");
+      dots.forEach((d, idx) => {
+        d.className = "stage-dot" + (idx < stageIdx ? " done" : idx === stageIdx ? " active" : "");
+      });
+    } else {
+      stageNameEl.textContent = `专治科室 · ${meta.name}`;
+      stageDotsEl.style.display = "none";
+    }
+    showToast(activeStage.hint, 2.2);
+  }
+
+  function bumpCombo(n = 1) {
+    combo += n;
+    comboTimer = 1.45;
+    if (combo > maxCombo) maxCombo = combo;
+  }
+
+  function handleStageEvent(evt, p) {
+    if (evt === "dot_pop") {
+      bumpCombo(1);
+      stats.dotsPopped++;
+      SoundFX.popBubble(combo - 1);
+      const gain = 28 + Math.min(24, combo * 3);
+      score += gain;
+      bpm = Math.max(66, bpm - 4.2);
+      comfortVal = Math.min(100, comfortVal + 3.2);
+      spawnBurst(p.x, p.y, "#ff2e4d", 10);
+      if (combo % 4 === 0 || p.label === "99+") {
+        addFloatText(p.x, p.y - 12, combo >= 5 ? `连爆×${combo}！` : pickQuip("dots"), "#ff2e4d");
+      }
+      vibrate(8);
+    } else if (evt === "board_clean") {
+      score += 90;
+      SoundFX.stageClear();
+      spawnBurst(p.x, p.y, "#00c982", 20);
+      addFloatText(W / 2, H * 0.42, "全部已读 · 清净了！", "#00b377", true);
+    } else if (evt === "level_snap") {
+      bumpCombo(2);
+      stats.levelsSnapped++;
+      SoundFX.snapPerfect();
+      score += 220;
+      bpm = Math.max(64, bpm - 18);
+      comfortVal = Math.min(100, comfortVal + 18);
+      shakeMag = 4;
+      spawnBurst(p.x, p.y, "#f5b82e", 22);
+      addFloatText(p.x, p.y - 36, pickQuip("level"), "#00b377", true);
+      vibrate(18);
+    } else if (evt === "tangle_reduce") {
+      bumpCombo(1);
+      score += 36 * p.reduced;
+      bpm = Math.max(68, bpm - 5 * p.reduced);
+      comfortVal = Math.min(100, comfortVal + 4 * p.reduced);
+      spawnBurst(p.x, p.y, "#00e396", 8);
+    } else if (evt === "tangle_clear") {
+      bumpCombo(3);
+      stats.tanglesSolved++;
+      SoundFX.stageClear();
+      score += 260;
+      bpm = Math.max(62, bpm - 22);
+      comfortVal = Math.min(100, comfortVal + 20);
+      shakeMag = 5;
+      spawnBurst(p.x, p.y, "#00e396", 28);
+      addFloatText(p.x, p.y - 24, pickQuip("tangle"), "#00c982", true);
+      vibrate(22);
+    } else if (evt === "color_swap") {
+      if (p.newlyLocked > 0) {
+        bumpCombo(p.newlyLocked);
+        score += 75 * p.newlyLocked;
+        bpm = Math.max(64, bpm - 7 * p.newlyLocked);
+        comfortVal = Math.min(100, comfortVal + 7 * p.newlyLocked);
+        spawnBurst(p.x, p.y, "#fbbf24", 12);
+        if (p.newlyLocked >= 2) addFloatText(p.x, p.y - 16, "双块归位！", "#00b377");
+        vibrate(10);
+      }
+    } else if (evt === "color_clear") {
+      bumpCombo(3);
+      stats.colorsCleared++;
+      SoundFX.stageClear();
+      score += 300;
+      bpm = 62;
+      comfortVal = 100;
+      shakeMag = 5;
+      spawnBurst(p.x, p.y, "#00d4a5", 26);
+      spawnBurst(p.x, p.y, "#ff5c8a", 20);
+      addFloatText(p.x, p.y - 20, pickQuip("color"), "#00b377", true);
+      vibrate(24);
+    } else if (evt === "stage_clear") {
+      stats.clearedStages[p.stage] = true;
+      score += p.bonus || 150;
+      SoundFX.stageClear();
+      if (mode === "rush30") {
+        stageIdx++;
+        if (stageIdx < RUSH_ORDER.length) {
+          mountStage(RUSH_ORDER[stageIdx]);
+        } else {
+          // 4科全通！把剩余秒数折算极度舒适速通奖
+          stats.allCleared = true;
+          const speedBonus = Math.round(timeLeft * 60);
+          score += speedBonus;
+          bpm = 62;
+          comfortVal = 100;
+          finishGame(true);
+        }
+      }
+    }
+  }
+
+  /* ---------- 启动与结算 ---------- */
+  function startGame(selectedMode) {
+    SoundFX.unlock();
+    runToken++;
+    mode = selectedMode || "rush30";
+    stageIdx = 0;
+    timeLimit = 30.0;
+    timeLeft = timeLimit;
+    elapsed = 0;
+    score = 0;
+    bpm = 114;
+    comfortVal = 18;
+    combo = 0;
+    maxCombo = 0;
+    comboTimer = 0;
+    particles.length = 0;
+    floatTexts.length = 0;
+    stats = makeEmptyStats(mode);
+
+    running = true;
+    paused = false;
+    startOverlay.classList.add("hidden");
+    resultOverlay.classList.add("hidden");
+    hud.classList.add("visible");
+    timerSubEl.textContent = mode === "rush30" ? "急诊倒计时" : "单科倒计时";
+
+    mountStage(mode === "rush30" ? RUSH_ORDER[0] : mode);
+  }
+
+  function finishGame(clearedAll) {
+    running = false;
+    runToken++;
+    if (!clearedAll) SoundFX.timeOutAlarm();
+
+    stats.score = score;
+    stats.elapsed = Math.min(timeLimit, elapsed);
+    stats.timeLeft = Math.max(0, timeLeft);
+    stats.bpm = bpm;
+    stats.maxCombo = maxCombo;
+    stats.allCleared = !!clearedAll;
+
+    // 单科模式只要达标也标记该科室治愈
+    if (mode === "dots" && stats.dotsPopped >= 18) stats.clearedStages.dots = true;
+    if (mode === "level" && stats.levelsSnapped >= 2) stats.clearedStages.level = true;
+    if (mode === "tangle" && stats.tanglesSolved >= 1) stats.clearedStages.tangle = true;
+    if (mode === "color" && stats.colorsCleared >= 1) stats.clearedStages.color = true;
+
+    saveBest(score, mode === "rush30" && clearedAll ? stats.elapsed : null);
+
+    const diag = evaluateDiagnosis(stats);
+    lastCertDataURL = renderCertificateDataURL(stats, diag);
+    certImg.src = lastCertDataURL;
+    lastShareText = `【强迫症临床鉴定证书｜${diag.grade} ${diag.title}】《强迫症极限解压：30秒极度舒适》舒适分 ${stats.score}｜用时 ${stats.elapsed.toFixed(2)}s｜终局心率 ${Math.round(stats.bpm)} BPM｜爆红点 ${stats.dotsPopped} / 0.0°扶正 ${stats.levelsSnapped} / 翡翠解结 ${stats.tanglesSolved} / 彩虹归位 ${stats.colorsCleared}。${diag.taunt}`;
+
+    copyTip.textContent = "长按或点下方按钮保存高清鉴定证书，评论区晒图挑衅！";
+    hud.classList.remove("visible");
+    stressVignette.style.opacity = "0";
+    resultOverlay.classList.remove("hidden");
+  }
+
+  function backToMenu() {
+    running = false;
+    runToken++;
+    hud.classList.remove("visible");
+    resultOverlay.classList.add("hidden");
+    startOverlay.classList.remove("hidden");
+    stressVignette.style.opacity = "0";
+    refreshBestStrip();
+  }
+
+  /* ---------- ECG 实时心跳波形绘制 ---------- */
+  function updateEcg(dt) {
+    const beatsPerSec = bpm / 60;
+    ecgPhase += dt * beatsPerSec;
+    if (ecgPhase >= 1) ecgPhase -= 1;
+
+    // 模拟经典 P-QRS-T 心电脉冲
+    let sample = 0;
+    if (ecgPhase > 0.12 && ecgPhase < 0.2) sample = -0.22;
+    else if (ecgPhase >= 0.2 && ecgPhase < 0.25) sample = 1.0;
+    else if (ecgPhase >= 0.25 && ecgPhase < 0.31) sample = -0.45;
+    else if (ecgPhase > 0.44 && ecgPhase < 0.56) sample = 0.28;
+
+    ecgPoints.shift();
+    ecgPoints.push(sample);
+
+    const ew = ecgCanvas.width;
+    const eh = ecgCanvas.height;
+    ecgCtx.clearRect(0, 0, ew, eh);
+    ecgCtx.strokeStyle = bpm > 108 ? "#ff2e4d" : bpm > 86 ? "#f59e0b" : "#00bd7e";
+    ecgCtx.lineWidth = 2.4;
+    ecgCtx.lineJoin = "round";
+    ecgCtx.beginPath();
+    for (let i = 0; i < ecgPoints.length; i++) {
+      const px = (i / (ecgPoints.length - 1)) * ew;
+      const py = eh * 0.56 - ecgPoints[i] * (eh * 0.42);
+      if (i === 0) ecgCtx.moveTo(px, py);
+      else ecgCtx.lineTo(px, py);
+    }
+    ecgCtx.stroke();
+  }
+
+  /* ---------- 120Hz 固定物理步长主循环 ---------- */
+  const STEP = 1 / 120;
+  let acc = 0;
+  let lastNow = performance.now();
+
+  function stepSim(dt) {
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) stageToast.classList.remove("show");
+    }
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) combo = 0;
+    }
+    if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 28);
+
+    // 粒子与飘字更新
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 380 * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const f = floatTexts[i];
+      f.y -= (f.big ? 42 : 56) * dt;
+      f.life -= dt;
+      if (f.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    if (!running || paused) return;
+
+    elapsed += dt;
+    timeLeft = Math.max(0, timeLimit - elapsed);
+    if (activeStage) activeStage.update(dt, W, H);
+
+    // 根据当前科室焦虑值驱动血压与画面暗角
+    const stress = activeStage ? activeStage.getStress() : 0;
+    const timeUrgency = timeLeft < 7 ? (7 - timeLeft) / 7 : 0;
+    targetBpm = 66 + stress * 62 + timeUrgency * 28;
+    bpm += (targetBpm - bpm) * Math.min(1, dt * 3.4);
+
+    if (timeLeft <= 0) {
+      finishGame(false);
+    }
+  }
+
+  function renderFrame() {
+    ctx.save();
+    // 瓷白极简背景底色 + 淡淡坐标点阵
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, "#f7f9fc");
+    bgGrad.addColorStop(1, "#eaeff7");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    if (shakeMag > 0.1) {
+      ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+    }
+
+    if (running && activeStage) {
+      activeStage.render(ctx, W, H);
+    }
+
+    // 粒子绘制
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 犀利短评飘字
+    for (const f of floatTexts) {
+      const alpha = Math.min(1, (f.life / f.maxLife) * 1.6);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `${f.big ? "900 18px" : "800 14px"} -apple-system, PingFang SC, Microsoft YaHei, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(255,255,255,0.92)";
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 刷新 DOM HUD
+    if (running) {
+      const bpmInt = Math.round(bpm);
+      bpmEl.textContent = `${bpmInt} BPM`;
+      bpmEl.className = "bpm-val" + (bpmInt <= 86 ? " calm" : bpmInt <= 108 ? " warn" : "");
+      timerEl.textContent = timeLeft.toFixed(2);
+      timerEl.className = "timer-val" + (timeLeft <= 6 ? " urgent" : "");
+      scoreEl.textContent = `舒适度 ${score}`;
+
+      const rushProg = mode === "rush30"
+        ? ((stageIdx + (activeStage ? activeStage.getProgress() : 0)) / 4) * 100
+        : Math.max(12, comfortVal);
+      comfortFill.style.width = `${Math.max(8, Math.min(100, rushProg))}%`;
+
+      const vig = bpm > 106 ? Math.min(0.85, ((bpm - 106) / 48) * (0.6 + 0.4 * Math.sin(elapsed * 9))) : 0;
+      stressVignette.style.opacity = vig.toFixed(2);
+    }
+  }
+
+  function loop(now) {
+    const rawDt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    acc += rawDt;
+    while (acc >= STEP) {
+      stepSim(STEP);
+      acc -= STEP;
+    }
+    if (running && !paused) updateEcg(rawDt);
+    renderFrame();
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- 指针交互路由 ---------- */
+  function canvasPoint(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * W,
+      y: ((e.clientY - rect.top) / rect.height) * H
+    };
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    SoundFX.unlock();
+    if (!running || paused || !activeStage) return;
+    canvas.setPointerCapture?.(e.pointerId);
+    const pt = canvasPoint(e);
+    activeStage.onPointerDown(pt.x, pt.y, W, H);
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (!running || paused || !activeStage) return;
+    const pt = canvasPoint(e);
+    activeStage.onPointerMove(pt.x, pt.y, W, H);
+  });
+
+  const endPointer = e => {
+    if (!running || paused || !activeStage) return;
+    const pt = canvasPoint(e);
+    activeStage.onPointerUp(pt.x, pt.y, W, H);
+  };
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+
+  /* ---------- 标题界面强迫症互动彩蛋 ---------- */
+  const eggBadge = $("title-badge-egg");
+  const eggTag = $("title-tag-egg");
+  const eggHint = $("egg-hint");
+
+  eggBadge.addEventListener("click", () => {
+    SoundFX.unlock();
+    SoundFX.popBubble(5);
+    eggBadge.classList.add("popped");
+    eggHint.textContent = "啵！忍不住把标题上的 99+ 也戳爆了吧？";
+    vibrate(10);
+  });
+
+  eggTag.addEventListener("click", () => {
+    SoundFX.unlock();
+    if (!eggTag.classList.contains("fixed")) {
+      SoundFX.snapPerfect();
+      eggTag.classList.add("fixed");
+      eggTag.textContent = "已扶正 0.0° · 强迫症满意";
+      eggHint.textContent = "咔哒！歪 4.5° 的标签也逃不过你的毒手";
+      vibrate(12);
+    }
+  });
+
+  /* ---------- 按钮事件 ---------- */
+  $("btn-start-rush").addEventListener("click", () => startGame("rush30"));
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => startGame(btn.dataset.mode));
+  });
+  $("btn-retry").addEventListener("click", () => startGame(mode));
+  $("btn-back-menu").addEventListener("click", backToMenu);
+  $("btn-home").addEventListener("click", backToMenu);
+
+  $("btn-sound").addEventListener("click", () => {
+    const next = !SoundFX.isMuted();
+    SoundFX.setMuted(next);
+    $("btn-sound").textContent = next ? "🔇" : "🔊";
+  });
+
+  $("btn-save-cert").addEventListener("click", () => {
+    if (!lastCertDataURL) return;
+    const a = document.createElement("a");
+    a.href = lastCertDataURL;
+    a.download = `强迫症鉴定证书_${stats.score}分.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    copyTip.textContent = "✅ 鉴定证书 PNG 已触发保存！直接晒评论区！";
+  });
+
+  $("btn-copy-text").addEventListener("click", () => {
+    if (!lastShareText) return;
+    const fallbackCopy = () => {
+      const ta = document.createElement("textarea");
+      ta.value = lastShareText;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); copyTip.textContent = "✅ 毒舌战报已复制，快去评论区挑衅！"; }
+      catch { copyTip.textContent = "已选中战报，请手动复制分享"; }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastShareText)
+        .then(() => { copyTip.textContent = "✅ 毒舌战报已复制，快去评论区挑衅！"; })
+        .catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    paused = document.hidden;
+    if (!paused) lastNow = performance.now();
+  });
+
+  refreshBestStrip();
+  requestAnimationFrame(loop);
+})();
+
+  </script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

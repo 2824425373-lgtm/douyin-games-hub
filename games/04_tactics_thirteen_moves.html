@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>破阵十三策 · 古风宣纸微战棋</title>
+<style>
+:root {
+  --paper: #f2e8d5;
+  --paper-deep: #e4d4b6;
+  --ink: #1f242d;
+  --ink-soft: #4c525c;
+  --cinnabar: #c83e2b;
+  --cinnabar-dark: #972819;
+  --jade: #2b8a78;
+  --jade-light: #49b39d;
+  --gold: #c99438;
+  --water: #2b6774;
+  --shadow: rgba(31, 36, 45, 0.22);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 50% 25%, #2a3338 0%, #171c20 100%);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+  color: var(--ink);
+}
+#app {
+  position: relative; width: 100%; height: 100%; max-width: 480px; margin: 0 auto;
+  display: flex; flex-direction: column;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(201,148,56,0.12), transparent 44%),
+    radial-gradient(circle at 82% 88%, rgba(43,103,116,0.14), transparent 48%),
+    linear-gradient(180deg, #f5ecdc 0%, #efe2c8 52%, #e6d5b7 100%);
+  box-shadow: 0 0 42px rgba(0,0,0,0.65);
+  overflow: hidden;
+}
+#app::before {
+  content: ""; position: absolute; inset: 5px; pointer-events: none; z-index: 2;
+  border: 1.5px solid rgba(139, 108, 66, 0.35); border-radius: 6px;
+}
+.hud {
+  position: relative; z-index: 5; flex: 0 0 auto;
+  padding: max(8px, env(safe-area-inset-top)) 10px 6px;
+  display: flex; flex-direction: column; gap: 5px;
+  background: linear-gradient(180deg, rgba(242,232,213,0.96), rgba(235,222,198,0.82));
+  border-bottom: 1px solid rgba(120, 92, 54, 0.28);
+}
+.hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.stage-btn {
+  display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--cinnabar);
+  background: rgba(200,62,43,0.08); color: var(--cinnabar-dark); border-radius: 4px;
+  padding: 4px 8px; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.seal-tag {
+  background: var(--cinnabar); color: #fbf4e6; font-size: 11px; padding: 1px 4px;
+  border-radius: 2px; letter-spacing: 1px;
+}
+.hud-pills { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.pill {
+  padding: 3px 7px; border-radius: 12px; background: rgba(31,36,45,0.07);
+  border: 1px solid rgba(31,36,45,0.15); display: flex; align-items: center; gap: 3px;
+}
+.pill-granary { color: var(--cinnabar-dark); }
+.icon-btn {
+  width: 30px; height: 28px; border-radius: 4px; border: 1px solid rgba(31,36,45,0.22);
+  background: rgba(255,250,240,0.8); color: var(--ink); font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-weight: 700;
+}
+.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.tip-bar {
+  font-size: 11.5px; color: #54412b; background: rgba(201,148,56,0.14);
+  border-left: 3px solid var(--gold); padding: 3px 8px; border-radius: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.board-wrap {
+  position: relative; flex: 1 1 auto; min-height: 0;
+  display: flex; align-items: center; justify-content: center; padding: 4px 6px;
+}
+#board { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+.banner-toast {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 8; pointer-events: none; padding: 4px 14px; border-radius: 3px;
+  background: rgba(31,36,45,0.88); color: #f8ecd5; border: 1px solid var(--gold);
+  font-size: 13px; font-weight: 700; letter-spacing: 1px; opacity: 0; transition: opacity 0.2s;
+  white-space: nowrap;
+}
+.banner-toast.show { opacity: 1; }
+.dock {
+  position: relative; z-index: 5; flex: 0 0 auto;
+  padding: 6px 10px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(235,221,196,0.92), rgba(224,205,174,0.98));
+  border-top: 1.5px solid rgba(120, 92, 54, 0.34);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.roster { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.unit-card {
+  position: relative; padding: 5px 4px; border-radius: 6px; text-align: center;
+  background: rgba(252,246,234,0.86); border: 1.5px solid rgba(90,74,52,0.28);
+  cursor: pointer; transition: transform 0.12s, border-color 0.12s;
+}
+.unit-card.active { border-color: var(--jade); background: #f8fffc; transform: translateY(-2px); box-shadow: 0 3px 8px rgba(43,138,120,0.22); }
+.unit-card.done { opacity: 0.55; filter: saturate(0.45); }
+.unit-card.dead { opacity: 0.3; pointer-events: none; }
+.u-name { font-size: 11.5px; font-weight: 700; line-height: 1.2; }
+.u-hp { display: flex; justify-content: center; gap: 2px; margin-top: 3px; }
+.u-pip { width: 7px; height: 5px; border-radius: 1px; background: var(--jade); }
+.u-pip.lost { background: rgba(31,36,45,0.16); }
+.u-dot {
+  position: absolute; top: 3px; right: 4px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--jade-light);
+}
+.unit-card.done .u-dot, .unit-card.dead .u-dot { display: none; }
+.skills-row { display: flex; gap: 6px; align-items: stretch; }
+.skill-btn {
+  flex: 1 1 0; min-height: 46px; padding: 5px 7px; border-radius: 6px; text-align: left;
+  background: linear-gradient(180deg, #faf3e4, #eddcb9);
+  border: 1.5px solid rgba(114, 86, 48, 0.38); color: var(--ink); cursor: pointer;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.skill-btn.selected {
+  border-color: var(--cinnabar); background: linear-gradient(180deg, #fff8ee, #f8dfcc);
+  box-shadow: inset 0 0 0 1px rgba(200,62,43,0.3);
+}
+.skill-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.sk-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.sk-desc { font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.2; }
+.action-row { display: flex; gap: 6px; }
+.btn-sub {
+  flex: 0 0 82px; height: 40px; border-radius: 6px; font-size: 12.5px; font-weight: 700;
+  border: 1.5px solid rgba(31,36,45,0.28); background: #f8f0df; color: var(--ink); cursor: pointer;
+}
+.btn-sub:disabled { opacity: 0.36; cursor: not-allowed; }
+.btn-main {
+  flex: 1 1 auto; height: 40px; border-radius: 6px; font-size: 14px; font-weight: 700;
+  letter-spacing: 1px; border: none; cursor: pointer; color: #fdf6e8;
+  background: linear-gradient(180deg, #d34a35, #a92d1d);
+  box-shadow: 0 3px 10px rgba(169,45,29,0.35);
+}
+.btn-main.confirm { background: linear-gradient(180deg, #2d9884, #1e6e5f); box-shadow: 0 3px 10px rgba(30,110,95,0.38); }
+.btn-main:disabled { opacity: 0.45; cursor: not-allowed; }
+.modal {
+  position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
+  background: rgba(20, 24, 28, 0.68); padding: 16px;
+}
+.modal.open { display: flex; }
+.scroll-card {
+  width: 100%; max-width: 360px; max-height: 86vh; overflow-y: auto;
+  background: linear-gradient(180deg, #f8efe0, #ead8b8);
+  border: 2px solid #8a6434; border-radius: 8px; padding: 16px; text-align: center;
+  box-shadow: 0 12px 34px rgba(0,0,0,0.45);
+}
+.stamp-title {
+  display: inline-block; padding: 4px 16px; border: 2.5px solid var(--cinnabar);
+  color: var(--cinnabar); font-size: 22px; font-weight: 900; letter-spacing: 4px;
+  transform: rotate(-3deg); margin-bottom: 8px; background: rgba(200,62,43,0.06);
+}
+.stamp-title.lose { border-color: #4b5563; color: #374151; }
+.stars { font-size: 24px; color: var(--gold); letter-spacing: 4px; margin: 4px 0 8px; }
+.stat-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 14px;
+}
+.stat-box { background: rgba(255,250,240,0.75); border: 1px solid rgba(120,92,54,0.25); border-radius: 5px; padding: 6px 4px; }
+.stat-v { font-size: 17px; font-weight: 800; color: var(--cinnabar-dark); }
+.stat-k { font-size: 10.5px; color: var(--ink-soft); }
+.stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; text-align: left; }
+.stage-item {
+  padding: 7px 8px; border-radius: 6px; border: 1.5px solid rgba(110,82,46,0.32);
+  background: rgba(255,250,240,0.85); cursor: pointer;
+}
+.stage-item.cur { border-color: var(--cinnabar); background: #fff5ea; }
+.stage-item .st-t { font-size: 12.5px; font-weight: 700; }
+.stage-item .st-s { font-size: 10.5px; color: var(--gold); margin-top: 2px; }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="hud-row">
+      <button id="stageBtn" class="stage-btn"></button>
+      <div class="hud-pills">
+        <span id="turnPill" class="pill">回合 1/3</span>
+        <span id="granaryPill" class="pill pill-granary">粮道 ◆◆</span>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <button id="resetTurnBtn" class="icon-btn" title="时光回溯（每局一次重演本回合）">↺</button>
+        <button id="restartBtn" class="icon-btn" title="重开本策">⟳</button>
+        <button id="muteBtn" class="icon-btn" title="音效开关">🔊</button>
+      </div>
+    </div>
+    <div id="tipBar" class="tip-bar"></div>
+  </header>
+  <main class="board-wrap">
+    <canvas id="board"></canvas>
+    <div id="toast" class="banner-toast"></div>
+  </main>
+  <footer class="dock">
+    <div id="roster" class="roster"></div>
+    <div id="skillsRow" class="skills-row"></div>
+    <div class="action-row">
+      <button id="undoBtn" class="btn-sub">↩ 悔步</button>
+      <button id="mainBtn" class="btn-main">结束回合</button>
+    </div>
+  </footer>
+  <div id="endModal" class="modal"></div>
+  <div id="stageModal" class="modal"></div>
+</div>
+<script>
+(() => {
+"use strict";
+// 《破阵十三策》兵种、招式与十关古风残局配置（纯数据，零依赖）
+const BOARD_W = 6;
+const BOARD_H = 7;
+const UNIT_TEMPLATES = {
+  // 己方四职小队
+  shield: {
+    team: 'player', cls: 'shield', name: '玄甲盾卫', badge: '盾',
+    hp: 5, atk: 2, move: 3, frontGuard: true, heavy: false,
+    skills: ['shield_bash', 'iron_wave']
+  },
+  cavalry: {
+    team: 'player', cls: 'cavalry', name: '白马游骑', badge: '骑',
+    hp: 4, atk: 2, move: 4, frontGuard: false, heavy: false,
+    skills: ['lance_charge', 'feint_back']
+  },
+  tactician: {
+    team: 'player', cls: 'tactician', name: '羽扇策士', badge: '策',
+    hp: 3, atk: 1, move: 3, frontGuard: false, heavy: false,
+    skills: ['east_wind', 'swap_art']
+  },
+  archer: {
+    team: 'player', cls: 'archer', name: '神臂连弩', badge: '弩',
+    hp: 3, atk: 2, move: 3, frontGuard: false, heavy: false,
+    skills: ['pierce_bolt', 'fire_arrow']
+  },
+  // 敌方五兵
+  grunt: {
+    team: 'enemy', cls: 'grunt', name: '刀盾卒', badge: '卒',
+    hp: 3, atk: 2, move: 3, frontGuard: false, heavy: false,
+    skills: ['enemy_slash']
+  },
+  raider: {
+    team: 'enemy', cls: 'raider', name: '铁骑卒', badge: '袭',
+    hp: 3, atk: 2, move: 4, frontGuard: false, heavy: false,
+    skills: ['enemy_ram']
+  },
+  bowman: {
+    team: 'enemy', cls: 'bowman', name: '强弩卒', badge: '弓',
+    hp: 2, atk: 2, move: 2, frontGuard: false, heavy: false,
+    skills: ['enemy_shot']
+  },
+  heavy_guard: {
+    team: 'enemy', cls: 'heavy_guard', name: '玄铁重甲', badge: '甲',
+    hp: 5, atk: 3, move: 2, frontGuard: true, heavy: false,
+    skills: ['enemy_crush']
+  }
+};
+const SKILLS = {
+  shield_bash: {
+    id: 'shield_bash', name: '铁山靠', desc: '近身2伤·击退1格',
+    minR: 1, maxR: 1, line: true, dmg: 2, push: 1, uses: 99, kind: 'melee'
+  },
+  iron_wave: {
+    id: 'iron_wave', name: '铁壁排浪', desc: '前排3格1伤·全推1格',
+    minR: 1, maxR: 1, line: true, dmg: 1, push: 1, uses: 2, kind: 'wave3'
+  },
+  lance_charge: {
+    id: 'lance_charge', name: '破阵冲锋', desc: '直线突击2伤·连环撞退',
+    minR: 1, maxR: 3, line: true, dmg: 2, push: 1, chain: true, uses: 99, kind: 'charge'
+  },
+  feint_back: {
+    id: 'feint_back', name: '回马挑击', desc: '近身2伤击退·自身后撤1格',
+    minR: 1, maxR: 1, line: true, dmg: 2, push: 1, retreat: true, uses: 2, kind: 'melee'
+  },
+  east_wind: {
+    id: 'east_wind', name: '借东风', desc: '越障1伤·任选四向吹偏1格',
+    minR: 1, maxR: 3, line: false, dmg: 1, push: 1, pickDir: true, uses: 99, kind: 'wind'
+  },
+  swap_art: {
+    id: 'swap_art', name: '移花接木', desc: '与3格内任意棋子互换位置',
+    minR: 1, maxR: 4, line: false, dmg: 0, push: 0, uses: 2, kind: 'swap'
+  },
+  pierce_bolt: {
+    id: 'pierce_bolt', name: '贯穿连弩', desc: '直线2-4格破盾2伤·推1格',
+    minR: 2, maxR: 4, line: true, dmg: 2, push: 1, pierce: true, uses: 99, kind: 'shot'
+  },
+  fire_arrow: {
+    id: 'fire_arrow', name: '火油火箭', desc: '越障引燃火油芦苇连环灼烧',
+    minR: 2, maxR: 4, line: false, dmg: 1, push: 0, fire: true, uses: 2, kind: 'fire'
+  },
+  // 敌军招式
+  enemy_slash: { id: 'enemy_slash', name: '挥戈', minR: 1, maxR: 1, line: true, dmg: 2, push: 0, kind: 'melee' },
+  enemy_ram: { id: 'enemy_ram', name: '铁蹄撞', minR: 1, maxR: 1, line: true, dmg: 2, push: 1, kind: 'melee' },
+  enemy_shot: { id: 'enemy_shot', name: '劲弩', minR: 1, maxR: 4, line: true, dmg: 2, push: 0, pierce: true, kind: 'shot' },
+  enemy_crush: { id: 'enemy_crush', name: '重锤', minR: 1, maxR: 1, line: true, dmg: 3, push: 1, kind: 'melee' }
+};
+
+// 地图字符：. 平地  ~ 江流  r 火油芦苇  ^ 高台  # 岩壁  G 烽火粮仓
+const LEVELS = [
+  {
+    id: 1, title: '第一策 · 顺水推舟', maxTurns: 3,
+    tip: '锦囊：玄甲盾卫与游骑向两侧江流击退敌卒，落水即溃！',
+    map: ['~....~', '~..#.~', '~....~', '~..r.~', '~....~', '.G..G.', '......'],
+    allies: [
+      { key: 'shield', x: 2, y: 4 },
+      { key: 'cavalry', x: 3, y: 5 }
+    ],
+    enemies: [
+      { key: 'grunt', x: 1, y: 4, dir: 2 },
+      { key: 'grunt', x: 4, y: 4, dir: 2 },
+      { key: 'bowman', x: 2, y: 1, dir: 2 }
+    ],
+    waves: [{ turn: 2, spawns: [{ key: 'grunt', x: 2, y: 0 }, { key: 'bowman', x: 4, y: 0 }] }]
+  },
+  {
+    id: 2, title: '第二策 · 借刀杀人', maxTurns: 4,
+    tip: '锦囊：羽扇策士「借东风」将强弩吹偏一格，其箭自射友军！',
+    map: ['~....~', '......', '#....#', '..^^.~', '.....~', '.G..G.', '......'],
+    allies: [
+      { key: 'tactician', x: 1, y: 4 },
+      { key: 'cavalry', x: 2, y: 4 },
+      { key: 'shield', x: 3, y: 4 }
+    ],
+    enemies: [
+      { key: 'bowman', x: 1, y: 1, dir: 2 },
+      { key: 'grunt', x: 2, y: 3, dir: 2 },
+      { key: 'grunt', x: 4, y: 4, dir: 2 }
+    ],
+    waves: [{ turn: 2, spawns: [{ key: 'raider', x: 3, y: 0 }] }]
+  },
+  {
+    id: 3, title: '第三策 · 火烧博望', maxTurns: 4,
+    tip: '锦囊：高台神臂连弩射出「火油火箭」，引燃连片芦苇焚阵！',
+    map: ['..##..', '.rrrr.', '.rrrr.', '~r^^r~', '~r...~', '.G.G..', '...^..'],
+    allies: [
+      { key: 'archer', x: 3, y: 6 },
+      { key: 'shield', x: 2, y: 3 },
+      { key: 'tactician', x: 4, y: 4 }
+    ],
+    enemies: [
+      { key: 'bowman', x: 3, y: 1, dir: 2 },
+      { key: 'grunt', x: 2, y: 2, dir: 2 },
+      { key: 'raider', x: 4, y: 3, dir: 2 },
+      { key: 'grunt', x: 1, y: 4, dir: 2 }
+    ],
+    waves: [{ turn: 2, spawns: [{ key: 'grunt', x: 1, y: 0 }, { key: 'grunt', x: 4, y: 0 }] }]
+  },
+  {
+    id: 4, title: '第四策 · 铁索连环', maxTurns: 4,
+    tip: '锦囊：白马游骑「破阵冲锋」撞击队列，连环动量可撞敌沉江！',
+    map: ['~....~', '~....~', '~.##.~', '~....~', '~r..r~', '.G..G.', '......'],
+    allies: [
+      { key: 'cavalry', x: 1, y: 3 },
+      { key: 'shield', x: 2, y: 4 },
+      { key: 'tactician', x: 3, y: 4 }
+    ],
+    enemies: [
+      { key: 'grunt', x: 2, y: 3, dir: 2 },
+      { key: 'grunt', x: 3, y: 3, dir: 2 },
+      { key: 'bowman', x: 4, y: 3, dir: 2 },
+      { key: 'raider', x: 1, y: 4, dir: 2 }
+    ],
+    waves: [{ turn: 2, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'grunt', x: 3, y: 0 }] }]
+  },
+  {
+    id: 5, title: '第五策 · 暗度陈仓', maxTurns: 4,
+    tip: '锦囊：四职齐出！善用「移花接木」换位破局与高台连弩破盾！',
+    map: ['..~~..', '.^..^.', '.#..#.', '~....~', '..rr..', 'G.G..G', '......'],
+    allies: [
+      { key: 'shield', x: 1, y: 4 },
+      { key: 'cavalry', x: 4, y: 4 },
+      { key: 'tactician', x: 3, y: 5 },
+      { key: 'archer', x: 1, y: 5 }
+    ],
+    enemies: [
+      { key: 'bowman', x: 1, y: 1, dir: 2 },
+      { key: 'bowman', x: 4, y: 1, dir: 2 },
+      { key: 'grunt', x: 2, y: 3, dir: 2 },
+      { key: 'raider', x: 3, y: 3, dir: 2 }
+    ],
+    waves: [
+      { turn: 2, spawns: [{ key: 'grunt', x: 0, y: 0 }, { key: 'raider', x: 5, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 4, y: 0 }] }
+    ]
+  },
+  {
+    id: 6, title: '第六策 · 背水一战', maxTurns: 4,
+    tip: '锦囊：两岸皆是急流，玄甲盾卫「铁壁排浪」一举横扫三敌！',
+    map: ['~....~', '~....~', '~r..r~', '~....~', '~G..G~', '~.G..~', '......'],
+    allies: [
+      { key: 'shield', x: 2, y: 3 },
+      { key: 'cavalry', x: 3, y: 3 },
+      { key: 'tactician', x: 3, y: 5 },
+      { key: 'archer', x: 4, y: 5 }
+    ],
+    enemies: [
+      { key: 'grunt', x: 1, y: 2, dir: 2 },
+      { key: 'grunt', x: 2, y: 1, dir: 2 },
+      { key: 'grunt', x: 3, y: 1, dir: 2 },
+      { key: 'bowman', x: 4, y: 1, dir: 2 }
+    ],
+    waves: [
+      { turn: 2, spawns: [{ key: 'raider', x: 1, y: 0 }, { key: 'bowman', x: 4, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'grunt', x: 2, y: 0 }] }
+    ]
+  },
+  {
+    id: 7, title: '第七策 · 围魏救赵', maxTurns: 5,
+    tip: '锦囊：玄铁重甲正面举盾减伤，绕后背刺或推入江流方为上策！',
+    map: ['......', '.#~~#.', '.r..r.', '..^^..', '~....~', '.G.G.G', '......'],
+    allies: [
+      { key: 'shield', x: 2, y: 4 },
+      { key: 'cavalry', x: 4, y: 4 },
+      { key: 'tactician', x: 2, y: 5 },
+      { key: 'archer', x: 4, y: 5 }
+    ],
+    enemies: [
+      { key: 'heavy_guard', x: 2, y: 2, dir: 2 },
+      { key: 'raider', x: 0, y: 2, dir: 2 },
+      { key: 'bowman', x: 5, y: 2, dir: 2 },
+      { key: 'grunt', x: 3, y: 3, dir: 2 }
+    ],
+    waves: [
+      { turn: 2, spawns: [{ key: 'grunt', x: 0, y: 0 }, { key: 'raider', x: 5, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }] }
+    ]
+  },
+  {
+    id: 8, title: '第八策 · 空城诱敌', maxTurns: 5,
+    tip: '锦囊：踩住北岸「伏」字渡口可封渡截击伏兵，借火油封锁中路！',
+    map: ['~....~', '..rr..', '.rG.r.', '~....~', '.#..#.', '.G..G.', '..^^..'],
+    allies: [
+      { key: 'shield', x: 3, y: 2 },
+      { key: 'cavalry', x: 1, y: 3 },
+      { key: 'tactician', x: 2, y: 5 },
+      { key: 'archer', x: 3, y: 6 }
+    ],
+    enemies: [
+      { key: 'raider', x: 2, y: 0, dir: 2 },
+      { key: 'bowman', x: 4, y: 0, dir: 2 },
+      { key: 'grunt', x: 1, y: 1, dir: 2 },
+      { key: 'heavy_guard', x: 4, y: 3, dir: 2 }
+    ],
+    waves: [
+      { turn: 2, spawns: [{ key: 'grunt', x: 1, y: 0 }, { key: 'raider', x: 3, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'grunt', x: 4, y: 0 }] }
+    ]
+  },
+  {
+    id: 9, title: '第九策 · 十面埋伏', maxTurns: 5,
+    tip: '锦囊：双高台强弩压阵，先吹偏箭线借刀伤敌，再火烧两翼芦苇！',
+    map: ['~....~', '.^##^.', 'r....r', '~r^^r~', '......', 'G.G..G', '......'],
+    allies: [
+      { key: 'shield', x: 2, y: 4 },
+      { key: 'cavalry', x: 4, y: 4 },
+      { key: 'tactician', x: 3, y: 5 },
+      { key: 'archer', x: 1, y: 5 }
+    ],
+    enemies: [
+      { key: 'bowman', x: 1, y: 1, dir: 2 },
+      { key: 'bowman', x: 4, y: 1, dir: 2 },
+      { key: 'heavy_guard', x: 2, y: 2, dir: 2 },
+      { key: 'raider', x: 3, y: 2, dir: 2 },
+      { key: 'grunt', x: 5, y: 2, dir: 2 }
+    ],
+    waves: [
+      { turn: 2, spawns: [{ key: 'grunt', x: 1, y: 0 }, { key: 'raider', x: 4, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'grunt', x: 3, y: 0 }] }
+    ]
+  },
+  {
+    id: 10, title: '第十策 · 八阵破敌', maxTurns: 5,
+    tip: '锦囊：水火岩台八阵俱全，双玄铁重甲坐镇，尽施平生筹谋！',
+    map: ['~....~', '.#rr#.', '.r^^r.', '~....~', '.r..r.', 'G.G.G.', '...^..'],
+    allies: [
+      { key: 'shield', x: 1, y: 4 },
+      { key: 'cavalry', x: 3, y: 4 },
+      { key: 'tactician', x: 3, y: 5 },
+      { key: 'archer', x: 3, y: 6 }
+    ],
+    enemies: [
+      { key: 'heavy_guard', x: 2, y: 2, dir: 2 },
+      { key: 'heavy_guard', x: 3, y: 2, dir: 2 },
+      { key: 'bowman', x: 1, y: 0, dir: 2 },
+      { key: 'bowman', x: 4, y: 0, dir: 2 },
+      { key: 'raider', x: 2, y: 3, dir: 2 }
+    ],
+    waves: [
+      { turn: 2, spawns: [{ key: 'raider', x: 2, y: 0 }, { key: 'grunt', x: 3, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 1, y: 0 }, { key: 'raider', x: 4, y: 0 }] }
+    ]
+  }
+];
+
+
+// 《破阵十三策》纯逻辑微战棋内核（零DOM依赖，支持预览/AI/实战统一推演与Node自检）
+const DX = [0, 1, 0, -1];
+const DY = [-1, 0, 1, 0];
+const idx = (x, y) => y * BOARD_W + x;
+const inB = (x, y) => x >= 0 && x < BOARD_W && y >= 0 && y < BOARD_H;
+
+function rand(s) {
+  let t = (s.seed = (s.seed + 0x6D2B79F5) | 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
+function unitAt(s, x, y) { return s.units.find(u => u.hp > 0 && u.x === x && u.y === y) || null; }
+
+function makeUnit(id, key, x, y, facing) {
+  const tpl = UNIT_TEMPLATES[key];
+  const uses = {};
+  for (const sk of tpl.skills) uses[sk] = SKILLS[sk].uses || 99;
+  return {
+    id, key, team: tpl.team, cls: tpl.cls, name: tpl.name, badge: tpl.badge,
+    x, y, facing: facing ?? (tpl.team === 'player' ? 0 : 2),
+    hp: tpl.hp, maxHp: tpl.hp, atk: tpl.atk, move: tpl.move,
+    frontGuard: tpl.frontGuard, heavy: tpl.heavy,
+    moved: false, acted: false, origin: null, burning: false,
+    intent: null, skills: [...tpl.skills], uses
+  };
+}
+function createBattle(levelIdx) {
+  const lv = LEVELS[levelIdx] || LEVELS[0];
+  const mapChar = { '.': 'plain', '~': 'water', r: 'reed', '^': 'highland', '#': 'wall', G: 'objective' };
+  const tiles = [];
+  let granaries = 0;
+  for (let y = 0; y < BOARD_H; y++) {
+    for (let x = 0; x < BOARD_W; x++) {
+      const t = mapChar[lv.map[y][x]] || 'plain';
+      if (t === 'objective') granaries++;
+      tiles.push({ t, hp: t === 'wall' ? 2 : t === 'objective' ? 1 : 0, fire: false, emerge: '' });
+    }
+  }
+  let nid = 1;
+  const units = [];
+  for (const a of lv.allies) units.push(makeUnit(nid++, a.key, a.x, a.y, 0));
+  for (const e of lv.enemies) units.push(makeUnit(nid++, e.key, e.x, e.y, e.dir ?? 2));
+  const s = {
+    levelIdx, title: lv.title, tip: lv.tip, w: BOARD_W, h: BOARD_H,
+    turn: 1, maxTurns: lv.maxTurns, gridIntegrity: granaries, maxGranary: granaries,
+    phase: 'player', tiles, units, nextId: nid, seed: (levelIdx + 1) * 9173,
+    resetUsed: false, turnSnap: null,
+    waves: JSON.parse(JSON.stringify(lv.waves || [])),
+    stats: { drowns: 0, friendlyFire: 0, bumps: 0, burns: 0, kills: 0 }
+  };
+  markNextWave(s);
+  if (levelIdx < 4) setupOpeningIntents(s, lv);
+  else planEnemyIntents(s);
+  saveTurnSnap(s);
+  return s;
+}
+
+function saveTurnSnap(s) {
+  const copy = cloneState(s);
+  copy.turnSnap = null;
+  s.turnSnap = JSON.stringify(copy);
+}
+
+function markNextWave(s) {
+  for (const t of s.tiles) t.emerge = '';
+  const w = s.waves.find(v => v.turn === s.turn + 1);
+  if (w) for (const sp of w.spawns) {
+    if (inB(sp.x, sp.y)) s.tiles[idx(sp.x, sp.y)].emerge = sp.key;
+  }
+}
+
+function setupOpeningIntents(s, lv) {
+  let order = 1;
+  const enemies = s.units.filter(u => u.team === 'enemy' && u.hp > 0);
+  enemies.forEach((e, i) => {
+    const dir = lv.enemies[i]?.dir ?? 2;
+    e.facing = dir;
+    const tr = getIntentTrace(s, { ...e, intent: { skillId: e.skills[0], dir, order } });
+    if (tr.hitUnit || tr.hitObj) {
+      e.intent = { skillId: e.skills[0], dir, order: order++ };
+    }
+  });
+  const unplanned = enemies.filter(e => !e.intent);
+  if (unplanned.length) planEnemyIntents(s, unplanned, order);
+}
+function tileCost(tile, u) {
+  if (tile.t === 'wall' || tile.t === 'objective' || tile.t === 'water') return -1;
+  if (tile.t === 'reed' && (u.cls === 'cavalry' || u.cls === 'raider')) return 2;
+  return 1;
+}
+function computeMoveRange(s, u) {
+  const start = idx(u.x, u.y);
+  const best = new Int16Array(BOARD_W * BOARD_H).fill(99);
+  const parent = new Int16Array(BOARD_W * BOARD_H).fill(-1);
+  const buckets = Array.from({ length: u.move + 1 }, () => []);
+  best[start] = 0; buckets[0].push(start);
+  for (let c = 0; c <= u.move; c++) {
+    for (const cur of buckets[c]) {
+      if (c > best[cur]) continue;
+      const cx = cur % BOARD_W, cy = (cur / BOARD_W) | 0;
+      for (let d = 0; d < 4; d++) {
+        const nx = cx + DX[d], ny = cy + DY[d];
+        if (!inB(nx, ny)) continue;
+        const ni = idx(nx, ny), occ = unitAt(s, nx, ny);
+        if (occ && occ.team !== u.team) continue;
+        const sc = tileCost(s.tiles[ni], u);
+        if (sc < 0) continue;
+        const nc = c + sc;
+        if (nc <= u.move && nc < best[ni]) {
+          best[ni] = nc; parent[ni] = cur; buckets[nc].push(ni);
+        }
+      }
+    }
+  }
+  const res = new Map();
+  for (let i = 0; i < best.length; i++) {
+    if (best[i] <= u.move) {
+      const occ = unitAt(s, i % BOARD_W, (i / BOARD_W) | 0);
+      if (i !== start && occ) continue;
+      res.set(i, { idx: i, cost: best[i], parent: parent[i] });
+    }
+  }
+  return res;
+}
+function computeAttackCells(s, u, skillId) {
+  const sk = SKILLS[skillId];
+  const cells = new Set();
+  if (!sk || (u.uses && (u.uses[skillId] ?? 99) <= 0)) return cells;
+  const hi = sk.maxR + (sk.maxR > 1 && s.tiles[idx(u.x, u.y)].t === 'highland' ? 1 : 0);
+  if (sk.line) {
+    for (let d = 0; d < 4; d++) {
+      for (let st = 1; st <= hi; st++) {
+        const tx = u.x + DX[d] * st, ty = u.y + DY[d] * st;
+        if (!inB(tx, ty)) break;
+        const ti = idx(tx, ty), tile = s.tiles[ti], occ = unitAt(s, tx, ty);
+        if (st >= sk.minR) {
+          if (sk.kind === 'charge') {
+            if (occ || tile.t === 'wall') cells.add(ti);
+          } else cells.add(ti);
+        }
+        if (occ || tile.t === 'wall' || tile.t === 'objective') break;
+      }
+    }
+  } else {
+    for (let y = 0; y < BOARD_H; y++) for (let x = 0; x < BOARD_W; x++) {
+      const dist = Math.abs(x - u.x) + Math.abs(y - u.y);
+      if (dist < sk.minR || dist > hi) continue;
+      const occ = unitAt(s, x, y);
+      if ((sk.kind === 'wind' || sk.kind === 'swap') && !occ) continue;
+      if (sk.kind === 'swap' && occ && occ.heavy) continue;
+      cells.add(idx(x, y));
+    }
+  }
+  return cells;
+}
+function getIntentTrace(s, u) {
+  if (!u.intent || u.hp <= 0) return { cells: [], endIdx: -1, hitUnit: null, hitObj: false, friendly: false };
+  const sk = SKILLS[u.intent.skillId];
+  const d = u.intent.dir;
+  const hi = sk.maxR + (sk.maxR > 1 && s.tiles[idx(u.x, u.y)].t === 'highland' ? 1 : 0);
+  const cells = [];
+  let hitUnit = null, hitObj = false, endIdx = -1;
+  for (let st = 1; st <= hi; st++) {
+    const tx = u.x + DX[d] * st, ty = u.y + DY[d] * st;
+    if (!inB(tx, ty)) break;
+    const ti = idx(tx, ty);
+    cells.push(ti); endIdx = ti;
+    const occ = unitAt(s, tx, ty);
+    if (occ && occ.id !== u.id) { hitUnit = occ; break; }
+    const t = s.tiles[ti].t;
+    if (t === 'objective') { hitObj = true; break; }
+    if (t === 'wall') break;
+  }
+  return { cells, endIdx, hitUnit, hitObj, friendly: !!(hitUnit && hitUnit.team === u.team) };
+}
+
+function applyDmg(s, target, val, tag, log, fromEnemy = false) {
+  if (!target || target.hp <= 0 || val <= 0) return;
+  target.hp = Math.max(0, target.hp - val);
+  log.push({ type: 'dmg', unitId: target.id, to: idx(target.x, target.y), val, tag });
+  if (fromEnemy && target.team === 'enemy') s.stats.friendlyFire++;
+  if (target.hp === 0) {
+    target.intent = null;
+    if (target.team === 'enemy') s.stats.kills++;
+    log.push({ type: 'kill', unitId: target.id, to: idx(target.x, target.y), tag: target.team === 'enemy' ? '溃退' : '撤离' });
+  }
+}
+
+function damageTile(s, ti, val, log) {
+  const tile = s.tiles[ti];
+  if (tile.t === 'wall') {
+    tile.hp -= val;
+    log.push({ type: 'tile_hit', to: ti, val, tag: tile.hp <= 0 ? '岩崩' : '岩裂' });
+    if (tile.hp <= 0) { tile.t = 'plain'; tile.hp = 0; }
+  } else if (tile.t === 'objective') {
+    tile.hp = Math.max(0, tile.hp - val);
+    s.gridIntegrity = Math.max(0, s.gridIntegrity - 1);
+    log.push({ type: 'obj_hit', to: ti, val: 1, tag: '粮仓受损!' });
+    if (tile.hp <= 0) tile.t = 'plain';
+  }
+}
+
+function igniteSpread(s, startTi, log) {
+  const q = [startTi], seen = new Set([startTi]);
+  while (q.length) {
+    const cur = q.shift(), tile = s.tiles[cur];
+    if (tile.t === 'water' || tile.t === 'wall') continue;
+    if (!tile.fire) {
+      tile.fire = true;
+      log.push({ type: 'ignite', to: cur, tag: '烈火蔓延!' });
+    }
+    const occ = unitAt(s, cur % BOARD_W, (cur / BOARD_W) | 0);
+    if (occ && !occ.burning) { occ.burning = true; s.stats.burns++; }
+    if (tile.t !== 'reed') continue;
+    const cx = cur % BOARD_W, cy = (cur / BOARD_W) | 0;
+    for (let d = 0; d < 4; d++) {
+      const nx = cx + DX[d], ny = cy + DY[d];
+      if (!inB(nx, ny)) continue;
+      const ni = idx(nx, ny);
+      if (!seen.has(ni) && s.tiles[ni].t === 'reed') { seen.add(ni); q.push(ni); }
+    }
+  }
+}
+function resolvePush(s, target, dir, steps, chain, log, depth = 0) {
+  if (!target || target.hp <= 0 || target.heavy || steps <= 0 || depth > 3) return;
+  for (let k = 0; k < steps; k++) {
+    if (target.hp <= 0) break;
+    const nx = target.x + DX[dir], ny = target.y + DY[dir];
+    if (!inB(nx, ny)) {
+      s.stats.bumps++;
+      log.push({ type: 'bump', unitId: target.id, from: idx(target.x, target.y), to: idx(target.x, target.y), tag: '撞壁!' });
+      applyDmg(s, target, 1, '撞壁', log);
+      return;
+    }
+    const ni = idx(nx, ny), tile = s.tiles[ni], blocker = unitAt(s, nx, ny);
+    if (blocker) {
+      s.stats.bumps++;
+      log.push({ type: 'bump', unitId: target.id, from: idx(target.x, target.y), to: ni, tag: '连环撞阵!' });
+      applyDmg(s, target, 1, '撞阵', log);
+      applyDmg(s, blocker, 1, '撞阵', log);
+      if (chain && blocker.hp > 0 && !blocker.heavy) {
+        resolvePush(s, blocker, dir, 1, true, log, depth + 1);
+        if (!unitAt(s, nx, ny) && target.hp > 0) {
+          const from = idx(target.x, target.y);
+          target.x = nx; target.y = ny;
+          log.push({ type: 'slide', unitId: target.id, from, to: ni });
+        }
+      }
+      return;
+    }
+    if (tile.t === 'wall' || tile.t === 'objective') {
+      s.stats.bumps++;
+      log.push({ type: 'bump', unitId: target.id, from: idx(target.x, target.y), to: ni, tag: tile.t === 'wall' ? '撞岩双伤!' : '撞毁粮仓!' });
+      applyDmg(s, target, 1, '撞壁', log);
+      damageTile(s, ni, 1, log);
+      return;
+    }
+    const from = idx(target.x, target.y);
+    target.x = nx; target.y = ny;
+    log.push({ type: 'slide', unitId: target.id, from, to: ni });
+    if (tile.t === 'water') {
+      target.hp = 0; target.intent = null;
+      if (target.team === 'enemy') { s.stats.drowns++; s.stats.kills++; }
+      log.push({ type: 'drown', unitId: target.id, to: ni, tag: '沉江溃退!' });
+      return;
+    }
+    if (tile.fire && !target.burning) {
+      target.burning = true; s.stats.burns++;
+      log.push({ type: 'ignite', unitId: target.id, to: ni, tag: '坠入火海!' });
+    }
+    if (target.intent) log.push({ type: 'redirect', unitId: target.id, to: ni, tag: '移形偏转!' });
+  }
+}
+
+function calcHit(s, atk, def, dir, sk, chargeDist) {
+  if (!sk.dmg) return { dmg: 0, tag: '' };
+  let d = sk.dmg, tag = '';
+  if ((atk.cls === 'shield' && (def.cls === 'raider' || def.cls === 'cavalry')) ||
+      ((atk.cls === 'cavalry' || atk.cls === 'raider') && (def.cls === 'bowman' || def.cls === 'archer' || def.cls === 'tactician'))) {
+    d += 1; tag = '克制!';
+  }
+  if (chargeDist >= 2) { d += 1; tag = '冲锋!'; }
+  const backstab = dir === def.facing;
+  if (backstab && atk.team === 'player') { d += 1; tag = '背刺破防!'; }
+  const flanked = atk.team === 'player' && s.units.some(o =>
+    o.hp > 0 && o.team === atk.team && o.id !== atk.id && Math.abs(o.x - def.x) + Math.abs(o.y - def.y) === 1
+  );
+  if (flanked) { d += 1; tag = tag || '夹击合击!'; }
+  if (s.tiles[idx(atk.x, atk.y)].t === 'highland') { d += 1; tag = tag || '居高临下!'; }
+  const defTile = s.tiles[idx(def.x, def.y)];
+  if (defTile.t === 'reed' && !defTile.fire && !sk.fire) d -= 1;
+  if (def.frontGuard && ((dir + 2) & 3) === def.facing && !sk.pierce && !backstab) d -= 1;
+  return { dmg: Math.max(1, d), tag };
+}
+function executeSkillCore(s, u, skillId, targetIdx, pushDir, log) {
+  const sk = SKILLS[skillId];
+  const tx = targetIdx % BOARD_W, ty = (targetIdx / BOARD_W) | 0;
+  const dx = Math.sign(tx - u.x), dy = Math.sign(ty - u.y);
+  const dir = dx === 1 ? 1 : dx === -1 ? 3 : dy === 1 ? 2 : 0;
+  u.facing = dir;
+  if (u.uses && sk.uses < 99) u.uses[skillId] = Math.max(0, (u.uses[skillId] ?? sk.uses) - 1);
+  if (sk.kind === 'swap') {
+    const t = unitAt(s, tx, ty);
+    if (!t || t.heavy) return false;
+    const ux = u.x, uy = u.y;
+    u.x = t.x; u.y = t.y; t.x = ux; t.y = uy;
+    log.push({ type: 'swap', unitId: u.id, from: idx(ux, uy), to: idx(u.x, u.y), tag: '移花接木!' });
+    if (t.intent) log.push({ type: 'redirect', unitId: t.id, to: idx(t.x, t.y), tag: '阵位大乱!' });
+    return true;
+  }
+  let chargeDist = 0;
+  if (sk.kind === 'charge') {
+    const dist = Math.abs(tx - u.x) + Math.abs(ty - u.y);
+    if (dist > 1) {
+      const sx = tx - DX[dir], sy = ty - DY[dir];
+      const from = idx(u.x, u.y);
+      u.x = sx; u.y = sy; chargeDist = dist;
+      log.push({ type: 'slide', unitId: u.id, from, to: idx(sx, sy), tag: '长驱直入!' });
+    }
+  }
+  if (sk.kind === 'wave3') {
+    const perp = (dir + 1) & 3;
+    const targets = [
+      [u.x + DX[dir], u.y + DY[dir]],
+      [u.x + DX[dir] + DX[perp], u.y + DY[dir] + DY[perp]],
+      [u.x + DX[dir] - DX[perp], u.y + DY[dir] - DY[perp]]
+    ];
+    log.push({ type: 'attack', unitId: u.id, from: idx(u.x, u.y), to: targetIdx, tag: '铁壁排浪!' });
+    for (const [cx, cy] of targets) {
+      if (!inB(cx, cy)) continue;
+      const t = unitAt(s, cx, cy);
+      if (t) {
+        const hit = calcHit(s, u, t, dir, sk, 0);
+        applyDmg(s, t, hit.dmg, hit.tag, log, u.team === 'enemy');
+        if (t.hp > 0) resolvePush(s, t, dir, sk.push, false, log);
+      }
+    }
+    return true;
+  }
+  log.push({ type: 'attack', unitId: u.id, from: idx(u.x, u.y), to: targetIdx, kind: sk.kind });
+  const target = unitAt(s, tx, ty);
+  const effDir = (sk.pickDir && pushDir !== undefined && pushDir !== null) ? pushDir : dir;
+  if (target) {
+    const hit = calcHit(s, u, target, dir, sk, chargeDist);
+    const ffTag = (u.team === 'enemy' && target.team === 'enemy') ? '借刀杀人!' : hit.tag;
+    if (sk.fire) igniteSpread(s, targetIdx, log);
+    if (sk.push > 0 && target.hp > 0) resolvePush(s, target, effDir, sk.push, !!sk.chain, log);
+    if (target.hp > 0) applyDmg(s, target, hit.dmg, ffTag, log, u.team === 'enemy');
+  } else {
+    if (sk.fire) igniteSpread(s, targetIdx, log);
+    else if (s.tiles[targetIdx].t === 'wall' || s.tiles[targetIdx].t === 'objective') damageTile(s, targetIdx, 1, log);
+  }
+  if (sk.retreat && u.hp > 0) {
+    const rx = u.x - DX[dir], ry = u.y - DY[dir];
+    if (inB(rx, ry) && !unitAt(s, rx, ry) && tileCost(s.tiles[idx(rx, ry)], u) > 0) {
+      const from = idx(u.x, u.y); u.x = rx; u.y = ry;
+      log.push({ type: 'slide', unitId: u.id, from, to: idx(rx, ry), tag: '回马抽身!' });
+    }
+  }
+  return true;
+}
+function previewSkill(s, unitId, skillId, targetIdx, pushDir) {
+  const sim = cloneState(s);
+  const u = sim.units.find(x => x.id === unitId);
+  const events = [];
+  if (!u || u.hp <= 0) return null;
+  executeSkillCore(sim, u, skillId, targetIdx, pushDir, events);
+  const dmgMap = new Map(), pushArrows = [], friendlyFires = [];
+  for (const old of s.units) {
+    if (old.hp <= 0) continue;
+    const nw = sim.units.find(x => x.id === old.id);
+    const lost = old.hp - (nw ? nw.hp : 0);
+    const drowned = events.some(e => e.type === 'drown' && e.unitId === old.id);
+    if (lost > 0 || drowned) dmgMap.set(old.id, { lost, kill: !nw || nw.hp <= 0, drowned });
+    if (nw && (old.x !== nw.x || old.y !== nw.y)) {
+      pushArrows.push({ from: idx(old.x, old.y), to: idx(nw.x, nw.y), unitId: old.id });
+    }
+  }
+  for (const e of sim.units) {
+    if (e.team === 'enemy' && e.hp > 0 && e.intent) {
+      const tr = getIntentTrace(sim, e);
+      if (tr.friendly) friendlyFires.push({ from: idx(e.x, e.y), to: tr.endIdx, shooterId: e.id });
+    }
+  }
+  return { afterState: sim, events, dmgMap, pushArrows, friendlyFires };
+}
+function moveUnit(s, unitId, toIdx) {
+  const u = s.units.find(x => x.id === unitId);
+  if (!u || u.moved || u.acted) return false;
+  u.origin = { x: u.x, y: u.y, facing: u.facing };
+  const tx = toIdx % BOARD_W, ty = (toIdx / BOARD_W) | 0;
+  if (Math.abs(tx - u.x) + Math.abs(ty - u.y) > 0) {
+    u.facing = Math.abs(tx - u.x) >= Math.abs(ty - u.y) ? (tx > u.x ? 1 : 3) : (ty > u.y ? 2 : 0);
+  }
+  u.x = tx; u.y = ty; u.moved = true;
+  if (s.tiles[toIdx].fire) u.burning = true;
+  return true;
+}
+function undoMove(s, unitId) {
+  const u = s.units.find(x => x.id === unitId);
+  if (!u || !u.moved || u.acted || !u.origin) return false;
+  u.x = u.origin.x; u.y = u.origin.y; u.facing = u.origin.facing;
+  u.moved = false; u.origin = null;
+  return true;
+}
+function resetTurn(s) {
+  if (s.resetUsed || !s.turnSnap) return null;
+  const restored = JSON.parse(s.turnSnap);
+  restored.resetUsed = true;
+  restored.turnSnap = s.turnSnap;
+  return restored;
+}
+function playerAct(s, unitId, skillId, targetIdx, pushDir) {
+  const u = s.units.find(x => x.id === unitId);
+  if (!u || u.acted) return [];
+  const log = [];
+  executeSkillCore(s, u, skillId, targetIdx, pushDir, log);
+  u.acted = true; u.moved = true; u.origin = null;
+  checkOutcome(s, false);
+  return log;
+}
+function planEnemyIntents(s, subset = null, startOrder = 1) {
+  const claimed = new Map();
+  let order = startOrder;
+  const list = (subset || s.units.filter(u => u.team === 'enemy' && u.hp > 0))
+    .sort((a, b) => (a.cls === 'bowman' ? 0 : 1) - (b.cls === 'bowman' ? 0 : 1));
+  for (const e of list) {
+    e.intent = null;
+    const reach = computeMoveRange(s, e);
+    let bestScore = -1e9, bestPos = idx(e.x, e.y), bestDir = -1;
+    const objW = rand(s) < 0.7 ? 1.0 : 0.5;
+    for (const [ti] of reach) {
+      const px = ti % BOARD_W, py = (ti / BOARD_W) | 0;
+      let base = s.tiles[ti].fire ? -9 : 0;
+      if (s.tiles[ti].t === 'highland') base += 3;
+      if (s.tiles[ti].t === 'reed') base += 1.5;
+      for (let d = 0; d < 4; d++) {
+        const nx = px + DX[d], ny = py + DY[d];
+        if (inB(nx, ny) && s.tiles[idx(nx, ny)].t === 'water') base -= 1.4;
+      }
+      for (let d = 0; d < 4; d++) {
+        const fake = { ...e, x: px, y: py, intent: { skillId: e.skills[0], dir: d, order } };
+        const tr = getIntentTrace(s, fake);
+        if (!tr.hitObj && !tr.hitUnit) continue;
+        let sc = base + rand(s) * 0.8;
+        if (tr.hitObj) sc += 12 * objW * (claimed.has(tr.endIdx) ? 0.35 : 1);
+        else if (tr.hitUnit.team === 'enemy') sc -= 18;
+        else {
+          const u = tr.hitUnit;
+          const killW = 1 + (1 - u.hp / u.maxHp) * 0.6;
+          sc += 8 * killW * (claimed.has(1000 + u.id) ? 0.5 : 1) + (u.hp <= e.atk ? 8 : 0);
+        }
+        if (sc > bestScore) { bestScore = sc; bestPos = ti; bestDir = d; }
+      }
+      // 无目标可打则向最近粮仓或我军靠拢
+      let near = 99;
+      for (let i = 0; i < s.tiles.length; i++) if (s.tiles[i].t === 'objective') near = Math.min(near, Math.abs(i % BOARD_W - px) + Math.abs(((i / BOARD_W) | 0) - py));
+      for (const a of s.units) if (a.team === 'player' && a.hp > 0) near = Math.min(near, Math.abs(a.x - px) + Math.abs(a.y - py));
+      const app = base - near * 1.8 - 6;
+      if (app > bestScore) { bestScore = app; bestPos = ti; bestDir = -1; }
+    }
+    e.x = bestPos % BOARD_W; e.y = (bestPos / BOARD_W) | 0;
+    if (bestDir >= 0) {
+      e.facing = bestDir;
+      e.intent = { skillId: e.skills[0], dir: bestDir, order: order++ };
+      const tr = getIntentTrace(s, e);
+      if (tr.hitObj) claimed.set(tr.endIdx, 1);
+      if (tr.hitUnit && tr.hitUnit.team === 'player') claimed.set(1000 + tr.hitUnit.id, 1);
+    }
+  }
+}
+function endPlayerTurn(s) {
+  const log = [];
+  // 1. 火焰灼烧结算
+  for (const u of s.units) {
+    if (u.hp > 0 && (u.burning || s.tiles[idx(u.x, u.y)].fire)) {
+      u.burning = true;
+      applyDmg(s, u, 1, '烈焰灼烧', log);
+    }
+  }
+  // 2. 敌军按序号 ①②③ 依次执行明牌预告
+  const actors = s.units.filter(u => u.team === 'enemy' && u.hp > 0 && u.intent)
+    .sort((a, b) => a.intent.order - b.intent.order);
+  for (const e of actors) {
+    if (e.hp <= 0 || !e.intent) continue;
+    const tr = getIntentTrace(s, e);
+    if (tr.endIdx >= 0) executeSkillCore(s, e, e.intent.skillId, tr.endIdx, e.intent.dir, log);
+    e.intent = null;
+  }
+  // 3. 渡口增援现身（踩住可封渡截击并自损1血）
+  for (let i = 0; i < s.tiles.length; i++) {
+    const key = s.tiles[i].emerge;
+    if (!key) continue;
+    s.tiles[i].emerge = '';
+    const sx = i % BOARD_W, sy = (i / BOARD_W) | 0;
+    const blocker = unitAt(s, sx, sy);
+    if (blocker) {
+      log.push({ type: 'block_spawn', to: i, unitId: blocker.id, tag: '封渡截击!' });
+      applyDmg(s, blocker, 1, '截击反伤', log);
+    } else if (s.tiles[i].t !== 'water' && s.tiles[i].t !== 'wall') {
+      const nu = makeUnit(s.nextId++, key, sx, sy, 2);
+      s.units.push(nu);
+      log.push({ type: 'spawn', unitId: nu.id, to: i, tag: '伏兵登岸!' });
+    }
+  }
+  if (checkOutcome(s, true)) return log;
+  // 4. 进入下回合
+  s.turn++;
+  for (const u of s.units) if (u.team === 'player' && u.hp > 0) { u.moved = false; u.acted = false; u.origin = null; }
+  markNextWave(s);
+  planEnemyIntents(s);
+  saveTurnSnap(s);
+  return log;
+}
+function checkOutcome(s, endOfTurn) {
+  const allies = s.units.filter(u => u.team === 'player' && u.hp > 0).length;
+  const enemies = s.units.filter(u => u.team === 'enemy' && u.hp > 0).length;
+  const futureWaves = s.waves.some(w => w.turn > s.turn);
+  if (s.gridIntegrity <= 0 || allies === 0) { s.phase = 'lost'; return true; }
+  if (enemies === 0 && !futureWaves) { s.phase = 'won'; return true; }
+  if (endOfTurn && s.turn >= s.maxTurns) { s.phase = 'won'; return true; }
+  return false;
+}
+
+
+// 《破阵十三策》宣纸工笔 Canvas 沙盘渲染 + 战鼓金戈音效 + 单手竖屏交互
+
+
+const SAVE_KEY = 'tactics_thirteen_moves_v1';
+let audioCtx = null, muted = false;
+
+function sfx(kind) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const tone = (f1, f2, dur, type = 'triangle', vol = 0.14, delay = 0) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f1, now + delay);
+      if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), now + delay + dur);
+      g.gain.setValueAtTime(0.001, now + delay);
+      g.gain.linearRampToValueAtTime(vol, now + delay + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now + delay); o.stop(now + delay + dur + 0.02);
+    };
+    if (kind === 'tap') tone(520, 390, 0.07, 'sine', 0.11);
+    else if (kind === 'move') { tone(260, 190, 0.06, 'triangle', 0.1); tone(330, 240, 0.06, 'triangle', 0.08, 0.05); }
+    else if (kind === 'hit') { tone(165, 58, 0.16, 'sawtooth', 0.16); tone(620, 220, 0.11, 'triangle', 0.1); }
+    else if (kind === 'bump') { tone(120, 48, 0.2, 'square', 0.14); tone(210, 90, 0.14, 'triangle', 0.12, 0.05); }
+    else if (kind === 'drown') { tone(360, 75, 0.34, 'sine', 0.18); tone(180, 52, 0.38, 'triangle', 0.15, 0.06); }
+    else if (kind === 'fire') { tone(780, 310, 0.18, 'sawtooth', 0.1); tone(540, 220, 0.2, 'triangle', 0.09, 0.07); }
+    else if (kind === 'wind') { tone(440, 720, 0.22, 'sine', 0.11); tone(660, 480, 0.2, 'sine', 0.08, 0.08); }
+    else if (kind === 'ff') { [523, 659, 784].forEach((f, i) => tone(f, f * 1.01, 0.24, 'triangle', 0.13, i * 0.06)); }
+    else if (kind === 'win') { [261, 329, 392, 523].forEach((f, i) => tone(f, f, 0.28, 'triangle', 0.14, i * 0.09)); tone(110, 55, 0.3, 'sine', 0.18); }
+    else if (kind === 'lose') { [330, 293, 247, 196].forEach((f, i) => tone(f, f * 0.96, 0.28, 'sine', 0.12, i * 0.11)); }
+  } catch (_) {}
+}
+function bootGame() {
+  const cvs = document.getElementById('board');
+  const ctx = cvs.getContext('2d');
+  const ui = {
+    stageBtn: document.getElementById('stageBtn'),
+    turnPill: document.getElementById('turnPill'),
+    granaryPill: document.getElementById('granaryPill'),
+    resetTurnBtn: document.getElementById('resetTurnBtn'),
+    restartBtn: document.getElementById('restartBtn'),
+    muteBtn: document.getElementById('muteBtn'),
+    tipBar: document.getElementById('tipBar'),
+    toast: document.getElementById('toast'),
+    roster: document.getElementById('roster'),
+    skillsRow: document.getElementById('skillsRow'),
+    undoBtn: document.getElementById('undoBtn'),
+    mainBtn: document.getElementById('mainBtn'),
+    endModal: document.getElementById('endModal'),
+    stageModal: document.getElementById('stageModal')
+  };
+
+  let progress = {};
+  try { progress = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) {}
+  const saveStars = (lvIdx, stars) => {
+    progress[lvIdx] = Math.max(progress[lvIdx] || 0, stars);
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (_) {}
+  };
+
+  let state = null, selId = null, selSkill = null, targetIdx = null, pushDir = null, preview = null;
+  let moveMap = new Map(), atkSet = new Set(), busy = false;
+  let particles = [], floats = [], anims = [], shake = 0, layout = { ox: 0, oy: 0, cell: 52, w: 360, h: 420 };
+  let toastTimer = null;
+
+  const showToast = (msg) => {
+    ui.toast.textContent = msg; ui.toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 1400);
+  };
+
+  const getSel = () => state?.units.find(u => u.id === selId && u.hp > 0 && u.team === 'player') || null;
+  const clearPreview = () => { targetIdx = null; pushDir = null; preview = null; };
+
+  function selectUnit(id) {
+    clearPreview();
+    const u = state.units.find(x => x.id === id && x.hp > 0 && x.team === 'player');
+    selId = u ? u.id : null;
+    if (u) {
+      selSkill = u.skills[0];
+      moveMap = u.moved ? new Map() : computeMoveRange(state, u);
+      atkSet = u.acted ? new Set() : computeAttackCells(state, u, selSkill);
+      ui.tipBar.textContent = state.tip;
+    } else { moveMap = new Map(); atkSet = new Set(); selSkill = null; }
+    syncUI();
+  }
+
+  function autoSelectNext() {
+    const next = state.units.find(u => u.team === 'player' && u.hp > 0 && !u.acted);
+    if (next) selectUnit(next.id);
+    else { selId = null; selSkill = null; moveMap = new Map(); atkSet = new Set(); clearPreview(); syncUI(); }
+  }
+
+  function loadStage(lvIdx) {
+    state = createBattle(lvIdx);
+    busy = false; particles = []; floats = []; anims = [];
+    ui.endModal.classList.remove('open'); ui.stageModal.classList.remove('open');
+    ui.tipBar.textContent = state.tip;
+    autoSelectNext();
+    showToast(state.title);
+    sfx('tap');
+  }
+
+  function bestWindDir(u, ti) {
+    const tx = ti % BOARD_W, ty = (ti / BOARD_W) | 0;
+    let bestD = 1, bestSc = -999;
+    for (let d = 0; d < 4; d++) {
+      const pv = previewSkill(state, u.id, selSkill, ti, d);
+      if (!pv) continue;
+      let sc = 0;
+      if (pv.events.some(e => e.type === 'drown')) sc += 100;
+      if (pv.friendlyFires.length) sc += 60;
+      if (pv.events.some(e => e.type === 'bump')) sc += 25;
+      const nx = tx + DX[d], ny = ty + DY[d];
+      if (!inB(nx, ny)) sc += 12;
+      else if (state.tiles[idx(nx, ny)].t === 'objective') sc -= 80;
+      if (sc > bestSc) { bestSc = sc; bestD = d; }
+    }
+    return bestD;
+  }
+
+  function setTargetPreview(ti, forcedDir = null) {
+    const u = getSel();
+    if (!u || !selSkill) return;
+    targetIdx = ti;
+    const sk = SKILLS[selSkill];
+    pushDir = sk.pickDir ? (forcedDir !== null ? forcedDir : bestWindDir(u, ti)) : null;
+    preview = previewSkill(state, u.id, selSkill, ti, pushDir);
+    sfx('tap');
+    syncUI();
+  }
+
+  function spawnFX(events) {
+    const cx = ti => layout.ox + (ti % BOARD_W + 0.5) * layout.cell;
+    const cy = ti => layout.oy + (((ti / BOARD_W) | 0) + 0.5) * layout.cell;
+    for (const ev of events) {
+      const ti = ev.to ?? ev.from;
+      if (ti === undefined || ti < 0) continue;
+      const x = cx(ti), y = cy(ti);
+      if (ev.type === 'drown') {
+        sfx('drown'); shake = 8;
+        floats.push({ x, y: y - 10, text: ev.tag || '沉江溃退!', color: '#7ee8fa', life: 1.25 });
+        for (let i = 0; i < 18; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 140, vy: -40 - Math.random() * 90, r: 3 + Math.random() * 3, color: i % 2 ? '#e6f8fa' : '#4fa6b8', life: 0.7 });
+      } else if (ev.type === 'bump') {
+        sfx('bump'); shake = 6;
+        floats.push({ x, y: y - 12, text: ev.tag || '撞阵!', color: '#ffb74d', life: 1.0 });
+        for (let i = 0; i < 12; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, r: 2.5, color: '#f4c56a', life: 0.45 });
+      } else if (ev.type === 'ignite') {
+        sfx('fire');
+        for (let i = 0; i < 8; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 70, r: 3, color: i % 2 ? '#ff6b35' : '#ffd166', life: 0.65 });
+      } else if (ev.type === 'dmg') {
+        if (ev.tag === '借刀杀人!') { sfx('ff'); floats.push({ x, y: y - 24, text: '借刀杀人!', color: '#52e09b', life: 1.35 }); }
+        else if (ev.tag) floats.push({ x, y: y - 18, text: ev.tag, color: '#ffe082', life: 0.95 });
+        floats.push({ x: x + 10, y: y - 4, text: `-${ev.val}`, color: '#ff5252', life: 0.85 });
+        sfx('hit'); shake = Math.max(shake, 4);
+      } else if (ev.type === 'swap' || ev.type === 'redirect' || ev.type === 'block_spawn') {
+        sfx('wind');
+        if (ev.tag) floats.push({ x, y: y - 16, text: ev.tag, color: '#80e5d1', life: 1.0 });
+      } else if (ev.type === 'obj_hit') {
+        sfx('bump'); shake = 9;
+        floats.push({ x, y: y - 14, text: '粮仓受损!', color: '#ff5252', life: 1.2 });
+      }
+      if (ev.type === 'attack' && ev.from !== undefined && ev.to !== undefined) {
+        anims.push({ from: ev.from, to: ev.to, t: 0, dur: 0.24, color: ev.kind === 'fire' ? '#ff6b35' : '#fff5d6' });
+      }
+    }
+  }
+
+  function confirmAttack() {
+    const u = getSel();
+    if (!u || targetIdx === null || busy) return;
+    const log = playerAct(state, u.id, selSkill, targetIdx, pushDir);
+    clearPreview();
+    spawnFX(log);
+    if (state.phase === 'won' || state.phase === 'lost') { finishBattle(); return; }
+    autoSelectNext();
+  }
+
+  function doEndTurn() {
+    if (busy || state.phase !== 'player') return;
+    busy = true; clearPreview(); selId = null; moveMap = new Map(); atkSet = new Set(); syncUI();
+    showToast('敌军动向结算…');
+    setTimeout(() => {
+      const log = endPlayerTurn(state);
+      spawnFX(log);
+      busy = false;
+      if (state.phase === 'won' || state.phase === 'lost') { finishBattle(); return; }
+      showToast(`第 ${state.turn} / ${state.maxTurns} 回合`);
+      autoSelectNext();
+    }, 360);
+  }
+
+  function finishBattle() {
+    syncUI();
+    const won = state.phase === 'won';
+    sfx(won ? 'win' : 'lose');
+    const stars = won ? (state.gridIntegrity === state.maxGranary ? 3 : state.gridIntegrity >= 2 ? 2 : 1) : 0;
+    if (won) saveStars(state.levelIdx, stars);
+    const rank = stars === 3 ? '神机妙算' : stars === 2 ? '奇正相生' : won ? '险中求胜' : '阵势受挫';
+    const nextIdx = (state.levelIdx + 1) % LEVELS.length;
+    ui.endModal.innerHTML = `<div class="scroll-card">
+      <div class="stamp-title ${won ? '' : 'lose'}">${won ? '破阵大捷' : '粮道告急'}</div>
+      <div style="font-size:13px;font-weight:700;color:#5a4630;">${state.title} · ${rank}</div>
+      <div class="stars">${won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '— 卷土重来 —'}</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-v">${state.stats.drowns}</div><div class="stat-k">沉江破敌</div></div>
+        <div class="stat-box"><div class="stat-v">${state.stats.friendlyFire}</div><div class="stat-k">借刀杀人</div></div>
+        <div class="stat-box"><div class="stat-v">${state.stats.bumps}</div><div class="stat-k">连环撞阵</div></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-sub" style="flex:1" id="mRetry">再弈此局</button>
+        ${won ? `<button class="btn-main confirm" id="mNext">${state.levelIdx < LEVELS.length - 1 ? '下一策 ▶' : '重游首策'}</button>` : ''}
+      </div></div>`;
+    ui.endModal.classList.add('open');
+    document.getElementById('mRetry').onclick = () => loadStage(state.levelIdx);
+    const nb = document.getElementById('mNext');
+    if (nb) nb.onclick = () => loadStage(nextIdx);
+  }
+
+  function openStagePicker() {
+    const items = LEVELS.map((lv, i) => {
+      const st = progress[i] || 0;
+      return `<div class="stage-item ${i === state.levelIdx ? 'cur' : ''}" data-lv="${i}">
+        <div class="st-t">${lv.title}</div>
+        <div class="st-s">${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '未破此阵'} · ${lv.maxTurns}回合</div></div>`;
+    }).join('');
+    ui.stageModal.innerHTML = `<div class="scroll-card">
+      <div class="stamp-title" style="font-size:18px;margin-bottom:4px;">十策残局图谱</div>
+      <div class="stage-grid">${items}</div>
+      <button class="btn-sub" style="width:100%" id="closePicker">合卷返阵</button></div>`;
+    ui.stageModal.classList.add('open');
+    ui.stageModal.querySelectorAll('.stage-item').forEach(el => { el.onclick = () => loadStage(+el.dataset.lv); });
+    document.getElementById('closePicker').onclick = () => ui.stageModal.classList.remove('open');
+  }
+
+  function syncUI() {
+    if (!state) return;
+    ui.stageBtn.innerHTML = `<span class="seal-tag">策${state.levelIdx + 1}</span><span>${state.title.split('·')[1]?.trim() || state.title} ▾</span>`;
+    ui.turnPill.textContent = `回合 ${state.turn}/${state.maxTurns}`;
+    ui.granaryPill.textContent = `粮道 ${'◆'.repeat(state.gridIntegrity)}${'◇'.repeat(Math.max(0, state.maxGranary - state.gridIntegrity))}`;
+    ui.resetTurnBtn.disabled = state.resetUsed || busy;
+    ui.muteBtn.textContent = muted ? '🔇' : '🔊';
+
+    const allies = state.units.filter(u => u.team === 'player');
+    ui.roster.style.gridTemplateColumns = `repeat(${allies.length}, 1fr)`;
+    ui.roster.innerHTML = allies.map(u => {
+      const pips = Array.from({ length: u.maxHp }, (_, i) => `<span class="u-pip ${i >= u.hp ? 'lost' : ''}"></span>`).join('');
+      const cls = `unit-card ${u.id === selId ? 'active' : ''} ${u.acted ? 'done' : ''} ${u.hp <= 0 ? 'dead' : ''}`;
+      return `<div class="${cls}" data-uid="${u.id}"><span class="u-dot"></span><div class="u-name">${u.name}</div><div class="u-hp">${pips}</div></div>`;
+    }).join('');
+    ui.roster.querySelectorAll('.unit-card').forEach(el => {
+      el.onclick = () => { if (!busy) { selectUnit(+el.dataset.uid); sfx('tap'); } };
+    });
+
+    const u = getSel();
+    if (u && !u.acted) {
+      ui.skillsRow.innerHTML = u.skills.map(sid => {
+        const sk = SKILLS[sid], left = u.uses[sid] ?? 99;
+        const badge = sk.uses < 99 ? `余${left}` : '常驻';
+        return `<button class="skill-btn ${selSkill === sid ? 'selected' : ''}" data-sk="${sid}" ${left <= 0 ? 'disabled' : ''}>
+          <div class="sk-head"><span>${sk.name}</span><span style="color:#a92d1d;font-size:11px">${badge}</span></div>
+          <div class="sk-desc">${sk.desc}</div></button>`;
+      }).join('');
+      ui.skillsRow.querySelectorAll('.skill-btn').forEach(el => {
+        el.onclick = () => {
+          selSkill = el.dataset.sk; clearPreview();
+          atkSet = computeAttackCells(state, u, selSkill);
+          sfx('tap'); syncUI();
+        };
+      });
+    } else {
+      ui.skillsRow.innerHTML = `<div class="skill-btn" style="text-align:center;opacity:0.75"><div class="sk-desc">本回合将士皆已就位，请点击下方「结束回合」观敌破阵</div></div>`;
+    }
+
+    ui.undoBtn.disabled = !(u && u.moved && !u.acted) || busy;
+    const readyCount = allies.filter(a => a.hp > 0 && !a.acted).length;
+    if (preview && targetIdx !== null) {
+      ui.mainBtn.textContent = '确认出招 · 破阵!';
+      ui.mainBtn.classList.add('confirm');
+      ui.mainBtn.disabled = busy;
+    } else {
+      ui.mainBtn.textContent = readyCount > 0 ? `结束回合 (余${readyCount}人未动)` : '结束回合 · 敌军动向 ▶';
+      ui.mainBtn.classList.remove('confirm');
+      ui.mainBtn.disabled = busy;
+    }
+  }
+
+  function handleBoardTap(gx, gy) {
+    if (busy || !inB(gx, gy) || state.phase !== 'player') return;
+    const ti = idx(gx, gy), u = getSel();
+    // 借东风方向箭头直点切换
+    if (u && targetIdx !== null && SKILLS[selSkill]?.pickDir) {
+      const tx = targetIdx % BOARD_W, ty = (targetIdx / BOARD_W) | 0;
+      for (let d = 0; d < 4; d++) {
+        if (gx === tx + DX[d] && gy === ty + DY[d]) {
+          if (pushDir === d) confirmAttack();
+          else setTargetPreview(targetIdx, d);
+          return;
+        }
+      }
+    }
+    if (u && targetIdx === ti && preview) { confirmAttack(); return; }
+    // 点击原点虚影直接免费悔步
+    if (u && u.moved && !u.acted && u.origin && u.origin.x === gx && u.origin.y === gy) {
+      undoMove(state, u.id); sfx('move'); selectUnit(u.id); return;
+    }
+    if (u && !u.acted && atkSet.has(ti)) { setTargetPreview(ti); return; }
+    const tapped = unitAt(state, gx, gy);
+    if (tapped && tapped.team === 'player') { selectUnit(tapped.id); sfx('tap'); return; }
+    if (u && !u.moved && !u.acted && moveMap.has(ti) && ti !== idx(u.x, u.y)) {
+      moveUnit(state, u.id, ti); sfx('move'); clearPreview();
+      moveMap = new Map(); atkSet = computeAttackCells(state, u, selSkill); syncUI(); return;
+    }
+    if (tapped && tapped.team === 'enemy') {
+      clearPreview();
+      const dirN = ['北', '东', '南', '西'][tapped.intent?.dir ?? tapped.facing];
+      ui.tipBar.textContent = `${tapped.name} · 血${tapped.hp}/${tapped.maxHp} 攻${tapped.atk}${tapped.frontGuard ? ' · 正面举盾减伤' : ''}${tapped.intent ? ` · 预告朝${dirN}出击` : ''}`;
+      sfx('tap'); syncUI(); return;
+    }
+    clearPreview(); syncUI();
+  }
+
+  cvs.addEventListener('pointerdown', (e) => {
+    const r = cvs.getBoundingClientRect();
+    const gx = Math.floor((e.clientX - r.left - layout.ox) / layout.cell);
+    const gy = Math.floor((e.clientY - r.top - layout.oy) / layout.cell);
+    handleBoardTap(gx, gy);
+  });
+  ui.undoBtn.onclick = () => { const u = getSel(); if (u && undoMove(state, u.id)) { sfx('move'); selectUnit(u.id); } };
+  ui.mainBtn.onclick = () => { if (preview && targetIdx !== null) confirmAttack(); else doEndTurn(); };
+  ui.stageBtn.onclick = openStagePicker;
+  ui.restartBtn.onclick = () => loadStage(state.levelIdx);
+  ui.muteBtn.onclick = () => { muted = !muted; syncUI(); };
+  ui.resetTurnBtn.onclick = () => {
+    const res = resetTurn(state);
+    if (res) { state = res; showToast('时光回溯 · 重演本回合'); sfx('wind'); autoSelectNext(); }
+  };
+
+  function resize() {
+    const r = cvs.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cvs.width = Math.max(1, Math.floor(r.width * dpr));
+    cvs.height = Math.max(1, Math.floor(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cell = Math.floor(Math.min((r.width - 14) / BOARD_W, (r.height - 20) / BOARD_H));
+    layout = { cell, ox: Math.floor((r.width - cell * BOARD_W) / 2), oy: Math.floor((r.height - cell * BOARD_H) / 2), w: r.width, h: r.height };
+  }
+  window.addEventListener('resize', resize);
+
+  function draw(now) {
+    requestAnimationFrame(draw);
+    if (!state) return;
+    const t = now * 0.001, { ox, oy, cell, w, h } = layout;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    if (shake > 0.2) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.84; }
+
+    // 卷轴沙盘底影与框线
+    ctx.fillStyle = 'rgba(54,42,28,0.16)';
+    ctx.fillRect(ox - 5, oy - 3, cell * BOARD_W + 10, cell * BOARD_H + 14);
+    ctx.strokeStyle = 'rgba(122,92,52,0.55)'; ctx.lineWidth = 2;
+    ctx.strokeRect(ox - 4, oy - 4, cell * BOARD_W + 8, cell * BOARD_H + 10);
+
+    // 1. 绘 6×7 立体宣纸工笔地形
+    for (let y = 0; y < BOARD_H; y++) for (let x = 0; x < BOARD_W; x++) {
+      const ti = idx(x, y), tile = state.tiles[ti], px = ox + x * cell, py = oy + y * cell;
+      const lift = tile.t === 'highland' ? -4 : 0;
+      ctx.fillStyle = tile.t === 'water' ? '#1c4d58' : tile.t === 'highland' ? '#8c8374' : '#b7a07d';
+      ctx.fillRect(px + 1, py + cell - 4, cell - 2, 7);
+      if (tile.t === 'water') {
+        const g = ctx.createLinearGradient(px, py, px, py + cell);
+        g.addColorStop(0, '#327684'); g.addColorStop(1, '#205663');
+        ctx.fillStyle = g; ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+        ctx.strokeStyle = 'rgba(218,244,248,0.34)'; ctx.lineWidth = 1.4;
+        for (let k = 0; k < 2; k++) {
+          const wy = py + cell * (0.34 + k * 0.34);
+          ctx.beginPath();
+          for (let wx = 4; wx < cell - 4; wx += 4) {
+            const sy = wy + Math.sin(t * 3 + x + wx * 0.16 + k * 2) * 2;
+            wx === 4 ? ctx.moveTo(px + wx, sy) : ctx.lineTo(px + wx, sy);
+          }
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = tile.t === 'highland' ? '#dcd1bc' : tile.t === 'reed' ? '#d8cca6' : tile.t === 'wall' ? '#586068' : '#efe3cb';
+        ctx.fillRect(px + 1, py + 1 + lift, cell - 2, cell - 2);
+        ctx.strokeStyle = 'rgba(116,92,62,0.28)'; ctx.lineWidth = 1;
+        ctx.strokeRect(px + 1, py + 1 + lift, cell - 2, cell - 2);
+        if (tile.t === 'reed') {
+          ctx.strokeStyle = tile.fire ? '#b85021' : '#4a7a5c'; ctx.lineWidth = 1.6;
+          for (let k = 0; k < 5; k++) {
+            const rx = px + 9 + k * (cell - 18) / 4, sw = Math.sin(t * 2.5 + k + x) * 2;
+            ctx.beginPath(); ctx.moveTo(rx, py + cell - 7); ctx.quadraticCurveTo(rx + sw, py + cell * 0.45, rx + sw * 1.4, py + 10); ctx.stroke();
+          }
+        } else if (tile.t === 'wall') {
+          ctx.fillStyle = '#404850'; ctx.fillRect(px + 5, py + 5, cell - 10, cell - 12);
+          ctx.strokeStyle = '#9aa3ad'; ctx.strokeRect(px + 6, py + 6, cell - 12, cell - 14);
+          if (tile.hp === 1) { ctx.strokeStyle = '#1b1f24'; ctx.beginPath(); ctx.moveTo(px + 10, py + 10); ctx.lineTo(px + cell / 2, py + cell / 2); ctx.lineTo(px + cell - 12, py + cell - 10); ctx.stroke(); }
+        } else if (tile.t === 'objective') {
+          ctx.fillStyle = '#8b5e34'; ctx.fillRect(px + 9, py + cell * 0.48, cell - 18, cell * 0.36);
+          ctx.fillStyle = '#b93624';
+          ctx.beginPath(); ctx.moveTo(px + 5, py + cell * 0.5); ctx.lineTo(px + cell / 2, py + 8); ctx.lineTo(px + cell - 5, py + cell * 0.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fdf3dc'; ctx.font = `700 ${Math.floor(cell * 0.28)}px serif`; ctx.textAlign = 'center'; ctx.fillText('粮', px + cell / 2, py + cell * 0.75);
+        }
+      }
+      if (tile.fire) {
+        const fl = Math.sin(t * 11 + ti) * 2;
+        ctx.fillStyle = 'rgba(235,88,35,0.45)'; ctx.fillRect(px + 3, py + 3, cell - 6, cell - 6);
+        ctx.fillStyle = '#ff9800';
+        ctx.beginPath(); ctx.moveTo(px + cell * 0.3, py + cell - 7); ctx.lineTo(px + cell * 0.5, py + 12 + fl); ctx.lineTo(px + cell * 0.7, py + cell - 7); ctx.fill();
+      } else if (preview && preview.afterState.tiles[ti].fire) {
+        ctx.fillStyle = `rgba(255,112,40,${0.25 + 0.18 * Math.sin(t * 12)})`;
+        ctx.fillRect(px + 3, py + 3, cell - 6, cell - 6);
+      }
+      if (tile.emerge) {
+        ctx.strokeStyle = 'rgba(200,62,43,0.75)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(px + cell / 2, py + cell / 2, cell * 0.3 + Math.sin(t * 5) * 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#b93624'; ctx.font = `700 ${Math.floor(cell * 0.3)}px serif`; ctx.textAlign = 'center'; ctx.fillText('伏', px + cell / 2, py + cell * 0.6);
+      }
+      if (moveMap.has(ti)) {
+        ctx.fillStyle = 'rgba(43,138,120,0.24)'; ctx.fillRect(px + 3, py + 3 + lift, cell - 6, cell - 6);
+        ctx.strokeStyle = 'rgba(43,138,120,0.72)'; ctx.lineWidth = 1.5; ctx.strokeRect(px + 4, py + 4 + lift, cell - 8, cell - 8);
+      }
+      if (atkSet.has(ti)) {
+        ctx.fillStyle = ti === targetIdx ? 'rgba(200,62,43,0.36)' : 'rgba(200,62,43,0.16)';
+        ctx.fillRect(px + 3, py + 3 + lift, cell - 6, cell - 6);
+        ctx.strokeStyle = ti === targetIdx ? '#d63322' : 'rgba(200,62,43,0.68)'; ctx.lineWidth = ti === targetIdx ? 2.4 : 1.4;
+        ctx.strokeRect(px + 4, py + 4 + lift, cell - 8, cell - 8);
+      }
+    }
+
+    // 原点悔步虚影
+    const selU = getSel();
+    if (selU && selU.moved && !selU.acted && selU.origin) {
+      const gx = ox + (selU.origin.x + 0.5) * cell, gy = oy + (selU.origin.y + 0.5) * cell;
+      ctx.strokeStyle = '#2b8a78'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(gx, gy, cell * 0.3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#2b8a78'; ctx.font = `700 ${Math.floor(cell * 0.32)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('↩', gx, gy + 5);
+    }
+
+    // 2. 敌方明牌序号红线预告（预览时自动展示偏转后的真实红/绿线！）
+    const intentState = preview ? preview.afterState : state;
+    for (const e of intentState.units) {
+      if (e.team !== 'enemy' || e.hp <= 0 || !e.intent) continue;
+      const tr = getIntentTrace(intentState, e);
+      if (tr.endIdx < 0) continue;
+      const sx = ox + (e.x + 0.5) * cell, sy = oy + (e.y + 0.5) * cell;
+      const ex = ox + (tr.endIdx % BOARD_W + 0.5) * cell, ey = oy + (((tr.endIdx / BOARD_W) | 0) + 0.5) * cell;
+      ctx.strokeStyle = tr.friendly ? '#1ca66b' : '#d63322';
+      ctx.lineWidth = tr.friendly ? 3.2 : 2.5;
+      ctx.setLineDash([6, 4]); ctx.lineDashOffset = -t * 28;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = tr.friendly ? '#1ca66b' : '#d63322'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ex, ey, cell * 0.22 + Math.sin(t * 7) * 2, 0, Math.PI * 2); ctx.stroke();
+      if (tr.friendly) {
+        ctx.fillStyle = '#147d4f'; ctx.fillRect(ex - 20, ey - cell * 0.46, 40, 15);
+        ctx.fillStyle = '#fff'; ctx.font = '700 10px serif'; ctx.textAlign = 'center'; ctx.fillText('借刀!', ex, ey - cell * 0.46 + 11);
+      }
+    }
+
+    // 3. 绘矢量工笔兵马棋子
+    for (const u of state.units) {
+      if (u.hp <= 0) continue;
+      const lift = state.tiles[idx(u.x, u.y)].t === 'highland' ? -4 : 0;
+      const cx = ox + (u.x + 0.5) * cell, cy = oy + (u.y + 0.5) * cell + lift, r = cell * 0.35;
+      if (u.id === selId) {
+        ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(cx, cy, r + 4 + Math.sin(t * 6) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(20,24,28,0.28)'; ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.72, r * 0.9, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = u.team === 'player' ? (u.acted ? '#5b827a' : '#257d6d') : '#ba3b2a';
+      ctx.beginPath(); ctx.arc(cx, cy - 1, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = u.team === 'player' ? '#e7c676' : '#f3d4b5'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,248,225,0.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy - 1, r - 3.5, 0, Math.PI * 2); ctx.stroke();
+      if (u.burning) {
+        ctx.fillStyle = '#ff9800'; ctx.beginPath(); ctx.arc(cx - r * 0.72, cy - r * 0.72, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+      if (u.frontGuard) {
+        const ang = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][u.facing];
+        ctx.strokeStyle = '#f5d278'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(cx, cy - 1, r + 2.5, ang - 0.7, ang + 0.7); ctx.stroke();
+      }
+      ctx.fillStyle = '#fdf6e4'; ctx.font = `900 ${Math.floor(cell * 0.36)}px serif`; ctx.textAlign = 'center';
+      ctx.fillText(u.badge, cx, cy + cell * 0.11);
+      // 敌方序号红印
+      if (u.intent) {
+        ctx.fillStyle = '#a82214'; ctx.beginPath(); ctx.arc(cx + r * 0.76, cy - r * 0.76, 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff6e5'; ctx.font = '700 10px sans-serif'; ctx.fillText(String(u.intent.order), cx + r * 0.76, cy - r * 0.76 + 3.5);
+      }
+      // 清晰方格血块 + 预览扣血闪烁
+      const dm = preview?.dmgMap.get(u.id);
+      const pw = Math.min(7, (cell - 10) / u.maxHp - 1.5), totW = u.maxHp * (pw + 1.5) - 1.5;
+      for (let i = 0; i < u.maxHp; i++) {
+        const bx = cx - totW / 2 + i * (pw + 1.5), by = cy + r + 3;
+        const willLose = dm && i >= Math.max(0, u.hp - dm.lost) && i < u.hp;
+        ctx.fillStyle = i >= u.hp ? 'rgba(31,36,45,0.22)' : willLose ? (Math.sin(t * 18) > 0 ? '#fff' : '#ff2e2e') : (u.team === 'player' ? '#3ac2a5' : '#e85d4a');
+        ctx.fillRect(bx, by, pw, 4.5);
+      }
+      if (dm?.drowned) {
+        ctx.fillStyle = '#186475'; ctx.fillRect(cx - 18, cy - r - 15, 36, 14);
+        ctx.fillStyle = '#e0fbff'; ctx.font = '700 10px serif'; ctx.fillText('沉江!', cx, cy - r - 5);
+      }
+    }
+
+    // 4. 推撞位移预览箭头 & 借东风四向选推按钮
+    if (preview) {
+      for (const a of preview.pushArrows) {
+        const sx = ox + (a.from % BOARD_W + 0.5) * cell, sy = oy + (((a.from / BOARD_W) | 0) + 0.5) * cell;
+        const ex = ox + (a.to % BOARD_W + 0.5) * cell, ey = oy + (((a.to / BOARD_W) | 0) + 0.5) * cell;
+        ctx.strokeStyle = '#1976d2'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.fillStyle = '#1976d2'; ctx.beginPath(); ctx.arc(ex, ey, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const ev of preview.events) {
+        if (ev.type === 'bump' && ev.to !== undefined) {
+          const bx = ox + (ev.to % BOARD_W + 0.5) * cell, by = oy + (((ev.to / BOARD_W) | 0) + 0.25) * cell;
+          ctx.fillStyle = '#d96b1f'; ctx.fillRect(bx - 16, by - 9, 32, 13);
+          ctx.fillStyle = '#fff'; ctx.font = '700 9.5px serif'; ctx.textAlign = 'center'; ctx.fillText('撞-1', bx, by + 1);
+        }
+      }
+      if (selU && SKILLS[selSkill]?.pickDir && targetIdx !== null) {
+        const tx = targetIdx % BOARD_W, ty = (targetIdx / BOARD_W) | 0, arrows = ['↑', '→', '↓', '←'];
+        for (let d = 0; d < 4; d++) {
+          const nx = tx + DX[d], ny = ty + DY[d];
+          if (!inB(nx, ny)) continue;
+          const ax = ox + (nx + 0.5) * cell, ay = oy + (ny + 0.5) * cell;
+          ctx.fillStyle = pushDir === d ? '#d63322' : 'rgba(43,138,120,0.88)';
+          ctx.beginPath(); ctx.arc(ax, ay, cell * 0.24, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.floor(cell * 0.3)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText(arrows[d], ax, ay + 5);
+        }
+      }
+    }
+
+    // 5. 招式弹道、粒子与朱砂飘字
+    anims = anims.filter(a => (a.t += 0.016) < a.dur);
+    for (const a of anims) {
+      const p = a.t / a.dur;
+      const sx = ox + (a.from % BOARD_W + 0.5) * cell, sy = oy + (((a.from / BOARD_W) | 0) + 0.5) * cell;
+      const ex = ox + (a.to % BOARD_W + 0.5) * cell, ey = oy + (((a.to / BOARD_W) | 0) + 0.5) * cell;
+      ctx.strokeStyle = a.color; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sx + (ex - sx) * Math.max(0, p - 0.35), sy + (ey - sy) * Math.max(0, p - 0.35)); ctx.lineTo(sx + (ex - sx) * p, sy + (ey - sy) * p); ctx.stroke();
+    }
+    particles = particles.filter(p => (p.life -= 0.016) > 0);
+    for (const p of particles) { p.x += p.vx * 0.016; p.y += p.vy * 0.016; p.vy += 220 * 0.016; ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    floats = floats.filter(f => (f.life -= 0.016) > 0);
+    for (const f of floats) {
+      f.y -= 22 * 0.016; ctx.globalAlpha = Math.min(1, f.life * 1.4);
+      ctx.font = '900 15px serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#1d1c19'; ctx.lineWidth = 3.5;
+      ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.globalAlpha = 1; ctx.restore();
+  }
+
+  resize(); loadStage(0); requestAnimationFrame(draw);
+}
+
+
+document.addEventListener("DOMContentLoaded", () => bootGame());
+})();
+</script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>
