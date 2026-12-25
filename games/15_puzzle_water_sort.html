@@ -102,16 +102,54 @@ html, body {
 .icon-btn.active { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
 
 .hud-sub {
-  margin-top: 8px; display: flex; align-items: center; justify-content: space-between;
-  padding: 0 4px; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+  margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 2px; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
 }
-.sub-left { display: flex; align-items: center; gap: 8px; }
+.sub-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .mystery-badge {
-  display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px;
-  border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border-radius: 999px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.6px;
   background: var(--seal-glow); color: var(--seal); border: 1px solid var(--seal);
+  flex-shrink: 0;
 }
 .mystery-badge.hidden { display: none; }
+
+.moves-pill {
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 10px; border-radius: 999px;
+  background: var(--pill-bg); border: 1px solid var(--pill-border);
+  color: var(--ink); font-size: 12px; font-weight: 600;
+  backdrop-filter: blur(8px);
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.moves-pill strong {
+  font-size: 14px; font-weight: 800; color: var(--gold);
+  margin: 0 1px;
+}
+.moves-pill.urgent {
+  background: linear-gradient(135deg, #d92b2b, #a81515);
+  border-color: #ff9f8e;
+  color: #fff6ee;
+  box-shadow: 0 0 0 0 rgba(217, 43, 43, 0.52);
+  animation: heartbeatUrgent 0.85s ease-in-out infinite;
+}
+.moves-pill.urgent strong { color: #ffe799; font-size: 15px; }
+.moves-pill.exhausted {
+  background: #8f1616;
+  border-color: #ff7a6b;
+  color: #ffece8;
+  animation: none;
+}
+
+@keyframes heartbeatUrgent {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 43, 43, 0.56); }
+  18% { transform: scale(1.08); box-shadow: 0 0 12px 3px rgba(217, 43, 43, 0.42); }
+  36% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 43, 43, 0.25); }
+  54% { transform: scale(1.05); box-shadow: 0 0 10px 2px rgba(217, 43, 43, 0.34); }
+  74% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 43, 43, 0); }
+}
 
 .toast {
   align-self: center; margin-bottom: 10px; padding: 7px 15px; border-radius: 999px;
@@ -120,6 +158,12 @@ html, body {
   opacity: 0; transform: translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease;
 }
 .toast.show { opacity: 1; transform: translateY(0); }
+.toast.urgent {
+  background: linear-gradient(135deg, rgba(196, 36, 32, 0.94), rgba(145, 22, 20, 0.94));
+  border-color: rgba(255, 206, 148, 0.65);
+  color: #fff8ee;
+  font-weight: 700;
+}
 
 .dock {
   pointer-events: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
@@ -153,7 +197,7 @@ html, body {
 .overlay {
   position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
   padding: 18px; background: rgba(12, 10, 14, 0.48); backdrop-filter: blur(6px);
-  transition: opacity 0.25s ease;
+  transition: opacity 0.12s ease;
 }
 .overlay.hidden { opacity: 0; pointer-events: none; }
 
@@ -200,7 +244,75 @@ html, body {
 .btn-ghost {
   border: 1px solid var(--card-border); background: transparent; color: var(--ink);
 }
-.btn-primary:active, .btn-ghost:active { transform: scale(0.96); }
+.btn-primary:active, .btn-ghost:active, .btn-fire:active { transform: scale(0.96); }
+
+.fail-card {
+  border-color: rgba(212, 54, 42, 0.45);
+  box-shadow: 0 18px 46px rgba(132, 24, 18, 0.34);
+}
+.fail-stamp {
+  background: radial-gradient(circle at 35% 30%, #6d5852, #3c2b28 70%, #231614);
+  color: #ffd7c4;
+  border-color: rgba(255, 166, 138, 0.5);
+  box-shadow: 0 8px 22px rgba(164, 34, 24, 0.35);
+}
+.fail-counter {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--seal-glow);
+  border: 1px solid var(--seal);
+  color: var(--seal);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+.fail-taunt {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  border: 1px solid var(--card-border);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.fail-taunt.critical {
+  background: linear-gradient(135deg, rgba(218, 44, 34, 0.16), rgba(235, 98, 44, 0.14));
+  border: 1.5px solid var(--seal);
+  color: var(--seal);
+  font-size: 14px;
+  font-weight: 800;
+}
+.fail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.btn-fire {
+  width: 100%;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #fffaf0;
+  cursor: pointer;
+  background: linear-gradient(135deg, #e5382c 0%, #b8231a 55%, #d95b1e 100%);
+  box-shadow: 0 7px 20px rgba(196, 38, 28, 0.42), inset 0 1px 0 rgba(255, 240, 210, 0.32);
+  transition: transform 0.1s ease;
+}
+.fail-sub-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.fail-sub-row.single-col {
+  grid-template-columns: 1fr;
+}
 
 .level-grid {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
@@ -244,10 +356,10 @@ html, body {
         </div>
         <div class="hud-sub">
           <div class="sub-left">
-            <span id="hud-progress">已封 0/3 瓶 · 步数 0</span>
+            <span id="hud-progress">已封 0/3 瓶 · 上限 11 步</span>
             <span class="mystery-badge hidden" id="hud-mystery">雾面盲盒</span>
           </div>
-          <span>琉璃工坊</span>
+          <span class="moves-pill" id="hud-moves-pill">剩余步数 <strong id="hud-remain-moves">11</strong> 步</span>
         </div>
       </div>
 
@@ -294,11 +406,29 @@ html, body {
       </div>
     </div>
 
+    <div class="overlay hidden" id="fail-overlay">
+      <div class="card fail-card">
+        <span class="eyebrow">GLAZE WORKSHOP · UNFINISHED</span>
+        <div class="seal-stamp fail-stamp" id="fail-stamp">竭</div>
+        <div class="fail-counter" id="fail-counter">本关已折戟 1 回 · 今天非封完这几只琉璃瓶不可！</div>
+        <h2 class="card-title" id="fail-title">步数耗尽 · 釉色未成</h2>
+        <p class="fail-taunt" id="fail-taunt"></p>
+        <p class="card-sub" id="fail-sub"></p>
+        <div class="fail-actions">
+          <button class="btn-fire" id="btn-fail-restart">🔥 不服！0.1秒重新调色</button>
+          <div class="fail-sub-row" id="fail-sub-row">
+            <button class="btn-ghost" id="btn-fail-undo">↶ 撤回一步</button>
+            <button class="btn-ghost" id="btn-fail-add">＋ 借空瓶破局</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="overlay hidden" id="level-overlay">
       <div class="card">
         <span class="eyebrow">三十窑关 · 渐进调色</span>
         <h2 class="card-title">琉璃谱录</h2>
-        <p class="card-sub">3 色初试至 9 色高阶 · 第 10/20/30 关为雾面盲盒瓶</p>
+        <p class="card-sub">全 30 关严苛步数封顶 · 第 4/8/10/14/18/20/24/28/30 关为雾面盲盒瓶</p>
         <div class="level-grid" id="level-grid"></div>
         <button class="btn-ghost" id="btn-close-levels" style="width:100%">返回桌台</button>
       </div>
@@ -321,35 +451,37 @@ const PALETTE = [
   { id: 9, name: '胭脂梅', dark: '#7a1545', body: '#c43578', light: '#ffc2df', pattern: 'cross', tone: 1760.0 }
 ];
 
+const MYSTERY_LEVELS = [4, 8, 10, 14, 18, 20, 24, 28, 30];
+
 const LEVEL_SPECS = [
   { n: 3, mix: 10, name: '初试青瓷', offset: 0 },
   { n: 3, mix: 14, name: '丹砂映翠', offset: 1 },
   { n: 4, mix: 18, name: '四艺流彩', offset: 0 },
-  { n: 4, mix: 24, name: '黛紫听雨', offset: 2 },
+  { n: 4, mix: 24, name: '黛紫听雨', offset: 2, mystery: true },
   { n: 4, mix: 30, name: '天青入窑', offset: 4 },
   { n: 5, mix: 28, name: '五色斑斓', offset: 0 },
   { n: 5, mix: 34, name: '珊瑚晓雾', offset: 1 },
-  { n: 5, mix: 40, name: '松烟浮翠', offset: 2 },
+  { n: 5, mix: 40, name: '松烟浮翠', offset: 2, mystery: true },
   { n: 5, mix: 46, name: '琉璃初成', offset: 4 },
   { n: 5, mix: 36, name: '雾影盲盒·壹', offset: 5, mystery: true },
   { n: 6, mix: 42, name: '六韵调香', offset: 0 },
   { n: 6, mix: 48, name: '月白靛影', offset: 1 },
   { n: 6, mix: 54, name: '琥珀流光', offset: 2 },
-  { n: 6, mix: 60, name: '釉色生花', offset: 3 },
+  { n: 6, mix: 60, name: '釉色生花', offset: 3, mystery: true },
   { n: 7, mix: 52, name: '七宝琉璃', offset: 0 },
   { n: 7, mix: 58, name: '胭脂点梅', offset: 3 },
   { n: 7, mix: 64, name: '浮光掠影', offset: 1 },
-  { n: 7, mix: 70, name: '千峰翠色', offset: 2 },
+  { n: 7, mix: 70, name: '千峰翠色', offset: 2, mystery: true },
   { n: 7, mix: 76, name: '霁蓝微澜', offset: 0 },
   { n: 6, mix: 50, name: '雾影盲盒·贰', offset: 4, mystery: true },
   { n: 8, mix: 66, name: '八方来仪', offset: 0 },
   { n: 8, mix: 74, name: '金石为开', offset: 1 },
   { n: 8, mix: 82, name: '霜华映墨', offset: 2 },
-  { n: 8, mix: 90, name: '流霞醉月', offset: 0 },
+  { n: 8, mix: 90, name: '流霞醉月', offset: 0, mystery: true },
   { n: 8, mix: 98, name: '青鸾衔珠', offset: 1 },
   { n: 9, mix: 86, name: '九霄云釉', offset: 0 },
   { n: 9, mix: 96, name: '瑶池琼浆', offset: 1 },
-  { n: 9, mix: 108, name: '百窑争艳', offset: 0 },
+  { n: 9, mix: 108, name: '百窑争艳', offset: 0, mystery: true },
   { n: 9, mix: 120, name: '天工开物', offset: 1 },
   { n: 9, mix: 100, name: '雾影盲盒·终', offset: 0, mystery: true }
 ];
@@ -491,10 +623,12 @@ function getLevel(index) {
     if (!bottles) continue;
     const sol = solveBoard(bottles, 18000);
     if (sol && sol.length >= minPar) {
+      const minSteps = sol.length;
+      const maxMoves = minSteps + (idx < 3 ? 6 : 4);
       const built = {
         index: idx, number: idx + 1, name: spec.name,
         colorCount: spec.n, mystery: !!spec.mystery,
-        bottles, parMoves: sol.length
+        bottles, parMoves: minSteps, minSteps, maxMoves
       };
       LEVEL_CACHE.set(idx, built);
       return { ...built, bottles: cloneBottles(built.bottles) };
@@ -757,6 +891,27 @@ class GlazeAudio {
       this.tone(f, 0.85, 0.052, 'sine', d);
       this.tone(f * 2.75, 0.42, 0.014, 'sine', d + 0.01);
     });
+  }
+
+  // Urgent jade chime (玉磬急催) when <= 3 moves remain
+  playUrgentChime() {
+    this.tone(1174.66, 0.28, 0.058, 'sine', 0);
+    this.tone(1174.66 * 2.76, 0.14, 0.022, 'sine', 0);
+    this.tone(1567.98, 0.34, 0.062, 'sine', 0.11);
+    this.tone(1567.98 * 2.76, 0.16, 0.024, 'sine', 0.11);
+  }
+
+  // Solemn low kiln gong when out of moves or deadlocked
+  playFail() {
+    this.tone(392.0, 0.24, 0.065, 'triangle', 0, 311.13);
+    this.tone(293.66, 0.32, 0.072, 'triangle', 0.12, 220.0);
+    this.tone(185.0, 0.48, 0.055, 'sine', 0.24, 146.83);
+  }
+
+  // Crisp 0.1s ceramic snap restart
+  playFastRestart() {
+    this.tone(587.33, 0.08, 0.05, 'triangle', 0, 783.99);
+    this.tone(1174.66, 0.12, 0.045, 'sine', 0.035);
   }
 }
 
@@ -1194,6 +1349,36 @@ class GlazeRenderer {
 }
 
 
+function buildGlazeFailCopy(reason, unsealed, fails, maxMoves, minSteps, sealed, colorCount) {
+  const counter = `本关已折戟 ${fails} 回 · 今天非封完这几只琉璃瓶不可！`;
+  if (reason === 'out_of_moves') {
+    let taunt;
+    if (unsealed === 1) taunt = '😱 就差最后 1 只瓶子就能全封！！步数正好归零太气人了！';
+    else if (unsealed === 2) taunt = '😤 啊啊啊！明明只差最后 2 只瓶子就能全封！！步数偏偏耗尽！';
+    else taunt = `步数归零！尚余 ${unsealed} 只琉璃瓶未封成纯色，换个起手节奏必能压线通关！`;
+    return {
+      stamp: '竭',
+      counter,
+      title: unsealed === 1 ? '步数耗尽 · 差 1 瓶封釉！' : '步数耗尽 · 釉色未成',
+      taunt,
+      sub: `本关步数上限 ${maxMoves} 步（最优 ${minSteps} 步）· 已封 ${sealed}/${colorCount} 瓶`,
+      critical: unsealed <= 2
+    };
+  }
+  let taunt;
+  if (unsealed === 1) taunt = '😱 就差最后 1 只瓶子就能全封！！偏偏卡死在最后一步前太气人了！';
+  else if (unsealed === 2) taunt = '😤 明明只剩最后 2 只瓶子未封却全部卡死！撤回一步或秒重倒干掉它！';
+  else taunt = `尚有 ${unsealed} 只瓶子未封，场上已无有效倒法——撤回、借空瓶或 0.1 秒秒重倒！`;
+  return {
+    stamp: '滞',
+    counter,
+    title: unsealed === 1 ? '差 1 瓶封完 · 釉色卡死！' : '釉色凝滞 · 无路可倒',
+    taunt,
+    sub: `已封 ${sealed}/${colorCount} 瓶 · 步数上限 ${maxMoves} 步`,
+    critical: unsealed <= 2
+  };
+}
+
 class GlazeEngine {
   constructor(canvas, ui) {
     this.canvas = canvas;
@@ -1205,10 +1390,13 @@ class GlazeEngine {
     this.showPatterns = true;
     this.levelIndex = 0;
     this.cleared = new Set();
+    this.fails = {};
     this.bottles = []; this.hidden = []; this.seals = [];
     this.lifts = []; this.shakes = []; this.history = [];
     this.extraUsed = false; this.selected = -1; this.hint = null;
     this.anim = null; this.particles = []; this.moves = 0; this.time = 0;
+    this.maxMoves = 12; this.minSteps = 6;
+    this.failReason = null; this.lastUrgentWarned = null;
     this.w = 390; this.h = 760;
     this.layout = { slots: [], shelves: [], bw: 54, bh: 138 };
     this.toastTimer = null;
@@ -1222,6 +1410,7 @@ class GlazeEngine {
       if (d.theme === 'twilight' || d.theme === 'paper') this.theme = d.theme;
       if (typeof d.patterns === 'boolean') this.showPatterns = d.patterns;
       if (Array.isArray(d.cleared)) this.cleared = new Set(d.cleared);
+      if (d.fails && typeof d.fails === 'object') this.fails = d.fails;
       if (typeof d.level === 'number') this.levelIndex = Math.max(0, Math.min(LEVEL_SPECS.length - 1, d.level));
     } catch (_) {}
   }
@@ -1230,9 +1419,21 @@ class GlazeEngine {
     try {
       localStorage.setItem('glaze_water_sort_v1', JSON.stringify({
         theme: this.theme, patterns: this.showPatterns,
-        cleared: Array.from(this.cleared), level: this.levelIndex
+        cleared: Array.from(this.cleared), fails: this.fails, level: this.levelIndex
       }));
     } catch (_) {}
+  }
+
+  getLevelFails(lvlNum) {
+    return Number(this.fails[String(lvlNum)] || 0);
+  }
+
+  recordLevelFail(lvlNum) {
+    const key = String(lvlNum);
+    const next = (Number(this.fails[key]) || 0) + 1;
+    this.fails[key] = next;
+    this.saveProgress();
+    return next;
   }
 
   applyTheme(theme) {
@@ -1252,9 +1453,12 @@ class GlazeEngine {
     this.layout = this.renderer.computeLayout(this.bottles.length || 5, this.w, this.h);
   }
 
-  loadLevel(idx) {
+  loadLevel(idx, fastRestart = false) {
     const lvl = getLevel(idx);
     this.levelIndex = lvl.index; this.levelData = lvl;
+    this.minSteps = lvl.minSteps || lvl.parMoves;
+    this.maxMoves = lvl.maxMoves || (this.minSteps + (lvl.index < 3 ? 6 : 4));
+    this.failReason = null; this.lastUrgentWarned = null;
     this.bottles = cloneBottles(lvl.bottles);
     this.hidden = this.bottles.map((b) => (lvl.mystery && b.length > 1 ? b.length - 1 : 0));
     this.seals = this.bottles.map((b) => (isBottleSolved(b) ? 1 : 0));
@@ -1262,36 +1466,62 @@ class GlazeEngine {
     this.history = []; this.extraUsed = false; this.selected = -1;
     this.hint = null; this.anim = null; this.particles = []; this.moves = 0;
     this.layout = this.renderer.computeLayout(this.bottles.length, this.w, this.h);
-    this.ui.winOverlay.classList.add('hidden'); this.ui.levelOverlay.classList.add('hidden');
+    this.ui.winOverlay.classList.add('hidden');
+    this.ui.levelOverlay.classList.add('hidden');
+    if (this.ui.failOverlay) this.ui.failOverlay.classList.add('hidden');
     this.syncHud(); this.saveProgress();
-    if (lvl.mystery) this.showToast('雾面盲盒关：倾倒顶层色后揭晓神秘琉璃');
-    else if (lvl.index === 0) this.showToast('轻触琉璃瓶选中，再点目标瓶注入同色琉璃');
+    const fails = this.getLevelFails(lvl.number);
+    if (fastRestart) {
+      this.showToast(
+        fails > 0 ? `🔥 0.1秒秒开！第 ${fails + 1} 回再战「${lvl.name}」（限 ${this.maxMoves} 步）` : `⚡ 0.1秒秒开！限 ${this.maxMoves} 步全封！`,
+        1700
+      );
+    } else if (lvl.mystery) {
+      this.showToast(`雾面盲盒关（限 ${this.maxMoves} 步）：倾倒顶层色后揭晓神秘琉璃`, 2600);
+    } else if (lvl.index === 0) {
+      this.showToast(`轻触琉璃瓶选中注入同色，限 ${this.maxMoves} 步全瓶蜡封！`, 2600);
+    } else if (fails > 0) {
+      this.showToast(`本关已折戟 ${fails} 回 · 限 ${this.maxMoves} 步，今番必封！`, 2200);
+    }
   }
 
-  showToast(msg, ms = 2400) {
+  showToast(msg, ms = 2400, urgent = false) {
     this.ui.toast.textContent = msg;
+    this.ui.toast.classList.toggle('urgent', !!urgent);
     this.ui.toast.classList.add('show');
     clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.ui.toast.classList.remove('show'), ms);
+    this.toastTimer = setTimeout(() => {
+      this.ui.toast.classList.remove('show');
+      this.ui.toast.classList.remove('urgent');
+    }, ms);
   }
 
   syncHud() {
     const lvl = this.levelData;
+    const won = isWin(this.bottles);
+    const remainMoves = Math.max(0, this.maxMoves - this.moves);
+    const sealed = this.bottles.filter(isBottleSolved).length;
+    const fails = this.getLevelFails(lvl.number);
     this.ui.lvlNum.textContent = `第 ${String(lvl.number).padStart(2, '0')} 关`;
     this.ui.lvlName.textContent = lvl.name;
     this.ui.mysteryBadge.classList.toggle('hidden', !lvl.mystery);
-    const sealed = this.bottles.filter(isBottleSolved).length;
-    this.ui.subProgress.textContent = `已封 ${sealed}/${lvl.colorCount} 瓶 · 步数 ${this.moves}`;
+    this.ui.subProgress.textContent = fails > 0
+      ? `已封 ${sealed}/${lvl.colorCount} 瓶 · 折戟 ${fails} 回`
+      : `已封 ${sealed}/${lvl.colorCount} 瓶 · 上限 ${this.maxMoves} 步`;
+    if (this.ui.remainMoves) this.ui.remainMoves.textContent = String(remainMoves);
+    if (this.ui.movesPill) {
+      this.ui.movesPill.classList.toggle('urgent', !won && remainMoves <= 3 && remainMoves > 0);
+      this.ui.movesPill.classList.toggle('exhausted', !won && remainMoves === 0);
+    }
     this.ui.undoBadge.textContent = String(this.history.length);
     this.ui.undoBadge.classList.toggle('empty', this.history.length === 0);
     this.ui.btnUndo.disabled = this.history.length === 0 || !!this.anim;
-    this.ui.btnAdd.disabled = this.extraUsed || !!this.anim;
+    this.ui.btnAdd.disabled = this.extraUsed || !!this.anim || this.failReason === 'out_of_moves';
     this.ui.addBadge.textContent = this.extraUsed ? '0' : '1';
     this.ui.addBadge.classList.toggle('empty', this.extraUsed);
-    const stuck = !this.anim && !isWin(this.bottles) && !hasProductiveMove(this.bottles);
-    this.ui.btnUndo.classList.toggle('pulse', stuck);
-    this.ui.btnAdd.classList.toggle('pulse', stuck && !this.extraUsed);
-    if (stuck) this.showToast('琉璃已凝，可轻点「撤回」或「+空瓶」破局', 3200);
+    const stuck = !this.anim && !won && (!hasProductiveMove(this.bottles) || remainMoves === 0);
+    this.ui.btnUndo.classList.toggle('pulse', stuck && this.history.length > 0);
+    this.ui.btnAdd.classList.toggle('pulse', stuck && !this.extraUsed && remainMoves > 0);
   }
 
   spawnGoldBurst(x, y, count = 26) {
@@ -1319,6 +1549,7 @@ class GlazeEngine {
   }
 
   startPour(from, to) {
+    if (this.failReason || this.moves >= this.maxMoves) return false;
     const amount = pourAmount(this.bottles[from], this.bottles[to]);
     if (amount <= 0) {
       this.audio.playInvalid(); this.shakes[to] = 0.7; this.selected = -1; return false;
@@ -1368,20 +1599,79 @@ class GlazeEngine {
   }
 
   finishAnim() {
-    this.anim = null; this.syncHud();
+    this.anim = null;
     if (isWin(this.bottles)) {
+      this.failReason = null;
       this.cleared.add(this.levelIndex); this.saveProgress();
       this.audio.playWin();
       this.spawnGoldBurst(this.w * 0.5, this.h * 0.36, 48);
-      setTimeout(() => this.openWinModal(), 520);
+      this.syncHud();
+      setTimeout(() => this.openWinModal(), 480);
+      return;
+    }
+    if (this.moves >= this.maxMoves) {
+      this.triggerFail('out_of_moves');
+      return;
+    }
+    if (!hasProductiveMove(this.bottles)) {
+      this.triggerFail('deadlock');
+      return;
+    }
+    const remainMoves = this.maxMoves - this.moves;
+    if (remainMoves <= 3 && remainMoves > 0 && this.lastUrgentWarned !== remainMoves) {
+      this.lastUrgentWarned = remainMoves;
+      this.audio.playUrgentChime();
+      const msg = remainMoves === 1
+        ? '🔔 玉磬急催！仅剩最后 1 步，成败在此一倒！'
+        : `🔔 玉磬催促！剩余步数仅剩 ${remainMoves} 步！`;
+      this.showToast(msg, 2400, true);
+    }
+    this.syncHud();
+  }
+
+  triggerFail(reason) {
+    if (this.failReason) return;
+    this.failReason = reason;
+    const lvl = this.levelData;
+    const fails = this.recordLevelFail(lvl.number);
+    const sealed = this.bottles.filter(isBottleSolved).length;
+    const unsealed = Math.max(1, lvl.colorCount - sealed);
+    const copy = buildGlazeFailCopy(reason, unsealed, fails, this.maxMoves, this.minSteps, sealed, lvl.colorCount);
+    this.audio.playFail();
+    this.syncHud();
+    if (this.ui.failOverlay) {
+      if (this.ui.failStamp) this.ui.failStamp.textContent = copy.stamp;
+      if (this.ui.failCounter) this.ui.failCounter.textContent = copy.counter;
+      if (this.ui.failTitle) this.ui.failTitle.textContent = copy.title;
+      if (this.ui.failTaunt) {
+        this.ui.failTaunt.textContent = copy.taunt;
+        this.ui.failTaunt.classList.toggle('critical', !!copy.critical);
+      }
+      if (this.ui.failSub) this.ui.failSub.textContent = copy.sub;
+      const showUndo = this.history.length > 0;
+      const showAdd = reason === 'deadlock' && !this.extraUsed;
+      if (this.ui.btnFailUndo) this.ui.btnFailUndo.style.display = showUndo ? '' : 'none';
+      if (this.ui.btnFailAdd) this.ui.btnFailAdd.style.display = showAdd ? '' : 'none';
+      if (this.ui.failSubRow) {
+        this.ui.failSubRow.style.display = showUndo || showAdd ? '' : 'none';
+        this.ui.failSubRow.classList.toggle('single-col', (showUndo ? 1 : 0) + (showAdd ? 1 : 0) === 1);
+      }
+      this.ui.failOverlay.classList.remove('hidden');
     }
   }
 
   openWinModal() {
     const lvl = this.levelData;
+    const fails = this.getLevelFails(lvl.number);
     this.ui.winTitle.textContent = `${lvl.name} · 琉璃大成`;
-    this.ui.winSub.textContent = lvl.mystery ? '迷雾散尽，全瓶纯色朱蜡封缄！' : '色泽澄明如镜，全数入窑封存。';
-    this.ui.winMoves.textContent = String(this.moves);
+    this.ui.winSub.textContent = fails > 0
+      ? `折戟 ${fails} 回后终成正果！全瓶纯色朱蜡封缄！`
+      : this.moves <= this.minSteps
+        ? `神乎其技！追平最优 ${this.minSteps} 步，全数入窑封存！`
+        : lvl.mystery
+          ? '迷雾散尽，全瓶纯色朱蜡封缄！'
+          : '色泽澄明如镜，全数入窑封存。';
+    this.ui.winMoves.textContent = `${this.moves}/${this.maxMoves}`;
     this.ui.winSeals.textContent = `${lvl.colorCount} 瓶`;
     this.ui.winExtra.textContent = this.extraUsed ? '借瓶 1' : '零借瓶';
     this.ui.btnNext.textContent = this.levelIndex + 1 < LEVEL_SPECS.length ? '下一窑关' : '重温第一关';
@@ -1395,12 +1685,18 @@ class GlazeEngine {
     this.hidden[h.from] = h.hFrom; this.hidden[h.to] = h.hTo;
     this.seals[h.to] = isBottleSolved(h.dst) ? 1 : 0;
     this.moves = h.moves; this.selected = -1; this.hint = null;
+    this.failReason = null; this.lastUrgentWarned = null;
+    if (this.ui.failOverlay) this.ui.failOverlay.classList.add('hidden');
     this.audio.playUndo(); this.syncHud(); return true;
   }
 
   addExtraBottle() {
-    if (this.anim || this.extraUsed) return false;
+    if (this.anim || this.extraUsed || this.failReason === 'out_of_moves') return false;
     this.extraUsed = true;
+    if (this.failReason === 'deadlock') {
+      this.failReason = null;
+      if (this.ui.failOverlay) this.ui.failOverlay.classList.add('hidden');
+    }
     this.bottles.push([]); this.hidden.push(0); this.seals.push(0);
     this.lifts.push(0); this.shakes.push(0);
     this.selected = -1; this.hint = null;
@@ -1413,12 +1709,17 @@ class GlazeEngine {
   }
 
   requestHint() {
-    if (this.anim || isWin(this.bottles)) return null;
+    if (this.anim || this.failReason || isWin(this.bottles)) return null;
     const sol = solveBoard(this.bottles, 22000);
     if (sol && sol.length) {
       this.hint = { from: sol[0][0], to: sol[0][1] };
       this.selected = -1; this.audio.playHint();
-      this.showToast(`建议将第 ${sol[0][0] + 1} 瓶注入第 ${sol[0][1] + 1} 瓶`, 2200);
+      const rem = this.maxMoves - this.moves;
+      if (sol.length > rem) {
+        this.showToast(`建议第 ${sol[0][0] + 1}→${sol[0][1] + 1} 瓶（至少需 ${sol.length} 步，仅剩 ${rem} 步，建议撤回！）`, 2800, true);
+      } else {
+        this.showToast(`建议将第 ${sol[0][0] + 1} 瓶注入第 ${sol[0][1] + 1} 瓶（约 ${sol.length} 步可封）`, 2200);
+      }
       return this.hint;
     }
     this.audio.playInvalid();
@@ -1427,7 +1728,7 @@ class GlazeEngine {
   }
 
   handleTap(px, py) {
-    if (this.anim || !this.ui.winOverlay.classList.contains('hidden')) return;
+    if (this.anim || this.failReason || !this.ui.winOverlay.classList.contains('hidden')) return;
     this.audio.unlock();
     let hit = -1;
     for (let i = 0; i < this.layout.slots.length; i++) {
@@ -1517,13 +1818,18 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const $ = (id) => document.getElementById(id);
     const ui = {
       lvlBtn: $('btn-levels'), lvlNum: $('hud-lvl-num'), lvlName: $('hud-lvl-name'),
-      mysteryBadge: $('hud-mystery'), subProgress: $('hud-progress'), toast: $('toast'),
+      mysteryBadge: $('hud-mystery'), subProgress: $('hud-progress'),
+      movesPill: $('hud-moves-pill'), remainMoves: $('hud-remain-moves'), toast: $('toast'),
       btnTheme: $('btn-theme'), btnPat: $('btn-pattern'), btnMute: $('btn-mute'),
       btnUndo: $('btn-undo'), undoBadge: $('badge-undo'), btnHint: $('btn-hint'),
       btnAdd: $('btn-add'), addBadge: $('badge-add'), btnRestart: $('btn-restart'),
       winOverlay: $('win-overlay'), winTitle: $('win-title'), winSub: $('win-sub'),
       winMoves: $('win-moves'), winSeals: $('win-seals'), winExtra: $('win-extra'),
       btnNext: $('btn-next'), btnReplay: $('btn-replay'),
+      failOverlay: $('fail-overlay'), failStamp: $('fail-stamp'), failCounter: $('fail-counter'),
+      failTitle: $('fail-title'), failTaunt: $('fail-taunt'), failSub: $('fail-sub'),
+      failSubRow: $('fail-sub-row'), btnFailRestart: $('btn-fail-restart'),
+      btnFailUndo: $('btn-fail-undo'), btnFailAdd: $('btn-fail-add'),
       levelOverlay: $('level-overlay'), levelGrid: $('level-grid'), btnCloseLvls: $('btn-close-levels')
     };
     const canvas = $('game-canvas');
@@ -1552,16 +1858,21 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     ui.btnUndo.addEventListener('click', () => engine.undo());
     ui.btnHint.addEventListener('click', () => engine.requestHint());
     ui.btnAdd.addEventListener('click', () => engine.addExtraBottle());
-    ui.btnRestart.addEventListener('click', () => engine.loadLevel(engine.levelIndex));
+    ui.btnRestart.addEventListener('click', () => { engine.audio.playFastRestart(); engine.loadLevel(engine.levelIndex, true); });
     ui.btnNext.addEventListener('click', () => engine.loadLevel((engine.levelIndex + 1) % LEVEL_SPECS.length));
-    ui.btnReplay.addEventListener('click', () => engine.loadLevel(engine.levelIndex));
+    ui.btnReplay.addEventListener('click', () => { engine.audio.playFastRestart(); engine.loadLevel(engine.levelIndex, true); });
+    ui.btnFailRestart.addEventListener('click', () => { engine.audio.playFastRestart(); engine.loadLevel(engine.levelIndex, true); });
+    ui.btnFailUndo.addEventListener('click', () => engine.undo());
+    ui.btnFailAdd.addEventListener('click', () => engine.addExtraBottle());
     ui.lvlBtn.addEventListener('click', () => {
       ui.levelGrid.innerHTML = '';
       LEVEL_SPECS.forEach((spec, idx) => {
         const btn = document.createElement('button');
+        const fails = engine.getLevelFails(idx + 1);
         btn.className = 'lvl-cell' + (idx === engine.levelIndex ? ' current' : '')
           + (engine.cleared.has(idx) ? ' cleared' : '') + (spec.mystery ? ' mystery' : '');
-        btn.innerHTML = `${idx + 1}<small>${spec.mystery ? '盲盒' : spec.n + '色'}</small>`;
+        const sub = spec.mystery ? '盲盒' : fails > 0 && !engine.cleared.has(idx) ? `折戟${fails}` : `${spec.n}色`;
+        btn.innerHTML = `${idx + 1}<small>${sub}</small>`;
         btn.addEventListener('click', () => engine.loadLevel(idx));
         ui.levelGrid.appendChild(btn);
       });
@@ -1574,7 +1885,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     window.addEventListener('keydown', (e) => {
       if (e.key === 'z' || e.key === 'Z') engine.undo();
       else if (e.key === 'h' || e.key === 'H') engine.requestHint();
-      else if (e.key === 'r' || e.key === 'R') engine.loadLevel(engine.levelIndex);
+      else if (e.key === 'r' || e.key === 'R') { engine.audio.playFastRestart(); engine.loadLevel(engine.levelIndex, true); }
       else if (e.key === 't' || e.key === 'T') engine.applyTheme(engine.theme === 'paper' ? 'twilight' : 'paper');
     });
 

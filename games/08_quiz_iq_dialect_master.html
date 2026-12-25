@@ -265,6 +265,23 @@ html, body {
 .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .result-actions .primary-btn { margin-top: 0; grid-column: 1 / -1; }
 .save-tip { margin: 6px 0 0; text-align: center; font-size: 11px; color: var(--ink-soft); }
+
+/* Hardcore Exam Pressure & Confiscation */
+.icon-btn.strict-on { background: #c43127; color: #fff8eb; border-color: #961e17; }
+.q-hearts { font-size: 14px; letter-spacing: 2px; color: var(--red); font-weight: 900; }
+.q-hearts.urgent { animation: pulseRed .45s infinite alternate; }
+.choice-timer-wrap { margin-bottom: 8px; padding: 6px 9px; border-radius: 8px; background: rgba(184,138,52,0.1); border: 1px solid rgba(184,138,52,0.34); }
+.choice-timer-wrap.urgent { background: rgba(196,49,39,0.14); border-color: var(--red); animation: pulseRed .4s infinite alternate; }
+.choice-timer-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; color: var(--ink-soft); margin-bottom: 4px; }
+.choice-timer-wrap.urgent .choice-timer-head { color: var(--red); }
+.choice-timer-track { height: 6px; border-radius: 99px; background: rgba(120,92,54,0.18); overflow: hidden; }
+.choice-timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--jade), var(--gold-bright)); transition: width 60ms linear; }
+.choice-timer-wrap.urgent .choice-timer-fill { background: linear-gradient(90deg, #ff6b4a, #c43127); }
+.fail-banner { margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: linear-gradient(135deg, #2d1412, #4d1915); border: 1.5px solid #e7b952; color: #fff4df; }
+.fail-badge { font-size: 12px; font-weight: 900; color: #ffd978; margin-bottom: 4px; }
+.fail-taunt { margin: 0; font-size: 13px; line-height: 1.48; font-weight: 700; }
+.primary-btn.rage-btn { background: linear-gradient(135deg, #e0392b 0%, #991810 100%); box-shadow: 0 6px 18px rgba(196,49,39,0.42); }
+@keyframes pulseRed { from { transform: scale(1); } to { transform: scale(1.03); } }
   </style>
 </head>
 <body>
@@ -275,6 +292,7 @@ html, body {
     <header class="top-bar">
       <div class="doc-code" id="docCode">档案号 · ND8-2026</div>
       <div class="top-actions">
+        <button class="icon-btn strict-on" id="btnStrict" title="切换高压考场或佛系练手">🔥 高压考场</button>
         <button class="icon-btn" id="btnHome" style="display:none">返回大厅</button>
         <button class="icon-btn" id="btnMute" title="开关音效">🔊 音效开</button>
       </div>
@@ -335,9 +353,14 @@ html, body {
     <section class="screen" id="screenQuiz">
       <div class="quiz-meta">
         <span class="q-pill" id="quizVolLabel">全能联考</span>
+        <span class="q-hearts" id="quizHearts" title="高压考场容错机会">♥♥♥</span>
         <span class="q-score" id="quizScore">当前 0 分</span>
       </div>
       <div class="omr-bar" id="omrBar"></div>
+      <div class="choice-timer-wrap" id="choiceTimerWrap" style="display:none">
+        <div class="choice-timer-head"><span id="choiceTimerTip">⏳ 高压限时作答</span><span id="choiceTimerSec">10.0s</span></div>
+        <div class="choice-timer-track"><div class="choice-timer-fill" id="choiceTimerFill"></div></div>
+      </div>
 
       <article class="q-card" id="qCard">
         <div class="stamp-pop" id="stampPop"><span id="stampTop">阅卷</span><span id="stampSub">神算</span></div>
@@ -360,12 +383,16 @@ html, body {
 
     <!-- 认证证书结果页 -->
     <section class="screen" id="screenResult">
+      <div class="fail-banner" id="failBanner" style="display:none">
+        <div class="fail-badge" id="failBadge">🚨 当场收卷 · 补考警告</div>
+        <p class="fail-taunt" id="failTaunt"></p>
+      </div>
       <div class="cert-preview-wrap">
         <img id="certImg" alt="全国非官方八级认证证书" />
       </div>
       <div class="result-actions">
-        <button class="primary-btn" id="btnSaveCert">💾 保存高清证书长图（发群炫耀）</button>
-        <button class="secondary-btn" id="btnRetry">🔁 再战本卷</button>
+        <button class="primary-btn rage-btn" id="btnRetry">🔥 不服！0.1秒重进考场补考</button>
+        <button class="secondary-btn" id="btnSaveCert">💾 保存高清证书长图</button>
         <button class="secondary-btn" id="btnBackHall">📚 换卷挑战</button>
       </div>
       <p class="save-tip">手机端也可直接长按上方证书保存相册 · 每次交卷自动记录翻车名场面</p>
@@ -756,6 +783,12 @@ window.QUIZ_STUDIO = (() => {
     },
     cupClink: () => { tone(1180, 0.07, 'sine', 0.06, 980, 0); tone(1760, 0.05, 'triangle', 0.035, 1420, 0.01); },
     tick: () => { tone(760, 0.04, 'square', 0.04, 620, 0); },
+    urgentTick: () => { tone(940, 0.055, 'sawtooth', 0.075, 560, 0); tone(140, 0.08, 'triangle', 0.14, 72, 0.01); },
+    confiscate: () => {
+      tone(105, 0.28, 'sawtooth', 0.24, 38, 0);
+      noise(0.14, 0.22, 340, 0);
+      tone(220, 0.25, 'triangle', 0.12, 95, 0.12);
+    },
     fanfare: () => {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.24, 'triangle', 0.11, f * 1.01, i * 0.08));
       noise(0.09, 0.14, 520, 0.34);
@@ -916,6 +949,9 @@ window.QUIZ_STUDIO = (() => {
     if (p.allThree) {
       c.fillStyle = '#b88a34'; c.font = 'bold 18px "Microsoft YaHei",sans-serif';
       c.fillText('★ 三卷满印成就达成', 86, 308);
+    } else if (p.strictBadge) {
+      c.fillStyle = p.confiscated ? '#c43127' : '#1d7556'; c.font = 'bold 18px "Microsoft YaHei",sans-serif';
+      c.fillText(p.strictBadge, 86, 308);
     }
 
     c.fillStyle = '#c43127'; c.font = '900 32px "PingFang SC","Microsoft YaHei",sans-serif';
@@ -989,8 +1025,9 @@ window.QUIZ_STUDIO = (() => {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  let state = { mode: 'all', paper: [], idx: 0, hits: 0, records: [], qStart: 0, locked: false, certUrl: '' };
+  let state = { mode: 'all', paper: [], idx: 0, hits: 0, misses: 0, strict: true, confiscated: false, records: [], qStart: 0, locked: false, certUrl: '' };
   let activeRaf = 0, activeTimers = [];
+  const MAX_HEARTS = 3, CHOICE_LIMIT_MS = 10000;
   const clearAsync = () => { if (activeRaf) { cancelAnimationFrame(activeRaf); activeRaf = 0; } activeTimers.forEach((id) => { clearTimeout(id); clearInterval(id); }); activeTimers = []; };
   const later = (fn, ms) => { const id = setTimeout(fn, ms); activeTimers.push(id); return id; };
   const loadProg = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } };
@@ -1011,7 +1048,23 @@ window.QUIZ_STUDIO = (() => {
       const m = btn.dataset.mode;
       if (p[m] != null) btn.appendChild(el('span', 'stamp-cleared', (p[m] >= 60 ? '已过·' : '已考·') + p[m] + '分'));
     });
-    $('coverFoot').textContent = hasAllThree(p) ? '🏆 隐藏彩蛋已解锁：三卷红印集齐 · 获封「民间考评院名誉副院长」' : '双击即玩 · 纯娱乐民间认证 · 集齐三卷红印解锁隐藏彩蛋称号';
+    const failTip = p.fails ? ` · 考场已第 ${p.fails} 次被收卷` : '';
+    $('coverFoot').textContent = hasAllThree(p)
+      ? '🏆 隐藏彩蛋已解锁：三卷红印集齐 · 获封「民间考评院名誉副院长」' + failTip
+      : '🔥 默认开启高压考场（10s限时 + 三错当场收卷）' + failTip;
+    syncStrictBtn();
+  }
+  function syncStrictBtn() {
+    const b = $('btnStrict'); if (!b) return;
+    b.textContent = state.strict ? '🔥 高压考场' : '🍵 佛系练手';
+    b.classList.toggle('strict-on', state.strict);
+  }
+  function renderHearts() {
+    const hEl = $('quizHearts'); if (!hEl) return;
+    if (!state.strict) { hEl.textContent = '🍵 佛系不收卷'; hEl.classList.remove('urgent'); return; }
+    const left = Math.max(0, MAX_HEARTS - state.misses);
+    hEl.textContent = '♥'.repeat(left) + '♡'.repeat(MAX_HEARTS - left);
+    hEl.classList.toggle('urgent', left <= 1);
   }
   function buildPaper(mode) {
     const qs = DATA.questions; if (mode !== 'all') return qs.filter((q) => q.vol === mode);
@@ -1026,9 +1079,9 @@ window.QUIZ_STUDIO = (() => {
   function startExam(mode) {
     const name = $('candidateName').value.trim() || DATA.nicknames[0];
     $('candidateName').value = name; saveProg({ name }); sfx.page();
-    state = { mode, paper: buildPaper(mode), idx: 0, hits: 0, records: [], qStart: 0, locked: false, certUrl: '' };
+    state = { mode, paper: buildPaper(mode), idx: 0, hits: 0, misses: 0, strict: state.strict, confiscated: false, records: [], qStart: 0, locked: false, certUrl: '' };
     $('docCode').textContent = '档案号 · ND8-' + Math.floor(1000 + Math.random() * 9000);
-    $('quizVolLabel').textContent = VOL_LABELS[mode]; showScreen('screenQuiz'); renderQuestion();
+    $('quizVolLabel').textContent = VOL_LABELS[mode]; renderHearts(); showScreen('screenQuiz'); renderQuestion();
   }
   function renderOmr() {
     const bar = $('omrBar'); bar.innerHTML = '';
@@ -1040,8 +1093,9 @@ window.QUIZ_STUDIO = (() => {
     $('qRegion').textContent = q.tag; $('qIndex').textContent = `第 ${state.idx + 1} / ${state.paper.length} 题`;
     $('qStem').textContent = q.stem; $('qSub').textContent = q.sub || '';
     $('qCard').classList.remove('shake'); $('stampPop').className = 'stamp-pop'; $('roastBox').className = 'roast-box';
+    $('choiceTimerWrap').style.display = 'none'; $('choiceTimerWrap').classList.remove('urgent');
     $('btnNext').textContent = state.idx === state.paper.length - 1 ? '颁布八级认证证书 →' : '翻到下一题 →';
-    renderOmr(); const wrap = $('interactiveWrap'); wrap.innerHTML = '';
+    renderHearts(); renderOmr(); const wrap = $('interactiveWrap'); wrap.innerHTML = '';
     ({ choice: mountChoice, stroop: mountStroop, cups: mountCups, grid: mountGrid })[q.type](q, wrap);
     $('screenQuiz').scrollTop = 0;
   }
@@ -1055,11 +1109,33 @@ window.QUIZ_STUDIO = (() => {
         if (state.locked) return;
         const ok = i === q.ans;
         list.querySelectorAll('.opt-btn').forEach((b, bi) => { b.disabled = true; if (bi === q.ans) b.classList.add('correct'); else if (bi === i && !ok) b.classList.add('wrong'); });
-        settle(ok);
+        settle(ok, false);
       };
       list.appendChild(btn);
     });
     wrap.appendChild(list);
+    if (state.strict) {
+      const tw = $('choiceTimerWrap'), fill = $('choiceTimerFill'), sec = $('choiceTimerSec'), tip = $('choiceTimerTip');
+      tw.style.display = 'block'; tip.textContent = '⏳ 高压 10 秒限时作答';
+      let t0 = performance.now(), lastBeep = 4;
+      const tick = (now) => {
+        if (state.locked) return;
+        const left = Math.max(0, CHOICE_LIMIT_MS - (now - t0));
+        fill.style.width = ((left / CHOICE_LIMIT_MS) * 100) + '%';
+        sec.textContent = (left / 1000).toFixed(1) + 's';
+        if (left <= 3200) {
+          tw.classList.add('urgent'); tip.textContent = '🚨 监考老师举起红笔！快选！';
+          const ceilS = Math.ceil(left / 1000);
+          if (ceilS < lastBeep && ceilS > 0) { lastBeep = ceilS; if (sfx.urgentTick) sfx.urgentTick(); }
+        }
+        if (left <= 0) {
+          list.querySelectorAll('.opt-btn').forEach((b, bi) => { b.disabled = true; if (bi === q.ans) b.classList.add('correct'); });
+          settle(false, true); return;
+        }
+        activeRaf = requestAnimationFrame(tick);
+      };
+      activeRaf = requestAnimationFrame(tick);
+    }
   }
 
   function mountStroop(q, wrap) {
@@ -1198,46 +1274,76 @@ window.QUIZ_STUDIO = (() => {
     };
   }
 
-  function settle(hit) {
+  function settle(hit, timedOut) {
     if (state.locked) return;
     state.locked = true; clearAsync();
     const q = state.paper[state.idx], usedSec = Math.max(0.4, (performance.now() - state.qStart) / 1000);
-    if (hit) state.hits++;
-    state.records.push({ q, hit, usedSec }); sfx.stamp(hit); renderOmr();
+    if (hit) state.hits++; else state.misses++;
+    const kickedOut = state.strict && state.misses >= MAX_HEARTS;
+    if (kickedOut) state.confiscated = true;
+    state.records.push({ q, hit, timedOut: !!timedOut, usedSec });
+    if (kickedOut && sfx.confiscate) sfx.confiscate(); else sfx.stamp(hit);
+    renderHearts(); renderOmr();
     $('quizScore').textContent = '当前 ' + Math.round((state.hits / state.paper.length) * 100) + ' 分';
-    const sp = $('stampPop'); $('stampTop').textContent = hit ? '阅卷' : '翻车'; $('stampSub').textContent = hit ? '神算' : '惨烈';
+    const sp = $('stampPop');
+    $('stampTop').textContent = kickedOut ? '收卷' : (timedOut ? '超时' : (hit ? '阅卷' : '翻车'));
+    $('stampSub').textContent = kickedOut ? '淘汰' : (timedOut ? '白卷' : (hit ? '神算' : '惨烈'));
     sp.className = 'stamp-pop' + (hit ? ' ok' : ''); void sp.offsetWidth; sp.classList.add('show');
     if (!hit) pulseShake();
+    if (kickedOut) $('btnNext').textContent = '🚨 查看当场收卷档案 →';
     later(() => {
       $('roastBox').className = 'roast-box show' + (hit ? ' ok' : '');
-      $('roastHead').textContent = hit ? '✅ 考官绿笔赞叹' : '❌ 考官红笔无情眉批';
+      $('roastHead').textContent = kickedOut ? '🚨 错满 3 题 · 监考老师当场收卷！' : (timedOut ? '⏰ 10 秒超时 · 当场判交白卷！' : (hit ? '✅ 考官绿笔赞叹' : '❌ 考官红笔无情眉批'));
       $('roastText').textContent = hit ? q.roastHit : q.roastMiss; $('roastNote').textContent = '🧠 破案补刀：' + q.twistNote;
       $('screenQuiz').scrollTo({ top: $('screenQuiz').scrollHeight, behavior: 'smooth' });
     }, 280);
   }
   function finishExam() {
-    const total = state.paper.length, score = Math.round((state.hits / total) * 100);
-    const avgSec = (state.records.reduce((s, r) => s + r.usedSec, 0) / total).toFixed(1), beatPct = clamp(Math.round(score * 0.91 + 7), 8, 99), dims = {};
+    const total = state.paper.length, doneN = Math.max(1, state.records.length), score = Math.round((state.hits / total) * 100);
+    const avgSec = (state.records.reduce((s, r) => s + r.usedSec, 0) / doneN).toFixed(1), beatPct = clamp(Math.round(score * 0.91 + 7), 8, 99), dims = {};
     ['logic', 'eye', 'focus', 'dialect', 'wit'].forEach((k) => {
       const arr = state.records.filter((r) => r.q.dim === k);
-      dims[k] = arr.length ? Math.round(28 + (arr.filter((r) => r.hit).length / arr.length) * 72) : clamp(Math.round(score * 0.84 + 12), 36, 88);
+      dims[k] = arr.length ? Math.round(28 + (arr.filter((r) => r.hit).length / arr.length) * 72) : clamp(Math.round(score * 0.84 + 12), 24, 88);
     });
-    const prev = loadProg(), prog = saveProg({ [state.mode]: Math.max(prev[state.mode] || 0, score) });
-    const rank = DATA.ranks.find((r) => score >= r.min) || DATA.ranks[DATA.ranks.length - 1], misses = state.records.filter((r) => !r.hit);
-    const pick = misses.length ? (misses.find((r) => r.q.type !== 'choice') || misses[0]) : (state.records.find((r) => r.q.type !== 'choice') || state.records[0]);
+    const prev = loadProg(), failed = state.confiscated || score < 60;
+    const fails = (prev.fails || 0) + (failed ? 1 : 0);
+    const prog = saveProg({ [state.mode]: Math.max(prev[state.mode] || 0, state.confiscated ? 0 : score), fails });
+    const rank = state.confiscated
+      ? { min: 0, title: '当场收卷·补考重点盯防户', seal: '收卷补考', verdict: `撑到第 ${doneN}/${total} 题三错出局，监考老师把你卷子直接抽走了！` }
+      : (DATA.ranks.find((r) => score >= r.min) || DATA.ranks[DATA.ranks.length - 1]);
+    const misses = state.records.filter((r) => !r.hit);
+    const pick = misses.length ? (misses[misses.length - 1]) : (state.records.find((r) => r.q.type !== 'choice') || state.records[0]);
     const moment = misses.length ? { header: '📌 本场头号翻车名场面', title: `【${pick.q.short}】${pick.q.stem}`, roast: pick.q.roastMiss } : { header: '🏆 本场满分封神高光时刻', title: `【${pick.q.short}】全卷零失误通关`, roast: pick.q.roastHit };
+    const strictBadge = state.strict ? (state.confiscated ? '🚨 高压考场当场收卷' : (state.misses === 0 ? '🔥 高压考场零失误通关' : '🔥 高压考场顶压过关')) : '';
     const d = new Date(), dateStr = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
     state.certUrl = renderCertificate({
       name: $('candidateName').value.trim() || DATA.nicknames[0], certNo: $('docCode').textContent.replace('档案号 · ', ''),
-      modeLabel: VOL_LABELS[state.mode], allThree: hasAllThree(prog), rank, dims, score, hits: state.hits, total, avgSec, beatPct, moment, dateStr
+      modeLabel: VOL_LABELS[state.mode], allThree: hasAllThree(prog), strictBadge, confiscated: state.confiscated, rank, dims, score, hits: state.hits, total, avgSec, beatPct, moment, dateStr
     });
-    $('certImg').src = state.certUrl; sfx.fanfare(); showScreen('screenResult');
+    const fb = $('failBanner');
+    if (failed) {
+      const rem = total - doneN, needPass = Math.max(1, Math.ceil(total * 0.6) - state.hits);
+      fb.style.display = 'block';
+      $('failBadge').textContent = state.confiscated
+        ? `🚨 考场已第 ${fails} 次翻车收卷 · 今天非考过八级不可！`
+        : `😤 考场第 ${fails} 次挂科 · 就差 ${needPass} 题就及格了！`;
+      $('failTaunt').textContent = state.confiscated
+        ? `都答到第 ${doneN} 题了，就差 ${rem} 题交卷被当场收卷！！那道【${pick.q.short}】把你坑惨了！`
+        : `只拿了 ${score} 分，距离及格线硬生生差 ${needPass} 题！【${pick.q.short}】这一脚踩雷太亏了！`;
+      $('btnRetry').textContent = '🔥 不服！0.1秒重进考场补考';
+    } else {
+      fb.style.display = 'none';
+      $('btnRetry').textContent = state.misses === 0 ? '🏆 零失误封神！再刷一卷' : '🔥 差 ' + state.misses + ' 题满分！0.1秒再刷';
+    }
+    $('certImg').src = state.certUrl; if (state.confiscated && sfx.confiscate) sfx.confiscate(); else sfx.fanfare();
+    showScreen('screenResult');
   }
+  $('btnStrict').onclick = () => { state.strict = !state.strict; sfx.tick(); syncStrictBtn(); renderHearts(); };
   $('btnRandName').onclick = () => { sfx.tick(); const cur = $('candidateName').value.trim(), pool = DATA.nicknames.filter((n) => n !== cur); $('candidateName').value = pool[Math.floor(Math.random() * pool.length)]; };
   $('btnMute').onclick = () => { $('btnMute').textContent = sfx.toggleMute() ? '🔇 音效关' : '🔊 音效开'; };
   $('btnHome').onclick = $('btnBackHall').onclick = () => { sfx.page(); refreshHall(); showScreen('screenCover'); };
   $('btnRetry').onclick = () => startExam(state.mode);
-  $('btnNext').onclick = () => { sfx.page(); if (state.idx < state.paper.length - 1) { state.idx++; renderQuestion(); } else finishExam(); };
+  $('btnNext').onclick = () => { sfx.page(); if (state.confiscated || state.idx >= state.paper.length - 1) finishExam(); else { state.idx++; renderQuestion(); } };
   $('btnSaveCert').onclick = () => { if (!state.certUrl) return; sfx.tick(); const a = el('a'); a.href = state.certUrl; a.download = `脑洞与方言八级认证证书_${($('candidateName').value.trim() || '考生')}.png`; document.body.appendChild(a); a.click(); a.remove(); };
   document.querySelectorAll('.paper-btn').forEach((btn) => { btn.onclick = () => startExam(btn.dataset.mode); });
   refreshHall();

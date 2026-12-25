@@ -224,6 +224,45 @@ html, body {
 
 @keyframes stampPop { 0% { transform: scale(1.65) rotate(-14deg); opacity: 0; } 100% { transform: scale(1) rotate(-6deg); opacity: 1; } }
 @keyframes pulseSeal { 0%, 100% { box-shadow: 0 0 0 0 rgba(185,54,39,.52); } 50% { box-shadow: 0 0 0 7px rgba(185,54,39,0); } }
+@keyframes urgentBlink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes inkShake { 0%, 100% { transform: translate(0,0); } 20% { transform: translate(-6px,3px); } 45% { transform: translate(6px,-3px); } 70% { transform: translate(-4px,-2px); } }
+#scroll-shell.ink-shake { animation: inkShake .32s ease; }
+
+.exam-bar {
+  padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: linear-gradient(180deg, #eadab5 0%, #e1cd9f 100%);
+  border-bottom: 1px solid rgba(132,102,59,.32); font-size: 11.5px;
+}
+.incense-box { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.incense-lbl { font-weight: 700; color: #543e24; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.incense-track { flex: 1; height: 8px; border-radius: 99px; background: rgba(45,35,24,.18); overflow: visible; position: relative; }
+.incense-fill {
+  height: 100%; border-radius: 99px; width: 100%; position: relative; transition: width .12s linear;
+  background: linear-gradient(90deg, #9a6d38, #cf8a38 78%, #f05a28);
+}
+.incense-fill::after {
+  content: ""; position: absolute; right: -3px; top: -2px; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle, #fff3b0 0%, #ff5a1f 55%, rgba(255,60,20,0) 100%);
+}
+.exam-bar.urgent { background: linear-gradient(180deg, #f5cfc5 0%, #eab7aa 100%); }
+.exam-bar.urgent .incense-lbl { color: #a91e12; animation: urgentBlink .55s infinite; }
+.exam-bar.urgent .incense-fill { background: linear-gradient(90deg, #9b1c12, #e03424); animation: urgentBlink .55s infinite; }
+.ink-box { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.ink-drops { display: inline-flex; gap: 2px; font-size: 13px; letter-spacing: 1px; }
+.ink-drop.spent { opacity: .22; filter: grayscale(1); transform: scale(.82); }
+.fail-chip { font-family: var(--sans); font-size: 10px; font-weight: 700; color: #a9281c; background: rgba(185,54,39,.12); padding: 1px 6px; border-radius: 99px; }
+
+.fail-seal {
+  width: 74px; height: 74px; margin: 0 auto 8px; border-radius: 10px; padding: 6px;
+  border: 3px solid #a92418; background: rgba(185,42,28,.12); color: #a92418;
+  font-size: 23px; font-weight: 700; line-height: 1.15; letter-spacing: 3px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  transform: rotate(-7deg); animation: stampPop .34s cubic-bezier(.22,1.4,.36,1);
+}
+.fail-badge { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #a92418; color: #fff6e8; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+.fail-progress { display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 8px; background: rgba(45,35,24,.09); color: #5b4328; font-size: 12px; font-weight: 700; }
+.fail-counter { margin: 0 0 12px; font-size: 12px; font-weight: 700; color: #b12b1d; background: rgba(185,54,39,.1); padding: 5px 10px; border-radius: 8px; border: 1px dashed rgba(185,54,39,.38); }
+.btn-fire { background: linear-gradient(180deg, #e84b2a, #a91f14); box-shadow: 0 4px 12px rgba(176,36,22,.38); letter-spacing: 1px; font-size: 13.5px; }
 
 </style>
 </head>
@@ -256,6 +295,17 @@ html, body {
       </div>
     </section>
 
+    <section class="exam-bar" id="exam-bar">
+      <div class="incense-box">
+        <span class="incense-lbl" id="incense-time">一炷香 28s</span>
+        <div class="incense-track"><div class="incense-fill" id="incense-fill"></div></div>
+      </div>
+      <div class="ink-box">
+        <span class="ink-drops" id="ink-drops">🖤🖤🖤</span>
+        <span class="fail-chip" id="fail-chip" style="display:none"></span>
+      </div>
+    </section>
+
     <div class="clue-bar" id="clue-bar"></div>
 
     <main class="stage-wrap">
@@ -280,6 +330,21 @@ html, body {
         <div class="modal-btns">
           <button class="btn-sub" id="btn-win-replay">重赏</button>
           <button class="btn-main" id="btn-win-next">下一关</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="fail-overlay">
+      <div class="modal-card">
+        <div class="fail-seal" id="fail-seal">墨尽香残</div>
+        <div class="fail-badge" id="fail-badge">墨尽香残 · 功亏一篑</div>
+        <h2 class="modal-title" id="fail-title">香燃尽了！就差最后一笔！</h2>
+        <div class="fail-progress" id="fail-progress"></div>
+        <p class="modal-desc" id="fail-desc"></p>
+        <div class="fail-counter" id="fail-counter"></div>
+        <div class="modal-btns">
+          <button class="btn-sub" id="btn-fail-hint">砚台点拨</button>
+          <button class="btn-main btn-fire" id="btn-fail-retry">🔥 不服！0.1秒重研浓墨</button>
         </div>
       </div>
     </div>
@@ -720,6 +785,235 @@ html, body {
 (function (root) {
   'use strict';
 
+  const INCENSE_SECONDS = 28;
+  const URGENT_SECONDS = 7;
+  const MAX_INK = 3;
+
+  function createExam(level, mode) {
+    return {
+      mode,
+      levelId: level.id,
+      incense: INCENSE_SECONDS,
+      maxIncense: INCENSE_SECONDS,
+      ink: MAX_INK,
+      maxInk: MAX_INK,
+      urgent: false,
+      lastUrgentSec: URGENT_SECONDS + 1,
+      failed: false,
+      failReason: null,
+      failDetail: null,
+      deadEndCharged: false
+    };
+  }
+
+  function tickIncense(exam, dt) {
+    if (!exam || exam.failed) return { urgentTick: 0, failedNow: false };
+    exam.incense = Math.max(0, exam.incense - Math.max(0, dt));
+    exam.urgent = exam.incense > 0 && exam.incense <= URGENT_SECONDS;
+    let urgentTick = 0;
+    if (exam.urgent) {
+      const sec = Math.ceil(exam.incense);
+      if (sec >= 1 && sec < exam.lastUrgentSec) {
+        exam.lastUrgentSec = sec;
+        urgentTick = sec;
+      }
+    }
+    if (exam.incense <= 0) {
+      exam.failed = true;
+      exam.failReason = 'timeout';
+      exam.failDetail = 'incense_out';
+      return { urgentTick: 0, failedNow: true };
+    }
+    return { urgentTick, failedNow: false };
+  }
+
+  function consumeInk(exam, detail) {
+    if (!exam || exam.failed) return { inkLeft: exam ? exam.ink : 0, failedNow: false };
+    exam.ink = Math.max(0, exam.ink - 1);
+    if (exam.ink <= 0) {
+      exam.failed = true;
+      exam.failReason = 'ink_empty';
+      exam.failDetail = detail || 'mistake';
+      return { inkLeft: 0, failedNow: true };
+    }
+    return { inkLeft: exam.ink, failedNow: false };
+  }
+
+  function hasLegalStrokeMove(lv, curNode, used, edgeNeedFn) {
+    for (let i = 0; i < lv.edges.length; i++) {
+      const e = lv.edges[i];
+      if ((used[i] || 0) >= edgeNeedFn(e)) continue;
+      const [u, v, t] = e;
+      if (t === 2) {
+        if (u === curNode) return true;
+      } else if (u === curNode || v === curNode) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isStrokeDeadEnd(lv, path, used, edgeNeedFn) {
+    if (!path || !path.length) return false;
+    const total = lv.edges.reduce((a, e) => a + edgeNeedFn(e), 0);
+    const done = used.reduce((a, b) => a + b, 0);
+    if (done >= total) return false;
+    return !hasLegalStrokeMove(lv, path[path.length - 1], used, edgeNeedFn);
+  }
+
+  function recordFailCount(failMap, levelId) {
+    const next = (failMap[levelId] || 0) + 1;
+    failMap[levelId] = next;
+    return next;
+  }
+
+  function formatFailCounter(count) {
+    return `本关已断墨 ${count} 次 · 我就不信连不完！`;
+  }
+
+  function buildFailReport(mode, state, exam, edgeNeedFn, failCount) {
+    const lv = state.level;
+    const isTime = exam.failReason === 'timeout';
+    const cnt = Math.max(1, failCount || 1);
+    let title = isTime ? '香燃尽了！功亏一篑！' : '墨尽香残 · 功亏一篑';
+    let taunt = '';
+    let progressTag = '';
+
+    if (mode === 'stroke') {
+      const total = lv.edges.reduce((a, e) => a + edgeNeedFn(e), 0);
+      const done = state.edgeStack ? state.edgeStack.length : 0;
+      const rem = Math.max(1, total - done);
+      progressTag = `窗花连线 ${done}/${total} 笔（差 ${rem} 笔）`;
+      if (rem === 1) {
+        title = isTime ? '香燃尽了！就差最后一笔连完！' : '断墨收官！就差最后 1 笔！';
+        taunt = isTime
+          ? '啊啊啊！只差最后 1 条墨线就画成完整窗花，香正好燃尽了！'
+          : '啊啊啊！只差最后 1 条墨线就画成完整窗花，最后一滴浓墨偏偏断在死胡同！';
+      } else if (rem === 2) {
+        title = isTime ? '香燃尽了！只差最后 2 笔！' : '浓墨耗尽！差 2 笔封卷！';
+        taunt = isTime
+          ? '气死人！眼看就差最后 2 条墨线连成完整窗花，一炷香抢先燃尽了！'
+          : '太可惜！只剩最后 2 条墨线就能一笔成画，三滴浓墨刚巧耗干！';
+      } else {
+        taunt = isTime
+          ? `一炷香燃尽！窗花还差 ${rem} 条墨线未连完——盯紧奇度青瓷点，起手别犹豫！`
+          : `三滴浓墨全断在死胡同里！还差 ${rem} 条墨线，换个奇点起笔就能一气呵成！`;
+      }
+    } else if (lv.kind === 'split_hunt') {
+      const total = lv.targets.length;
+      const done = state.foundChars ? state.foundChars.length : 0;
+      const rem = Math.max(1, total - done);
+      progressTag = `拆字落印 ${done}/${total} 字（差 ${rem} 字）`;
+      if (rem === 1) {
+        title = isTime ? '香燃尽了！就差最后 1 个真字！' : '浓墨耗尽！差 1 字满印！';
+        taunt = isTime
+          ? `啊啊啊！「${lv.host}」字已拆出 ${done} 枚，只差最后 1 个真字落印，香正好燃尽了！`
+          : `啊啊啊！只差最后 1 个真字就能拆尽「${lv.host}」字，偏偏拆出假字耗干了最后一滴浓墨！`;
+      } else {
+        taunt = isTime
+          ? `香燃尽了！「${lv.host}」字还差 ${rem} 个真字未拆出，手再快半拍就能集齐朱印！`
+          : `假字拆太多耗尽三滴浓墨！「${lv.host}」字还差 ${rem} 个真字，看清部件再落印！`;
+      }
+    } else if (lv.kind === 'stroke_shift') {
+      progressTag = `一笔点化「${lv.fromChar}→${lv.toChar}」（差 1 笔）`;
+      title = isTime ? '香燃尽了！就差最后一笔！' : '三滴浓墨全点歪了！';
+      taunt = isTime
+        ? `啊啊啊！就差最后 1 笔把「${lv.fromChar}」点化成「${lv.toChar}」，眼睁睁看着香燃尽了！`
+        : `三滴浓墨全落错槽位！就差那 1 笔化「${lv.fromChar}」为「${lv.toChar}」，盯准字骨重心！`;
+    } else {
+      const placed = (state.poemPlaced || []).filter(Boolean).length;
+      const rem = Math.max(1, 2 - placed);
+      progressTag = `偏旁合璧 ${placed}/2 枚（差 ${rem} 枚）`;
+      title = isTime ? '香燃尽了！佳句差 1 字！' : '偏旁拼错耗尽浓墨！';
+      taunt = isTime
+        ? `啊啊啊！名句「${lv.before}【？】${lv.after}」就差最后 ${rem} 枚偏旁合璧，香正好燃尽了！`
+        : `三滴浓墨全耗在错配偏旁上！名句就差这 1 个字就能落印圆满！`;
+    }
+
+    return {
+      seal: '墨尽香残',
+      badge: '墨尽香残 · 功亏一篑',
+      title,
+      taunt,
+      progressTag,
+      counterText: formatFailCounter(cnt),
+      btnMain: '🔥 不服！0.1秒重研浓墨'
+    };
+  }
+
+  function syncIncenseDOM($, exam) {
+    if (!exam) return;
+    const pct = Math.max(0, Math.min(100, (exam.incense / exam.maxIncense) * 100));
+    $('exam-bar').classList.toggle('urgent', !!exam.urgent);
+    $('incense-fill').style.width = `${pct.toFixed(1)}%`;
+    $('incense-time').textContent = `一炷香 ${Math.ceil(exam.incense)}s`;
+  }
+
+  function syncInkDOM($, exam, failCount) {
+    if (!exam) return;
+    $('ink-drops').innerHTML = Array.from({ length: exam.maxInk }, (_, k) =>
+      `<span class="ink-drop ${k >= exam.ink ? 'spent' : ''}">🖤</span>`).join('');
+    const chip = $('fail-chip');
+    chip.textContent = failCount > 0 ? `断墨${failCount}次` : '';
+    chip.style.display = failCount > 0 ? 'inline-block' : 'none';
+  }
+
+  function showFailDOM($, rep) {
+    $('fail-seal').textContent = rep.seal;
+    $('fail-badge').textContent = rep.badge;
+    $('fail-title').textContent = rep.title;
+    $('fail-progress').textContent = rep.progressTag;
+    $('fail-desc').textContent = rep.taunt;
+    $('fail-counter').textContent = rep.counterText;
+    $('btn-fail-retry').textContent = rep.btnMain;
+    $('fail-overlay').classList.remove('hidden');
+  }
+
+  function shakeShellDOM($) {
+    const sh = $('scroll-shell');
+    sh.classList.remove('ink-shake');
+    void sh.offsetWidth;
+    sh.classList.add('ink-shake');
+  }
+
+  function renderLevelsDOM($, mode, list, clearedSet, curIdx, onPick) {
+    const grid = $('levels-grid');
+    grid.innerHTML = '';
+    $('levels-title').textContent = mode === 'hanzi' ? '墨韵汉字机关 · 15关' : '水墨一笔画 · 15关';
+    list.forEach((lv, i) => {
+      const b = document.createElement('button');
+      b.className = `lvl-cell ${clearedSet.has(lv.id) ? 'cleared' : ''} ${i === curIdx ? 'current' : ''}`;
+      b.innerHTML = `<span>${i + 1}</span><small>${lv.title.slice(0, 2)}</small>`;
+      b.onclick = () => { $('levels-overlay').classList.add('hidden'); onPick(i); };
+      grid.appendChild(b);
+    });
+    $('levels-overlay').classList.remove('hidden');
+  }
+
+  function showWinDOM($, mode, lv, clearedSize) {
+    const allDone = clearedSize === 15;
+    $('win-seal').textContent = mode === 'hanzi' ? (lv.toChar || lv.host || lv.resultChar) : '成';
+    $('win-title').textContent = mode === 'hanzi' ? `破关 · ${lv.title}` : `一笔成画 · ${lv.title}`;
+    $('win-desc').textContent = (mode === 'hanzi' ? lv.explain : lv.poem) + (allDone ? '（本卷十五关已全数圆满！）' : '');
+    $('win-overlay').classList.remove('hidden');
+  }
+
+  const exported = {
+    INCENSE_SECONDS, URGENT_SECONDS, MAX_INK,
+    createExam, tickIncense, consumeInk,
+    hasLegalStrokeMove, isStrokeDeadEnd,
+    recordFailCount, formatFailCounter, buildFailReport,
+    syncIncenseDOM, syncInkDOM, showFailDOM, shakeShellDOM, renderLevelsDOM, showWinDOM
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = exported;
+  root.InkExamMod = exported;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+
   const PENTA = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
 
   class InkAudio {
@@ -862,6 +1156,55 @@ html, body {
       osc.start(now);
       osc.stop(now + 0.18);
     }
+
+    qingUrgent(secLeft = 7) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const base = 740 + (7 - Math.max(1, Math.min(7, secLeft))) * 44;
+      [[1, 0.11, 0.42], [2.76, 0.045, 0.24]].forEach(([r, vol, dur]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(base * r, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + dur + 0.02);
+      });
+    }
+
+    inkDrop() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      this.brush(0.16, 980, 260, 0.17);
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(195, now);
+      o.frequency.exponentialRampToValueAtTime(68, now + 0.19);
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.23);
+    }
+
+    failStamp() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [[148, 48, 0.28, 0.28, 'triangle'], [233, 185, 0.55, 0.12, 'sawtooth']].forEach(([f1, f2, dur, vol, tp]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = tp;
+        o.frequency.setValueAtTime(f1, now);
+        o.frequency.exponentialRampToValueAtTime(f2, now + dur);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + dur + 0.03);
+      });
+      this.brush(0.2, 1200, 340, 0.14);
+    }
   }
 
   const exported = { InkAudio };
@@ -887,7 +1230,7 @@ html, body {
     constructor(canvas) {
       this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.paperPat = this._makePaper();
       this.dust = Array.from({ length: 10 }, (_, i) => ({ x: (i * 0.13 + 0.07) % 1, y: (i * 0.21 + 0.1) % 1, r: 1.2 + (i % 3) * 0.65, sp: 0.012 + (i % 4) * 0.005 }));
-      this.particles = []; this.ripples = []; this.w = 360; this.h = 360; this.dpr = 1;
+      this.particles = []; this.ripples = []; this.splatters = []; this.bleedAlpha = 0; this.w = 360; this.h = 360; this.dpr = 1;
     }
     _makePaper() {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
@@ -908,9 +1251,20 @@ html, body {
       for (let i = 0; i < n; i++) { const a = (Math.PI * 2 * i) / n + Math.random() * 0.5, v = 30 + Math.random() * 75; this.particles.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2 + Math.random() * 3.2, a: 0.9, c }); }
       this.ripples.push({ x: px, y: py, r: 8, max: 56, a: 0.72, c });
     }
+    inkSplatter(px, py) {
+      const cx = px != null ? px : this.w * 0.5, cy = py != null ? py : this.h * 0.5;
+      this.bleedAlpha = 0.88;
+      this.burst(cx, cy, '#141816', 18);
+      for (let i = 0; i < 8; i++) {
+        const a = Math.random() * Math.PI * 2, d = 12 + Math.random() * 58;
+        this.splatters.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, r: 5 + Math.random() * 14, a: 0.72 });
+      }
+    }
     updateFx(dt) {
       for (let i = this.particles.length - 1; i >= 0; i--) { const p = this.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.a -= dt * 1.65; if (p.a <= 0) this.particles.splice(i, 1); }
       for (let i = this.ripples.length - 1; i >= 0; i--) { const rp = this.ripples[i]; rp.r += dt * 96; rp.a -= dt * 1.3; if (rp.a <= 0) this.ripples.splice(i, 1); }
+      for (let i = this.splatters.length - 1; i >= 0; i--) { const sp = this.splatters[i]; sp.r += dt * 16; sp.a -= dt * 1.15; if (sp.a <= 0) this.splatters.splice(i, 1); }
+      if (this.bleedAlpha > 0) this.bleedAlpha = Math.max(0, this.bleedAlpha - dt * 1.6);
     }
     drawBackdrop(t) {
       const { ctx, w, h } = this; ctx.fillStyle = this.paperPat || '#f4e7c8'; ctx.fillRect(0, 0, w, h);
@@ -984,7 +1338,7 @@ html, body {
           ctx.restore();
         }
       } else this._renderPoem(box, state, pulse);
-      this._drawFx();
+      this._drawExamOverlay(state, t); this._drawFx();
     }
     _renderPoem(box, state, pulse) {
       const { ctx } = this, lv = state.level, cx = box.x + box.s / 2;
@@ -1066,7 +1420,26 @@ html, body {
         ctx.fillStyle = ng; ctx.beginPath(); ctx.arc(px, py, act ? 13 : 11, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,250,238,0.85)'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
       });
       if (wa > 0.2) this._seal(box.x + box.s - 48, box.y + box.s - 48, '成');
-      this._drawFx();
+      this._drawExamOverlay(state, t); this._drawFx();
+    }
+    _drawExamOverlay(state, t) {
+      const { ctx, w, h } = this, ex = state.exam;
+      if (ex && ex.urgent && !state.solved && !state.failed) {
+        const a = 0.08 + 0.11 * (0.5 + 0.5 * Math.sin(t * 11));
+        ctx.save(); ctx.strokeStyle = `rgba(195,40,28,${a * 2.2})`; ctx.lineWidth = 8; ctx.strokeRect(4, 4, w - 8, h - 8); ctx.restore();
+      }
+      if (this.bleedAlpha > 0) {
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.16, w * 0.5, h * 0.5, Math.max(w, h) * 0.68);
+        g.addColorStop(0, 'rgba(20,24,22,0)'); g.addColorStop(1, `rgba(18,20,19,${0.48 * this.bleedAlpha})`);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      }
+      if (state.failed) {
+        ctx.save(); ctx.translate(w * 0.5, h * 0.5); ctx.rotate(-0.14);
+        ctx.fillStyle = 'rgba(185,42,28,0.9)'; ctx.strokeStyle = '#fff0dc'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.roundRect(-52, -32, 104, 64, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff6e8'; ctx.font = `700 22px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('墨尽香残', 0, 1); ctx.restore();
+      }
     }
     _line(x1, y1, x2, y2, color, width, wa) {
       const { ctx } = this; ctx.save(); ctx.lineCap = 'round';
@@ -1084,6 +1457,7 @@ html, body {
     }
     _drawFx() {
       const { ctx } = this;
+      for (const sp of this.splatters) { ctx.save(); ctx.fillStyle = '#181c1a'; ctx.globalAlpha = Math.max(0, sp.a * 0.45); ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
       for (const rp of this.ripples) { ctx.save(); ctx.strokeStyle = rp.c; ctx.globalAlpha = Math.max(0, rp.a); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
       for (const p of this.particles) { ctx.save(); ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, p.a); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
     }
@@ -1104,42 +1478,76 @@ html, body {
       this.hanzi = root.HanziDataMod.HANZI_LEVELS; this.matchHunt = root.HanziDataMod.matchHuntTarget;
       this.stroke = root.StrokeDataMod.STROKE_LEVELS; this.edgeNeed = root.StrokeDataMod.edgeNeed;
       this.solveEuler = root.StrokeDataMod.solveEulerPath; this.distToSeg = root.InkRenderMod.distToSeg;
-      this.audio = new root.InkAudioMod.InkAudio(); this.renderer = new root.InkRenderMod.InkRenderer($('game-canvas'));
+      this.examMod = root.InkExamMod; this.audio = new root.InkAudioMod.InkAudio();
+      this.renderer = new root.InkRenderMod.InkRenderer($('game-canvas'));
       const sv = this._loadSave();
       this.mode = sv.mode || 'hanzi'; this.idx = { hanzi: sv.hanziIdx || 0, stroke: sv.strokeIdx || 0 };
       this.cleared = { hanzi: new Set(sv.clearedHanzi || []), stroke: new Set(sv.clearedStroke || []) };
+      this.fails = sv.fails && typeof sv.fails === 'object' ? sv.fails : {};
       this.audio.muted = !!sv.muted; this.toastTimer = null; this.state = {}; this.dragTile = null; this.lastTime = performance.now();
       this._bindUI(); this._bindCanvas(); this._bindTrayDrag();
       this.renderer.resize(); root.addEventListener('resize', () => this.renderer.resize());
       this.loadLevel(this.mode, this.idx[this.mode]); this._loop();
     }
     _loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch { return {}; } }
-    _persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ mode: this.mode, hanziIdx: this.idx.hanzi, strokeIdx: this.idx.stroke, clearedHanzi: [...this.cleared.hanzi], clearedStroke: [...this.cleared.stroke], muted: this.audio.muted })); } catch {} }
+    _persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ mode: this.mode, hanziIdx: this.idx.hanzi, strokeIdx: this.idx.stroke, clearedHanzi: [...this.cleared.hanzi], clearedStroke: [...this.cleared.stroke], fails: this.fails, muted: this.audio.muted })); } catch {} }
     toast(msg) { const el = $('toast-banner'); el.textContent = msg; el.classList.add('show'); clearTimeout(this.toastTimer); this.toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
     _bindUI() {
       on('tab-hanzi', () => this.switchMode('hanzi')); on('tab-stroke', () => this.switchMode('stroke'));
       on('btn-prev', () => this.stepLevel(-1)); on('btn-next-lvl', () => this.stepLevel(1));
-      on('btn-undo', () => this.undoAction()); on('btn-hint', () => this.triggerHint());
-      on('btn-reset', () => { this.audio.brush(); this.loadLevel(this.mode, this.idx[this.mode]); });
+      on('btn-undo', () => this.undoAction()); on('btn-hint', () => this.triggerHint()); on('btn-reset', () => this._handleReset());
       on('btn-levels', () => this.openLevelsModal()); on('btn-close-lvls', () => $('levels-overlay').classList.add('hidden'));
       on('btn-win-next', () => { $('win-overlay').classList.add('hidden'); this.stepLevel(1); });
       on('btn-win-replay', () => { $('win-overlay').classList.add('hidden'); this.loadLevel(this.mode, this.idx[this.mode]); });
+      on('btn-fail-retry', () => { this.audio.brush(0.08); this.loadLevel(this.mode, this.idx[this.mode]); });
+      on('btn-fail-hint', () => { this.loadLevel(this.mode, this.idx[this.mode]); this.triggerHint(); });
       on('btn-mute', () => { $('btn-mute').textContent = this.audio.toggleMute() ? '🔇' : '🔊'; this._persist(); });
       $('btn-mute').textContent = this.audio.muted ? '🔇' : '🔊';
+      root.addEventListener('keydown', (e) => { if ((e.key === 'r' || e.key === 'R') && $('levels-overlay').classList.contains('hidden')) this.loadLevel(this.mode, this.idx[this.mode]); else if ((e.key === ' ' || e.key === 'Enter') && !$('fail-overlay').classList.contains('hidden')) { e.preventDefault(); $('btn-fail-retry').click(); } });
     }
     switchMode(m) { if (this.mode !== m) { this.audio.brush(); this.loadLevel(m, this.idx[m]); } }
     stepLevel(d) { const list = this.mode === 'hanzi' ? this.hanzi : this.stroke; this.loadLevel(this.mode, (this.idx[this.mode] + d + list.length) % list.length); }
     loadLevel(mode, i) {
       this.mode = mode; this.idx[mode] = i; const lv = (mode === 'hanzi' ? this.hanzi : this.stroke)[i];
+      $('win-overlay').classList.add('hidden'); $('fail-overlay').classList.add('hidden');
       $('tab-hanzi').classList.toggle('active', mode === 'hanzi'); $('tab-stroke').classList.toggle('active', mode === 'stroke');
       $('badge-hanzi').textContent = `${this.cleared.hanzi.size}/15`; $('badge-stroke').textContent = `${this.cleared.stroke.size}/15`;
       $('lvl-tag').textContent = mode === 'hanzi' ? lv.badge : lv.tag; $('lvl-tag').className = `lvl-tag ${mode === 'stroke' ? 'stroke' : ''}`;
       $('lvl-name').textContent = lv.title; $('lvl-num').textContent = `${i + 1}/15`; $('clue-bar').textContent = lv.clue;
       $('btn-undo').textContent = mode === 'stroke' ? '退一笔' : '清选';
+      const exam = this.examMod.createExam(lv, mode);
       this.state = mode === 'hanzi'
-        ? { level: lv, solved: false, hintOn: false, hintPartIds: [], selectedStroke: lv.kind === 'stroke_shift' && lv.mode === 'add', dragging: false, dragPt: null, hoverSlot: null, hoverPoemSlot: -1, selectedParts: [], foundChars: [], poemPlaced: [null, null] }
-        : { level: lv, solved: false, winAnim: 0, dragging: false, dragPt: null, path: [], edgeStack: [], used: lv.edges.map(() => 0), hintSteps: null };
+        ? { level: lv, exam, solved: false, failed: false, hintOn: false, hintPartIds: [], selectedStroke: lv.kind === 'stroke_shift' && lv.mode === 'add', dragging: false, dragPt: null, hoverSlot: null, hoverPoemSlot: -1, selectedParts: [], foundChars: [], poemPlaced: [null, null] }
+        : { level: lv, exam, solved: false, failed: false, winAnim: 0, dragging: false, dragPt: null, path: [], edgeStack: [], used: lv.edges.map(() => 0), hintSteps: null };
+      this.examMod.syncIncenseDOM($, exam); this.examMod.syncInkDOM($, exam, this.fails[lv.id] || 0);
       this._renderTray(); this._persist();
+    }
+    _penalizeInk(detail, msg, px, py) {
+      if (this.state.solved || this.state.failed) return;
+      const res = this.examMod.consumeInk(this.state.exam, detail);
+      this.audio.inkDrop(); this.renderer.inkSplatter(px, py); this.examMod.shakeShellDOM($);
+      this.examMod.syncInkDOM($, this.state.exam, this.fails[this.state.level.id] || 0);
+      if (res.failedNow) this._failLevel(); else this.toast(`${msg}（余 ${res.inkLeft} 滴浓墨）`);
+    }
+    _failLevel() {
+      if (this.state.solved || this.state.failed) return;
+      this.state.failed = true; this.state.dragging = false; this.dragTile = null; $('drag-ghost').classList.add('hidden');
+      const cnt = this.examMod.recordFailCount(this.fails, this.state.level.id); this._persist();
+      this.examMod.syncInkDOM($, this.state.exam, cnt); this.audio.failStamp();
+      const b = this.renderer.getBox(); this.renderer.burst(b.x + b.s / 2, b.y + b.s / 2, '#b93627', 18);
+      const rep = this.examMod.buildFailReport(this.mode, this.state, this.state.exam, this.edgeNeed, cnt);
+      setTimeout(() => { if (this.state.failed) this.examMod.showFailDOM($, rep); }, 260);
+    }
+    _handleReset() {
+      if (this.state.solved || this.state.failed) { this.audio.brush(); return this.loadLevel(this.mode, this.idx[this.mode]); }
+      if (this.mode === 'stroke' && this.state.edgeStack.length > 0) {
+        const charged = this.state.exam.deadEndCharged;
+        this.state.path = []; this.state.edgeStack = []; this.state.used.fill(0); this.state.hintSteps = null; this.state.exam.deadEndCharged = false;
+        this._renderTray();
+        if (!charged) return this._penalizeInk('stroke_restart', '一笔画半途重来，断墨 1 滴！');
+        this.audio.brush(); return this.toast('已重整笔路，稳住奇点再起笔！');
+      }
+      this.audio.brush(); this.loadLevel(this.mode, this.idx[this.mode]);
     }
     _renderTray() {
       const box = $('tray-content'), lv = this.state.level; box.innerHTML = '';
@@ -1170,80 +1578,64 @@ html, body {
       const ghost = $('drag-ghost'), cvs = $('game-canvas'), toCvs = (cx, cy) => { const r = cvs.getBoundingClientRect(); return { x: cx - r.left, y: cy - r.top }; };
       $('tray-content').addEventListener('pointerdown', (e) => {
         const btn = e.target.closest('[data-drag-kind]');
-        if (!btn || !btn.dataset.dragKind || this.state.solved || btn.classList.contains('used')) return;
+        if (!btn || !btn.dataset.dragKind || this.state.solved || this.state.failed || btn.classList.contains('used')) return;
         this.dragTile = { kind: btn.dataset.dragKind, tile: btn.dataset.tile, sx: e.clientX, sy: e.clientY, moved: false };
       });
       root.addEventListener('pointermove', (e) => {
-        const d = this.dragTile; if (!d) return;
-        if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 8) {
-          d.moved = true; this.audio.brush(0.07);
-          if (d.kind === 'radical') { ghost.textContent = d.tile; ghost.classList.remove('hidden'); } else this.state.dragging = true;
-        }
+        const d = this.dragTile; if (!d || this.state.failed) return;
+        if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 8) { d.moved = true; this.audio.brush(0.07); if (d.kind === 'radical') { ghost.textContent = d.tile; ghost.classList.remove('hidden'); } else this.state.dragging = true; }
         if (!d.moved) return;
         const p = toCvs(e.clientX, e.clientY), box = this.renderer.getBox();
         if (d.kind === 'radical') { ghost.style.left = `${e.clientX}px`; ghost.style.top = `${e.clientY}px`; this.state.hoverPoemSlot = this._hitPoemSlot(p, box); }
         else { this.state.dragPt = p; const sl = this._nearestSlot(p, box, 42); this.state.hoverSlot = sl ? sl.id : null; }
       });
       const end = (e) => {
-        const d = this.dragTile; if (!d) return; this.dragTile = null; ghost.classList.add('hidden');
+        const d = this.dragTile; if (!d) return; this.dragTile = null; ghost.classList.add('hidden'); if (this.state.failed) return;
         const p = toCvs(e.clientX, e.clientY), box = this.renderer.getBox();
-        if (d.kind === 'radical') {
-          this.state.hoverPoemSlot = -1;
-          if (!d.moved) this._placeRadical(d.tile, -1); else { const sIdx = this._hitPoemSlot(p, box); if (sIdx >= 0) this._placeRadical(d.tile, sIdx); }
-        } else if (d.kind === 'add_stroke' && d.moved) {
-          this.state.dragging = false; this.state.dragPt = null; this.state.hoverSlot = null;
-          const sl = this._nearestSlot(p, box, 46); if (sl) this._tryDropSlot(sl, box);
-        }
+        if (d.kind === 'radical') { this.state.hoverPoemSlot = -1; if (!d.moved) this._placeRadical(d.tile, -1); else { const sIdx = this._hitPoemSlot(p, box); if (sIdx >= 0) this._placeRadical(d.tile, sIdx); } }
+        else if (d.kind === 'add_stroke' && d.moved) { this.state.dragging = false; this.state.dragPt = null; this.state.hoverSlot = null; const sl = this._nearestSlot(p, box, 46); if (sl) this._tryDropSlot(sl, box); }
       };
       root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
     }
-    _hitPoemSlot(p, box) {
-      const rects = this.renderer.getPoemSlotRects(box, this.state.level.layout);
-      for (let i = rects.length - 1; i >= 0; i--) { const r = rects[i]; if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return i; }
-      return -1;
-    }
+    _hitPoemSlot(p, box) { const rects = this.renderer.getPoemSlotRects(box, this.state.level.layout); for (let i = rects.length - 1; i >= 0; i--) { const r = rects[i]; if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) return i; } return -1; }
     _submitHunt() {
+      if (this.state.solved || this.state.failed) return;
       const lv = this.state.level; if (!this.state.selectedParts.length) return this.toast('请先点选上方汉字部件！');
-      const m = this.matchHunt(lv, this.state.selectedParts);
-      if (!m) { this.audio.wrong(); return this.toast('所选部件暂未组成目标真字，再增减部件试试！'); }
+      const m = this.matchHunt(lv, this.state.selectedParts), b = this.renderer.getBox();
+      if (!m) { this.state.selectedParts = []; this._renderTray(); return this._penalizeInk('fake_char', '拆出假字！滴落 1 滴浓墨', b.x + b.s / 2, b.y + b.s / 2); }
       if (this.state.foundChars.includes(m.char)) { this.audio.wrong(); this.state.selectedParts = []; this._renderTray(); return this.toast(`「${m.char}」已盖印收录，再拆别的真字吧！`); }
       this.state.foundChars.push(m.char); this.state.selectedParts = []; this.state.hintPartIds = [];
-      this.audio.stamp(); const b = this.renderer.getBox(); this.renderer.burst(b.x + b.s / 2, b.y + b.s / 2, '#b93627', 16);
+      this.audio.stamp(); this.renderer.burst(b.x + b.s / 2, b.y + b.s / 2, '#b93627', 16);
       this.toast(`拆得真字「${m.char}」！朱砂落印 (${this.state.foundChars.length}/${lv.targets.length})`);
       this._renderTray(); if (this.state.foundChars.length === lv.targets.length) this._completeLevel();
     }
     _placeRadical(tile, targetIdx) {
-      if (this.state.solved) return;
+      if (this.state.solved || this.state.failed) return;
       const idx = targetIdx >= 0 ? targetIdx : this.state.poemPlaced.indexOf(null); if (idx < 0) return;
       this.state.poemPlaced[idx] = tile; this.audio.guqin(idx * 2 + 2); this._renderTray();
       if (!this.state.poemPlaced.includes(null)) {
-        const lv = this.state.level, [a, b] = this.state.poemPlaced;
+        const lv = this.state.level, [a, b] = this.state.poemPlaced, bx = this.renderer.getBox();
         if (a === lv.answer[0] && b === lv.answer[1]) this._completeLevel();
         else {
-          this.audio.wrong();
-          this.toast(a === lv.answer[1] && b === lv.answer[0] ? '偏旁选对啦，只是位置颠倒了，调换再试！' : '部首未能合璧成佳句，换枚水墨部首再试！');
-          setTimeout(() => { if (!this.state.solved) { this.state.poemPlaced = [null, null]; this._renderTray(); } }, 420);
+          this._penalizeInk('wrong_radical', a === lv.answer[1] && b === lv.answer[0] ? '偏旁颠倒！滴落 1 滴浓墨' : '拼错偏旁！滴落 1 滴浓墨', bx.x + bx.s / 2, bx.y + bx.s * 0.62);
+          setTimeout(() => { if (!this.state.solved && !this.state.failed) { this.state.poemPlaced = [null, null]; this._renderTray(); } }, 360);
         }
       }
     }
     undoAction() {
-      if (this.state.solved) return;
+      if (this.state.solved || this.state.failed) return;
       if (this.mode === 'hanzi') { this.state.selectedParts = []; this.state.poemPlaced = [null, null]; this.audio.brush(0.08); this._renderTray(); }
-      else if (this.state.edgeStack.length) { this.state.used[this.state.edgeStack.pop()]--; this.state.path.pop(); this.state.hintSteps = null; this.audio.brush(0.08); this._renderTray(); }
+      else if (this.state.edgeStack.length) { this.state.used[this.state.edgeStack.pop()]--; this.state.path.pop(); this.state.hintSteps = null; this.state.exam.deadEndCharged = false; this.audio.brush(0.08); this._renderTray(); }
       else if (this.state.path.length === 1) { this.state.path = []; this._renderTray(); }
     }
     triggerHint() {
-      if (this.state.solved) return;
+      if (this.state.solved || this.state.failed) return;
       this.audio.guqin(5, 0.1); const lv = this.state.level;
       if (this.mode === 'hanzi') {
         this.state.hintOn = true;
         if (lv.kind === 'split_hunt') {
           const nextT = lv.targets.find((t) => !this.state.foundChars.includes(t.char));
-          if (nextT) {
-            const need = { ...nextT.need }, ids = [];
-            for (const p of lv.parts) if (need[p.kind] > 0) { ids.push(p.id); need[p.kind]--; }
-            this.state.hintPartIds = ids; this.toast(`砚台点拨：虚线高亮部件可拼出真字「${nextT.char}」！`);
-          }
+          if (nextT) { const need = { ...nextT.need }, ids = []; for (const p of lv.parts) if (need[p.kind] > 0) { ids.push(p.id); need[p.kind]--; } this.state.hintPartIds = ids; this.toast(`砚台点拨：虚线高亮部件可拼出真字「${nextT.char}」！`); }
         } else if (lv.kind === 'stroke_shift') this.toast(`砚台点拨：将「${lv.active.label}」移入朱砂闪光槽即成「${lv.toChar}」！`);
         else this.toast(`砚台点拨：依「${lv.answer[0]}」+「${lv.answer[1]}」次序合璧成「${lv.resultChar}」！`);
       } else {
@@ -1254,34 +1646,21 @@ html, body {
       }
     }
     _completeLevel() {
-      if (this.state.solved) return;
+      if (this.state.solved || this.state.failed) return;
       this.state.solved = true; const lv = this.state.level; this.cleared[this.mode].add(lv.id); this._persist(); this.audio.winChord();
       const b = this.renderer.getBox(); this.renderer.burst(b.x + b.s / 2, b.y + b.s / 2, '#b93627', 22); this.renderer.burst(b.x + b.s / 2, b.y + b.s / 2, '#cfa054', 18);
       $('badge-hanzi').textContent = `${this.cleared.hanzi.size}/15`; $('badge-stroke').textContent = `${this.cleared.stroke.size}/15`;
-      setTimeout(() => {
-        const allDone = this.cleared[this.mode].size === 15;
-        $('win-seal').textContent = this.mode === 'hanzi' ? (lv.toChar || lv.host || lv.resultChar) : '成';
-        $('win-title').textContent = this.mode === 'hanzi' ? `破关 · ${lv.title}` : `一笔成画 · ${lv.title}`;
-        $('win-desc').textContent = (this.mode === 'hanzi' ? lv.explain : lv.poem) + (allDone ? '（本卷十五关已全数圆满！）' : '');
-        $('win-overlay').classList.remove('hidden');
-      }, 760);
+      setTimeout(() => this.examMod.showWinDOM($, this.mode, lv, this.cleared[this.mode].size), 760);
     }
     openLevelsModal() {
-      const grid = $('levels-grid'), list = this.mode === 'hanzi' ? this.hanzi : this.stroke; grid.innerHTML = '';
-      $('levels-title').textContent = this.mode === 'hanzi' ? '墨韵汉字机关 · 15关' : '水墨一笔画 · 15关';
-      list.forEach((lv, i) => {
-        const b = document.createElement('button');
-        b.className = `lvl-cell ${this.cleared[this.mode].has(lv.id) ? 'cleared' : ''} ${i === this.idx[this.mode] ? 'current' : ''}`;
-        b.innerHTML = `<span>${i + 1}</span><small>${lv.title.slice(0, 2)}</small>`;
-        b.onclick = () => { $('levels-overlay').classList.add('hidden'); this.loadLevel(this.mode, i); }; grid.appendChild(b);
-      });
-      $('levels-overlay').classList.remove('hidden');
+      const list = this.mode === 'hanzi' ? this.hanzi : this.stroke;
+      this.examMod.renderLevelsDOM($, this.mode, list, this.cleared[this.mode], this.idx[this.mode], (i) => this.loadLevel(this.mode, i));
     }
     _bindCanvas() {
       const cvs = $('game-canvas'), pt = (e) => { const r = cvs.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-      cvs.addEventListener('pointerdown', (e) => { if (!this.state.solved) { cvs.setPointerCapture(e.pointerId); const p = pt(e); this.mode === 'hanzi' ? this._hanziDown(p) : this._strokeDown(p); } });
-      cvs.addEventListener('pointermove', (e) => { if (!this.state.solved) { const p = pt(e); if (this.mode === 'hanzi') this._hanziMove(p); else if (this.state.dragging) this._strokeMove(p); } });
-      const up = (e) => { if (!this.state.solved) { if (this.mode === 'hanzi') this._hanziUp(pt(e)); else { this.state.dragging = false; this.state.dragPt = null; } } };
+      cvs.addEventListener('pointerdown', (e) => { if (!this.state.solved && !this.state.failed) { cvs.setPointerCapture(e.pointerId); const p = pt(e); this.mode === 'hanzi' ? this._hanziDown(p) : this._strokeDown(p); } });
+      cvs.addEventListener('pointermove', (e) => { if (!this.state.solved && !this.state.failed) { const p = pt(e); if (this.mode === 'hanzi') this._hanziMove(p); else if (this.state.dragging) this._strokeMove(p); } });
+      const up = (e) => { if (!this.state.solved && !this.state.failed) { if (this.mode === 'hanzi') this._hanziUp(pt(e)); else { this.state.dragging = false; this.state.dragPt = null; } } };
       cvs.addEventListener('pointerup', up); cvs.addEventListener('pointercancel', up);
     }
     _hanziDown(p) {
@@ -1304,42 +1683,34 @@ html, body {
     _hanziMove(p) { if (this.state.level.kind === 'stroke_shift') { const box = this.renderer.getBox(); if (this.state.dragging) this.state.dragPt = p; const sl = this._nearestSlot(p, box, 38); this.state.hoverSlot = sl ? sl.id : null; } }
     _hanziUp(p) { if (this.state.level.kind === 'stroke_shift' && this.state.dragging) { this.state.dragging = false; this.state.dragPt = null; const box = this.renderer.getBox(), sl = this._nearestSlot(p, box, 44); if (sl) this._tryDropSlot(sl, box); } }
     _nearestSlot(p, box, maxD) { let best = null, bd = maxD; for (const sl of this.state.level.slots) { const d = this.distToSeg(p.x, p.y, sl.seg, box); if (d < bd) { bd = d; best = sl; } } return best; }
-    _tryDropSlot(sl, box) {
-      if (sl.ok) this._completeLevel();
-      else { this.audio.wrong(); this.renderer.burst(box.x + ((sl.seg[0] + sl.seg[2]) / 2) * box.s, box.y + ((sl.seg[1] + sl.seg[3]) / 2) * box.s, '#5a635e', 8); this.toast(sl.note || '此笔位置略有偏差，再端详字骨！'); }
-    }
-    _hitNode(p) {
-      const box = this.renderer.getBox(), nodes = this.state.level.nodes;
-      for (let i = 0; i < nodes.length; i++) { const nx = box.x + nodes[i][0] * box.s, ny = box.y + nodes[i][1] * box.s; if (Math.hypot(p.x - nx, p.y - ny) <= 26) return { i, x: nx, y: ny }; }
-      return null;
-    }
-    _strokeDown(p) {
-      const hit = this._hitNode(p); if (!hit) return;
-      this.state.dragging = true; this.state.dragPt = p;
-      if (!this.state.path.length) { this.state.path.push(hit.i); this.audio.guqin(0, 0.11); this.renderer.burst(hit.x, hit.y, '#4a8c7c', 8); }
-      else if (this.state.path[this.state.path.length - 1] !== hit.i) this._tryStepNode(hit);
-    }
-    _strokeMove(p) {
-      this.state.dragPt = p; const hit = this._hitNode(p); if (!hit || !this.state.path.length) return;
-      const cur = this.state.path[this.state.path.length - 1]; if (hit.i === cur) return;
-      if (this.state.path.length >= 2 && this.state.path[this.state.path.length - 2] === hit.i) return this.undoAction();
-      this._tryStepNode(hit);
-    }
+    _tryDropSlot(sl, box) { if (sl.ok) this._completeLevel(); else this._penalizeInk('wrong_slot', sl.note || '落笔偏斜！滴落 1 滴浓墨', box.x + ((sl.seg[0] + sl.seg[2]) / 2) * box.s, box.y + ((sl.seg[1] + sl.seg[3]) / 2) * box.s); }
+    _hitNode(p) { const box = this.renderer.getBox(), nodes = this.state.level.nodes; for (let i = 0; i < nodes.length; i++) { const nx = box.x + nodes[i][0] * box.s, ny = box.y + nodes[i][1] * box.s; if (Math.hypot(p.x - nx, p.y - ny) <= 26) return { i, x: nx, y: ny }; } return null; }
+    _strokeDown(p) { const hit = this._hitNode(p); if (!hit) return; this.state.dragging = true; this.state.dragPt = p; if (!this.state.path.length) { this.state.path.push(hit.i); this.audio.guqin(0, 0.11); this.renderer.burst(hit.x, hit.y, '#4a8c7c', 8); } else if (this.state.path[this.state.path.length - 1] !== hit.i) this._tryStepNode(hit); }
+    _strokeMove(p) { this.state.dragPt = p; const hit = this._hitNode(p); if (!hit || !this.state.path.length) return; const cur = this.state.path[this.state.path.length - 1]; if (hit.i === cur) return; if (this.state.path.length >= 2 && this.state.path[this.state.path.length - 2] === hit.i) return this.undoAction(); this._tryStepNode(hit); }
     _tryStepNode(hit) {
-      const lv = this.state.level, cur = this.state.path[this.state.path.length - 1];
-      let found = -1, wrongDir = false;
+      const lv = this.state.level, cur = this.state.path[this.state.path.length - 1]; let found = -1, wrongDir = false;
       for (let i = 0; i < lv.edges.length; i++) {
         const [u, v, t] = lv.edges[i]; if (this.state.used[i] >= this.edgeNeed(lv.edges[i])) continue;
         if (t === 2) { if (u === cur && v === hit.i) { found = i; break; } if (v === cur && u === hit.i) wrongDir = true; }
         else if ((u === cur && v === hit.i) || (v === cur && u === hit.i)) { found = i; break; }
       }
       if (found < 0) { if (wrongDir) { this.audio.wrong(); this.toast('鎏金飞檐为单向通道，须顺箭头方向连笔！'); } return; }
-      this.state.used[found]++; this.state.edgeStack.push(found); this.state.path.push(hit.i); this.state.hintSteps = null;
+      this.state.used[found]++; this.state.edgeStack.push(found); this.state.path.push(hit.i); this.state.hintSteps = null; this.state.exam.deadEndCharged = false;
       this.audio.guqin(this.state.edgeStack.length, 0.11); this.renderer.burst(hit.x, hit.y, '#1e2421', 8); this._renderTray();
-      if (this.state.edgeStack.length === lv.edges.reduce((a, e) => a + this.edgeNeed(e), 0)) { this.state.dragging = false; this.state.dragPt = null; this._completeLevel(); }
+      if (this.state.edgeStack.length === lv.edges.reduce((a, e) => a + this.edgeNeed(e), 0)) { this.state.dragging = false; this.state.dragPt = null; return this._completeLevel(); }
+      if (this.examMod.isStrokeDeadEnd(lv, this.state.path, this.state.used, this.edgeNeed)) {
+        this.state.dragging = false; this.state.dragPt = null; this.state.exam.deadEndCharged = true;
+        this._penalizeInk('dead_end', '一笔画步入死胡同！断墨 1 滴，退一笔或重绘再战', hit.x, hit.y);
+      }
     }
     _loop() {
       const now = performance.now(), dt = Math.min(0.05, (now - this.lastTime) / 1000); this.lastTime = now;
+      if (!this.state.solved && !this.state.failed && $('levels-overlay').classList.contains('hidden')) {
+        const tk = this.examMod.tickIncense(this.state.exam, dt);
+        if (tk.urgentTick > 0) this.audio.qingUrgent(tk.urgentTick);
+        this.examMod.syncIncenseDOM($, this.state.exam);
+        if (tk.failedNow) this._failLevel();
+      }
       if (this.mode === 'stroke' && this.state.solved) this.state.winAnim = Math.min(1, (this.state.winAnim || 0) + dt * 2.0);
       this.renderer.updateFx(dt); this.renderer.drawBackdrop(now / 1000);
       if (this.mode === 'hanzi') this.renderer.renderHanzi(this.state, now / 1000); else this.renderer.renderStroke(this.state, now / 1000);

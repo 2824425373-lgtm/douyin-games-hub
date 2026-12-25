@@ -108,7 +108,28 @@ html, body {
   border-radius: 4px; box-shadow: 0 2px 8px rgba(34, 42, 42, 0.06);
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
 }
-.stat-cell { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.stat-cell { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 3px 4px; border-radius: 4px; border: 1.5px solid transparent; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; }
+.stat-cell.danger {
+  border-color: #c92020;
+  background: rgba(196, 28, 28, 0.11);
+  animation: dangerPulse 0.95s ease-in-out infinite;
+}
+.stat-cell.danger .stat-val, .stat-cell.danger .stat-name { color: #b81414; }
+.stat-cell.danger .stat-fill { background: linear-gradient(90deg, #991111, #e02828) !important; }
+.danger-badge {
+  display: inline-block; margin-left: 2px; padding: 0 3px; border-radius: 2px;
+  background: #c92020; color: #fff8f0; font-size: 9px; font-weight: 700;
+  font-family: var(--font-sans); line-height: 13px; vertical-align: middle;
+  animation: badgeBlink 0.8s ease-in-out infinite;
+}
+@keyframes dangerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 32, 32, 0.45), inset 0 0 6px rgba(201, 32, 32, 0.14); }
+  50% { box-shadow: 0 0 0 4px rgba(201, 32, 32, 0.08), inset 0 0 10px rgba(201, 32, 32, 0.28); }
+}
+@keyframes badgeBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.62; transform: scale(0.92); }
+}
 .stat-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
 .stat-name { color: var(--ink-soft); display: flex; align-items: center; gap: 3px; font-weight: 600; }
 .stat-val { font-weight: 700; font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -287,6 +308,12 @@ html, body {
   border: 1.5px solid rgba(178, 52, 40, 0.45);
   background: linear-gradient(180deg, rgba(254, 245, 242, 0.97), rgba(248, 236, 224, 0.94));
 }
+.event-card.crisis {
+  border: 2px solid #b51f1f;
+  background: linear-gradient(180deg, rgba(255, 238, 236, 0.98), rgba(248, 224, 218, 0.96));
+  box-shadow: 0 3px 14px rgba(181, 31, 31, 0.2);
+}
+.tag-special.crisis { background: #b51f1f; color: #fff7f0; }
 .event-meta {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 5px; font-size: 11px; font-family: var(--font-sans);
@@ -364,6 +391,57 @@ html, body {
   position: relative; padding: 18px 14px 14px; border-radius: 6px; text-align: center;
   background: linear-gradient(180deg, #fbf6ea 0%, #efe2c8 100%);
   border: 1.5px solid var(--border-gold); box-shadow: var(--shadow);
+}
+.ending-card.crash {
+  background: linear-gradient(180deg, #fdf0ec 0%, #f1d9d1 100%);
+  border: 2px solid #b51f1f;
+  box-shadow: 0 8px 24px rgba(160, 26, 20, 0.24);
+}
+.fail-banner {
+  margin: 0 auto 8px; padding: 5px 10px; border-radius: 4px;
+  background: rgba(181, 31, 31, 0.12); border: 1px solid rgba(181, 31, 31, 0.4);
+  color: #9c1515; font-size: 12px; font-weight: 700; font-family: var(--font-sans);
+}
+.taunt-box {
+  margin: 8px 0 4px; padding: 10px 12px; border-radius: 5px; text-align: left;
+  background: linear-gradient(180deg, rgba(255, 246, 243, 0.96), rgba(252, 234, 228, 0.92));
+  border: 1.5px solid rgba(181, 31, 31, 0.48);
+  box-shadow: 0 2px 10px rgba(178, 52, 40, 0.12);
+}
+.taunt-kicker {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 11px; font-weight: 700; color: #b51f1f; font-family: var(--font-sans);
+  margin-bottom: 4px;
+}
+.taunt-main {
+  font-size: 13.5px; line-height: 1.55; color: #6e1212; font-weight: 700;
+}
+.taunt-sub {
+  margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(181, 31, 31, 0.25);
+  font-size: 11.5px; line-height: 1.48; color: #54332d; font-family: var(--font-sans);
+}
+.fail-counter-pill {
+  display: inline-block; margin-top: 5px; padding: 3px 9px; border-radius: 99px;
+  background: rgba(181, 31, 31, 0.12); border: 1px solid rgba(181, 31, 31, 0.35);
+  color: #a11717; font-size: 11px; font-weight: 700; font-family: var(--font-sans);
+}
+.btn-revenge {
+  flex: 1.8; border: none; padding: 13px 12px; border-radius: 5px; cursor: pointer;
+  background: linear-gradient(180deg, #d42c20 0%, #99170f 100%);
+  color: #fffaf0; font-family: var(--font-serif); font-size: 15px; font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 5px 16px rgba(181, 31, 31, 0.42), inset 0 1px 0 rgba(255, 224, 190, 0.45);
+  animation: revengeGlow 1.5s ease-in-out infinite;
+  transition: transform 0.1s;
+}
+.btn-revenge:active { transform: scale(0.96); }
+@keyframes revengeGlow {
+  0%, 100% { box-shadow: 0 4px 14px rgba(181, 31, 31, 0.4); }
+  50% { box-shadow: 0 6px 22px rgba(212, 44, 32, 0.65); }
+}
+.btn-danger-step {
+  background: linear-gradient(180deg, #c92020 0%, #8a1414 100%) !important;
+  animation: revengeGlow 1.1s ease-in-out infinite;
 }
 .vermilion-seal {
   display: inline-flex; align-items: center; justify-content: center;
@@ -445,7 +523,7 @@ html, body {
         <div class="mini-seal" aria-hidden="true">商</div>
         <div style="min-width:0;">
           <div class="brand-title">江南商帮浮生录</div>
-          <div class="brand-sub" id="headerSub">已历 0 世 · 朱砂印 0/12</div>
+          <div class="brand-sub" id="headerSub">已历 0 世 · 朱砂印 0/13</div>
         </div>
       </div>
       <div class="header-actions">
@@ -484,7 +562,8 @@ html, body {
         <span class="hero-badge">烟雨宣纸 · 商海纪年</span>
         <h1 class="hero-h1">江南商帮浮生录</h1>
         <p class="hero-desc">十二岁背篓入行，六十载运河商海。茶山烟雨、花楼机杼、青花窑火与漕船号子间，一纸商契定浮生。</p>
-        <div class="legacy-pill" id="legacySummary">历 0 世 · 朱砂印 0/12 · 门风点 0</div>
+        <div class="legacy-pill" id="legacySummary">历 0 世 · 朱砂印 0/13 · 门风点 0</div>
+        <div class="fail-counter-pill" id="titleFailPill" style="display:none;"></div>
       </div>
       <div class="section-label">
         <span>择一江南商帮入行</span>
@@ -520,9 +599,12 @@ html, body {
 
     <section class="screen" id="screen-ending">
       <div class="ending-scroll">
-        <div class="ending-card">
+        <div class="ending-card" id="endingCard">
+          <div class="fail-banner" id="endFailBanner" style="display:none;"></div>
           <div class="vermilion-seal" id="endSeal"></div>
           <div class="ending-sub" id="endSub"></div>
+          <div class="fail-counter-pill" id="endFailCounter" style="display:none;"></div>
+          <div class="taunt-box" id="endTauntBox" style="display:none;"></div>
           <div class="epitaph" id="endEpitaph"></div>
           <div class="score-row">
             <div class="score-box">
@@ -534,7 +616,7 @@ html, body {
               <div class="score-lbl">门风点数</div>
             </div>
             <div class="score-box">
-              <div class="score-num" id="endSeals">0/12</div>
+              <div class="score-num" id="endSeals">0/13</div>
               <div class="score-lbl">朱砂印集</div>
             </div>
           </div>
@@ -545,9 +627,12 @@ html, body {
         </div>
       </div>
       <div class="bottom-bar">
-        <button class="btn-secondary" id="btnEndCodex" type="button">谱牒</button>
-        <button class="btn-secondary" id="btnShareCard" type="button">行状长图</button>
-        <button class="btn-primary" id="btnReplay" type="button">再启新世</button>
+        <button class="btn-revenge" id="btnFastReplay" type="button">🔥 不服！0.1秒重开下一世</button>
+      </div>
+      <div class="bottom-bar" style="padding-top:2px;">
+        <button class="btn-secondary" id="btnReplay" type="button" style="flex:1;">换帮重抽</button>
+        <button class="btn-secondary" id="btnEndCodex" type="button" style="flex:0.85;">谱牒</button>
+        <button class="btn-secondary" id="btnShareCard" type="button" style="flex:1;">行状长图</button>
       </div>
     </section>
   </div>
@@ -567,10 +652,10 @@ html, body {
 /* --- data_origins_traits.js --- */
 /* 《江南商帮浮生录》出身、才性词条与门风配置 */
 const STAT_META = [
-  { key: "BIZ", name: "商才", cls: "biz", max: 20, bands: [[0, 3, "蒙昧学徒"], [4, 7, "精明伙计"], [8, 12, "独当一面"], [13, 99, "商界巨擘"]] },
-  { key: "WLT", name: "银两", cls: "wlt", max: 20, bands: [[-99, 1, "捉襟见肘"], [2, 6, "略有盈余"], [7, 12, "殷实铺户"], [13, 99, "富甲江南"]] },
-  { key: "REP", name: "商誉", cls: "rep", max: 20, bands: [[0, 3, "门可罗雀"], [4, 7, "小有薄名"], [8, 12, "商帮重望"], [13, 99, "金字招牌"]] },
-  { key: "HLT", name: "康健", cls: "hlt", max: 20, bands: [[-99, 2, "病骨支离"], [3, 6, "尚可奔波"], [7, 11, "健步如飞"], [12, 99, "精神矍铄"]] }
+  { key: "BIZ", name: "商才", cls: "biz", max: 20, bands: [[-99, 3, "蒙昧学徒"], [4, 7, "精明伙计"], [8, 12, "独当一面"], [13, 99, "商界巨擘"]] },
+  { key: "WLT", name: "银两", cls: "wlt", max: 20, bands: [[-99, 0, "债主封门"], [1, 2, "银箱告急"], [3, 6, "略有盈余"], [7, 12, "殷实铺户"], [13, 99, "富甲江南"]] },
+  { key: "REP", name: "商誉", cls: "rep", max: 20, bands: [[-99, 0, "除名出局"], [1, 2, "口碑危殆"], [3, 7, "小有薄名"], [8, 12, "商帮重望"], [13, 99, "金字招牌"]] },
+  { key: "HLT", name: "康健", cls: "hlt", max: 20, bands: [[-99, 0, "病倒榻前"], [1, 2, "寒邪入骨"], [3, 6, "尚可奔波"], [7, 11, "健步如飞"], [12, 99, "精神矍铄"]] }
 ];
 
 const FLAG_LABELS = {
@@ -816,23 +901,24 @@ const EVENTS_A = [
     text: "东家头一回派你独自押货走水路，行至枫桥遇春汛涨水，船老大靠岸抽旱烟，张口要加三成过闸钱。",
     choices: [
       {
-        label: "爽快加三成抢晴交货", subHint: "破些现银，图个准时稳妥",
+        label: "爽快加三成抢晴交货", subHint: "需现银宽裕，囊空硬撑恐借债",
         outcomes: [
-          { weight: 10, reaction: "船老大磕掉烟灰一拍大腿：“小东家敞亮！今晚加橹，明早辰时准靠码头。”", effect: { WLT: -2, REP: 2, BIZ: 1 } }
+          { weight: 10, condition: "WLT>=5", reaction: "船老大磕掉烟灰一拍大腿：“小东家敞亮！今晚加橹，明早辰时准靠码头。”客商见货准时，多赏一笔定钱。", effect: { WLT: -2, REP: 3, BIZ: 1 } },
+          { weight: 10, condition: "WLT<5", reaction: "你手里现银本就不宽裕，打肿脸赊高息过闸钱，交货一算账倒贴进去半柜本钱，账房冷笑连连。", effect: { WLT: -4, REP: 1 } }
         ]
       },
       {
-        label: "卸货借栈等两日水落", subHint: "守住本钱，耽搁两日交期",
+        label: "卸货借栈等两日水落", subHint: "识天象商才足可稳赚，否则赔延误",
         outcomes: [
-          { weight: 6, condition: "TLT?['t_rain_sense']", reaction: "你抬头看云脚，次日果然放晴退水，栈房费只花几百文，货主反夸你稳重。", effect: { BIZ: 2, WLT: 1 } },
-          { weight: 5, reaction: "多等了三日才交货，客商扣了一两迟延银，好在货色干爽没湿底。", effect: { WLT: -1, REP: -1, BIZ: 1 } }
+          { weight: 10, condition: "TLT?['t_rain_sense'] | BIZ>=7", reaction: "你抬头看云脚断定明晚放晴，次日果真退水。栈房只花几百文，客商反夸你料事如神，当场续订三批货。", effect: { BIZ: 3, WLT: 2, REP: 1 } },
+          { weight: 10, condition: "!TLT?['t_rain_sense'] & BIZ<7", reaction: "连下四日冷雨耽误了交期，货主黑着脸按契扣去违约银，还把你的迟到记在会馆薄上。", effect: { WLT: -2, REP: -2, BIZ: 1 } }
         ]
       },
       {
-        label: "提灯陪纤夫拉纤讲价", subHint: "凭脚力与口才把价压下来",
+        label: "提灯陪纤夫拉纤讲价", subHint: "康健足或善言可压价，体虚反染寒",
         outcomes: [
-          { weight: 7, condition: "HLT>=6 | TLT?['t_mountain_leg','t_silver_tongue']", reaction: "你在泥岸喊了一夜号子，船老大敬你不是娇生惯养的主，只要半成茶水钱。", effect: { BIZ: 2, REP: 2, HLT: -1 } },
-          { weight: 4, reaction: "脚滑摔进芦苇滩呛了口河水，价只压下半分，倒惹得满船纤夫笑了一路。", effect: { HLT: -2, REP: 1 } }
+          { weight: 10, condition: "HLT>=7 | TLT?['t_mountain_leg','t_silver_tongue']", reaction: "你在泥岸喊了一夜号子，船老大敬你是条肯吃苦的汉子，只收半成茶水钱，众码头都传开你的名号。", effect: { BIZ: 2, REP: 3, WLT: 1, HLT: -1 } },
+          { weight: 10, condition: "HLT<7 & !TLT?['t_mountain_leg','t_silver_tongue']", reaction: "你身子骨本就单薄，冒雨拉纤脚滑跌进冰河呛水，回镇高烧十日，抓药误工亏空不少。", effect: { HLT: -4, WLT: -1 } }
         ]
       }
     ]
@@ -845,39 +931,67 @@ const EVENTS_A = [
     text: "城西老染匠沈七染了风寒卧床，欠你铺里二十两靛蓝款，灶冷锅寒，屋里只剩两口青石染缸和半卷旧样。",
     choices: [
       {
-        label: "当面撕欠条再赊五两抓药", subHint: "现银吃紧，买一份救急人情",
+        label: "当面撕欠条再赊五两抓药", subHint: "银两厚实可换厚报，银紧硬撑反损底",
         outcomes: [
           {
-            weight: 10,
+            weight: 10, condition: "WLT>=6",
             reaction: "沈七枯瘦的手抖着接过药钱，嘶声道：“小掌柜，这笔债我带进棺材也要叫徒弟还清。”",
-            effect: { WLT: -2, REP: 3 }, flagsSet: ["boom_dyer_saved"],
+            effect: { WLT: -2, REP: 4 }, flagsSet: ["boom_dyer_saved"],
+            delayAge: 39, delayEventId: "ev_b01_dyer_return"
+          },
+          {
+            weight: 10, condition: "WLT<6",
+            reaction: "沈七千恩万谢收下药钱，可你自家铺子银柜也见了底，月底结房租险些周转不开。",
+            effect: { WLT: -4, REP: 3 }, flagsSet: ["boom_dyer_saved"],
             delayAge: 39, delayEventId: "ev_b01_dyer_return"
           }
         ]
       },
       {
-        label: "照契抬走两口染缸抵账", subHint: "生意归生意，立刻补回亏空",
+        label: "照契抬走两口染缸抵账", subHint: "立补现银，但口碑重挫且结死仇",
         outcomes: [
           {
             weight: 10,
-            reaction: "邻里围在巷口鸦雀无声。沈七闭眼扭过头去，没说一句话，只让徒弟记下你的字号。",
-            effect: { WLT: 2, REP: -2 }, flagsSet: ["boom_dyer_seized"],
+            reaction: "邻里围在巷口指指点点骂你刻薄寡恩。沈七闭眼扭过头去，让徒弟死死记下你家字号。",
+            effect: { WLT: 3, REP: -4 }, flagsSet: ["boom_dyer_seized"],
             delayAge: 39, delayEventId: "ev_b01_dyer_bitter"
           }
         ]
       },
       {
-        label: "免息宽限三年邀他试新色", subHint: "不催急账，留个长远合作口子",
+        label: "免息宽限三年邀他试新色", subHint: "稳妥长远，保本钱留后路",
         outcomes: [
           {
-            weight: 10,
-            reaction: "沈七抹了把眼角：“好！病好了我拼着老命也把那抹天青色替你染出来。”",
-            effect: { WLT: -1, BIZ: 1, REP: 2 }, flagsSet: ["boom_dyer_saved"],
+            weight: 10, condition: "BIZ>=6",
+            reaction: "沈七抹了把眼角：“好！病好了我拼着老命也把那抹天青色替你染出来。”顺手还给你画了三张抢手花样。",
+            effect: { WLT: -1, BIZ: 2, REP: 3 }, flagsSet: ["boom_dyer_saved"],
+            delayAge: 39, delayEventId: "ev_b01_dyer_return"
+          },
+          {
+            weight: 10, condition: "BIZ<6",
+            reaction: "沈七感激点头应下，虽说眼下少收一笔现银，巷里人都夸你做事留余地。",
+            effect: { WLT: -2, BIZ: 1, REP: 2 }, flagsSet: ["boom_dyer_saved"],
             delayAge: 39, delayEventId: "ev_b01_dyer_return"
           }
         ]
       }
     ]
+  },
+
+  /* 硬门槛考验 #1（22岁 · 江南夏旱岁荒） */
+  {
+    id: "ev_k01_famine_pass", kind: "major", isMajor: true, priority: 2, ageRange: [22, 22],
+    scene: "rain_pavilion", term: "大暑",
+    include: "WLT>=6 | BIZ>=8",
+    text: "【岁荒考验·过关】江南大旱米价一日三跳，半条街铺子断银歇业。你仗着早年存下的现银与粮契眼力，从容接盘两处急卖的好铺面，反赚一笔逆市厚利！",
+    effect: { WLT: 2, BIZ: 1, REP: 1 }
+  },
+  {
+    id: "ev_k01_famine_fail", kind: "major", isMajor: true, isCrisis: true, priority: 2, ageRange: [22, 22],
+    scene: "rain_pavilion", term: "大暑",
+    include: "WLT<6 & BIZ<8",
+    text: "【岁荒危局·银才皆怯】江南大旱百物腾贵，你既缺现银周转又无预判商才，冷清铺面每日硬贴伙计口粮与高价租银，账面连亏一大截！",
+    effect: { WLT: -3, HLT: -1 }
   },
 
   /* 青年闯荡（17~23岁） */
@@ -922,37 +1036,47 @@ const EVENTS_A = [
     text: "皖南新茶上市，大行主周老太爷联手三家茶庄压价三成，茶农背着竹篓在雨地里直叹气。周家遣人邀你入伙。",
     choices: [
       {
-        label: "照实价加两文现银收茶", subHint: "得罪大行主，但收尽山农人心",
+        label: "照实价加两文现银收茶", subHint: "底子足收尽人心，本钱薄恐被周家挤兑",
         outcomes: [
           {
-            weight: 10,
-            reaction: "老茶农掀开蓑衣把最嫩的头采全倒进你筐里：“往后山里的明前芽，先紧着你家字号！”",
-            effect: { WLT: -1, REP: 3, BIZ: 1 }, flagsSet: ["tea_fair_buy"]
-          }
-        ]
-      },
-      {
-        label: "随周家联手吃低价茶", subHint: "短利极厚，行内口碑难免受损",
-        outcomes: [
-          {
-            weight: 10,
-            reaction: "周老太爷拍着你肩膀大笑：“识时务！今年转卖北客，每担净赚四两银子。”",
-            effect: { WLT: 3, REP: -2, BIZ: 1 }
-          }
-        ]
-      },
-      {
-        label: "单签冷门高山老树包山契", subHint: "另辟蹊径，吃的是眼力与火候",
-        outcomes: [
-          {
-            weight: 7, condition: "BIZ>=7 | ORG=='huizhou_tea' | TLT?['t_tea_nose']",
-            reaction: "老树茶焙出兰花香，被扬州盐商一眼看中全包了圆，一担卖出双倍价。",
-            effect: { WLT: 3, BIZ: 2, REP: 1 }, flagsSet: ["tea_fair_buy"]
+            weight: 10, condition: "WLT>=5 | BIZ>=7",
+            reaction: "老茶农掀开蓑衣把最嫩的头采全倒进你筐里：“往后山里的明前芽，先紧着你家字号！”茶市一开便抢购一空。",
+            effect: { WLT: -1, REP: 4, BIZ: 2 }, flagsSet: ["tea_fair_buy"]
           },
           {
-            weight: 4,
-            reaction: "那片高山茶性偏苦，头半年险些砸在手里，亏得碾成茶砖才勉强保本。",
-            effect: { WLT: -1, BIZ: 1 }
+            weight: 10, condition: "WLT<5 & BIZ<7",
+            reaction: "茶农感念你的公道，可周老太爷暗中截断山外货栈，你又缺现银熬不过梅雨，整批春茶亏本贱卖。",
+            effect: { WLT: -4, REP: 2 }, flagsSet: ["tea_fair_buy"]
+          }
+        ]
+      },
+      {
+        label: "随周家联手吃低价茶", subHint: "贪短利极易遭反噬，商才不足更成替罪羊",
+        outcomes: [
+          {
+            weight: 10, condition: "BIZ>=9",
+            reaction: "周老太爷拍着你肩膀大笑：“识时务！”你捞完差价迅速脱身，只是山里骂声传进了会馆。",
+            effect: { WLT: 4, REP: -3, BIZ: 1 }
+          },
+          {
+            weight: 10, condition: "BIZ<9",
+            reaction: "周家赚饱抽身却把压价的脏水全推到你头上，茶农抬着烂篓堵门骂了三天，商誉一夜跌穿。",
+            effect: { WLT: 1, REP: -5 }
+          }
+        ]
+      },
+      {
+        label: "单签冷门高山老树包山契", subHint: "需茶道眼力或商才≥8，盲赌则亏空老本",
+        outcomes: [
+          {
+            weight: 10, condition: "BIZ>=8 | ORG=='huizhou_tea' | TLT?['t_tea_nose']",
+            reaction: "你一眼认出这片老树是绝品兰花香！焙成后被扬州盐商整批包圆，一担卖出三倍天价，满城轰动！",
+            effect: { WLT: 5, BIZ: 3, REP: 2 }, flagsSet: ["tea_fair_buy"]
+          },
+          {
+            weight: 10, condition: "BIZ<8 & ORG!='huizhou_tea' & !TLT?['t_tea_nose']",
+            reaction: "你根本不识山茶火候，盲目签下的竟是霜打苦涩废茶园，押金货款连环赔穿银柜！",
+            effect: { WLT: -4, BIZ: 1 }
           }
         ]
       }
@@ -992,34 +1116,45 @@ const EVENTS_A = [
     text: "镇口青石拱桥被秋汛冲塌半边，过往丝车盐担全得绕行三十里。乡绅们端着茶盏你推我让，谁也不肯先掏银子。",
     choices: [
       {
-        label: "独资修桥，碑只刻商帮号", subHint: "出血极重，换百里水路美名",
+        label: "独资修桥，碑只刻商帮号", subHint: "需银两≥7方敢独揽，否则掏空家底",
         outcomes: [
           {
-            weight: 10,
+            weight: 10, condition: "WLT>=7",
             reaction: "石桥合龙那日，百十户挑夫自发抬来红绸挂桥头：“往后认准你家字号，脚钱减两成！”",
-            effect: { WLT: -3, REP: 4 }, flagsSet: ["boom_bridge_built"],
+            effect: { WLT: -3, REP: 5 }, flagsSet: ["boom_bridge_built"],
+            delayAge: 43, delayEventId: "ev_b02_bridge_return"
+          },
+          {
+            weight: 10, condition: "WLT<7",
+            reaction: "你家底未厚却硬扛独资修桥，工料涨价把银柜抽干，桥虽落成，债主却开始堵门催账！",
+            effect: { WLT: -5, REP: 4 }, flagsSet: ["boom_bridge_built"],
             delayAge: 43, delayEventId: "ev_b02_bridge_return"
           }
         ]
       },
       {
-        label: "包下下游渡口增船收渡钱", subHint: "顺势捞一笔快钱，旁人背地骂街",
+        label: "包下下游渡口增船收渡钱", subHint: "狠捞一笔快钱，商誉重创且结民怨",
         outcomes: [
           {
             weight: 10,
-            reaction: "木船一天摇八十趟，铜钱装满四大麻袋，只是茶馆里背地都喊你“水耗子”。",
-            effect: { WLT: 3, REP: -3 }, flagsSet: ["boom_bridge_toll"],
+            reaction: "木船一天摇八十趟，铜钱装满四大麻袋，只是茶馆里全镇痛骂你趁水打劫，外客纷纷绕道。",
+            effect: { WLT: 4, REP: -5 }, flagsSet: ["boom_bridge_toll"],
             delayAge: 43, delayEventId: "ev_b02_bridge_bitter"
           }
         ]
       },
       {
-        label: "牵头劝募，自垫三成记明账", subHint: "费尽口舌，立起商帮公信",
+        label: "牵头劝募，自垫三成记明账", subHint: "稳健立公信，不透支银库",
         outcomes: [
           {
-            weight: 10,
-            reaction: "每块青石价钱都贴在桥头粉墙上，乡老看了直竖大拇指：“这账比官衙还明白。”",
-            effect: { WLT: -1, BIZ: 2, REP: 2 }
+            weight: 10, condition: "REP>=6 | BIZ>=8",
+            reaction: "每块青石价钱都贴在桥头粉墙上，乡老看了直竖大拇指：“这账比官衙还明白！”顺势邀你入主镇商会。",
+            effect: { WLT: -1, BIZ: 3, REP: 3 }
+          },
+          {
+            weight: 10, condition: "REP<6 & BIZ<8",
+            reaction: "费尽口舌凑齐青石款，账目清清楚楚，虽多垫了些酒席钱，到底没伤筋动骨。",
+            effect: { WLT: -2, BIZ: 1, REP: 2 }
           }
         ]
       }
@@ -1059,50 +1194,66 @@ const EVENTS_A = [
     text: "两淮盐运司放出一批肥缺旧盐引，对头钱掌柜暗中往你驿馆茶壶掺了泻药，又派账房笑眯眯上门劝你让出名额。",
     choices: [
       {
-        label: "硬撑病体连夜换马堵盐司", subHint: "拼身子骨抢头筹，赢了威震淮扬",
+        label: "硬撑病体连夜换马堵盐司", subHint: "需康健≥7方敢硬拼，体虚恐病倒官道",
         outcomes: [
           {
-            weight: 7, condition: "HLT>=6 | TLT?['t_mountain_leg','t_heart_scales']",
-            reaction: "天刚蒙蒙亮你捧着印信立在台阶前，钱掌柜轿帘掀开一半，脸色青得像隔夜苦瓜。",
-            effect: { WLT: 3, REP: 2, HLT: -2 },
+            weight: 10, condition: "HLT>=7 | TLT?['t_mountain_leg','t_heart_scales']",
+            reaction: "天刚蒙蒙亮你捧着印信稳稳立在台阶前，钱掌柜轿帘掀开一半，脸色青得像隔夜苦瓜，头等肥引全归你手！",
+            effect: { WLT: 5, REP: 3, HLT: -2 },
             delayAge: 47, delayEventId: "ev_b03_salt_return"
           },
           {
-            weight: 4,
-            reaction: "半路腹痛滚下马背，赶到时只抢回半张边角引，大夫灌了你三碗黄连汤。",
-            effect: { WLT: 1, HLT: -3 },
+            weight: 10, condition: "HLT<7 & !TLT?['t_mountain_leg','t_heart_scales']",
+            reaction: "药力发作你半路昏倒在暴雨官道上，被人抬回驿馆大病一场，盐引被钱掌柜全数吞走，医药还花去重银！",
+            effect: { WLT: -2, HLT: -5 },
             delayAge: 47, delayEventId: "ev_b03_salt_bitter"
           }
         ]
       },
       {
-        label: "顺势让引，暗囤他家空船运粮", subHint: "反将一军，考较商才心眼",
+        label: "顺势让引，暗囤他家空船运粮", subHint: "高险暗战 · 商才≥9大胜，看走眼则赔穿",
         outcomes: [
           {
-            weight: 8, condition: "BIZ>=8 | TLT?['t_heart_scales','t_silver_tongue']",
-            reaction: "钱掌柜拿到盐引却租不到一条大船，急得亲自拎礼盒来求你借船，价钱随你开。",
-            effect: { BIZ: 3, WLT: 3, REP: 1 }, flagsSet: ["boom_salt_outwit"],
+            weight: 10, condition: "BIZ>=9 | TLT?['t_heart_scales','t_silver_tongue']",
+            reaction: "钱掌柜拿到盐引却租不到一条大船，急得亲自拎礼盒登门求借，运价任你翻倍开，一夜净赚满箱雪花银！",
+            effect: { BIZ: 3, WLT: 5, REP: 2 }, flagsSet: ["boom_salt_outwit"],
             delayAge: 47, delayEventId: "ev_b03_salt_return"
           },
           {
-            weight: 3,
-            reaction: "钱掌柜早留了备船，你囤的几艘空船白白闲了半个月，好在拉了趟豆饼保住本。",
-            effect: { WLT: -1, BIZ: 1 },
+            weight: 10, condition: "BIZ<9 & !TLT?['t_heart_scales','t_silver_tongue']",
+            reaction: "你的小算盘早被钱掌柜看穿！他暗中调来官漕驳船，还联手码头压死你的船租，囤下的空船白烧一个月重银！",
+            effect: { WLT: -5, REP: -2 },
             delayAge: 47, delayEventId: "ev_b03_salt_bitter"
           }
         ]
       },
       {
-        label: "备礼请盐帮老把头说和分引", subHint: "各退一步，少结冤家保平顺",
+        label: "备礼请盐帮老把头说和分引", subHint: "稳字当头，各得半引保平顺",
         outcomes: [
           {
             weight: 10,
-            reaction: "老把头端起酒碗一饮而尽：“扬州水深，留一线日后好相见。”两家各得半张盐引。",
-            effect: { WLT: 1, REP: 1 }
+            reaction: "老把头端起酒碗一饮而尽：“扬州水深，留一线日后好相见。”两家各分半张盐引，安稳落袋。",
+            effect: { WLT: 2, REP: 2 }
           }
         ]
       }
     ]
+  },
+
+  /* 硬门槛考验 #2（36岁 · 太湖秋汛恶浪） */
+  {
+    id: "ev_k02_storm_pass", kind: "major", isMajor: true, priority: 2, ageRange: [36, 36],
+    scene: "canal_mist", term: "秋分",
+    include: "HLT>=6 | BIZ>=10 | TLT?['t_rain_sense']",
+    text: "【风浪考验·安渡】太湖秋汛黑云压顶，十余艘商船倾覆浅滩。你提前收篷系缆、亲率船工舀水固舱，整批丝茶片缕未湿，反因抢先到岸卖出高价！",
+    effect: { WLT: 2, REP: 2 }
+  },
+  {
+    id: "ev_k02_storm_fail", kind: "major", isMajor: true, isCrisis: true, priority: 2, ageRange: [36, 36],
+    scene: "canal_mist", term: "秋分",
+    include: "HLT<6 & BIZ<10 & !TLT?['t_rain_sense']",
+    text: "【风浪危局·仓皇覆货】太湖秋汛骤至，你身子虚乏又识不得天象，货船在急浪里进水泡烂半船生丝，浑身湿透受了重寒，还赔了客商一大笔货损！",
+    effect: { WLT: -4, HLT: -2, REP: -1 }
   },
 
   /* 34~37岁 中年铺局 */
@@ -1140,44 +1291,44 @@ const EVENTS_B = [
     text: "腊月风雪里传出流言，说江南通汇票号亏空，三百号铺户堵在门口挤兑。你在里头存着半副身家，大掌柜急得直搓手。",
     choices: [
       {
-        label: "拉两车现银当众续存三年", subHint: "胆大托底，赌票号根基未烂",
+        label: "拉两车现银当众续存三年", subHint: "需银两≥7且商才≥8托底，底薄恐被套牢",
         outcomes: [
           {
-            weight: 8, condition: "WLT>=6 | BIZ>=8",
-            reaction: "满街铺户见你扛着雪白银箱往里送，慌乱顿时散了大半。大掌柜红着眼圈对你连揖三礼。",
-            effect: { WLT: -2, REP: 4, BIZ: 1 }, flagsSet: ["boom_bank_saved"],
+            weight: 10, condition: "WLT>=7 & BIZ>=8",
+            reaction: "满街铺户见你扛着雪白银箱往里送，慌乱顿时散了大半。大掌柜红着眼圈对你连揖三礼，奉你为头号贵宾。",
+            effect: { WLT: -2, REP: 5, BIZ: 2 }, flagsSet: ["boom_bank_saved"],
             delayAge: 51, delayEventId: "ev_b04_bank_return"
           },
           {
-            weight: 3,
-            reaction: "虽勉强压住风波，你的周转银子却压死了大半年，好在票号来年照契连本带息奉还。",
-            effect: { WLT: -1, REP: 2 }, flagsSet: ["boom_bank_saved"],
+            weight: 10, condition: "WLT<7 | BIZ<8",
+            reaction: "你自身底子薄还硬扛续存，大半年周转银全被压死，自家铺面债主齐上门，苦撑脱层皮！",
+            effect: { WLT: -5, REP: 3 }, flagsSet: ["boom_bank_saved"],
             delayAge: 51, delayEventId: "ev_b04_bank_return"
           }
         ]
       },
       {
-        label: "头一个挤进柜台全提现银", subHint: "落袋为安，绝不拿家底陪赌",
+        label: "头一个挤进柜台全提现银", subHint: "落袋保本，但会馆口碑折损",
         outcomes: [
           {
             weight: 10,
-            reaction: "银箱抬回家才松口气，只是听闻票号靠别家凑银撑住了，大掌柜往后见你只淡笑拱手。",
-            effect: { WLT: 2, REP: -1 }
+            reaction: "银箱抬回家才松口气，可次日票号靠别家稳住了阵脚，商帮里都笑你见风先溜，往后借调处处碰壁。",
+            effect: { WLT: 3, REP: -3 }
           }
         ]
       },
       {
-        label: "折价吃进慌客抛出的汇票", subHint: "火中取栗，赌流言不攻自破",
+        label: "折价吃进慌客抛出的汇票", subHint: "一念天堂一念破产 · 需商才≥10或毒眼",
         outcomes: [
           {
-            weight: 7, condition: "BIZ>=9 | TLT?['t_heart_scales','t_eye_jade']",
-            reaction: "你查过票号银库底账知道它家底殷实，开春汇票照面兑付，一夜净赚三间大宅子。",
-            effect: { WLT: 4, BIZ: 2, REP: -1 }
+            weight: 10, condition: "BIZ>=10 | TLT?['t_heart_scales','t_eye_jade']",
+            reaction: "你早摸清票号银库实底，一笔笔辨真收进。开春汇票照面全额兑付，一夜暴赚三间大宅子！",
+            effect: { WLT: 6, BIZ: 2, REP: -1 }
           },
           {
-            weight: 4,
-            reaction: "收进来两张竟是小票庄的废票，打眼亏了笔现银，气得你把茶杯顿裂一道口。",
-            effect: { WLT: -3, BIZ: 1 }
+            weight: 10, condition: "BIZ<10 & !TLT?['t_heart_scales','t_eye_jade']",
+            reaction: "你贪心盲扫却分不清票号真伪，竟高价吃进一沓倒闭小票庄的废纸！开春兑不出半文，当场赔穿大半家业！",
+            effect: { WLT: -6, REP: -2 }
           }
         ]
       }
@@ -1190,14 +1341,14 @@ const EVENTS_B = [
     scene: "silk_loom", term: "谷雨",
     text: "【二十年回响】门外停下一顶青布小轿，当年赊药救活的穷染匠沈七已白发满头，携徒弟捧红木箱登门，献上一匹失传的「雨过天青缎」！",
     postText: "苏杭织造行家围观半日，出价千两你不卖，铺子字号一日传遍江南。",
-    effect: { WLT: 3, REP: 4, BIZ: 1 }, flagsSet: ["sky_silk"]
+    effect: { WLT: 4, REP: 5, BIZ: 1 }, flagsSet: ["sky_silk"]
   },
   {
     id: "ev_b01_dyer_bitter", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
     scene: "silk_loom", term: "谷雨",
-    text: "【二十年回响】城西新崛起的「青石染坊」突然截走你家三笔贡丝染单。一打听，大东家正是当年被你搬走染缸的沈七徒弟！",
-    postText: "人家放话：当年两口缸钱连本带利还你，生意却永不与你家沾边。",
-    effect: { WLT: -2, REP: -2 }
+    text: "【二十年回响】城西新崛起的「青石染坊」突然截走你家三笔贡丝大单。一打听，大东家正是当年被你搬走染缸的沈七徒弟！",
+    postText: "人家甩下当年两口缸钱连本带利还你，更号召染行永不替你家染丝，损失惨重。",
+    effect: { WLT: -4, REP: -3 }
   },
 
   /* 十字路口 #7（42岁 · 回旋镖 #5 埋伏笔） */
@@ -1207,40 +1358,45 @@ const EVENTS_B = [
     text: "虎丘书画雅集上，寒门书生林清源捧一卷宋元烟雨残画求卖葬母，满座富商哄笑指画为赝品，将价压到三两碎银。",
     choices: [
       {
-        label: "照真迹价买下并邀坐上席", subHint: "花重金护文脉，显商贾雅量",
+        label: "照真迹价买下并邀坐上席", subHint: "银两宽裕可赢文林厚望，银紧则伤元气",
         outcomes: [
           {
-            weight: 10,
+            weight: 10, condition: "WLT>=6",
             reaction: "林清源长揖及地：“满堂锦衣只见铜臭，唯东家识得笔墨筋骨。此恩他日必报！”",
-            effect: { WLT: -2, REP: 3, BIZ: 1 }, flagsSet: ["boom_art_patron", "scholar_friend"],
-            delayAge: 55, delayEventId: "ev_b05_art_return"
-          }
-        ]
-      },
-      {
-        label: "借众人压价低收挂账房", subHint: "捡漏省银子，落个精明俗名",
-        outcomes: [
-          {
-            weight: 10,
-            reaction: "画卷挂在账房后墙颇显体面，只是文人圈里传开你趁丧压价，雅集再没给你发过帖子。",
-            effect: { WLT: 1, REP: -2 }
-          }
-        ]
-      },
-      {
-        label: "点破三处真迹助他高价售出", subHint: "不取分文，凭眼力赢满堂喝彩",
-        outcomes: [
-          {
-            weight: 8, condition: "BIZ>=7 | TLT?['t_eye_jade','t_ink_scholar']",
-            reaction: "你指着桑皮纸帘纹与题跋印泥一语定乾坤，画价当场翻十倍。林清源泪湿青衫拜你为忘年交。",
-            effect: { BIZ: 2, REP: 4 }, flagsSet: ["boom_art_patron", "scholar_friend"],
+            effect: { WLT: -2, REP: 4, BIZ: 1 }, flagsSet: ["boom_art_patron", "scholar_friend"],
             delayAge: 55, delayEventId: "ev_b05_art_return"
           },
           {
-            weight: 3,
-            reaction: "虽说得头头是道，可座中没人肯加价，最后还是你自己掏钱替他解了围。",
-            effect: { WLT: -2, REP: 2 }, flagsSet: ["boom_art_patron"],
+            weight: 10, condition: "WLT<6",
+            reaction: "你典当了一间库房凑足真迹价，文人齐赞义举，可账房急得直跳脚——下月货款差点断链。",
+            effect: { WLT: -4, REP: 3 }, flagsSet: ["boom_art_patron", "scholar_friend"],
             delayAge: 55, delayEventId: "ev_b05_art_return"
+          }
+        ]
+      },
+      {
+        label: "借众人压价低收挂账房", subHint: "贪小便宜落人口实，商誉重挫",
+        outcomes: [
+          {
+            weight: 10,
+            reaction: "画卷挂在账房后墙却成了全城笑柄，士林联名写诗讽你趁丧勒索，体面客商纷纷断绝来往。",
+            effect: { WLT: 2, REP: -4 }
+          }
+        ]
+      },
+      {
+        label: "点破三处真迹助他高价售出", subHint: "需商才≥9或毒眼/藏书，乱评反遭羞辱",
+        outcomes: [
+          {
+            weight: 10, condition: "BIZ>=9 | TLT?['t_eye_jade','t_ink_scholar']",
+            reaction: "你指着桑皮纸帘纹与题跋印泥一语定乾坤，画价当场翻十倍！林清源泪湿青衫拜你为忘年交。",
+            effect: { BIZ: 3, REP: 5 }, flagsSet: ["boom_art_patron", "scholar_friend"],
+            delayAge: 55, delayEventId: "ev_b05_art_return"
+          },
+          {
+            weight: 10, condition: "BIZ<9 & !TLT?['t_eye_jade','t_ink_scholar']",
+            reaction: "你硬充行家开口便把宋纸认成明宣，满堂名士哄笑不止，连林清源也尴尬卷画告辞，颜面扫地！",
+            effect: { REP: -4, BIZ: -1 }
           }
         ]
       }
@@ -1253,13 +1409,13 @@ const EVENTS_B = [
     scene: "canal_mist", term: "清明",
     text: "【十五年回响】官漕改道正从你当年独资修的青石桥下穿过！桥头你顺手买下的两间茶棚地价暴涨十倍，过往漕船见你字号旗自动让闸！",
     postText: "船老大写信来笑称：当年那几千两青石钱，如今成了会下金蛋的石桥。",
-    effect: { WLT: 4, REP: 3 }
+    effect: { WLT: 5, REP: 4 }
   },
   {
     id: "ev_b02_bridge_bitter", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
     scene: "canal_mist", term: "清明",
-    text: "【十五年回响】官府拨银重修大石桥，你那两条渡船彻底闲置。更糟的是，运河老船工仍记着当年高价渡钱的仇，旺季宁可空跑也不接你家货。",
-    effect: { WLT: -2, REP: -2 }
+    text: "【十五年回响】官府拨银重修大石桥，你那两条渡船彻底荒废。更糟的是，运河老船工仍记着当年高价渡钱的仇，旺季宁可空跑也不接你家货！",
+    effect: { WLT: -4, REP: -3 }
   },
 
   /* 十字路口 #8（46岁 · 回旋镖 #6 埋伏笔） */
@@ -1269,33 +1425,45 @@ const EVENTS_B = [
     text: "江南遇五十年罕见冻雨，城隍庙外流民裹着破席发抖，粮行都在悄悄抬价。你仓里压着八百石新米。",
     choices: [
       {
-        label: "开仓支三口大锅施粥三十日", subHint: "耗银甚巨，粥稠到插筷不倒",
+        label: "开仓支三口大锅施粥三十日", subHint: "需银两≥6扛得住，换惊天义名与后报",
         outcomes: [
           {
-            weight: 10,
+            weight: 10, condition: "WLT>=6",
             reaction: "寒夜热雾扑在流民脸上，一个半大少年跪地连磕三个头，把你家旗号死死记在心里。",
             effect: { WLT: -3, REP: 5, HLT: -1 }, flagsSet: ["boom_porridge_fed"],
+            delayAge: 59, delayEventId: "ev_b06_porridge_return"
+          },
+          {
+            weight: 10, condition: "WLT<6",
+            reaction: "你把铺里最后几车米连带现银全熬进了粥锅，自己却顶着冻雨熬坏身子，铺面银柜几近掏空。",
+            effect: { WLT: -5, REP: 4, HLT: -2 }, flagsSet: ["boom_porridge_fed"],
             delayAge: 59, delayEventId: "ev_b06_porridge_return"
           }
         ]
       },
       {
-        label: "按平价限量卖给本镇邻里", subHint: "不发灾财，亦守住自家元气",
+        label: "按平价限量卖给本镇邻里", subHint: "不发灾财，安稳守住家底与名声",
         outcomes: [
           {
             weight: 10,
             reaction: "街坊们排长队买到平价米，老太太握着布袋念叨：“这年头不涨价就是活菩萨。”",
-            effect: { WLT: 0, REP: 2 }
+            effect: { WLT: 1, REP: 2 }
           }
         ]
       },
       {
-        label: "封仓捂粮连夜转卖外府", subHint: "狠赚一笔灾年暴利，名声扫地",
+        label: "封仓捂粮连夜转卖外府", subHint: "贪发灾财极易遭查抄重罚，一着不慎满盘崩",
         outcomes: [
           {
-            weight: 10,
-            reaction: "银箱塞得盖都合不拢，可次日清晨你铺子大门被人用炭灰写了四个大字：见利忘义。",
-            effect: { WLT: 4, REP: -4 }, flagsSet: ["boom_porridge_hoard"],
+            weight: 10, condition: "BIZ>=11 & WLT>=8",
+            reaction: "你走暗桩连夜脱手赚得盆满钵满，可次日铺子大门被人涂满炭灰：见利忘义！商誉重创。",
+            effect: { WLT: 5, REP: -5 }, flagsSet: ["boom_porridge_hoard"],
+            delayAge: 59, delayEventId: "ev_b06_porridge_bitter"
+          },
+          {
+            weight: 10, condition: "BIZ<11 | WLT<8",
+            reaction: "囤米发灾财的风声走漏，知府亲带衙役封仓查抄！八百石新米没收充公再加罚重银，满城痛骂声里招牌碎了一地！",
+            effect: { WLT: -5, REP: -6 }, flagsSet: ["boom_porridge_hoard"],
             delayAge: 59, delayEventId: "ev_b06_porridge_bitter"
           }
         ]
@@ -1308,13 +1476,29 @@ const EVENTS_B = [
     id: "ev_b03_salt_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
     scene: "grand_guild", term: "立秋",
     text: "【十四年回响】淮扬老盐总致仕归乡，念及当年盐引暗战里你既敢拼又懂规矩，临行把最稳当的两条官盐水道转包到你名下！",
-    effect: { WLT: 3, BIZ: 2, REP: 2 }
+    effect: { WLT: 4, BIZ: 2, REP: 2 }
   },
   {
     id: "ev_b03_salt_bitter", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
     scene: "grand_guild", term: "立秋",
-    text: "【十四年回响】当年盐引场上的对头钱掌柜如今成了淮北总商，顺手卡了你北上茶船的通关文书，白白耽搁二十天。",
-    effect: { WLT: -2, BIZ: 1 }
+    text: "【十四年回响】当年盐引场上的对头钱掌柜如今成了淮北总商，顺手卡死你北上茶船的通关文书，整批新茶在码头沤坏大半！",
+    effect: { WLT: -4, REP: -1 }
+  },
+
+  /* 硬门槛考验 #3（49岁 · 官衙会馆联查秤账） */
+  {
+    id: "ev_k03_audit_pass", kind: "major", isMajor: true, priority: 2, ageRange: [49, 49],
+    scene: "grand_guild", term: "霜降",
+    include: "REP>=9 & BIZ>=10",
+    text: "【抽查考验·金匾高悬】巡盐御史携江南会馆突击抽查各家铜秤与十年总账。你家账册丝毫不差、口碑如铁，当场获赐「诚贾无欺」金字牌匾！",
+    effect: { REP: 3, WLT: 2 }
+  },
+  {
+    id: "ev_k03_audit_fail", kind: "major", isMajor: true, isCrisis: true, priority: 2, ageRange: [49, 49],
+    scene: "grand_guild", term: "霜降",
+    include: "REP<9 | BIZ<10",
+    text: "【抽查危局·重罚示众】巡盐御史携会馆联查旧账，你素日商誉单薄或账目疏漏，被当众挑出三处差错，罚银封仓整改，满城议论纷纷！",
+    effect: { WLT: -3, REP: -4 }
   },
 
   /* 回旋镖 #4 回响（51岁 · 十三年后） */
@@ -1322,7 +1506,7 @@ const EVENTS_B = [
     id: "ev_b04_bank_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
     scene: "grand_guild", term: "冬至",
     text: "【十三年回响】当年你在风雪里托底救下的通汇票号如今分号遍布十三省！大掌柜亲捧「十万两免息通兑金牌」登门，江南银钱一纸可调！",
-    effect: { WLT: 5, REP: 3 }, flagsSet: ["bank_vip"]
+    effect: { WLT: 6, REP: 4 }, flagsSet: ["bank_vip"]
   },
 
   /* 十字路口 #9（52岁 · 南洋商船出海） */
@@ -1332,32 +1516,37 @@ const EVENTS_B = [
     text: "宁波港三桅福船即将扬帆下南洋，满载湖丝、祁门红茶与青花瓷换胡椒白银。风浪难测，可一趟归来抵十年坐商。",
     choices: [
       {
-        label: "押大半身家独包主舱亲航", subHint: "豪赌海路，成则名动西洋南洋",
+        label: "押大半身家独包主舱亲航", subHint: "豪赌南洋 · 需商才≥11且康健≥7或航海才性，否则覆舱破产",
         outcomes: [
           {
-            weight: 8, condition: "BIZ>=9 | HLT>=7 | TLT?['t_sea_bold','t_rain_sense']",
-            reaction: "十个月后福船满载西洋银元与香料靠岸，码头鞭炮响了整整三条街！",
-            effect: { WLT: 6, BIZ: 2, REP: 3, HLT: -1 }, flagsSet: ["voyage_captain"]
+            weight: 10, condition: "BIZ>=11 & HLT>=7 | TLT?['t_sea_bold','t_rain_sense']",
+            reaction: "你稳舵绕过暗礁风暴，十个月后福船满载西洋银元与香料靠岸，码头鞭炮响了整整三条街，暴赚惊动全江南！",
+            effect: { WLT: 7, BIZ: 2, REP: 4, HLT: -1 }, flagsSet: ["voyage_captain"]
           },
           {
-            weight: 4,
-            reaction: "返航遇黑水洋飓风，主舱进水损了三成货，人虽平安上岸，头发却白了大半。",
-            effect: { WLT: -3, HLT: -3, BIZ: 1 }
+            weight: 10, condition: "BIZ<11 & !TLT?['t_sea_bold','t_rain_sense'] | HLT<7 & !TLT?['t_sea_bold','t_rain_sense']",
+            reaction: "你商才体魄皆不足却盲目押重注出海，返航遇黑水洋飓风，主舱进水大半丝瓷沉海，人捞上岸已病倒亏穿老本！",
+            effect: { WLT: -6, HLT: -4 }
           }
         ]
       },
       {
-        label: "拉三家老字号合股共担风浪", subHint: "稳扎稳打，少赚些却绝不翻船",
+        label: "拉三家老字号合股共担风浪", subHint: "商誉≥8稳收番银，口碑不足反被坑仓",
         outcomes: [
           {
-            weight: 10,
-            reaction: "四家商帮立契共担风浪，次年春风送船归港，按股分得沉甸甸五箱番银。",
-            effect: { WLT: 3, REP: 2, BIZ: 1 }, flagsSet: ["voyage_partner"]
+            weight: 10, condition: "REP>=8",
+            reaction: "四家商帮立契共担风浪，次年春风送船归港，按股分得沉甸甸五箱番银，名利双收。",
+            effect: { WLT: 4, REP: 2, BIZ: 1 }, flagsSet: ["voyage_partner"]
+          },
+          {
+            weight: 10, condition: "REP<8",
+            reaction: "你口碑欠佳被其余三家排挤，只分到最易受潮的底舱，货损大半赔了一笔冤枉银子。",
+            effect: { WLT: -3, REP: -1 }
           }
         ]
       },
       {
-        label: "不出海，反包修船厂与干粮铺", subHint: "船来船往皆需修补采买，旱涝保收",
+        label: "不出海，反包修船厂与干粮铺", subHint: "旱涝保收，绝不翻船",
         outcomes: [
           {
             weight: 10,
@@ -1375,7 +1564,7 @@ const EVENTS_B = [
     scene: "rain_pavilion", term: "仲秋",
     text: "【十三年回响】当年虎丘雅集受你援手的寒门画师林清源已是江南画坛大家，亲笔替你家字号题匾，并赠丈二《烟雨商船图》真迹！",
     postText: "南北名士专程来铺中赏画吃茶，金字招牌从此挂进士林青史。",
-    effect: { REP: 4, WLT: 2, BIZ: 1 }, flagsSet: ["master_scroll"]
+    effect: { REP: 5, WLT: 2, BIZ: 1 }, flagsSet: ["master_scroll"]
   },
 
   /* 回旋镖 #6 回响（59岁 · 十三年后） */
@@ -1383,13 +1572,13 @@ const EVENTS_B = [
     id: "ev_b06_porridge_return", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
     scene: "canal_mist", term: "秋分",
     text: "【十三年回响】你满载丝瓷的船队在险滩遇水匪围堵，忽有三十艘镖船破雾冲来解围！总镖头抱拳朗笑：“当年大寒城隍庙那碗插筷不倒的热粥，小子一直记着！”",
-    effect: { WLT: 3, REP: 4, HLT: 1 }
+    effect: { WLT: 4, REP: 5, HLT: 1 }
   },
   {
     id: "ev_b06_porridge_bitter", kind: "major", isMajor: true, isBoomerang: true, noRandom: true,
     scene: "grand_guild", term: "秋分",
-    text: "【十三年回响】商帮会馆重签联保行契，几家老掌柜翻出当年大寒囤米旧账，当众拒签你的联保书，外埠生意顿冷半截。",
-    effect: { REP: -3, WLT: -2 }
+    text: "【十三年回响】商帮会馆重签联保行契，几家老掌柜当堂翻出当年大寒囤米旧账，齐声拒签你的联保书，外埠生意顿冷七成！",
+    effect: { REP: -4, WLT: -3 }
   },
 
   /* 十字路口 #10（60岁 · 花甲定局） */
@@ -1399,12 +1588,17 @@ const EVENTS_B = [
     text: "花甲寿辰，四大商帮推举你接任江南总执事，家中儿孙与老伙计也捧着总账簿，静候你定下晚年去处。",
     choices: [
       {
-        label: "接总执事铜印，立公秤百年行约", subHint: "坐镇商帮中枢，定一地商道规矩",
+        label: "接总执事铜印，立公秤百年行约", subHint: "需商誉≥10且康健≥4，威望不足反遭杯葛",
         outcomes: [
           {
-            weight: 10,
+            weight: 10, condition: "REP>=10 & HLT>=4",
             reaction: "你在会馆正堂立下三尺铜秤，满堂商贾齐声唱诺，江南水路从此皆遵此例。",
-            effect: { REP: 4, BIZ: 2, HLT: -1 }, flagsSet: ["guild_elder"]
+            effect: { REP: 5, BIZ: 3, HLT: -1 }, flagsSet: ["guild_elder"]
+          },
+          {
+            weight: 10, condition: "REP<10 | HLT<4",
+            reaction: "你声望或精力未足以服众，硬接铜印反被四帮元老联名弹劾，气急攻心病倒正堂！",
+            effect: { REP: -5, HLT: -3 }
           }
         ]
       },
@@ -1414,17 +1608,22 @@ const EVENTS_B = [
           {
             weight: 10,
             reaction: "你把算盘挂上粉墙，提着紫砂壶坐进西湖茶亭，听画舫丝竹慢慢飘过。",
-            effect: { HLT: 3, REP: 2 }, flagsSet: ["tea_retire"]
+            effect: { HLT: 4, REP: 2 }, flagsSet: ["tea_retire"]
           }
         ]
       },
       {
-        label: "散大半田产建义塾与运河水尺", subHint: "财散人聚，为后人留路标",
+        label: "散大半田产建义塾与运河水尺", subHint: "需银两≥7方敢倾囊，否则老铺断银",
         outcomes: [
           {
-            weight: 10,
+            weight: 10, condition: "WLT>=7",
             reaction: "学童朗朗书声隔水传到码头，老船工摸着石刻水尺叹道：“这才是顶天立地的大东家。”",
-            effect: { WLT: -4, REP: 5, HLT: 1 }, flagsSet: ["charity_sage"]
+            effect: { WLT: -4, REP: 6, HLT: 1 }, flagsSet: ["charity_sage"]
+          },
+          {
+            weight: 10, condition: "WLT<7",
+            reaction: "家底本不宽裕却一掷千金，义塾才砌到半墙老铺便银钱断流，晚节险些陷进债堆。",
+            effect: { WLT: -5, REP: 4 }
           }
         ]
       }
@@ -1516,19 +1715,28 @@ const EVENTS_B = [
   }
 ];
 
-/* 12 枚朱砂结局印（按 salience 精确优先级从高到低匹配） */
+/* 13 枚朱砂结局印（含 3 线真实中途翻车 GG + 10 线传世终局，按 salience 精确优先级匹配） */
 const ENDINGS = [
   {
-    id: "end_bankrupt", seal: "破产\n掌柜", title: "破产掌柜", bonus: 8,
-    hint: "银两耗尽封门清账",
-    check: s => s.stats.WLT <= -3,
-    epitaph: "算盘珠子拨得冒烟，终究没算过几回大浪。封门那日把招牌收进柴房，倒拍拍裤腿笑道：明儿从卖豆腐脑干起，不算丢人。"
+    id: "end_bankrupt", seal: "票号\n封门", title: "破产掌柜", bonus: 6, isFail: true, failKey: "WLT",
+    failHeadline: "票号挤兑 · 债主封门查封商号（中途破产）",
+    hint: "银两耗尽≤0遭债主封门",
+    check: s => s.stats.WLT <= 0,
+    epitaph: "算盘珠子拨得冒烟，终究一念豪赌算穿了银箱。封门那日红纸条贴上金漆招牌，债主搬走最后一匹素缎，你揣着两枚铜板立在雨巷直咬牙：这笔账，来世必翻本！"
   },
   {
-    id: "end_overworked", seal: "账房\n早逝", title: "账房早逝", bonus: 8,
-    hint: "积劳成疾康健归零",
+    id: "end_overworked", seal: "商途\n早折", title: "积劳病倒", bonus: 6, isFail: true, failKey: "HLT",
+    failHeadline: "连年奔波染寒病倒（商途早折）",
+    hint: "康健归零≤0病倒榻前",
     check: s => s.stats.HLT <= 0,
-    epitaph: "银箱上了三道铜锁，偏把自己的身子骨忘在风霜里。临走还嘱咐徒弟：那笔三钱二分零头别忘找给城东张屠户。"
+    epitaph: "银箱上了三道铜锁，偏把自己的身子骨熬干在风霜里。病倒榻前还攥着半张货单念叨：那批明前茶还没过秤呢——银子没花完，人先倒下了。"
+  },
+  {
+    id: "end_expelled", seal: "逐出\n会馆", title: "会馆除名", bonus: 6, isFail: true, failKey: "REP",
+    failHeadline: "信誉扫地被逐出江南会馆（除名出局）",
+    hint: "商誉归零≤0遭会馆除名",
+    check: s => s.stats.REP <= 0,
+    epitaph: "铜锣三响，四大商帮当众划掉你的字号。满街茶楼客栈挂出『不与无信客交易』木牌，空有一肚子小算盘，江南百里码头却再无你容身之地。"
   },
   {
     id: "end_righteous_guild", seal: "江南\n大义商", title: "江南大义商", bonus: 36,
@@ -1644,7 +1852,7 @@ class MetaStore {
   }
   defaultData() {
     return {
-      runs: 0, bestScore: 0, legacyPts: 0,
+      runs: 0, failRuns: 0, bestScore: 0, legacyPts: 0,
       seals: [], upgrades: { study: 0, vault: 0, guild: 0, lock: 0 },
       lockedTraitId: null, soundOn: true
     };
@@ -1665,8 +1873,9 @@ class MetaStore {
       if (typeof localStorage !== "undefined") localStorage.setItem(this.key, JSON.stringify(this.data));
     } catch {}
   }
-  recordRun(score, endingId, legacyGain) {
+  recordRun(score, endingId, legacyGain, isFail) {
     this.data.runs += 1;
+    if (isFail) this.data.failRuns = (this.data.failRuns || 0) + 1;
     if (score > this.data.bestScore) this.data.bestScore = score;
     this.data.legacyPts += legacyGain;
     if (!this.data.seals.includes(endingId)) this.data.seals.push(endingId);
@@ -1708,8 +1917,12 @@ class MerchantLifeEngine {
     this.pendingChoice = null;
     this.unboxed = null;
     this.majors = [];
+    this.lastAction = null;
+    this.worstHit = null;
     this.ended = false;
     this.ending = null;
+    this.isFail = false;
+    this.diagnostics = null;
     this.score = 0;
     this.legacyGain = 0;
   }
@@ -1824,14 +2037,107 @@ class MerchantLifeEngine {
     }
     return target;
   }
+  checkMidFail() {
+    if (this.stats.WLT <= 0) {
+      return { key: "WLT", label: "银两", endingId: "end_bankrupt", headline: "票号挤兑 · 债主封门查封商号（中途破产）", shortBtn: "⚠ 银箱见底 · 封门清账" };
+    }
+    if (this.stats.HLT <= 0) {
+      return { key: "HLT", label: "康健", endingId: "end_overworked", headline: "连年奔波染寒病倒（商途早折）", shortBtn: "⚠ 染寒病倒 · 商途早折" };
+    }
+    if (this.stats.REP <= 0) {
+      return { key: "REP", label: "商誉", endingId: "end_expelled", headline: "信誉扫地被逐出江南会馆（除名出局）", shortBtn: "⚠ 会馆除名 · 查收终局" };
+    }
+    return null;
+  }
+  recordAction(age, label, deltas, isChoice) {
+    this.lastAction = { age, label, deltas: Object.assign({}, deltas || {}), isChoice: !!isChoice };
+    let maxDrop = 0;
+    let dropKey = null;
+    for (const k of ["WLT", "REP", "HLT", "BIZ"]) {
+      const v = deltas && deltas[k] ? deltas[k] : 0;
+      if (v < maxDrop) { maxDrop = v; dropKey = k; }
+    }
+    if (dropKey && (!this.worstHit || maxDrop <= this.worstHit.drop)) {
+      this.worstHit = { age, label, statKey: dropKey, drop: maxDrop };
+    }
+  }
+  buildDiagnostics(ending) {
+    const statNames = { BIZ: "商才", WLT: "银两", REP: "商誉", HLT: "康健" };
+    const targets = [
+      { id: "end_jiangnan_tycoon", title: "江南首富", reqs: [{ stat: "WLT", need: 17 }] },
+      { id: "end_righteous_guild", title: "江南大义商", reqs: [{ stat: "REP", need: 14 }] },
+      { id: "end_tea_king", title: "天下茶王", reqs: [{ stat: "BIZ", need: 13 }, { stat: "REP", need: 12 }] },
+      { id: "end_canal_lord", title: "运河大东家", reqs: [{ stat: "REP", need: 13 }, { stat: "WLT", need: 11 }] }
+    ].filter(t => t.id !== ending.id);
+    let closest = targets[0];
+    let bestGap = 999;
+    let bestStat = "WLT";
+    for (const t of targets) {
+      let bottleneckGap = 0;
+      let bottleneckStat = t.reqs[0].stat;
+      for (const r of t.reqs) {
+        const g = Math.max(0, r.need - this.peak[r.stat]);
+        if (g >= bottleneckGap) { bottleneckGap = g; bottleneckStat = r.stat; }
+      }
+      if (bottleneckGap < bestGap) {
+        bestGap = bottleneckGap;
+        bestStat = bottleneckStat;
+        closest = t;
+      }
+    }
+    const fault = this.lastAction || this.worstHit || { age: this.age, label: "商海失算" };
+    if (ending.isFail) {
+      const fk = ending.failKey || "WLT";
+      const fVal = this.stats[fk];
+      const fName = statNames[fk];
+      const nearLead = bestGap === 0
+        ? `本已手握【${closest.title}】的身家筹码，却在 ${this.age} 岁中途翻船！`
+        : (bestGap <= 5
+          ? `就差 ${bestGap} 点${statNames[bestStat]}当上【${closest.title}】！`
+          : `才撑到 ${this.age} 岁就中途翻船，离【${closest.title}】还差 ${bestGap} 点${statNames[bestStat]}！`);
+      return {
+        isFail: true,
+        headline: ending.failHeadline || ending.title,
+        mainTaunt: `${nearLead}刚才 ${fault.age}岁「${fault.label}」那笔账算错了！`,
+        detail: `致命红线：${fName}跌至 ${fVal}（≤0 即出局）｜关键错步：${fault.age}岁「${fault.label}」`,
+        gap: bestGap, targetTitle: closest.title
+      };
+    }
+    const pinnacleIds = new Set([
+      "end_jiangnan_tycoon", "end_righteous_guild", "end_tea_king",
+      "end_silk_maritime", "end_kiln_master", "end_canal_lord", "end_art_collector"
+    ]);
+    if (!pinnacleIds.has(ending.id)) {
+      const missStr = this.worstHit ? `${this.worstHit.age}岁「${this.worstHit.label}」` : "早年几处保守落子";
+      const gapText = bestGap > 0
+        ? `就差 ${bestGap} 点${statNames[bestStat]}当上【${closest.title}】！`
+        : `只差临门一契便能摘下【${closest.title}】！`;
+      return {
+        isFail: false,
+        headline: "差一步登顶江南商榜",
+        mainTaunt: `${gapText}刚才${missStr}那笔账算亏了，真甘心只做【${ending.title}】？`,
+        detail: `本世巅峰：商才 ${this.peak.BIZ} · 银两 ${this.peak.WLT} · 商誉 ${this.peak.REP} · 康健 ${this.peak.HLT}`,
+        gap: bestGap, targetTitle: closest.title
+      };
+    }
+    return {
+      isFail: false,
+      headline: "功成名就 · 登顶江南商榜",
+      mainTaunt: `六十八载风浪未翻一船，稳准狠摘下【${ending.title}】朱砂印！可敢换帮再战，集齐全部 ${ENDINGS.length} 枚商帮金印？`,
+      detail: `本世巅峰：商才 ${this.peak.BIZ} · 银两 ${this.peak.WLT} · 商誉 ${this.peak.REP} · 康健 ${this.peak.HLT}`,
+      gap: 0, targetTitle: ending.title
+    };
+  }
   finishLife() {
     this.ended = true;
     const match = ENDINGS.find(e => e.check(this)) || ENDINGS[ENDINGS.length - 1];
     this.ending = match;
+    this.isFail = !!match.isFail;
+    this.diagnostics = this.buildDiagnostics(match);
     const peakSum = this.peak.BIZ + this.peak.WLT + this.peak.REP + this.peak.HLT;
     this.score = Math.floor(peakSum * 2 + this.age * 0.5 + match.bonus);
     this.legacyGain = Math.max(4, Math.floor(Math.pow(Math.max(0, this.score - 35), 1.08) / 4.2) + 3);
-    return { type: "ending", ending: match, score: this.score, legacyGain: this.legacyGain };
+    return { type: "ending", ending: match, score: this.score, legacyGain: this.legacyGain, isFail: this.isFail, diagnostics: this.diagnostics };
   }
   pickEvent() {
     const dueIdx = this.pendingQueue.findIndex(q => q.triggerAge <= this.age);
@@ -1857,7 +2163,7 @@ class MerchantLifeEngine {
   }
   advance() {
     if (this.ended || this.pendingChoice) return null;
-    if ((this.age >= 18 && (this.stats.HLT <= 0 || this.stats.WLT <= -3)) || this.age >= 68) {
+    if (this.checkMidFail() || this.age >= 68) {
       return this.finishLife();
     }
     const ev = this.pickEvent();
@@ -1870,9 +2176,13 @@ class MerchantLifeEngine {
     }
     const deltas = this.applyEffect(ev.effect);
     if (ev.flagsSet) ev.flagsSet.forEach(f => this.flags.add(f));
-    if (ev.isMajor || ev.isBoomerang) this.majors.push(`${curAge}岁·${ev.text.slice(0, 34)}`);
-    this.age = this.computeNextAge();
-    return { type: "event", event: ev, age: curAge, deltas };
+    const titleMatch = ev.text.match(/^【([^】]+)】/);
+    const evLabel = titleMatch ? titleMatch[1] : ev.text.slice(0, 12);
+    this.recordAction(curAge, evLabel, deltas, false);
+    if (ev.isMajor || ev.isBoomerang || ev.isCrisis) this.majors.push(`${curAge}岁·${ev.text.slice(0, 34)}`);
+    const midFail = this.checkMidFail();
+    if (!midFail) this.age = this.computeNextAge();
+    return { type: "event", event: ev, age: curAge, deltas, midFail };
   }
   resolveChoice(idx) {
     if (!this.pendingChoice) return null;
@@ -1891,10 +2201,12 @@ class MerchantLifeEngine {
       this.pendingQueue.push({ triggerAge: picked.delayAge, eventId: picked.delayEventId });
       queuedBoomerang = true;
     }
+    this.recordAction(age, choice.label, deltas, true);
     this.majors.push(`${age}岁「${choice.label}」—${picked.reaction.slice(0, 26)}`);
     this.pendingChoice = null;
-    this.age = this.computeNextAge();
-    return { event, age, choice, outcome: picked, deltas, queuedBoomerang };
+    const midFail = this.checkMidFail();
+    if (!midFail) this.age = this.computeNextAge();
+    return { event, age, choice, outcome: picked, deltas, queuedBoomerang, midFail };
   }
 }
 
@@ -1933,6 +2245,15 @@ class SoundFX {
     this.tone(110, 0.22, "sine", 0.22, 0);
     this.tone(72, 0.26, "triangle", 0.18, 0.02);
     this.tone(420, 0.07, "square", 0.04, 0.01);
+  }
+  alarm() {
+    this.tone(132, 0.14, "sawtooth", 0.075, 0);
+    this.tone(96, 0.2, "triangle", 0.11, 0.13);
+  }
+  crash() {
+    this.tone(148, 0.24, "sawtooth", 0.12, 0);
+    this.tone(92, 0.34, "triangle", 0.16, 0.08);
+    this.tone(60, 0.44, "sine", 0.2, 0.16);
   }
 }
 
@@ -2144,7 +2465,7 @@ function renderShareCard(engine, metaData) {
   ctx.fillStyle = "#6c7673"; ctx.font = "500 18px PingFang SC, sans-serif"; ctx.textAlign = "center";
   const sealsCnt = (metaData && metaData.seals ? metaData.seals.length : 1);
   const runsCnt = (metaData && metaData.runs ? metaData.runs : 1);
-  ctx.fillText(`《江南商帮浮生录》 · 历 ${runsCnt} 世 · 已集朱砂印 ${sealsCnt}/12 枚`, W / 2, 1126);
+  ctx.fillText(`《江南商帮浮生录》 · 历 ${runsCnt} 世 · 已集朱砂印 ${sealsCnt}/${ENDINGS.length} 枚`, W / 2, 1126);
   return c;
 }
 
@@ -2209,6 +2530,7 @@ class GameUI {
     };
     this.$("btnAuto").onclick = () => this.toggleAuto();
     this.$("btnShareCard").onclick = () => this.openShareModal();
+    this.$("btnFastReplay").onclick = () => this.fastRestart();
     this.$("btnReplay").onclick = () => {
       this.sfx.abacus();
       this.stopAuto();
@@ -2229,13 +2551,29 @@ class GameUI {
     const isPlaying = this.$("screen-play").classList.contains("active");
     this.$("headerSub").textContent = isPlaying
       ? `${this.engine.origin.name} · ${this.engine.age}岁`
-      : `已历 ${d.runs} 世 · 朱砂印 ${d.seals.length}/12`;
-    this.$("legacySummary").textContent = `历 ${d.runs} 世 · 朱砂印 ${d.seals.length}/12 · 门风点 ${d.legacyPts}`;
+      : `已历 ${d.runs} 世 · 朱砂印 ${d.seals.length}/${ENDINGS.length}`;
+    this.$("legacySummary").textContent = `历 ${d.runs} 世 · 朱砂印 ${d.seals.length}/${ENDINGS.length} · 门风点 ${d.legacyPts}`;
+    const failPill = this.$("titleFailPill");
+    if (failPill) {
+      if ((d.failRuns || 0) > 0) {
+        failPill.style.display = "inline-block";
+        failPill.textContent = `已惨遭破产/折戟 ${d.failRuns} 世 · 我就不信登不了顶！`;
+      } else {
+        failPill.style.display = "none";
+      }
+    }
 
+    let triggerAlarm = false;
     STAT_META.forEach(m => {
       const v = this.engine.stats[m.key];
       const cell = this.$(`stat-${m.key}`);
       if (!cell) return;
+      const isDanger = isPlaying && v <= 2;
+      cell.classList.toggle("danger", isDanger);
+      const nameEl = cell.querySelector(".stat-name");
+      if (nameEl) {
+        nameEl.innerHTML = isDanger ? `${m.name}<span class="danger-badge">⚠危</span>` : m.name;
+      }
       cell.querySelector(".stat-val").textContent = v;
       const pct = Math.max(4, Math.min(100, (Math.max(0, v) / m.max) * 100));
       cell.querySelector(".stat-fill").style.width = `${pct}%`;
@@ -2247,8 +2585,10 @@ class GameUI {
         pop.textContent = n > 0 ? `+${n}` : `${n}`;
         cell.appendChild(pop);
         setTimeout(() => pop.remove(), 1100);
+        if (isDanger && n < 0) triggerAlarm = true;
       }
     });
+    if (triggerAlarm) this.sfx.alarm();
 
     const strip = this.$("flagsStrip");
     strip.innerHTML = `<span class="flag-chip origin">${this.engine.origin.name}</span>`;
@@ -2364,18 +2704,36 @@ class GameUI {
     this.$("traitsCount").textContent = `已择 ${this.selectedTraits.length} / 3`;
     this.$("btnStartLife").disabled = this.selectedTraits.length !== 3;
   }
-  beginLife() {
+  fastRestart() {
+    if (!this.selectedTraits || this.selectedTraits.length !== 3) {
+      const pool = this.engine.drawTraitPool(this.meta.data);
+      const picks = [];
+      for (const t of pool) {
+        if (picks.length >= 3) break;
+        if (!this.engine.getConflict(picks, t.id)) picks.push(t.id);
+      }
+      this.selectedTraits = picks;
+    }
+    this.closeModal();
+    this.beginLife(true);
+  }
+  beginLife(isFast) {
     this.stopAuto();
     this.choiceLock = false;
     const res = this.engine.startLife(this.selectedOrigin, this.selectedTraits, this.meta.data);
     this.$("timeline").innerHTML = "";
     this.$("choicePanel").classList.remove("open");
     this.$("playControls").style.display = "flex";
+    const nextBtn = this.$("btnNextStep");
+    if (nextBtn) {
+      nextBtn.textContent = "续翻下年";
+      nextBtn.classList.remove("btn-danger-step");
+    }
     this.showScreen("play");
     this.bg.setScene(this.engine.scene);
     this.updateHeaderAndStats();
     this.appendCard({
-      age: 12, term: "立春", isMajor: true, tag: "立契开张",
+      age: 12, term: "立春", isMajor: true, tag: isFast ? "不服再战" : "立契开张",
       text: `你出身${this.engine.origin.name}，身怀【${this.engine.traits.map(t => t.name).join("】【")}】，背起行囊踏入烟雨江南商海。`
     });
     if (res.unboxed) {
@@ -2400,13 +2758,15 @@ class GameUI {
       `<span class="delta-pill ${v > 0 ? "pos" : "neg"}">${names[k]} ${v > 0 ? "+" + v : v}</span>`
     ).join("");
   }
-  appendCard({ age, term, text, postText, deltas, isMajor, isBoomerang, tag }) {
+  appendCard({ age, term, text, postText, deltas, isMajor, isBoomerang, isCrisis, tag }) {
     const tl = this.$("timeline");
     const div = document.createElement("div");
-    div.className = `event-card ${isBoomerang ? "boomerang" : (isMajor ? "major" : "")}`;
-    const badge = isBoomerang
-      ? `<span class="tag-special">因果回响</span>`
-      : (tag ? `<span class="tag-special gold">${tag}</span>` : "");
+    div.className = `event-card ${isCrisis ? "crisis" : (isBoomerang ? "boomerang" : (isMajor ? "major" : ""))}`;
+    const badge = isCrisis
+      ? `<span class="tag-special crisis">⚠ 危局考验</span>`
+      : (isBoomerang
+        ? `<span class="tag-special">因果回响</span>`
+        : (tag ? `<span class="tag-special gold">${tag}</span>` : ""));
     div.innerHTML = `
       <div class="event-meta">
         <span class="age-pill"><span class="age-badge">${age}岁</span><span>${term || "烟雨"}</span></span>
@@ -2437,16 +2797,26 @@ class GameUI {
       return;
     }
     const ev = res.event;
-    if (ev.isBoomerang) this.sfx.boomerang();
+    if (ev.isCrisis) this.sfx.alarm();
+    else if (ev.isBoomerang) this.sfx.boomerang();
     else {
       const sum = Object.values(res.deltas || {}).reduce((a, b) => a + b, 0);
       if (sum >= 3) this.sfx.coin(); else if (sum < 0) this.sfx.neg(); else this.sfx.abacus();
     }
     this.appendCard({
       age: res.age, term: ev.term, text: ev.text, postText: ev.postText,
-      deltas: res.deltas, isMajor: ev.isMajor, isBoomerang: ev.isBoomerang
+      deltas: res.deltas, isMajor: ev.isMajor, isBoomerang: ev.isBoomerang, isCrisis: ev.isCrisis
     });
     this.updateHeaderAndStats(res.deltas);
+    if (res.midFail) {
+      this.stopAuto();
+      this.sfx.alarm();
+      const nextBtn = this.$("btnNextStep");
+      if (nextBtn) {
+        nextBtn.textContent = res.midFail.shortBtn;
+        nextBtn.classList.add("btn-danger-step");
+      }
+    }
   }
   openChoicePanel(ev) {
     const panel = this.$("choicePanel");
@@ -2482,11 +2852,19 @@ class GameUI {
       const rx = this.$("rxDeltas");
       if (rx) rx.classList.add("show");
       const sum = Object.values(res.deltas || {}).reduce((a, b) => a + b, 0);
-      if (sum >= 2) this.sfx.coin(); else if (sum < 0) this.sfx.neg();
+      if (res.midFail) this.sfx.alarm();
+      else if (sum >= 2) this.sfx.coin();
+      else if (sum < 0) this.sfx.neg();
       this.updateHeaderAndStats(res.deltas);
       const btn = this.$("btnAfterChoice");
       if (btn) {
-        btn.disabled = false; btn.textContent = "续翻下页";
+        btn.disabled = false;
+        if (res.midFail) {
+          btn.textContent = res.midFail.shortBtn;
+          btn.classList.add("btn-danger-step");
+        } else {
+          btn.textContent = "续翻下页";
+        }
         btn.onclick = () => {
           this.sfx.abacus();
           panel.classList.remove("open");
@@ -2494,9 +2872,10 @@ class GameUI {
           this.appendCard({
             age: res.age, term: res.event.term,
             text: `【抉择·${res.choice.label}】${res.outcome.reaction}`,
-            deltas: res.deltas, isMajor: true
+            deltas: res.deltas, isMajor: true, isCrisis: !!res.midFail
           });
           this.choiceLock = false;
+          if (res.midFail) this.stepTimeline();
         };
       }
     }, 320);
@@ -2517,17 +2896,50 @@ class GameUI {
     this.$("btnAuto").textContent = "自动推演";
   }
   showEnding(res) {
-    this.meta.recordRun(res.score, res.ending.id, res.legacyGain);
-    this.sfx.stamp();
+    this.meta.recordRun(res.score, res.ending.id, res.legacyGain, res.isFail);
+    if (res.isFail) this.sfx.crash(); else this.sfx.stamp();
     this.showScreen("ending");
+    const card = this.$("endingCard");
+    if (card) card.classList.toggle("crash", !!res.isFail);
+    const banner = this.$("endFailBanner");
+    if (banner) {
+      if (res.isFail) {
+        banner.style.display = "block";
+        banner.textContent = `⚠ ${res.diagnostics.headline}`;
+      } else {
+        banner.style.display = "none";
+      }
+    }
     this.$("endSeal").innerHTML = res.ending.seal.replace("\n", "<br>");
-    this.$("endSub").textContent = `${this.engine.origin.name} · 享年 ${this.engine.age} 岁 · 【${res.ending.title}】`;
+    this.$("endSub").textContent = res.isFail
+      ? `${this.engine.origin.name} · 止步 ${this.engine.age} 岁 · 【${res.ending.title}】`
+      : `${this.engine.origin.name} · 享年 ${this.engine.age} 岁 · 【${res.ending.title}】`;
+    const tauntBox = this.$("endTauntBox");
+    if (tauntBox && res.diagnostics) {
+      tauntBox.style.display = "block";
+      tauntBox.innerHTML = `
+        <div class="taunt-kicker">
+          <span>${res.isFail ? "🔥 中途折戟 · 账房毒舌复核" : "❖ 商榜点评"}</span>
+          <span>${res.isFail ? `止步 ${this.engine.age} 岁` : `历 ${this.meta.data.runs} 世`}</span>
+        </div>
+        <div class="taunt-main">${res.diagnostics.mainTaunt}</div>
+        <div class="taunt-sub">${res.diagnostics.detail}</div>`;
+    }
+    const failCnt = this.$("endFailCounter");
+    if (failCnt) {
+      if ((this.meta.data.failRuns || 0) > 0) {
+        failCnt.style.display = "inline-block";
+        failCnt.textContent = `已惨遭破产/折戟 ${this.meta.data.failRuns} 世 · 我就不信登不了顶！`;
+      } else {
+        failCnt.style.display = "none";
+      }
+    }
     this.$("endEpitaph").textContent = res.ending.epitaph;
     this.$("endScore").textContent = res.score;
     this.$("endLegacy").textContent = `+${res.legacyGain}`;
-    this.$("endSeals").textContent = `${this.meta.data.seals.length}/12`;
+    this.$("endSeals").textContent = `${this.meta.data.seals.length}/${ENDINGS.length}`;
     const list = this.$("endHighlights");
-    const items = this.engine.majors.length ? this.engine.majors.slice(-3) : ["平顺守业，账清人安。"];
+    const items = this.engine.majors.length ? this.engine.majors.slice(-4) : ["平顺守业，账清人安。"];
     list.innerHTML = items.map(s => `<li>${s}</li>`).join("");
     this.updateHeaderAndStats();
   }
@@ -2562,10 +2974,10 @@ class GameUI {
     }).join("");
     this.openModal("多世门风谱牒 · 朱砂印图鉴", `
       <div style="font-size:12px;color:var(--celadon-dark);font-family:var(--font-sans);">
-        历 ${d.runs} 世 · 最高总评 ${d.bestScore} · 可用门风点 <b>${d.legacyPts}</b>
+        历 ${d.runs} 世（翻车 ${d.failRuns || 0} 世）· 最高总评 ${d.bestScore} · 可用门风点 <b>${d.legacyPts}</b>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;">${upgHtml}</div>
-      <div style="font-size:12px;font-weight:700;color:var(--vermilion);margin-top:4px;">十二枚朱砂结局印（已集 ${d.seals.length}/12）</div>
+      <div style="font-size:12px;font-weight:700;color:var(--vermilion);margin-top:4px;">十三枚朱砂结局印（已集 ${d.seals.length}/${ENDINGS.length}）</div>
       <div class="seal-grid">${sealsHtml}</div>
       <button class="btn-secondary" id="mCloseCodex">合上谱牒</button>`);
     this.$("mCloseCodex").onclick = () => this.closeModal();

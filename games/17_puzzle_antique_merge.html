@@ -193,7 +193,19 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
   transform: rotate(-12deg); opacity: 0.85;
 }
 .scroll-kicker { font-size: 11px; color: #7e4b2b; letter-spacing: 2px; margin-bottom: 4px; }
-.scroll-card h2 { font-size: 24px; color: #431810; letter-spacing: 3px; margin-bottom: 12px; }
+.scroll-card h2 { font-size: 22px; color: #431810; letter-spacing: 2px; margin-bottom: 8px; }
+.go-taunt {
+  padding: 8px 11px; border-radius: 9px; margin-bottom: 8px; text-align: left;
+  font-size: 12.5px; line-height: 1.5; font-weight: 700; color: #6e150e;
+  background: linear-gradient(135deg, rgba(196, 48, 32, 0.14), rgba(146, 30, 18, 0.08));
+  border: 1.5px solid rgba(185, 49, 36, 0.52);
+}
+.go-taunt strong { color: #a61c12; }
+.go-fail-strip {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+  font-size: 11px; font-weight: 700; color: #8c2318;
+  background: rgba(185, 49, 36, 0.12); border: 1px solid rgba(185, 49, 36, 0.35);
+}
 .go-emblem-wrap {
   display: flex; align-items: center; justify-content: center; gap: 12px;
   padding: 10px; border-radius: 10px; margin-bottom: 12px;
@@ -216,11 +228,20 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
   font-size: 12px; font-weight: 700; color: #fff5df; background: var(--cinnabar);
 }
 .palace-btn {
-  width: 100%; padding: 11px 16px; border-radius: 10px; cursor: pointer;
-  font-family: var(--serif); font-size: 16px; font-weight: 700; letter-spacing: 3px;
+  width: 100%; padding: 11px 14px; border-radius: 10px; cursor: pointer;
+  font-family: var(--serif); font-size: 15px; font-weight: 700; letter-spacing: 1.2px;
   color: #fff6de; border: 1.5px solid #f4cf7a;
-  background: linear-gradient(180deg, #b83324, #7e1c14);
-  box-shadow: 0 5px 14px rgba(102,21,15,0.42);
+  background: linear-gradient(180deg, #c63626, #841b13);
+  box-shadow: 0 5px 16px rgba(102,21,15,0.48);
+  transition: transform 0.1s ease;
+}
+.palace-btn:active { transform: scale(0.97); }
+.revenge-btn {
+  animation: palacePulse 1.35s ease-in-out infinite;
+}
+@keyframes palacePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.024); }
 }
 .codex-card { max-height: 82dvh; display: flex; flex-direction: column; overflow: hidden; }
 .codex-head {
@@ -290,6 +311,8 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
         <div class="scroll-stamp">封匣</div>
         <div class="scroll-kicker">博古架满 · 鉴宝结单</div>
         <h2 id="goHeadline">雅藏颇丰</h2>
+        <div id="goTaunt" class="go-taunt"></div>
+        <div id="goFailCount" class="go-fail-strip">已满柜封匣 1 次 · 今天非合出鎏金九龙鼎不可！</div>
         <div class="go-emblem-wrap">
           <canvas id="goEmblem" width="144" height="144"></canvas>
           <div class="go-emblem-meta">
@@ -304,7 +327,7 @@ body { display: flex; align-items: center; justify-content: center; padding: 6px
           <div class="go-metric"><span>图鉴已解锁</span><strong id="goCodex">1 / 11</strong></div>
         </div>
         <div id="goNewRecord" class="record-badge hidden">朱批破纪录 · 新晋大藏家</div>
-        <button id="btnReplay" class="palace-btn primary-btn" type="button">再启博古架</button>
+        <button id="btnReplay" class="palace-btn primary-btn revenge-btn" type="button">🔥 不服！0.1秒重开博古架</button>
       </div>
     </div>
   </main>
@@ -361,7 +384,9 @@ const BOARD = Object.freeze({
   spawnY: 50,
   dangerY: 112,
   dropCooldown: 0.42,
-  overflowLimit: 3.0,
+  overflowLimit: 2.2,
+  urgentThreshold: 1.2,
+  swayStartDrops: 7,
   hitstopSec: 0.025
 });
 
@@ -560,22 +585,34 @@ class AudioSynth {
     [783.99, 1046.5, 1318.51].forEach((hz, i) => this._chime(hz, 0.28, 0.09, i * 0.055, "sine"));
   }
 
-  playWarnTick() {
-    this._chime(880, 0.08, 0.045, 0, "triangle");
+  playWarnTick(urgent = false, progress = 0) {
+    if (!urgent) {
+      this._chime(880, 0.09, 0.048, 0, "triangle");
+      return;
+    }
+    const hz = 988 + Math.min(1, Math.max(0, progress)) * 340;
+    this._chime(hz, 0.11, 0.082, 0, "triangle");
+    this._chime(hz * 1.26, 0.08, 0.055, 0.065, "sine");
   }
 }
 
 
 // --- src/physics.js ---
-// 120Hz 四子步迭代纠偏 + 真实角速度滚转 + 25ms微顿帧 + 涟漪冲击波 + 3秒防抖警报物理引擎
+// 120Hz 四子步迭代纠偏 + 真实角速度滚转 + 高阶微弹活跃 + 第7件起落件微摆 + 2.2秒紧迫警报线物理引擎
 const PHYS = Object.freeze({
   fixedDt: 1 / 120,
   substeps: 4,
   gravity: 1380,
   restitution: 0.24,
   restitutionMinVel: 52,
+  highTierThreshold: 5,
+  highTierRestitutionBoost: 0.032,
+  highTierRestitutionMax: 0.42,
+  highTierMinVel: 34,
   linDamp: 0.9975,
   angDamp: 0.992,
+  highTierAngDamp: 0.9962,
+  highTierSpinBoost: 1.18,
   wallFric: 0.34,
   pairFric: 0.26,
   comboWindow: 1.15
@@ -609,7 +646,9 @@ class AntiquePhysics {
     this.unlocked = new Set([0, 1]);
     this.overflowTimer = 0;
     this.dangerActive = false;
-    this.warnTickBucket = 3;
+    this.urgentActive = false;
+    this.warnTickAccum = 0.55;
+    this.lastNearMiss = null;
     this.gameOver = false;
     this.tools = { shake: 1, remove: 1 };
     this.cabinetShake = 0;
@@ -638,6 +677,28 @@ class AntiquePhysics {
     this.aimX = this.clampAimX(x, this.currentTier);
   }
 
+  getSwayParams() {
+    if (this.dropCount < BOARD.swayStartDrops) {
+      return { active: false, amp: 0, freq: 0, offset: 0, vel: 0 };
+    }
+    const step = Math.floor((this.dropCount - BOARD.swayStartDrops) / 7);
+    const amp = Math.min(18, 9.0 + step * 2.2);
+    const freq = Math.min(3.4, 2.2 + step * 0.22);
+    const phase = this.clock * freq;
+    return {
+      active: true,
+      amp,
+      freq,
+      offset: Math.sin(phase) * amp,
+      vel: Math.cos(phase) * amp * freq
+    };
+  }
+
+  getEffectiveAimX(tier = this.currentTier) {
+    const sw = this.getSwayParams();
+    return this.clampAimX(this.aimX + sw.offset, tier);
+  }
+
   spawnBody(tier, x, y, vx = 0, vy = 0, omega = 0, popAnim = 0) {
     const spec = ANTIQUES[tier];
     const r = spec.radius;
@@ -660,14 +721,17 @@ class AntiquePhysics {
   drop() {
     if (this.gameOver || this.dropCooldown > 0) return null;
     const tier = this.currentTier;
-    const x = this.clampAimX(this.aimX, tier);
-    const body = this.spawnBody(tier, x, BOARD.spawnY, 0, 28, (this.rand() - 0.5) * 0.5, 0.25);
+    const sw = this.getSwayParams();
+    const x = this.clampAimX(this.aimX + sw.offset, tier);
+    const initVx = sw.active ? sw.vel * 0.16 : 0;
+    const initOmega = (this.rand() - 0.5) * 0.5 + (sw.active ? sw.vel * 0.015 : 0);
+    const body = this.spawnBody(tier, x, BOARD.spawnY, initVx, 28, initOmega, 0.25);
     this.dropCount++;
     this.dropCooldown = BOARD.dropCooldown;
     this.currentTier = this.nextTier;
     this.nextTier = this._rollNextTier();
     this.aimX = this.clampAimX(this.aimX, this.currentTier);
-    this.events.push({ type: "drop", tier, x: body.x, y: body.y });
+    this.events.push({ type: "drop", tier, x: body.x, y: body.y, swayed: sw.active });
     return body;
   }
 
@@ -732,7 +796,7 @@ class AntiquePhysics {
       b.vy += PHYS.gravity * dt;
       b.vx *= PHYS.linDamp;
       b.vy *= PHYS.linDamp;
-      b.omega *= PHYS.angDamp;
+      b.omega *= b.tier >= PHYS.highTierThreshold ? PHYS.highTierAngDamp : PHYS.angDamp;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.angle += b.omega * dt;
@@ -748,15 +812,22 @@ class AntiquePhysics {
     this._checkOverflow(dt);
   }
 
+  _tierRestitution(tier) {
+    if (tier < PHYS.highTierThreshold) return PHYS.restitution;
+    return Math.min(PHYS.highTierRestitutionMax, PHYS.restitution + (tier - PHYS.highTierThreshold + 1) * PHYS.highTierRestitutionBoost);
+  }
+
   _contain(b, emitAudio) {
     const minX = BOARD.left + b.r;
     const maxX = BOARD.right - b.r;
     const maxY = BOARD.bottom - b.r;
+    const baseE = this._tierRestitution(b.tier);
+    const minVel = b.tier >= PHYS.highTierThreshold ? PHYS.highTierMinVel : PHYS.restitutionMinVel;
     if (b.x < minX) {
       b.x = minX;
       if (b.vx < 0) {
         const vn = -b.vx;
-        const e = vn > PHYS.restitutionMinVel ? PHYS.restitution : 0;
+        const e = vn > minVel ? baseE : 0;
         const jn = (1 + e) * vn * b.mass;
         b.vx = vn * e;
         this._wallFriction(b, 0, 1, jn, -1);
@@ -766,7 +837,7 @@ class AntiquePhysics {
       b.x = maxX;
       if (b.vx > 0) {
         const vn = b.vx;
-        const e = vn > PHYS.restitutionMinVel ? PHYS.restitution : 0;
+        const e = vn > minVel ? baseE : 0;
         const jn = (1 + e) * vn * b.mass;
         b.vx = -vn * e;
         this._wallFriction(b, 0, 1, jn, 1);
@@ -777,7 +848,7 @@ class AntiquePhysics {
       b.y = maxY;
       if (b.vy > 0) {
         const vn = b.vy;
-        const e = vn > PHYS.restitutionMinVel ? PHYS.restitution * 0.85 : 0;
+        const e = vn > minVel ? baseE * 0.88 : 0;
         const jn = (1 + e) * vn * b.mass;
         b.vy = -vn * e;
         this._wallFriction(b, 1, 0, jn, -1);
@@ -792,9 +863,10 @@ class AntiquePhysics {
     const denom = b.invMass + b.r * b.r * b.invInertia;
     const maxJ = Math.max(jn, b.mass * 24) * PHYS.wallFric;
     const jt = Math.max(-maxJ, Math.min(maxJ, -vt / denom));
+    const spinMul = b.tier >= PHYS.highTierThreshold ? PHYS.highTierSpinBoost : 1;
     b.vx += jt * tx * b.invMass;
     b.vy += jt * ty * b.invMass;
-    b.omega += spinSign * jt * b.r * b.invInertia;
+    b.omega += spinSign * jt * b.r * b.invInertia * spinMul;
   }
 
   _resolvePairs(emitAudio, merges, seen) {
@@ -829,7 +901,9 @@ class AntiquePhysics {
         const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
         const vn = rvx * nx + rvy * ny;
         if (vn < 0) {
-          const e = -vn > PHYS.restitutionMinVel ? PHYS.restitution : 0;
+          const maxTier = Math.max(a.tier, b.tier);
+          const minVel = maxTier >= PHYS.highTierThreshold ? PHYS.highTierMinVel : PHYS.restitutionMinVel;
+          const e = -vn > minVel ? this._tierRestitution(maxTier) : 0;
           const jn = -(1 + e) * vn / invSum;
           a.vx -= jn * nx * a.invMass; a.vy -= jn * ny * a.invMass;
           b.vx += jn * nx * b.invMass; b.vy += jn * ny * b.invMass;
@@ -837,12 +911,14 @@ class AntiquePhysics {
           const vt = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty - (a.omega * a.r + b.omega * b.r);
           const tDenom = invSum + a.r * a.r * a.invInertia + b.r * b.r * b.invInertia;
           const jt = Math.max(-jn * PHYS.pairFric, Math.min(jn * PHYS.pairFric, -vt / tDenom));
+          const spinA = a.tier >= PHYS.highTierThreshold ? PHYS.highTierSpinBoost : 1;
+          const spinB = b.tier >= PHYS.highTierThreshold ? PHYS.highTierSpinBoost : 1;
           a.vx -= jt * tx * a.invMass; a.vy -= jt * ty * a.invMass;
           b.vx += jt * tx * b.invMass; b.vy += jt * ty * b.invMass;
-          a.omega -= jt * a.r * a.invInertia;
-          b.omega -= jt * b.r * b.invInertia;
+          a.omega -= jt * a.r * a.invInertia * spinA;
+          b.omega -= jt * b.r * b.invInertia * spinB;
           if (emitAudio && -vn > 140) {
-            this.events.push({ type: "clink", tier: Math.max(a.tier, b.tier), intensity: -vn / 520 });
+            this.events.push({ type: "clink", tier: maxTier, intensity: -vn / 520 });
           }
         }
       }
@@ -903,6 +979,44 @@ class AntiquePhysics {
     }
   }
 
+  analyzeNearMiss() {
+    let closeBest = null;
+    let anyBest = null;
+    const list = this.bodies;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      if (a.removed) continue;
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j];
+        if (b.removed || a.tier !== b.tier) continue;
+        const gapPx = Math.max(0, Math.hypot(b.x - a.x, b.y - a.y) - (a.r + b.r));
+        const gapMm = Math.max(1, Math.round(gapPx / 6.5));
+        const cand = {
+          pairFound: true,
+          isClose: gapPx <= 92,
+          tier: a.tier,
+          nextTier: Math.min(ANTIQUES.length - 1, a.tier + 1),
+          gapPx,
+          gapMm,
+          ax: a.x, ay: a.y, ar: a.r,
+          bx: b.x, by: b.y, br: b.r,
+          highestTier: this.highestTier
+        };
+        if (cand.isClose) {
+          if (!closeBest || cand.tier > closeBest.tier || (cand.tier === closeBest.tier && cand.gapPx < closeBest.gapPx)) {
+            closeBest = cand;
+          }
+        }
+        if (!anyBest || cand.tier > anyBest.tier || (cand.tier === anyBest.tier && cand.gapPx < anyBest.gapPx)) {
+          anyBest = cand;
+        }
+      }
+    }
+    if (closeBest) return closeBest;
+    if (anyBest) return anyBest;
+    return { pairFound: false, isClose: false, highestTier: this.highestTier };
+  }
+
   _checkOverflow(dt) {
     let breached = false;
     for (let i = 0; i < this.bodies.length; i++) {
@@ -915,18 +1029,25 @@ class AntiquePhysics {
     if (breached) {
       this.overflowTimer += dt;
       const remain = Math.max(0, BOARD.overflowLimit - this.overflowTimer);
-      const bucket = Math.ceil(remain);
-      if (bucket < this.warnTickBucket && bucket > 0) {
-        this.warnTickBucket = bucket;
-        this.events.push({ type: "warn_tick", remain });
+      const urgent = remain <= BOARD.urgentThreshold;
+      const justEnteredUrgent = urgent && !this.urgentActive;
+      this.urgentActive = urgent;
+      const tickInterval = urgent ? 0.24 : 0.55;
+      this.warnTickAccum += dt;
+      if (justEnteredUrgent || this.warnTickAccum >= tickInterval) {
+        this.warnTickAccum = 0;
+        const progress = Math.min(1, this.overflowTimer / BOARD.overflowLimit);
+        this.events.push({ type: "warn_tick", remain, urgent, progress });
       }
       if (this.overflowTimer >= BOARD.overflowLimit) {
         this.gameOver = true;
-        this.events.push({ type: "gameover", score: this.score, highestTier: this.highestTier });
+        this.lastNearMiss = this.analyzeNearMiss();
+        this.events.push({ type: "gameover", score: this.score, highestTier: this.highestTier, nearMiss: this.lastNearMiss });
       }
     } else {
       this.overflowTimer = Math.max(0, this.overflowTimer - dt * 2.5);
-      this.warnTickBucket = 3;
+      this.urgentActive = false;
+      this.warnTickAccum = 0.55;
     }
   }
 
@@ -1412,6 +1533,7 @@ class BoguRenderer {
     this._drawDangerLine(ctx, phys, nowSec);
     if (!phys.gameOver) this._drawAimAndPoised(ctx, phys);
     this._drawBodies(ctx, phys);
+    if (phys.gameOver) this._drawNearMissHighlight(ctx, phys, nowSec);
     this._drawFX(ctx);
     this._drawForegroundFrame(ctx);
     ctx.restore();
@@ -1464,30 +1586,53 @@ class BoguRenderer {
   _drawDangerLine(ctx, phys, nowSec) {
     const y = BOARD.dangerY;
     const ratio = Math.min(1, phys.overflowTimer / BOARD.overflowLimit);
-    const pulse = phys.dangerActive ? (0.45 + 0.55 * Math.abs(Math.sin(nowSec * (7 + ratio * 9)))) : 0.36;
+    const remain = Math.max(0, BOARD.overflowLimit - phys.overflowTimer);
+    const urgent = phys.dangerActive && remain <= BOARD.urgentThreshold;
+    const pulseFreq = urgent ? (16 + ratio * 12) : (7 + ratio * 8);
+    const pulse = phys.dangerActive ? (0.4 + 0.6 * Math.abs(Math.sin(nowSec * pulseFreq))) : 0.36;
     ctx.save();
+    if (urgent) {
+      const topWarn = ctx.createLinearGradient(0, BOARD.top, 0, y + 34);
+      topWarn.addColorStop(0, `rgba(218, 28, 20, ${0.34 * pulse})`);
+      topWarn.addColorStop(0.7, `rgba(206, 36, 24, ${0.18 * pulse})`);
+      topWarn.addColorStop(1, "rgba(206, 36, 24, 0)");
+      ctx.fillStyle = topWarn;
+      ctx.fillRect(BOARD.left, BOARD.top, BOARD.right - BOARD.left, y - BOARD.top + 34);
+      ctx.shadowColor = "#ff2418";
+      ctx.shadowBlur = 12 * pulse;
+    }
     ctx.setLineDash([7, 6]);
-    ctx.lineWidth = phys.dangerActive ? 2.4 : 1.3;
-    ctx.strokeStyle = phys.dangerActive ? `rgba(202,38,26,${pulse})` : "rgba(164,108,42,0.42)";
+    ctx.lineWidth = urgent ? (2.6 + pulse * 2.2) : (phys.dangerActive ? 2.4 : 1.3);
+    ctx.strokeStyle = urgent
+      ? `rgba(255, 36, 24, ${0.65 + 0.35 * pulse})`
+      : (phys.dangerActive ? `rgba(202,38,26,${pulse})` : "rgba(164,108,42,0.42)");
     ctx.beginPath(); ctx.moveTo(BOARD.left + 6, y); ctx.lineTo(BOARD.right - 6, y); ctx.stroke();
     ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
 
     if (phys.dangerActive) {
-      const remain = Math.max(0, BOARD.overflowLimit - phys.overflowTimer).toFixed(1);
-      const pillW = 128, pillH = 22, px = (BOARD.left + BOARD.right - pillW) * 0.5, py = y - 11;
-      ctx.fillStyle = `rgba(176,30,22,${0.86 + pulse * 0.12})`;
-      ctx.beginPath(); ctx.roundRect(px, py, pillW, pillH, 11); ctx.fill();
-      ctx.strokeStyle = "#ffe092"; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.fillStyle = "#fff6de"; ctx.font = "bold 11px Songti SC, serif";
+      const jitterX = urgent ? Math.sin(nowSec * 64) * 2.4 : 0;
+      const pillW = urgent ? 148 : 130, pillH = 23;
+      const px = (BOARD.left + BOARD.right - pillW) * 0.5 + jitterX, py = y - 11.5;
+      ctx.fillStyle = urgent
+        ? `rgba(214, 24, 18, ${0.9 + pulse * 0.1})`
+        : `rgba(176,30,22,${0.86 + pulse * 0.12})`;
+      ctx.beginPath(); ctx.roundRect(px, py, pillW, pillH, 11.5); ctx.fill();
+      ctx.strokeStyle = urgent ? "#fff0a8" : "#ffe092";
+      ctx.lineWidth = urgent ? 1.8 : 1.2; ctx.stroke();
+      ctx.fillStyle = "#fff8e4"; ctx.font = "bold 11.5px Songti SC, serif";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(`满柜警戒 · ${remain}s`, BOARD.canvasW * 0.5, y);
+      const label = urgent ? `🔥 封匣警报 · ${remain.toFixed(1)}s` : `满柜警戒 · ${remain.toFixed(1)}s`;
+      ctx.fillText(label, BOARD.canvasW * 0.5 + jitterX, y);
     }
     ctx.restore();
   }
 
   _drawAimAndPoised(ctx, phys) {
-    const x = phys.aimX, y = BOARD.spawnY;
     const tier = phys.currentTier;
+    const sw = phys.getSwayParams();
+    const anchorX = phys.aimX;
+    const x = phys.getEffectiveAimX(tier), y = BOARD.spawnY;
     const r = ANTIQUES[tier].radius;
     const landY = phys.getLandingY(x, tier);
 
@@ -1505,14 +1650,38 @@ class BoguRenderer {
     ctx.beginPath(); ctx.arc(x, landY, r, 0, Math.PI * 2);
     ctx.strokeStyle = "rgba(180,118,44,0.34)"; ctx.lineWidth = 1.4; ctx.stroke();
 
-    // 鎏金丝穗吊钩 + 待落古玩
+    // 鎏金丝穗吊钩（第7件后呈极轻微悬摆）+ 待落古玩
     ctx.strokeStyle = "#c89238"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x, BOARD.top); ctx.lineTo(x, y - r * 0.65); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(anchorX, BOARD.top); ctx.lineTo(x, y - r * 0.65); ctx.stroke();
+    if (sw.active) {
+      ctx.fillStyle = "#d99f3c";
+      ctx.beginPath(); ctx.arc(anchorX, BOARD.top + 3, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(168, 72, 28, 0.72)";
+      ctx.font = "bold 9.5px Songti SC, serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      const tagX = Math.min(BOARD.right - 32, anchorX + 8);
+      ctx.fillText("微摆", tagX, BOARD.top + 11);
+    }
     if (phys.dropCooldown <= 0.14) {
       const sp = SpriteAtlas.getSprite(tier);
       ctx.globalAlpha = phys.dropCooldown > 0 ? 0.55 : 1;
       ctx.drawImage(sp.canvas, x - sp.drawRadius, y - sp.drawRadius, sp.drawRadius * 2, sp.drawRadius * 2);
     }
+    ctx.restore();
+  }
+
+  _drawNearMissHighlight(ctx, phys, nowSec) {
+    const nm = phys.lastNearMiss;
+    if (!nm || !nm.pairFound || !nm.isClose) return;
+    const pulse = 0.55 + 0.45 * Math.sin(nowSec * 10);
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 76, 48, ${0.7 + 0.3 * pulse})`;
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.arc(nm.ax, nm.ay, nm.ar + 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(nm.bx, nm.by, nm.br + 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(nm.ax, nm.ay); ctx.lineTo(nm.bx, nm.by); ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
   }
 
@@ -1640,16 +1809,23 @@ class BoguRenderer {
       if (raw) {
         const parsed = JSON.parse(raw);
         const unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked.filter(n => n >= 0 && n < ANTIQUES.length) : [0, 1];
-        return { highScore: Math.max(0, Number(parsed.highScore) || 0), unlocked: new Set([0, ...unlocked]) };
+        return {
+          highScore: Math.max(0, Number(parsed.highScore) || 0),
+          failCount: Math.max(0, Number(parsed.failCount) || 0),
+          failStreak: Math.max(0, Number(parsed.failStreak) || 0),
+          unlocked: new Set([0, ...unlocked])
+        };
       }
     } catch (_) {}
-    return { highScore: 0, unlocked: new Set([0, 1]) };
+    return { highScore: 0, failCount: 0, failStreak: 0, unlocked: new Set([0, 1]) };
   }
 
   function persistSave() {
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         highScore: save.highScore,
+        failCount: save.failCount,
+        failStreak: save.failStreak,
         unlocked: Array.from(save.unlocked).sort((a, b) => a - b)
       }));
     } catch (_) {}
@@ -1734,11 +1910,36 @@ class BoguRenderer {
     codexModal.classList.remove("hidden");
   }
 
-  function openGameOver(isNewRecord) {
+  function buildAntiqueTaunt(nm, topSpec) {
+    if (nm && nm.pairFound && nm.isClose) {
+      const cur = ANTIQUES[nm.tier];
+      if (nm.tier >= ANTIQUES.length - 1) {
+        return `啊啊啊！两尊<strong>【${cur.name}】</strong>在柜里就差 <strong>${nm.gapMm} 毫米</strong>挨上就能双鼎合璧！！气死我了！`;
+      }
+      const nxt = ANTIQUES[nm.nextTier];
+      return `啊啊啊！两件<strong>【${cur.name}】</strong>在柜里就差 <strong>${nm.gapMm} 毫米</strong>挨上就能合成<strong>【${nxt.name}】</strong>！！红线慢 0.5 秒就翻盘了！`;
+    }
+    if (nm && nm.pairFound && nm.tier < ANTIQUES.length - 1) {
+      const cur = ANTIQUES[nm.tier];
+      const nxt = ANTIQUES[nm.nextTier];
+      return `气死我了！柜里明明凑齐了两件<strong>【${cur.name}】</strong>，偏偏被杂件隔开合不成<strong>【${nxt.name}】</strong>！！`;
+    }
+    if (phys.highestTier >= ANTIQUES.length - 1) {
+      return `镇馆<strong>【${topSpec.name}】</strong>都请进博古架了，居然被小件顶穿红线封匣！太不甘心了！`;
+    }
+    const nextTop = ANTIQUES[Math.min(ANTIQUES.length - 1, phys.highestTier + 1)];
+    return `就差一步！已经合出<strong>【${topSpec.name}】</strong>，眼看就能晋阶<strong>【${nextTop.name}】</strong>，结果满柜封匣功亏一篑！`;
+  }
+
+  function openGameOver(isNewRecord, nearMiss) {
     const topSpec = ANTIQUES[phys.highestTier];
-    const titles = ["初探古肆", "清赏雅客", "鉴宝名家", "御前博古使", "紫禁镇馆宗师"];
+    const titles = ["初探古肆 · 封匣翻车", "清赏雅客 · 惜败封匣", "鉴宝名家 · 差之毫厘", "御前博古使 · 功亏一篑", "紫禁镇馆宗师 · 满柜惜别"];
     const rankIdx = phys.highestTier >= 10 ? 4 : phys.highestTier >= 8 ? 3 : phys.highestTier >= 6 ? 2 : phys.highestTier >= 4 ? 1 : 0;
+    const nm = nearMiss || phys.analyzeNearMiss();
     $("goHeadline").textContent = titles[rankIdx];
+    $("goTaunt").innerHTML = buildAntiqueTaunt(nm, topSpec);
+    const streakNote = save.failStreak >= 2 ? `（${save.failStreak}连翻）` : "";
+    $("goFailCount").textContent = `已满柜封匣 ${save.failCount} 次${streakNote} · 今天非合出鎏金九龙鼎不可！`;
     $("goBestTier").textContent = topSpec.name;
     $("goTierEra").textContent = topSpec.era;
     $("goScore").textContent = String(phys.score);
@@ -1799,7 +2000,13 @@ class BoguRenderer {
   canvas.addEventListener("pointercancel", () => { pointerDown = false; });
 
   window.addEventListener("keydown", e => {
-    if (phys.gameOver || !codexModal.classList.contains("hidden")) return;
+    if (!codexModal.classList.contains("hidden")) return;
+    if (phys.gameOver) {
+      if (e.key === " " || e.key === "Enter" || e.key === "r" || e.key === "R") {
+        e.preventDefault(); markInteracted(); startNewRun();
+      }
+      return;
+    }
     if (e.key === "ArrowLeft" || e.key === "a") { markInteracted(); phys.setAimX(phys.aimX - 18); }
     else if (e.key === "ArrowRight" || e.key === "d") { markInteracted(); phys.setAimX(phys.aimX + 18); }
     else if (e.key === " " || e.key === "ArrowDown" || e.key === "Enter") {
@@ -1864,11 +2071,14 @@ class BoguRenderer {
           audio.playMerge(ev.tier, ev.combo);
         }
       } else if (ev.type === "warn_tick") {
-        audio.playWarnTick();
+        audio.playWarnTick(ev.urgent, ev.progress);
       } else if (ev.type === "gameover") {
         const isRecord = phys.score > 0 && phys.score > runStartBest;
+        save.failCount++;
+        save.failStreak++;
+        persistSave();
         syncHUD();
-        openGameOver(isRecord);
+        openGameOver(isRecord, ev.nearMiss);
       }
     }
     if (dirty) syncHUD();

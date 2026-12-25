@@ -106,8 +106,14 @@ html, body {
 }
 .dock-btn:active { transform: scale(0.95); }
 .dock-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; }
+.dock-btn.locked { opacity: 0.72; border-color: rgba(201,61,43,0.42); color: var(--accent); background: rgba(201,61,43,0.08); }
 .dock-btn.hint { border-color: rgba(207,143,30,0.45); color: var(--gold); }
 .dock-btn.primary { background: var(--accent2); color: #fff; border-color: transparent; }
+.dock-btn.revenge {
+  background: linear-gradient(135deg, #df3626 0%, #c12119 100%);
+  color: #fff; border-color: transparent; font-size: 14px; padding: 12px 10px;
+  box-shadow: 0 8px 20px rgba(212,48,32,0.34);
+}
 .modal-mask {
   position: fixed; inset: 0; background: rgba(14,22,19,0.66); backdrop-filter: blur(5px);
   display: none; align-items: center; justify-content: center; padding: 14px; z-index: 30;
@@ -130,14 +136,25 @@ html, body {
   display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px;
   font-weight: 800; background: rgba(47,122,83,0.14); color: var(--accent2); margin-bottom: 6px;
 }
-.res-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
+.result-card.is-defeat .res-rank { background: rgba(201,61,43,0.14); color: var(--accent); }
+.res-streak {
+  display: none; margin: 0 auto 7px; padding: 5px 11px; border-radius: 10px;
+  font-size: 11.5px; font-weight: 800; line-height: 1.35;
+}
+.res-streak.show { display: block; }
+.res-streak.danger { background: rgba(212,56,40,0.11); color: var(--danger); border: 1px solid rgba(212,56,40,0.28); }
+.res-streak.victory { background: rgba(47,122,83,0.12); color: var(--accent2); border: 1px solid rgba(47,122,83,0.28); }
+.res-meta { font-size: 12.5px; color: var(--muted); margin: 0 0 9px; line-height: 1.48; font-weight: 700; }
+.result-card.is-defeat .res-meta { color: var(--ink); }
 .poster-wrap {
   width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
   background: #f5efe0; box-shadow: 0 6px 18px rgba(0,0,0,0.12); margin-bottom: 10px;
 }
 .poster-wrap img { width: 100%; display: block; height: auto; }
+.result-card.is-defeat .poster-wrap img { max-height: 36vh; object-fit: contain; background: #ede7d5; }
 .res-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .res-btns .full { grid-column: 1 / -1; }
+.result-card.is-defeat #btnResAgain { order: -1; }
 .toast {
   position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%) scale(0.92);
   background: rgba(20,34,28,0.9); color: #fff; padding: 9px 16px; border-radius: 999px;
@@ -183,7 +200,7 @@ html, body {
     </main>
 
     <footer class="dock">
-      <button id="btnUndo" class="dock-btn" type="button" disabled>悔棋 (2)</button>
+      <button id="btnUndo" class="dock-btn" type="button" disabled>悔棋 (1)</button>
       <button id="btnHint" class="dock-btn hint" type="button">观星 (1)</button>
       <button id="btnReset" class="dock-btn" type="button">重开本局</button>
       <button id="btnNext" class="dock-btn primary" type="button">换新竹阵</button>
@@ -191,10 +208,11 @@ html, body {
   </div>
 
   <div id="resultMask" class="modal-mask" role="dialog" aria-modal="true">
-    <div class="result-card">
+    <div id="resultCard" class="result-card">
       <div id="resStamp" class="stamp">封神</div>
       <h2 id="resTitle" class="res-title">8 步青竹封阵！</h2>
       <div id="resRank" class="res-rank">【六角棋圣】</div>
+      <div id="resStreak" class="res-streak"></div>
       <p id="resMeta" class="res-meta"></p>
       <div class="poster-wrap"><img id="posterImg" alt="步数战绩鉴定卡" /></div>
       <div class="res-btns">
@@ -445,9 +463,10 @@ html, body {
     const rng = mulberry32(baseSeed);
     const cIdx = CENTER.r * SIZE + CENTER.c;
     const centerNbrs = new Set(NBR_IDX[cIdx]);
-    for (let attempt = 0; attempt < 260; attempt++) {
+    for (let attempt = 0; attempt < 320; attempt++) {
       const grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
-      const obsTarget = 9 + Math.floor(rng() * 6);
+      const obsTarget = 7 + Math.floor(rng() * 5); // 7..11 枚更刺激的青竹桩
+      const maxPerQuad = obsTarget <= 9 ? 3 : 4;
       let placed = 0, centerAdj = 0, borderObs = 0, tries = 0;
       const quads = [0, 0, 0, 0];
       while (placed < obsTarget && tries < 360) {
@@ -457,25 +476,72 @@ html, body {
         if (idx === cIdx || grid[r][c] !== 0) continue;
         if ((r === 0 || r === 10) && (c === 0 || c === 10)) continue;
         if (centerNbrs.has(idx) && centerAdj >= 2) continue;
-        if (BORDER_MASK[idx] && borderObs >= 4) continue;
+        if (BORDER_MASK[idx] && borderObs >= 3) continue;
         const q = (r >= 5 ? 2 : 0) + (c >= 5 ? 1 : 0);
-        if (quads[q] >= 4) continue;
+        if (quads[q] >= maxPerQuad) continue;
         grid[r][c] = 1; placed++; quads[q]++;
         if (centerNbrs.has(idx)) centerAdj++;
         if (BORDER_MASK[idx]) borderObs++;
       }
-      if (quads[0] < 2 || quads[1] < 2 || quads[2] < 2 || quads[3] < 2) continue;
+      if (quads[0] < 1 || quads[1] < 1 || quads[2] < 1 || quads[3] < 1) continue;
       const { dist, routes } = computeFieldFlat(grid);
       const ns = NBR_IDX[cIdx];
       let openDirs = 0;
       for (let i = 0; i < ns.length; i++) if (dist[ns[i]] === 4) openDirs++;
-      if (dist[cIdx] === 5 && openDirs >= 3 && routes[cIdx] >= 6 && routes[cIdx] <= 48) {
+      if (dist[cIdx] === 5 && openDirs >= 3 && routes[cIdx] >= 6 && routes[cIdx] <= 140) {
         return { grid, foxes: [{ r: CENTER.r, c: CENTER.c, id: 0 }], obsCount: placed, openDirs, minEscape: 5, seed: baseSeed };
       }
     }
     const fb = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
-    [[1,3],[1,7],[2,2],[2,8],[3,5],[4,2],[4,8],[6,2],[6,8],[7,4],[8,3],[8,7],[9,5]].forEach(([r, c]) => { fb[r][c] = 1; });
-    return { grid: fb, foxes: [{ r: CENTER.r, c: CENTER.c, id: 0 }], obsCount: 13, openDirs: 4, minEscape: 5, seed: baseSeed };
+    [[1,3],[2,8],[3,2],[4,8],[6,2],[7,7],[8,3],[8,6],[9,5]].forEach(([r, c]) => { fb[r][c] = 1; });
+    return { grid: fb, foxes: [{ r: CENTER.r, c: CENTER.c, id: 0 }], obsCount: 9, openDirs: 4, minEscape: 5, seed: baseSeed };
+  }
+
+  function directionName(cell) {
+    const r = cell.r, c = cell.c;
+    if (r <= 3 && c <= 3) return '西北角';
+    if (r <= 3 && c >= 7) return '东北角';
+    if (r >= 7 && c <= 3) return '西南角';
+    if (r >= 7 && c >= 7) return '东南角';
+    if (r === 0) return '北院墙';
+    if (r === SIZE - 1) return '南院墙';
+    if (c === 0) return '西竹门';
+    return '东竹门';
+  }
+
+  function analyzeEscapeForensics(grid, prevFox, escCell, otherFoxes) {
+    const dirName = directionName(escCell);
+    const others = otherFoxes || [];
+    const pIdx = prevFox.r * SIZE + prevFox.c;
+    const baseMask = makeBlockedMask(grid, others);
+    const directExits = NBR_IDX[pIdx].filter((n) => BORDER_MASK[n] && !baseMask[n]).length;
+
+    const testGrid = cloneGrid(grid);
+    testGrid[escCell.r][escCell.c] = 1;
+    const f1 = computeFieldFlat(testGrid, others);
+    if (f1.dist[pIdx] >= INF) {
+      return { dirName, sealGap: 1, directExits: Math.max(1, directExits), oneMoveClose: true };
+    }
+    let sealGap = Math.max(2, Math.min(3, directExits + 1));
+    const candSet = new Set();
+    for (const n of NBR_IDX[pIdx]) {
+      if (!f1.mask[n]) candSet.add(n);
+      for (const n2 of NBR_IDX[n]) {
+        if (!f1.mask[n2] && BORDER_MASK[n2]) candSet.add(n2);
+      }
+    }
+    for (const idx of candSet) {
+      if (idx === pIdx) continue;
+      const r = (idx / SIZE) | 0, c = idx % SIZE;
+      testGrid[r][c] = 1;
+      const f2 = computeFieldFlat(testGrid, others);
+      testGrid[r][c] = 0;
+      if (f2.dist[pIdx] >= INF) {
+        sealGap = 2;
+        break;
+      }
+    }
+    return { dirName, sealGap, directExits: Math.max(1, directExits), oneMoveClose: directExits <= 1 };
   }
 
   function generateTwinBoard(seedInput) {
@@ -519,7 +585,7 @@ html, body {
     SIZE, TOTAL, CENTER, NBR_IDX, BORDER_MASK, INF, mulberry32, todayKey, seedFromKey,
     isBorder, inBounds, neighbors, cloneGrid, degree, computeFieldFlat,
     computeDistanceField, countComponentSize, findThreatExits, chooseFoxMove,
-    generateFairBoard, generateTwinBoard
+    generateFairBoard, generateTwinBoard, directionName, analyzeEscapeForensics
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FoxCore = api;
@@ -622,7 +688,7 @@ html, body {
   function createUndoStack(maxUndos) {
     const items = [];
     let used = 0;
-    const limit = maxUndos == null ? 2 : maxUndos;
+    const limit = maxUndos == null ? 1 : maxUndos;
     return {
       push(snap) {
         items.push({
@@ -636,8 +702,32 @@ html, body {
       pop() { if (!this.canUndo()) return null; used++; return items.pop(); },
       usedCount() { return used; },
       remaining() { return Math.max(0, limit - used); },
+      limit() { return limit; },
       reset() { items.length = 0; used = 0; }
     };
+  }
+
+  function buildDefeatTaunt(forensics, steps, escapeCount, mode) {
+    const f = forensics || { dirName: '东南角', sealGap: 1, directExits: 1, oneMoveClose: true };
+    const n = Math.max(1, escapeCount || 1);
+    const bubbleText = '略略略😜 差点就被你围住啦~';
+    const streakText = `已被赤狐戏耍 ${n} 回 · 今天非把它按在竹院里！`;
+    let headline = '小赤狐回头冲你吐舌头溜走了！';
+    let detail = '';
+    if (f.sealGap <= 1) {
+      headline = '只差最后 1 步就围死了！！';
+      detail = `只差最后 1 步出口就能合围！刚才早堵${f.dirName}它就插翅难逃了！`;
+    } else if (f.oneMoveClose) {
+      headline = '就差 1 步卡死出口！';
+      detail = `辛辛苦苦布了 ${steps} 根青竹，结果在${f.dirName}留了唯一缺口！刚才先堵那里它就插翅难逃了！`;
+    } else if (f.sealGap === 2) {
+      headline = '离合围就差最后 2 步！';
+      detail = `差最后 2 步就能锁死竹院！刚才提早卡死${f.dirName}，这小赤狐现在就在里面捂脸转圈了！`;
+    } else {
+      headline = mode === 'twin' ? '双狐回头吐舌头扬尘溜了！' : '小赤狐从竹隙吐舌头溜走了！';
+      detail = `让它从${f.dirName}大摇大摆钻出去了！别追着尾巴堵，提早 2 格截断外围它就跑不掉！`;
+    }
+    return { headline, detail, streakText, bubbleText };
   }
 
   function getRankInfo(won, steps, mode, puzzle) {
@@ -723,11 +813,12 @@ html, body {
 
   const STORAGE_KEY = 'trap_fox_jiangnan_v2';
   function loadProgress() {
+    const base = { classicBest: null, twinBest: null, puzzles: {}, escapeCount: 0 };
     try {
       const raw = typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) return Object.assign(base, JSON.parse(raw));
     } catch (_) {}
-    return { classicBest: null, twinBest: null, puzzles: {} };
+    return base;
   }
 
   function saveProgress(prog) {
@@ -736,7 +827,7 @@ html, body {
     } catch (_) {}
   }
 
-  const api = { PUZZLES, buildPuzzleBoard, recommendBlock, createUndoStack, getRankInfo, loadProgress, saveProgress };
+  const api = { PUZZLES, buildPuzzleBoard, recommendBlock, createUndoStack, buildDefeatTaunt, getRankInfo, loadProgress, saveProgress };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FoxLevels = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -852,6 +943,11 @@ html, body {
         if (mood === 'panic') {
           toneGlide(760, 1180, 720, 0.085, 'sine', 0.1, 0);
           toneGlide(860, 1320, 780, 0.09, 'triangle', 0.085, 0.09);
+        } else if (mood === 'taunt') {
+          // 欠揍的“略略略”滑音嘲讽
+          toneGlide(740, 1120, 860, 0.09, 'triangle', 0.12, 0);
+          toneGlide(680, 1040, 790, 0.09, 'triangle', 0.11, 0.11);
+          toneGlide(920, 1380, 620, 0.16, 'sine', 0.12, 0.22);
         } else if (mood === 'escape') {
           toneGlide(620, 980, 780, 0.08, 'sine', 0.11, 0);
           toneGlide(720, 1140, 880, 0.09, 'sine', 0.1, 0.09);
@@ -1102,6 +1198,7 @@ html, body {
     const isPartner = state.variant === 1;
     const activeTurn = !!state.activeTurn;
     const panicked = mood === 'enclosed' || mood === 'trapped_win';
+    const taunting = mood === 'taunt';
 
     ctx.save();
     ctx.translate(x, y);
@@ -1124,8 +1221,12 @@ html, body {
     const spinX = mood === 'enclosed' ? Math.cos(t * 9.5) * R * 0.16 : 0;
     const spinY = mood === 'enclosed' ? Math.sin(t * 9.5) * R * 0.08 : 0;
     const drawFace = mood === 'enclosed' ? (Math.sin(t * 4.8) >= 0 ? 1 : -1) : facing;
-    const bob = mood === 'trapped_win' ? Math.sin(t * 2.5) * 1.0 : Math.sin(t * (panicked ? 10 : 4.2)) * (panicked ? 1.8 : 1.5);
-    const tilt = mood === 'enclosed' ? Math.sin(t * 12) * 0.22 : (mood === 'smug' || mood === 'idle' ? Math.sin(t * 2.1) * 0.12 : 0);
+    const bob = taunting
+      ? Math.abs(Math.sin(t * 14)) * -3.2
+      : (mood === 'trapped_win' ? Math.sin(t * 2.5) * 1.0 : Math.sin(t * (panicked ? 10 : 4.2)) * (panicked ? 1.8 : 1.5));
+    const tilt = taunting
+      ? Math.sin(t * 20) * 0.24 - 0.14
+      : (mood === 'enclosed' ? Math.sin(t * 12) * 0.22 : (mood === 'smug' || mood === 'idle' ? Math.sin(t * 2.1) * 0.12 : 0));
 
     ctx.translate(spinX, -hopArc + bob + spinY);
     ctx.scale(drawFace * sx, sy);
@@ -1252,12 +1353,67 @@ html, body {
     ctx.fill();
 
     // Eyes & expression
-    const blink = !panicked && ((t * 0.72 + (isPartner ? 0.4 : 0)) % 3.4) > 3.24;
+    const blink = !panicked && !taunting && ((t * 0.72 + (isPartner ? 0.4 : 0)) % 3.4) > 3.24;
     ctx.strokeStyle = ink;
     ctx.fillStyle = ink;
     ctx.lineWidth = 1.6;
     ctx.lineCap = 'round';
-    if (panicked) {
+    if (taunting) {
+      // 欠揍回头歪头挤眉弄眼 + 吐粉红小舌头！
+      // 左眼挤成 > 狡黠眯眼
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.25, -R * 0.12);
+      ctx.lineTo(-R * 0.08, -R * 0.04);
+      ctx.lineTo(-R * 0.25, R * 0.04);
+      ctx.stroke();
+      // 右眼得意睁圆带挑眉
+      ctx.beginPath();
+      ctx.arc(R * 0.24, -R * 0.05, R * 0.095, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(R * 0.27, -R * 0.08, R * 0.036, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = ink;
+      // 得意腮红
+      ctx.fillStyle = 'rgba(242,88,98,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(-R * 0.26, R * 0.1, R * 0.1, R * 0.06, 0, 0, Math.PI * 2);
+      ctx.ellipse(R * 0.34, R * 0.1, R * 0.1, R * 0.06, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 咧嘴大笑 + 晃动的粉红小舌头！
+      ctx.fillStyle = '#7d1e2a';
+      ctx.beginPath();
+      ctx.arc(R * 0.06, R * 0.14, R * 0.16, 0.08, Math.PI - 0.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      const wag = Math.sin(t * 26) * R * 0.06;
+      ctx.fillStyle = '#ff6b8b';
+      ctx.strokeStyle = '#a8223d';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(R * 0.0, R * 0.18);
+      ctx.quadraticCurveTo(R * 0.06 + wag, R * 0.44, R * 0.18 + wag, R * 0.36);
+      ctx.quadraticCurveTo(R * 0.22 + wag * 0.5, R * 0.24, R * 0.14, R * 0.17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // 舌头中缝高光
+      ctx.beginPath();
+      ctx.moveTo(R * 0.08, R * 0.2);
+      ctx.lineTo(R * 0.1 + wag * 0.7, R * 0.33);
+      ctx.stroke();
+      // 贱兮兮抬爪嘲讽
+      ctx.fillStyle = coatDark;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(R * 0.36, R * 0.22 - Math.abs(Math.sin(t * 18)) * R * 0.08, R * 0.13, R * 0.1, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = ink;
+    } else if (panicked) {
       // Flustered >< eyes
       [[-R * 0.16, 1], [R * 0.24, -1]].forEach(([ex, dir]) => {
         ctx.beginPath();
@@ -1298,7 +1454,7 @@ html, body {
     ctx.beginPath();
     ctx.ellipse(R * 0.06, R * 0.1, R * 0.07, R * 0.05, 0, 0, Math.PI * 2);
     ctx.fill();
-    if (!panicked) {
+    if (!panicked && !taunting) {
       ctx.beginPath();
       ctx.arc(R * 0.06, R * 0.14, R * 0.09, 0.2, Math.PI - 0.2);
       ctx.stroke();
@@ -1487,15 +1643,22 @@ html, body {
             ctx.fill();
           }
 
-          // Threat border exit pulsing glow
+          // Threat border exit pulsing red glow (1~2 steps from escape)
           if (threatSet.has(r * Core.SIZE + c) && state.grid[r][c] === 0) {
-            const pulse = 0.55 + Math.sin(time * 7.5) * 0.35;
-            hexPath(p.x, p.y, innerR * 0.92);
-            ctx.fillStyle = `rgba(218,62,48,${0.18 * pulse})`;
+            const urgent = state.minEsc === 1;
+            const pulse = 0.55 + Math.sin(time * (urgent ? 12.5 : 7.5)) * 0.42;
+            hexPath(p.x, p.y, innerR * 0.96);
+            ctx.fillStyle = `rgba(226,48,38,${(urgent ? 0.34 : 0.2) * pulse})`;
             ctx.fill();
-            ctx.strokeStyle = `rgba(218,62,48,${0.82 * pulse})`;
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = `rgba(232,42,36,${(urgent ? 0.98 : 0.84) * pulse})`;
+            ctx.lineWidth = urgent ? 2.6 : 2.1;
             ctx.stroke();
+            if (urgent) {
+              hexPath(p.x, p.y, innerR * (0.98 + pulse * 0.16));
+              ctx.strokeStyle = `rgba(232,42,36,${0.48 * (1 - pulse * 0.45)})`;
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+            }
           }
 
           // Stargazing hint highlight
@@ -1581,6 +1744,66 @@ html, body {
       }
     }
 
+    function drawTauntBubble(taunt) {
+      if (!taunt || !taunt.bubbleText) return;
+      const p = Math.min(1, taunt.age / 0.16);
+      const pop = p < 1 ? (0.4 + 0.72 * Math.sin(p * Math.PI * 0.65)) : 1;
+      const text = taunt.bubbleText;
+      ctx.save();
+      ctx.font = '900 12.5px "PingFang SC","Microsoft YaHei",sans-serif';
+      const tw = ctx.measureText(text).width;
+      const bw = Math.min(width - 20, tw + 24);
+      const bh = 32;
+      const placeBelow = taunt.y < 68;
+      const bx = Math.max(10 + bw * 0.5, Math.min(width - 10 - bw * 0.5, taunt.x));
+      const by = placeBelow
+        ? Math.min(height - bh * 0.5 - 10, taunt.y + R * 1.45 + bh * 0.5)
+        : Math.max(bh * 0.5 + 10, taunt.y - R * 1.35 - bh * 0.5);
+
+      ctx.translate(bx, by);
+      ctx.scale(pop, pop);
+      ctx.shadowColor = 'rgba(180,34,26,0.28)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#fffdf5';
+      ctx.strokeStyle = '#d93829';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-bw * 0.5, -bh * 0.5, bw, bh, 15);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowColor = 'transparent';
+
+      // Pointer triangle aimed at fox + seamless cream inner join
+      const tipX = Math.max(-bw * 0.36, Math.min(bw * 0.36, taunt.x - bx));
+      ctx.fillStyle = '#fffdf5';
+      ctx.beginPath();
+      if (placeBelow) {
+        ctx.moveTo(tipX - 6, -bh * 0.5 + 1);
+        ctx.lineTo(tipX, -bh * 0.5 - 8);
+        ctx.lineTo(tipX + 6, -bh * 0.5 + 1);
+      } else {
+        ctx.moveTo(tipX - 6, bh * 0.5 - 1);
+        ctx.lineTo(tipX, bh * 0.5 + 8);
+        ctx.lineTo(tipX + 6, bh * 0.5 - 1);
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#fffdf5';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const seamY = placeBelow ? (-bh * 0.5) : (bh * 0.5);
+      ctx.moveTo(tipX - 5, seamY);
+      ctx.lineTo(tipX + 5, seamY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#c92a22';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 0, 0.5);
+      ctx.restore();
+    }
+
     function render(state, dt) {
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -1623,6 +1846,7 @@ html, body {
       }
 
       drawEffects(state);
+      if (state.tauntAnim) drawTauntBubble(state.tauntAnim);
       drawAmbientLeaves(dt, dark);
       ctx.restore();
     }
@@ -1820,15 +2044,18 @@ html, body {
 
     // Bottom taunt footer
     ctx.fillStyle = '#33463d';
-    ctx.font = '700 23px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.font = '700 22px "PingFang SC","Microsoft YaHei",sans-serif';
     const foot = info.won
       ? `11×11 江南竹阵我仅用 ${info.steps} 步封住赤狐，敢不敢少走一步接战？`
-      : '这只水墨小赤狐太狡猾了！谁能帮我在江南竹林彻底围住它？';
+      : (info.defeatFoot || '这只水墨小赤狐回头吐舌头溜了！谁能帮我在江南竹林彻底围住它？');
     ctx.fillText(foot, W / 2, 906);
 
     ctx.fillStyle = '#73857c';
     ctx.font = '600 18px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.fillText('11×11 六角竹院 · 真实客观步数鉴定 · 长按保存晒图战书', W / 2, 946);
+    const subFoot = (!info.won && info.escapeCount > 0)
+      ? `已被赤狐戏耍 ${info.escapeCount} 回 · 11×11 六角竹院 · 长按保存晒图战书`
+      : '11×11 六角竹院 · 真实客观步数鉴定 · 长按保存晒图战书';
+    ctx.fillText(subFoot, W / 2, 946);
 
     return cv.toDataURL('image/png');
   }
@@ -1850,14 +2077,15 @@ html, body {
   const $ = (id) => document.getElementById(id);
   const canvas = $('boardCanvas');
   const renderer = window.FoxRender.createRenderer(canvas);
-  const undoStack = Lv.createUndoStack(2);
+  const undoStack = Lv.createUndoStack(1);
   const progress = Lv.loadProgress();
 
   const state = {
     mode: 'classic', theme: 'day', puzzleIdx: 0, seedNum: Core.seedFromKey(Core.todayKey()),
     boardTag: '#' + Core.todayKey().slice(4), grid: [], foxes: [], foxVisuals: [],
     activeFox: 0, steps: 0, initStones: 0, hintsLeft: 1, hintUsed: 0, hintCell: null,
-    hoverCell: null, threatExits: [], phase: 'playing', time: 0, hopAnim: null,
+    hoverCell: null, threatExits: [], minEsc: 5, phase: 'playing', time: 0, hopAnim: null,
+    tauntAnim: null, lastForensics: null, lastTaunt: null,
     enclosedNotified: new Set(), lastPosterUrl: '', paused: false
   };
 
@@ -1889,15 +2117,17 @@ html, body {
       const open = Core.neighbors(f.r, f.c).filter((n) => state.grid[n.r][n.c] === 0 && !oSet.has(n.r * Core.SIZE + n.c)).length;
       const fv = state.foxVisuals[idx];
       if (d < minEsc) minEsc = d;
+      const keepTaunt = (state.phase === 'taunting' || state.phase === 'lost') && fv && fv.mood === 'taunt';
       if (Number.isFinite(d)) {
         allEnclosed = false;
         if (d <= 2) threats.push(...Core.findThreatExits(state.grid, f, d, others));
-        if (fv) fv.mood = d <= 2 ? 'danger' : (state.steps > 0 ? 'smug' : 'idle');
+        if (fv && !keepTaunt) fv.mood = d <= 2 ? 'danger' : (state.steps > 0 ? 'smug' : 'idle');
       } else {
-        if (fv) fv.mood = open === 0 ? 'trapped_win' : 'enclosed';
+        if (fv && !keepTaunt) fv.mood = open === 0 ? 'trapped_win' : 'enclosed';
       }
     });
     state.threatExits = threats;
+    state.minEsc = minEsc;
     return { minEsc, allEnclosed };
   }
 
@@ -1924,9 +2154,12 @@ html, body {
     if (state.phase === 'won') {
       ban.classList.add('trapped');
       ban.textContent = `青竹封阵大捷！仅用 ${state.steps} 步彻底困住水墨赤狐`;
+    } else if (state.phase === 'taunting') {
+      ban.classList.add('danger');
+      ban.textContent = '略略略😜 小赤狐在竹院边缘回头冲你吐舌头啦！';
     } else if (state.phase === 'lost') {
       ban.classList.add('danger');
-      ban.textContent = '糟了！小赤狐借竹隙纵身跃出庭院！';
+      ban.textContent = state.lastTaunt ? state.lastTaunt.detail : '糟了！小赤狐借竹隙纵身跃出庭院！';
     } else if (allEnclosed) {
       ban.classList.add('trapped');
       ban.textContent = '绝境合围！赤狐急得捂脸流汗转圈，快步收口封死！';
@@ -1942,12 +2175,18 @@ html, body {
     } else if (state.mode === 'puzzles') {
       const pz = Lv.PUZZLES[state.puzzleIdx];
       ban.textContent = `${pz.name}（${pz.tag}）· 金章目标 ≤ ${pz.goldPar} 步`;
+    } else if (progress.escapeCount > 0 && state.steps === 0) {
+      ban.classList.add('danger');
+      ban.textContent = `🦊 已被赤狐戏耍 ${progress.escapeCount} 回 · 今天非把它按在竹院里！`;
     } else {
       ban.textContent = '点青石空位立青竹，截断小赤狐的 11×11 最短逃生路！';
     }
 
-    $('btnUndo').disabled = !undoStack.canUndo() || state.phase !== 'playing';
-    $('btnUndo').textContent = `悔棋 (${undoStack.remaining()})`;
+    const undoLeft = undoStack.remaining();
+    const undoBtn = $('btnUndo');
+    undoBtn.classList.toggle('locked', undoLeft <= 0);
+    undoBtn.disabled = !undoStack.canUndo() || state.phase !== 'playing';
+    undoBtn.textContent = undoLeft <= 0 ? '落子无悔' : `悔棋 (${undoLeft})`;
     $('btnHint').disabled = state.hintsLeft <= 0 || state.phase !== 'playing';
     $('btnHint').textContent = `观星 (${state.hintsLeft})`;
     $('btnNext').textContent = state.mode === 'puzzles' ? '下一残局' : '换新竹阵';
@@ -1974,6 +2213,7 @@ html, body {
     undoStack.reset();
     state.steps = 0; state.hintsLeft = 1; state.hintUsed = 0;
     state.hintCell = null; state.hoverCell = null; state.hopAnim = null;
+    state.tauntAnim = null; state.lastForensics = null; state.lastTaunt = null;
     state.phase = 'playing'; state.activeFox = 0; state.enclosedNotified.clear();
     $('resultMask').classList.remove('show');
 
@@ -2023,20 +2263,51 @@ html, body {
     const pz = state.mode === 'puzzles' ? Lv.PUZZLES[state.puzzleIdx] : null;
     const rank = Lv.getRankInfo(won, state.steps, state.mode, pz);
     const modeLabel = state.mode === 'puzzles' ? `每日精选残局 · ${pz.name}` : (state.mode === 'twin' ? '双狐协逃 · 高阶竹院' : '经典开局 · 11×11 江南竹院');
+    const taunt = !won ? (state.lastTaunt || Lv.buildDefeatTaunt(state.lastForensics, state.steps, progress.escapeCount, state.mode)) : null;
     state.lastPosterUrl = window.FoxPoster.generatePoster({
       won, steps: state.steps, rank, modeLabel, boardTag: state.boardTag,
       initStones: state.initStones, undoUsed: undoStack.usedCount(), hintUsed: state.hintUsed,
-      grid: state.grid, foxes: state.foxes
+      grid: state.grid, foxes: state.foxes, escapeCount: progress.escapeCount || 0,
+      defeatFoot: taunt ? taunt.detail : ''
     });
-    setTimeout(() => {
-      $('resStamp').textContent = rank.stamp;
-      $('resTitle').textContent = won ? `${state.steps} 步青竹封阵！` : '小赤狐溜走啦';
-      $('resRank').textContent = `【${rank.title}】`;
-      $('resMeta').textContent = `${modeLabel} · ${rank.tip}`;
+    const showModal = () => {
+      const card = $('resultCard');
+      const streak = $('resStreak');
+      const btnAgain = $('btnResAgain');
+      const btnSave = $('btnSaveCard');
+      card.classList.toggle('is-defeat', !won);
+      $('resStamp').textContent = won ? rank.stamp : '略略略';
       $('posterImg').src = state.lastPosterUrl;
-      $('btnResNext').textContent = state.mode === 'puzzles' ? '下一关残局' : '换新阵再战';
+      $('btnResNext').textContent = state.mode === 'puzzles' ? '下一关残局' : '换新竹阵';
+      if (won) {
+        $('resTitle').textContent = `${state.steps} 步青竹封阵！`;
+        $('resRank').textContent = `【${rank.title}】`;
+        $('resMeta').textContent = `${modeLabel} · ${rank.tip}`;
+        if ((progress.escapeCount || 0) > 0) {
+          streak.textContent = `🏆 报仇雪恨！此前被戏耍 ${progress.escapeCount} 回，终把赤狐按在竹院里！`;
+          streak.className = 'res-streak show victory';
+        } else {
+          streak.className = 'res-streak';
+        }
+        btnAgain.textContent = '重战本阵';
+        btnAgain.className = 'dock-btn';
+        btnSave.textContent = '导出高清战绩鉴定卡 (PNG)';
+        btnSave.className = 'dock-btn primary full';
+      } else {
+        $('resTitle').textContent = taunt.headline;
+        $('resRank').textContent = `【${rank.title} · 略略略😜】`;
+        streak.textContent = `🦊 ${taunt.streakText}`;
+        streak.className = 'res-streak show danger';
+        $('resMeta').textContent = taunt.detail;
+        btnAgain.textContent = '🔥 不服！0.1秒再设竹阵';
+        btnAgain.className = 'dock-btn revenge full';
+        btnSave.textContent = '保存战绩卡';
+        btnSave.className = 'dock-btn';
+      }
       $('resultMask').classList.add('show');
-    }, won ? 780 : 420);
+    };
+    if (won) setTimeout(showModal, 760);
+    else showModal();
   }
 
   function handlePlace(r, c) {
@@ -2072,6 +2343,10 @@ html, body {
     }
 
     const fObj = state.foxes[moverIdx];
+    const moverOthers = state.foxes.filter((_, j) => j !== moverIdx);
+    const escapeForensics = move.status === 'escaped'
+      ? Core.analyzeEscapeForensics(state.grid, { r: fObj.r, c: fObj.c }, move.to, moverOthers)
+      : null;
     const fromPt = renderer.cellCenter(fObj.r, fObj.c);
     const toPt = renderer.cellCenter(move.to.r, move.to.c);
     const fv = state.foxVisuals[moverIdx];
@@ -2080,7 +2355,8 @@ html, body {
     state.hopAnim = {
       idx: moverIdx, from: { r: fObj.r, c: fObj.c, x: fromPt.x, y: fromPt.y },
       to: { r: move.to.r, c: move.to.c, x: toPt.x, y: toPt.y },
-      age: 0, dur: 0.19, escaped: move.status === 'escaped', panicked: move.isEnclosed
+      age: 0, dur: 0.19, escaped: move.status === 'escaped', panicked: move.isEnclosed,
+      escapeForensics
     };
     fObj.r = move.to.r; fObj.c = move.to.c;
     if (state.mode === 'twin') {
@@ -2095,12 +2371,15 @@ html, body {
   function doUndo() {
     if (state.hopAnim || state.phase !== 'playing') return;
     const snap = undoStack.pop();
-    if (!snap) { showToast('本局 2 次悔棋已用完'); return; }
+    if (!snap) {
+      showToast(undoStack.remaining() <= 0 ? '落子无悔！本局唯一 1 次悔棋已用尽' : '尚未落子，无需悔棋');
+      return;
+    }
     state.grid = snap.grid; state.foxes = snap.foxes;
     state.activeFox = snap.activeFox; state.steps = snap.steps;
     state.hintCell = null; state.enclosedNotified.clear();
     syncFoxVisuals(); Audio.playUndo(); updateHUD();
-    showToast(`时光回溯！剩余悔棋 ${undoStack.remaining()} 次`);
+    showToast('时光回溯！本局 1 次悔棋已用尽，此后落子无悔！');
   }
 
   function doHint() {
@@ -2196,8 +2475,30 @@ html, body {
           fv.hopArc = 0; fv.sx = 1.18; fv.sy = 0.84; fv.landTimer = 0.12;
           FX.spawnHopDust(fv.x, fv.y, h.panicked);
           const escaped = h.escaped;
+          const escIdx = h.idx;
+          const escTo = h.to;
+          const escForensics = h.escapeForensics;
           state.hopAnim = null;
-          if (escaped) finishGame(false);
+          if (escaped) {
+            state.phase = 'taunting';
+            progress.escapeCount = (progress.escapeCount || 0) + 1;
+            Lv.saveProgress(progress);
+            const taunt = Lv.buildDefeatTaunt(escForensics, state.steps, progress.escapeCount, state.mode);
+            state.lastForensics = escForensics;
+            state.lastTaunt = taunt;
+            fv.facing = escTo.c < 5 ? 1 : (escTo.c > 5 ? -1 : -fv.facing);
+            fv.mood = 'taunt';
+            state.tauntAnim = { idx: escIdx, age: 0, dur: 0.65, x: fv.x, y: fv.y, bubbleText: taunt.bubbleText };
+            Audio.playFoxYip('taunt');
+            updateHUD();
+          }
+        }
+      }
+      if (state.phase === 'taunting' && state.tauntAnim) {
+        state.tauntAnim.age += dt;
+        if (state.tauntAnim.age >= state.tauntAnim.dur) {
+          state.tauntAnim.age = state.tauntAnim.dur;
+          finishGame(false);
         }
       }
       state.foxVisuals.forEach((fv) => {
@@ -2209,6 +2510,7 @@ html, body {
       });
       renderer.render({
         grid: state.grid, foxVisuals: state.foxVisuals, threatExits: state.threatExits,
+        minEsc: state.minEsc, tauntAnim: state.tauntAnim,
         hintCell: state.hintCell, hoverCell: state.hoverCell, theme: state.theme,
         mode: state.mode, activeFox: state.activeFox, phase: state.phase, time: state.time,
         particles: FX.particles, rings: FX.rings, stoneAnims: FX.stoneAnims

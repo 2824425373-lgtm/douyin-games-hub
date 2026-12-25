@@ -215,6 +215,34 @@ html, body {
   border: 1px solid rgba(112, 215, 255, 0.35); margin: 10px 0 12px; background: #040714;
 }
 .hint-line { margin-top: 8px; font-size: 11px; color: var(--muted); }
+.fail-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  background: linear-gradient(90deg, rgba(220, 26, 72, 0.9), rgba(255, 112, 52, 0.88));
+  border: 1px solid rgba(255, 214, 102, 0.72); color: #fff6d6; font-size: 10.5px; font-weight: 800;
+  box-shadow: 0 0 12px rgba(255, 56, 98, 0.45);
+}
+.fail-pill.hidden { display: none; }
+.fail-streak-tag {
+  margin-top: 7px; display: inline-block; padding: 4px 11px; border-radius: 999px;
+  background: rgba(215, 28, 74, 0.28); border: 1px solid rgba(255, 92, 128, 0.68);
+  color: #ffb8c8; font-size: 11.5px; font-weight: 800;
+}
+.defeat-taunt {
+  margin-top: 9px; padding: 9px 11px; border-radius: 13px; line-height: 1.38;
+  background: rgba(255, 68, 112, 0.16); border: 1px solid rgba(255, 132, 160, 0.48);
+  color: #ffe7ee; font-size: 13.5px; font-weight: 800;
+}
+.defeat-taunt.critical {
+  font-size: 15.5px; font-weight: 900; color: #fff4b8;
+  background: linear-gradient(135deg, rgba(235, 28, 72, 0.42), rgba(255, 148, 38, 0.34));
+  border: 1.5px solid #ffd452; box-shadow: 0 0 22px rgba(255, 74, 96, 0.42);
+  text-shadow: 0 1px 10px rgba(255, 56, 92, 0.75);
+}
+.btn-revenge {
+  background: linear-gradient(90deg, #ff335f 0%, #ff6b2b 52%, #ffc93c 100%);
+  color: #fffef5; font-size: 16px; font-weight: 900; letter-spacing: 0.4px;
+  box-shadow: 0 8px 26px rgba(255, 68, 96, 0.52); border: 1px solid rgba(255, 232, 150, 0.55);
+}
 </style>
 </head>
 <body>
@@ -226,6 +254,7 @@ html, body {
         <div class="hud-left">
           <div class="stage-pill" id="stagePill">第 1 关</div>
           <div class="stage-name" id="stageName">碧波星核</div>
+          <div class="fail-pill hidden" id="stageFailHud">🔥 第 1 次撞飞</div>
         </div>
         <div class="hud-center">
           <div class="score-main" id="scoreVal">0</div>
@@ -272,7 +301,9 @@ html, body {
 
       <section class="overlay hidden" id="defeatOverlay">
         <div class="card">
-          <h2 id="defeatTitle" style="font-size:21px;color:#ff6a8b;">飞针撞击弹飞</h2>
+          <h2 id="defeatTitle" style="font-size:21px;color:#ff6a8b;">💥 飞针撞击弹飞！</h2>
+          <div class="fail-streak-tag" id="defeatStreak">🔥 第 1 次撞飞 · 今天非扎穿这颗核不可！</div>
+          <div class="defeat-taunt" id="defeatTaunt">😱 啊啊啊！还差最后 1 针就破核了！！手滑慢了 0.05 秒！</div>
           <div class="rank-tag" id="defeatRank">缝隙狙击手</div>
           <div class="stat-grid">
             <div class="stat-box"><small>当前关卡</small><strong id="statStage">第 1 关</strong></div>
@@ -280,7 +311,7 @@ html, body {
             <div class="stat-box"><small>刀尖舔血 险插</small><strong id="statPerfect">0 次</strong></div>
             <div class="stat-box"><small>本局削爆星钻</small><strong id="statGems">+0 💎</strong></div>
           </div>
-          <button class="btn btn-primary" id="btnRetry">⚡ 0.1s 极速重开 (空格)</button>
+          <button class="btn btn-revenge" id="btnRetry">🔥 不服！0.1秒再扎一次（空格）</button>
           <div class="btn-row">
             <button class="btn btn-secondary" id="btnShareDefeat">📸 导出战绩图</button>
             <button class="btn btn-secondary" id="btnArmoryDefeat">🗡️ 兑换飞针</button>
@@ -360,26 +391,26 @@ const CoreData = (() => {
   };
 
   const STAGES = [
-    { n: 1, name: '碧波星核', pal: 'cyan', mode: 'steady', dir: 1, speed: 1.24, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 1, knives: 6, gems: 1, clearRad: 0.090, shields: [], shieldSpeed: 0 },
-    { n: 2, name: '紫晶中继', pal: 'violet', mode: 'wave', dir: 1, speed: 1.38, amp: 0.48, freq: 1.25, cycle: 0, depth: 0, pre: 2, knives: 7, gems: 2, clearRad: 0.090, shields: [], shieldSpeed: 0 },
-    { n: 3, name: '炽焰陨铁', pal: 'ember', mode: 'steady', dir: -1, speed: 1.56, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 3, knives: 7, gems: 2, clearRad: 0.089, shields: [], shieldSpeed: 0 },
-    { n: 4, name: '律动脉冲', pal: 'emerald', mode: 'stutter', dir: 1, speed: 1.55, amp: 0, freq: 0, cycle: 2.2, depth: 0.86, pre: 3, knives: 8, gems: 2, clearRad: 0.088, shields: [], shieldSpeed: 0 },
-    { n: 5, name: '黑曜齿轮核心', pal: 'gear', mode: 'snap_reverse', dir: 1, speed: 0.25, amp: 2.05, freq: 0, cycle: 2.75, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.088, shields: [{ offset: 0, span: 1.05 }], shieldSpeed: -0.95, boss: true, archetype: 'gear', unlockSkin: 'obsidian_gear' },
-    { n: 6, name: '翡翠漩涡', pal: 'emerald', mode: 'wave', dir: 1, speed: 1.54, amp: 1.32, freq: 1.65, cycle: 0, depth: 0, pre: 4, knives: 8, gems: 2, clearRad: 0.087, shields: [], shieldSpeed: 0 },
-    { n: 7, name: '量子日蚀', pal: 'violet', mode: 'reverse', dir: 1, speed: 1.25, amp: 2.15, freq: 1.55, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.086, shields: [], shieldSpeed: 0 },
-    { n: 8, name: '光盾哨站', pal: 'cyan', mode: 'steady', dir: -1, speed: 1.68, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 2, clearRad: 0.086, shields: [{ offset: 0, span: 1.32 }], shieldSpeed: 1.15 },
-    { n: 9, name: '弦波共振', pal: 'ember', mode: 'stutter', dir: -1, speed: 1.84, amp: 0, freq: 0, cycle: 1.85, depth: 0.92, pre: 5, knives: 9, gems: 3, clearRad: 0.085, shields: [], shieldSpeed: 0 },
-    { n: 10, name: '冰晶棱柱核', pal: 'prism', mode: 'snap_reverse', dir: -1, speed: 0.28, amp: 2.38, freq: 0, cycle: 2.55, depth: 0, pre: 5, knives: 10, gems: 4, clearRad: 0.085, shields: [{ offset: 0, span: 1.25 }], shieldSpeed: 1.28, boss: true, archetype: 'prism', unlockSkin: 'frost_lance' },
-    { n: 11, name: '暗影奇点', pal: 'violet', mode: 'reverse', dir: -1, speed: 1.38, amp: 2.48, freq: 1.8, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.084, shields: [], shieldSpeed: 0 },
-    { n: 12, name: '双闸星环', pal: 'cyan', mode: 'wave', dir: 1, speed: 1.72, amp: 1.2, freq: 1.75, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.084, shields: [{ offset: 0, span: 0.96 }, { offset: Math.PI, span: 0.96 }], shieldSpeed: -1.12 },
-    { n: 13, name: '急刹星轨', pal: 'ember', mode: 'snap_reverse', dir: 1, speed: 0.2, amp: 2.55, freq: 0, cycle: 2.35, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.083, shields: [], shieldSpeed: 0 },
-    { n: 14, name: '节拍狂潮', pal: 'emerald', mode: 'stutter', dir: 1, speed: 2.08, amp: 0, freq: 0, cycle: 1.65, depth: 0.95, pre: 6, knives: 11, gems: 3, clearRad: 0.083, shields: [{ offset: 0.6, span: 1.15 }], shieldSpeed: -1.3 },
-    { n: 15, name: '日冕等离子核', pal: 'corona', mode: 'boss_frenzy', dir: 1, speed: 0.4, amp: 2.68, freq: 0, cycle: 2.3, depth: 0, pre: 5, knives: 11, gems: 4, clearRad: 0.082, shields: [{ offset: 0, span: 1.02 }, { offset: Math.PI, span: 1.02 }], shieldSpeed: -1.35, boss: true, archetype: 'corona', unlockSkin: 'solar_flare' },
-    { n: 16, name: '苍穹星盘', pal: 'cyan', mode: 'reverse', dir: 1, speed: 1.52, amp: 2.75, freq: 2.0, cycle: 0, depth: 0, pre: 6, knives: 11, gems: 3, clearRad: 0.082, shields: [], shieldSpeed: 0 },
-    { n: 17, name: '极光断层', pal: 'violet', mode: 'snap_reverse', dir: -1, speed: 0.3, amp: 2.82, freq: 0, cycle: 2.15, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.081, shields: [{ offset: 0, span: 1.2 }], shieldSpeed: 1.48 },
-    { n: 18, name: '脉冲迷阵', pal: 'emerald', mode: 'stutter', dir: -1, speed: 2.24, amp: 0, freq: 0, cycle: 1.52, depth: 0.96, pre: 6, knives: 12, gems: 4, clearRad: 0.081, shields: [{ offset: 0, span: 0.94 }, { offset: Math.PI, span: 0.94 }], shieldSpeed: 1.38 },
-    { n: 19, name: '破晓前夜', pal: 'ember', mode: 'boss_frenzy', dir: 1, speed: 0.45, amp: 2.9, freq: 0, cycle: 2.1, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.080, shields: [{ offset: 0.4, span: 1.28 }], shieldSpeed: -1.55 },
-    { n: 20, name: '时空怀表核', pal: 'chronos', mode: 'boss_frenzy', dir: -1, speed: 0.36, amp: 3.05, freq: 0, cycle: 2.0, depth: 0, pre: 6, knives: 13, gems: 5, clearRad: 0.080, shields: [{ offset: 0, span: 1.06 }, { offset: Math.PI, span: 1.06 }], shieldSpeed: 1.52, boss: true, archetype: 'chronos', unlockSkin: 'chronos_hand' }
+    { n: 1, name: '碧波星核', pal: 'cyan', mode: 'steady', dir: 1, speed: 1.26, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 1, knives: 6, gems: 1, clearRad: 0.100, shields: [], shieldSpeed: 0 },
+    { n: 2, name: '紫晶呼吸核', pal: 'violet', mode: 'wave', dir: 1, speed: 1.44, amp: 0.88, freq: 1.75, cycle: 0, depth: 0, pre: 2, knives: 7, gems: 2, clearRad: 0.100, shields: [], shieldSpeed: 0 },
+    { n: 3, name: '炽焰急刹核', pal: 'ember', mode: 'snap_reverse', dir: -1, speed: 0.22, amp: 1.92, freq: 0, cycle: 2.65, depth: 0, pre: 3, knives: 7, gems: 2, clearRad: 0.101, shields: [], shieldSpeed: 0 },
+    { n: 4, name: '脉冲光盾核', pal: 'emerald', mode: 'stutter', dir: 1, speed: 1.62, amp: 0, freq: 0, cycle: 2.05, depth: 0.88, pre: 3, knives: 8, gems: 2, clearRad: 0.102, shields: [{ offset: 0.5, span: 1.12 }], shieldSpeed: -1.05 },
+    { n: 5, name: '黑曜齿轮核心', pal: 'gear', mode: 'snap_reverse', dir: 1, speed: 0.25, amp: 2.08, freq: 0, cycle: 2.68, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.100, shields: [{ offset: 0, span: 1.12 }], shieldSpeed: -1.02, boss: true, archetype: 'gear', unlockSkin: 'obsidian_gear' },
+    { n: 6, name: '翡翠漩涡', pal: 'emerald', mode: 'wave', dir: 1, speed: 1.56, amp: 1.42, freq: 1.75, cycle: 0, depth: 0, pre: 4, knives: 8, gems: 2, clearRad: 0.100, shields: [], shieldSpeed: 0 },
+    { n: 7, name: '量子日蚀', pal: 'violet', mode: 'reverse', dir: 1, speed: 1.25, amp: 2.22, freq: 1.6, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.099, shields: [], shieldSpeed: 0 },
+    { n: 8, name: '光盾哨站', pal: 'cyan', mode: 'wave', dir: -1, speed: 1.68, amp: 0.82, freq: 1.65, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 2, clearRad: 0.099, shields: [{ offset: 0, span: 1.32 }], shieldSpeed: 1.18 },
+    { n: 9, name: '弦波共振', pal: 'ember', mode: 'stutter', dir: -1, speed: 1.88, amp: 0, freq: 0, cycle: 1.82, depth: 0.92, pre: 5, knives: 9, gems: 3, clearRad: 0.098, shields: [], shieldSpeed: 0 },
+    { n: 10, name: '冰晶棱柱核', pal: 'prism', mode: 'snap_reverse', dir: -1, speed: 0.28, amp: 2.4, freq: 0, cycle: 2.52, depth: 0, pre: 5, knives: 10, gems: 4, clearRad: 0.098, shields: [{ offset: 0, span: 1.26 }], shieldSpeed: 1.3, boss: true, archetype: 'prism', unlockSkin: 'frost_lance' },
+    { n: 11, name: '暗影奇点', pal: 'violet', mode: 'reverse', dir: -1, speed: 1.38, amp: 2.5, freq: 1.82, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.097, shields: [], shieldSpeed: 0 },
+    { n: 12, name: '双闸星环', pal: 'cyan', mode: 'wave', dir: 1, speed: 1.74, amp: 1.22, freq: 1.78, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.097, shields: [{ offset: 0, span: 0.98 }, { offset: Math.PI, span: 0.98 }], shieldSpeed: -1.14 },
+    { n: 13, name: '急刹星轨', pal: 'ember', mode: 'snap_reverse', dir: 1, speed: 0.2, amp: 2.58, freq: 0, cycle: 2.32, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.096, shields: [], shieldSpeed: 0 },
+    { n: 14, name: '节拍狂潮', pal: 'emerald', mode: 'stutter', dir: 1, speed: 2.1, amp: 0, freq: 0, cycle: 1.65, depth: 0.95, pre: 6, knives: 11, gems: 3, clearRad: 0.096, shields: [{ offset: 0.6, span: 1.16 }], shieldSpeed: -1.32 },
+    { n: 15, name: '日冕等离子核', pal: 'corona', mode: 'boss_frenzy', dir: 1, speed: 0.4, amp: 2.7, freq: 0, cycle: 2.28, depth: 0, pre: 5, knives: 11, gems: 4, clearRad: 0.095, shields: [{ offset: 0, span: 1.04 }, { offset: Math.PI, span: 1.04 }], shieldSpeed: -1.36, boss: true, archetype: 'corona', unlockSkin: 'solar_flare' },
+    { n: 16, name: '苍穹星盘', pal: 'cyan', mode: 'reverse', dir: 1, speed: 1.54, amp: 2.76, freq: 2.0, cycle: 0, depth: 0, pre: 6, knives: 11, gems: 3, clearRad: 0.095, shields: [], shieldSpeed: 0 },
+    { n: 17, name: '极光断层', pal: 'violet', mode: 'snap_reverse', dir: -1, speed: 0.3, amp: 2.84, freq: 0, cycle: 2.15, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0, span: 1.2 }], shieldSpeed: 1.48 },
+    { n: 18, name: '脉冲迷阵', pal: 'emerald', mode: 'stutter', dir: -1, speed: 2.24, amp: 0, freq: 0, cycle: 1.52, depth: 0.96, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0, span: 0.96 }, { offset: Math.PI, span: 0.96 }], shieldSpeed: 1.4 },
+    { n: 19, name: '破晓前夜', pal: 'ember', mode: 'boss_frenzy', dir: 1, speed: 0.45, amp: 2.92, freq: 0, cycle: 2.08, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0.4, span: 1.28 }], shieldSpeed: -1.55 },
+    { n: 20, name: '时空怀表核', pal: 'chronos', mode: 'boss_frenzy', dir: -1, speed: 0.36, amp: 3.05, freq: 0, cycle: 2.0, depth: 0, pre: 6, knives: 13, gems: 5, clearRad: 0.094, shields: [{ offset: 0, span: 1.06 }, { offset: Math.PI, span: 1.06 }], shieldSpeed: 1.52, boss: true, archetype: 'chronos', unlockSkin: 'chronos_hand' }
   ];
 
   function mulberry32(seed) {
@@ -412,7 +443,7 @@ const CoreData = (() => {
       speed: mode === 'snap_reverse' || mode === 'boss_frenzy' ? 0.35 + sc * 0.25 : 1.75 + sc * 0.8,
       amp: 2.4 + sc * 0.95, freq: 1.85 + sc * 0.45, cycle: Math.max(1.45, 2.2 - sc * 0.45), depth: 0.94,
       pre: Math.min(7, 5 + (n % 3)), knives: Math.min(14, 11 + Math.floor(extra / 4)),
-      gems: isBoss ? 5 : 3 + (n % 2), clearRad: 0.080, shields,
+      gems: isBoss ? 5 : 3 + (n % 2), clearRad: 0.093, shields,
       shieldSpeed: (n % 2 === 0 ? 1 : -1) * (1.35 + sc * 0.45),
       boss: isBoss, archetype: isBoss ? bossRef.archetype : 'normal', unlockSkin: isBoss ? bossRef.unlockSkin : null
     };
@@ -452,16 +483,17 @@ const CoreData = (() => {
   const shieldRotationAt = (cfg, t) => (cfg.shieldSpeed || 0) * t;
 
   function getWarningState(cfg, t) {
-    if (cfg.mode === 'steady') return { active: false, level: 0, nextDir: cfg.dir };
-    const now = omegaAt(cfg, t), soon = omegaAt(cfg, t + 0.32);
-    if (now * soon <= 0 && Math.abs(soon) > 0.35) {
-      return { active: true, level: Math.min(1, Math.abs(soon) / 2.2), nextDir: soon >= 0 ? 1 : -1 };
+    if (cfg.mode === 'steady') return { active: false, level: 0, nextDir: cfg.dir, isReversal: false };
+    const now = omegaAt(cfg, t), mid = omegaAt(cfg, t + 0.18), soon = omegaAt(cfg, t + 0.35);
+    const probe = (now * soon <= 0 && Math.abs(soon) > 0.3) ? soon : ((now * mid <= 0 && Math.abs(mid) > 0.3) ? mid : 0);
+    if (probe !== 0) {
+      return { active: true, level: Math.min(1, Math.abs(probe) / 2.0), nextDir: probe >= 0 ? 1 : -1, isReversal: true };
     }
     if (cfg.mode === 'stutter') {
       const P = cfg.cycle || 2.0, u = ((t % P) + P) % P / P;
-      if (u >= 0.12 && u <= 0.30) return { active: true, level: 1 - Math.abs(u - 0.21) / 0.1, nextDir: cfg.dir };
+      if (u >= 0.10 && u <= 0.32) return { active: true, level: 1 - Math.abs(u - 0.21) / 0.12, nextDir: cfg.dir, isReversal: false };
     }
-    return { active: false, level: 0, nextDir: now >= 0 ? 1 : -1 };
+    return { active: false, level: 0, nextDir: now >= 0 ? 1 : -1, isReversal: false };
   }
 
   function generateInitialPinsAndGems(cfg, seedOffset = 0) {
@@ -515,11 +547,41 @@ const CoreData = (() => {
     return { title: '星核见习射手', taunt: '手抖了一点点！擦边 0.14 rad 还能拿双倍暴击分，谁敢来破我纪录？' };
   }
 
+  function getFailTaunt(cfg, left, isShield, inserted) {
+    const rev = cfg.mode === 'snap_reverse' || cfg.mode === 'reverse' || cfg.mode === 'boss_frenzy';
+    if (left <= 1) {
+      return {
+        critical: true,
+        text: isShield
+          ? '😱 啊啊啊！还差最后 1 针就破核了！！旋转护盾贴脸弹飞！！'
+          : '😱 啊啊啊！还差最后 1 针就破核了！！手滑慢了 0.05 秒！'
+      };
+    }
+    if (left === 2) {
+      return {
+        critical: true,
+        text: isShield
+          ? '😤 就差 2 针破界！旋转能量护盾卡点阴你一手！'
+          : (rev ? '😤 就差 2 针破界！急停反转阴你一手！' : '😤 就差 2 针破界！手速一急差点把核扎穿！')
+      };
+    }
+    if (inserted === 0) {
+      return {
+        critical: false,
+        text: isShield ? '🛡️ 第一针就撞护盾？盯准缺口再出手！' : '🤣 开局第一针就翻车？星核刚热身你先急了！'
+      };
+    }
+    if (left === 3) return { critical: false, text: '🔥 只差 3 针就破核了！稳住呼吸，下把必扎穿！' };
+    if (isShield) return { critical: false, text: `🛡️ 叮——护盾金属弹飞！还剩 ${left} 针，卡准缺口射它！` };
+    if (rev) return { critical: false, text: `⚡ 急停假动作晃晕你了！还剩 ${left} 针，紧盯预警环！` };
+    return { critical: false, text: `💥 差一点点挤进缝隙！还剩 ${left} 针，这把肯定过！` };
+  }
+
   const api = {
     TAU, LOGICAL_W, LOGICAL_H, CORE_X, CORE_Y, CORE_R, LAUNCH_Y, LAUNCH_SPEED,
     ENTRY_ANGLE, NEAR_MISS_RAD, GEM_HIT_RAD, SKINS, STAGES,
     normalizeAngle, shortestAngleDiff, getStageConfig, rotationAt, omegaAt,
-    shieldRotationAt, getWarningState, generateInitialPinsAndGems, evaluateImpact, evaluateRank
+    shieldRotationAt, getWarningState, generateInitialPinsAndGems, evaluateImpact, evaluateRank, getFailTaunt
   };
   if (typeof globalThis !== 'undefined') globalThis.__KNIFE_CORE_DATA__ = api;
   return api;
@@ -635,9 +697,10 @@ const SoundFX = (() => {
   }
 
   function playClash(isShield) {
-    tone(isShield ? 620 : 410, 0.19, 'sawtooth', 0.15, 115);
-    tone(isShield ? 930 : 285, 0.24, 'square', 0.09, 72, 0.015);
-    noise(0.18, isShield ? 4200 : 1900, 1.4, 0.2);
+    tone(isShield ? 640 : 410, 0.19, 'sawtooth', 0.15, 115);
+    tone(isShield ? 980 : 285, 0.24, 'square', 0.09, 72, 0.015);
+    if (isShield) tone(1760, 0.15, 'triangle', 0.11, 860, 0.01);
+    noise(0.18, isShield ? 4400 : 1900, 1.4, 0.2);
     vibe([28, 24, 48]);
   }
 
@@ -843,25 +906,32 @@ const CoreDraw = (() => {
     const shields = cfg.shields || [];
     if (shields.length > 0) {
       ctx.save(); ctx.translate(cx, cy);
+      const sp = 0.72 + 0.28 * Math.sin(time * 10);
       for (const s of shields) {
-        const center = shieldTheta + s.offset;
-        ctx.beginPath(); ctx.arc(0, 0, R + 20, center - s.span * 0.5, center + s.span * 0.5);
-        ctx.strokeStyle = '#ff4b7a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-        ctx.shadowColor = '#ff2965'; ctx.shadowBlur = 14; ctx.stroke();
-        ctx.strokeStyle = '#ffd9e5'; ctx.lineWidth = 2.2; ctx.stroke();
+        const a0 = shieldTheta + s.offset - s.span * 0.5, a1 = shieldTheta + s.offset + s.span * 0.5;
+        ctx.beginPath(); ctx.arc(0, 0, R + 20, a0, a1);
+        ctx.strokeStyle = `rgba(255, 56, 116, ${sp.toFixed(2)})`; ctx.lineWidth = 8.5; ctx.lineCap = 'round';
+        ctx.shadowColor = '#ff2965'; ctx.shadowBlur = 16; ctx.stroke();
+        ctx.strokeStyle = '#ffe9b8'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.fillStyle = '#fff5d6';
+        for (const endA of [a0, a1]) { ctx.beginPath(); ctx.arc(Math.cos(endA) * (R + 20), Math.sin(endA) * (R + 20), 4, 0, TAU); ctx.fill(); }
       }
       ctx.restore();
     }
 
     if (warn && warn.active) {
       ctx.save(); ctx.translate(cx, cy);
-      const pulse = 0.45 + 0.55 * Math.sin(time * 28);
-      ctx.strokeStyle = `rgba(255, 198, 62, ${0.45 + pulse * 0.5})`;
-      ctx.lineWidth = 3.2; ctx.setLineDash([12, 8]);
-      ctx.beginPath(); ctx.arc(0, 0, R + 32, 0, TAU); ctx.stroke();
-      ctx.setLineDash([]); ctx.fillStyle = '#ffe070';
-      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(warn.nextDir > 0 ? '↻ 即将变向' : '↺ 即将变向', 0, -R - 38);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 34), rev = warn.isReversal !== false;
+      ctx.strokeStyle = rev ? `rgba(255, 84, 112, ${(0.55 + pulse * 0.45).toFixed(2)})` : `rgba(255, 204, 72, ${(0.45 + pulse * 0.48).toFixed(2)})`;
+      ctx.lineWidth = 3.6 + pulse * 1.4; ctx.setLineDash([12, 7]);
+      ctx.shadowColor = rev ? '#ff3b6b' : '#ffd452'; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(0, 0, R + 30 + pulse * 4, 0, TAU); ctx.stroke();
+      ctx.lineWidth = 1.6; ctx.setLineDash([]);
+      ctx.strokeStyle = `rgba(255, 224, 102, ${(0.3 + pulse * 0.55).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(0, 0, R + 38 + pulse * 5, 0, TAU); ctx.stroke();
+      ctx.fillStyle = rev ? '#ffdf70' : '#ffe88a';
+      ctx.font = '900 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(rev ? (warn.nextDir > 0 ? '⚡ 急停反转 ↻' : '⚡ 急停反转 ↺') : '⚡ 骤停变速', 0, -R - 42);
       ctx.restore();
     }
   }
@@ -1251,16 +1321,15 @@ const GameCore = (() => {
   } = CoreData;
 
   const SAVE_KEY = 'rkc_save_v1';
-  let save = { bestStage: 0, bestScore: 0, gems: 0, unlockedSkins: ['plasma_needle'], equippedSkin: 'plasma_needle' };
+  let save = { bestStage: 0, bestScore: 0, gems: 0, unlockedSkins: ['plasma_needle'], equippedSkin: 'plasma_needle', stageFails: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (raw && typeof raw === 'object') save = Object.assign(save, raw);
   } catch (_) {}
-
-  const persist = () => {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {}
-  };
+  if (!save.stageFails || typeof save.stageFails !== 'object') save.stageFails = {};
+  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (_) {} };
   const getSkin = () => SKINS.find(s => s.id === save.equippedSkin) || SKINS[0];
+  const failKey = () => `${state.mode === 'endless' ? 'e' : 'c'}_${state.stageNum}`;
 
   const state = {
     mode: 'campaign', phase: 'title', stageNum: 1, runSeed: 0, cfg: getStageConfig(1),
@@ -1270,6 +1339,7 @@ const GameCore = (() => {
     coreTheta: 0, shieldTheta: 0, warn: { active: false, level: 0, nextDir: 1 }, warnPlayed: false,
     springY: 0, springVel: 0, hitStop: 0, slowTimer: 0, coreFlash: 0, perfectFlash: 0, clashFlash: 0,
     shakeMag: 0, shakeX: 0, shakeY: 0, inputBuffer: 0, phaseTimer: 0, failReason: '',
+    stageFailCount: 0, lastFailShield: false, lastFailLeft: 0, lastFailInserted: 0,
     skin: getSkin(), lastSnap: null
   };
 
@@ -1305,6 +1375,7 @@ const GameCore = (() => {
     state.gems = init.gems;
     state.coreTheta = rotationAt(state.cfg, 0);
     state.shieldTheta = shieldRotationAt(state.cfg, 0);
+    state.stageFailCount = save.stageFails[failKey()] || 0;
     if (!isTitle && state.cfg.boss) hooks.onBoss(state.cfg);
     hooks.onHud();
   }
@@ -1361,6 +1432,8 @@ const GameCore = (() => {
       });
     }
 
+    const fk = failKey(), prevFails = save.stageFails[fk] || 0;
+    if (prevFails > 0) { save.stageFails[fk] = 0; state.stageFailCount = 0; }
     if (state.stageNum > save.bestStage) save.bestStage = state.stageNum;
     if (state.score > save.bestScore) save.bestScore = state.score;
     if (state.cfg.unlockSkin && !save.unlockedSkins.includes(state.cfg.unlockSkin)) {
@@ -1368,6 +1441,8 @@ const GameCore = (() => {
       const sk = SKINS.find(s => s.id === state.cfg.unlockSkin);
       addFloat(`🏆 解锁神刃：${sk ? sk.name : ''}`, CORE_X, CORE_Y - 30, '#ffd452', 19);
       SoundFX.playUnlock();
+    } else if (prevFails > 0) {
+      addFloat(`🔥 第 ${prevFails + 1} 次终于扎穿破核！`, CORE_X, CORE_Y - 14, '#ffd452', 20);
     } else {
       addFloat(state.cfg.boss ? '👑 BOSS 星核击碎！' : '✦ 星核破界！', CORE_X, CORE_Y - 10, '#78f5ff', 22);
     }
@@ -1379,12 +1454,18 @@ const GameCore = (() => {
     fk.bouncing = true;
     fk.vx = (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 90);
     fk.vy = 290; fk.vrot = (fk.vx > 0 ? 1 : -1) * 18;
-    state.phase = 'defeat_anim'; state.phaseTimer = 0.34;
-    state.failReason = isShield ? '能量护盾弹飞' : '飞针撞击弹飞';
+    const key = failKey();
+    save.stageFails[key] = (save.stageFails[key] || 0) + 1;
+    state.stageFailCount = save.stageFails[key];
+    state.lastFailShield = isShield; state.lastFailInserted = state.inserted;
+    state.lastFailLeft = Math.max(1, state.cfg.knives - state.inserted);
+    state.phase = 'defeat_anim'; state.phaseTimer = 0.28;
+    state.failReason = isShield ? '🛡️ 旋转护盾金属弹飞！' : '💥 飞针撞击弹飞！';
     state.shakeMag = 14; state.clashFlash = 1.0;
     SoundFX.playClash(isShield);
     burst(CORE_X, CORE_Y + CORE_R, '#ff5988', 28, 290);
     burst(CORE_X, CORE_Y + CORE_R, '#ffe070', 16, 220);
+    addFloat(state.lastFailLeft === 1 ? '😱 还差最后 1 针！！' : (isShield ? '🛡️ 护盾弹飞！' : '💥 撞针弹飞！'), CORE_X, CORE_Y + CORE_R + 28, '#ffd452', 19);
     if (state.score > save.bestScore) save.bestScore = state.score;
     persist(); hooks.onHud();
   }
@@ -1487,7 +1568,7 @@ const GameCore = (() => {
 
 // === engine.js ===
 (() => {
-  const { LOGICAL_W, LOGICAL_H, evaluateRank } = CoreData;
+  const { LOGICAL_W, LOGICAL_H, evaluateRank, getFailTaunt } = CoreData;
   const { save, state, persist, setHooks, setupStage, startRun, retryAfterDefeat, fireKnife, stepPhysics } = GameCore;
   const $ = id => document.getElementById(id);
   const canvas = $('gameCanvas');
@@ -1524,17 +1605,25 @@ const GameCore = (() => {
     const cb = $('comboBadge');
     cb.textContent = `COMBO ×${state.combo}`;
     cb.classList.toggle('active', state.combo >= 2 && state.phase === 'playing');
+    const fp = $('stageFailHud');
+    fp.textContent = `🔥 本关第 ${state.stageFailCount} 次撞飞`;
+    fp.classList.toggle('hidden', state.stageFailCount < 1);
   }
 
   function showDefeatPanel() {
     const rank = evaluateRank(state.stageNum, state.perfects);
+    const taunt = getFailTaunt(state.cfg, state.lastFailLeft, state.lastFailShield, state.lastFailInserted);
     $('defeatTitle').textContent = state.failReason;
+    $('defeatStreak').textContent = `🔥 第 ${state.stageFailCount} 次撞飞 · 今天非扎穿这颗核不可！`;
+    const dt = $('defeatTaunt');
+    dt.textContent = taunt.text;
+    dt.classList.toggle('critical', !!taunt.critical);
     $('defeatRank').textContent = `段位：${rank.title}`;
     $('statStage').textContent = `第 ${state.stageNum} 关`;
     $('statScore').textContent = state.score;
     $('statPerfect').textContent = `${state.perfects} 次`;
     $('statGems').textContent = `+${state.runGems} 💎`;
-    $('btnRetry').textContent = state.mode === 'endless' ? '⚡ 0.1s 重开无尽冲榜 (空格)' : '⚡ 0.1s 极速重开本关 (空格)';
+    $('btnRetry').textContent = state.mode === 'endless' ? '🔥 不服！0.1秒再冲无尽（空格）' : '🔥 不服！0.1秒再扎一次（空格）';
     $('defeatOverlay').classList.remove('hidden');
   }
 
@@ -1620,7 +1709,7 @@ const GameCore = (() => {
       if (!$('armoryOverlay').classList.contains('hidden') || !$('shareOverlay').classList.contains('hidden')) return;
       if (state.phase === 'playing') fireKnife();
       else if (state.phase === 'title') launchGame();
-      else if (state.phase === 'defeat') quickRetry();
+      else if (state.phase === 'defeat' || (state.phase === 'defeat_anim' && state.phaseTimer < 0.16)) quickRetry();
       else if (state.phase === 'paused') { state.phase = 'playing'; $('pauseOverlay').classList.add('hidden'); }
     } else if (e.code === 'Escape' && state.phase === 'playing') {
       state.phase = 'paused'; $('pauseOverlay').classList.remove('hidden');

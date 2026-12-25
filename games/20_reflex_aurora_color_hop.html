@@ -349,6 +349,36 @@ html, body {
   margin-bottom: 14px;
 }
 
+.go-taunt {
+  margin-top: 6px;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #ffd3df;
+  background: rgba(255, 46, 136, 0.16);
+  border: 1px solid rgba(255, 62, 146, 0.45);
+}
+
+.crash-streak {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffd166;
+  background: rgba(255, 145, 48, 0.16);
+  border: 1px solid rgba(255, 184, 76, 0.42);
+}
+
+.btn-retry-fire {
+  background: linear-gradient(95deg, #ff4b7d 0%, #ffd166 52%, #00f5d4 100%);
+  box-shadow: 0 8px 26px rgba(255, 92, 138, 0.42);
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -487,7 +517,8 @@ html, body {
         <div class="panel">
           <div class="rank-chip" id="goRank">霓虹节奏玩家</div>
           <div class="go-score" id="goScore">0</div>
-          <div class="go-label" id="goReason">异色碰撞 · 极光棱晶碎裂</div>
+          <div class="go-label go-taunt" id="goReason">异色碰撞 · 极光棱晶碎裂</div>
+          <div class="crash-streak" id="goStreak">💥 已撞碎第 1 次 · 我就不信飞不过去！</div>
           <div class="stats-grid">
             <div class="stat-cell">
               <div class="stat-val" id="goHeight">0m</div>
@@ -503,7 +534,7 @@ html, body {
             </div>
           </div>
           <div class="btn-stack">
-            <button class="btn-primary" id="restartBtn" type="button">⚡ 一键极速重开 (空格)</button>
+            <button class="btn-primary btn-retry-fire" id="restartBtn" type="button">🔥 不服！0.1秒原地重跳（空格）</button>
             <button class="btn-secondary" id="cardBtn" type="button">📸 生成高清战绩卡</button>
           </div>
         </div>
@@ -659,6 +690,20 @@ html, body {
       this._noiseBurst(2600, 0.26, 0.18);
     }
 
+    // 0.35s white-flash telegraph before reverse pulse
+    playPulseWarn() {
+      this.unlock();
+      this._tone('sine', 880, 1480, 0.14, 0.085);
+      this._tone('triangle', 1320, 1980, 0.12, 0.055, 0.06);
+    }
+
+    // Magnetic polarity flip snap when ring reverses direction
+    playPulseFlip() {
+      this.unlock();
+      this._tone('triangle', 1240, 460, 0.12, 0.11);
+      this._tone('sine', 520, 960, 0.09, 0.07, 0.03);
+    }
+
     _noiseBurst(centerFreq, dur, peak) {
       if (this.muted || !this.ctx || !this.noiseBuf) return;
       const now = this.ctx.currentTime;
@@ -714,8 +759,8 @@ html, body {
     'single_ring',
     'diamond_box',
     'windmill',
-    'sliding_bars',
     'double_ring',
+    'sliding_bars',
     'star_gauntlet',
     'breathing_trio',
     'portal_warp'
@@ -784,7 +829,12 @@ html, body {
   function createObstacle(kind, cx, y, index, speedScale) {
     const meta = TYPES.find((t) => t.kind === kind) || TYPES[0];
     const dir = index % 2 === 0 ? 1 : -1;
-    const spd = Math.min(1.68, speedScale || 1);
+    const earlyBoost = index >= 3 ? 1.15 : 1;
+    const spd = Math.min(1.95, (speedScale || 1)) * earlyBoost;
+    const pulseEligible = kind !== 'sliding_bars' && index >= 3 && (
+      kind === 'double_ring' || kind === 'star_gauntlet' || kind === 'breathing_trio' ||
+      kind === 'diamond_box' || kind === 'windmill' || index % 2 === 1
+    );
     const base = {
       id: index + 1,
       typeId: meta.typeId,
@@ -799,6 +849,17 @@ html, body {
       shattered: false,
       passed: false,
       starMissed: false,
+      hasReversePulse: pulseEligible,
+      pulseWarnDur: 0.35,
+      pulseFwdDur: 3.0,
+      pulseRevDur: 2.9,
+      pulseDur: 3.0,
+      pulseInRev: false,
+      pulseTimer: 0,
+      pulseWarn: 0,
+      pulseFlash: 0,
+      pulseWarned: false,
+      reverseCount: 0,
       star: { x: cx, y, collected: false, superFever: false },
       extraStars: []
     };
@@ -876,11 +937,37 @@ html, body {
       ];
       base.halfH = 94;
     }
+    if (base.hasReversePulse) {
+      const revPeriod = TWO_PI / Math.max(1.1, Math.abs(base.rotSpeed));
+      base.pulseFwdDur = Math.max(2.0, Math.min(3.85, revPeriod * 1.02));
+      base.pulseRevDur = Math.max(1.9, Math.min(3.65, revPeriod * 0.98));
+      base.pulseDur = base.pulseFwdDur;
+      base.pulseTimer = 0.25;
+    }
     return base;
   }
 
   function updateObstacle(ob, dt) {
     ob.time += dt;
+    if (ob.hasReversePulse) {
+      if (ob.pulseFlash > 0) ob.pulseFlash = Math.max(0, ob.pulseFlash - dt * 3.6);
+      ob.pulseTimer += dt;
+      const remain = ob.pulseDur - ob.pulseTimer;
+      if (remain <= ob.pulseWarnDur && remain > 0) {
+        ob.pulseWarn = 1 - remain / ob.pulseWarnDur;
+      } else if (ob.pulseTimer >= ob.pulseDur) {
+        ob.rotSpeed = -ob.rotSpeed;
+        ob.pulseInRev = !ob.pulseInRev;
+        ob.pulseDur = ob.pulseInRev ? ob.pulseRevDur : ob.pulseFwdDur;
+        ob.pulseTimer = 0;
+        ob.pulseWarn = 0;
+        ob.pulseFlash = 1;
+        ob.pulseWarned = false;
+        ob.reverseCount += 1;
+      } else {
+        ob.pulseWarn = 0;
+      }
+    }
     ob.rot = normAngle(ob.rot + ob.rotSpeed * dt);
     if (ob.kind === 'sliding_bars') {
       ob.offset = (ob.offset + ob.slideSpeed * dt) % ob.period;
@@ -971,6 +1058,50 @@ html, body {
     return checkSegmentsHit(getObstacleSegments(ob), px, py, pr, pColor);
   }
 
+  function ringEdgeMissSec(ox, oy, rot, order, rotSpeed, px, py, pColor) {
+    const rel = normAngle(Math.atan2(py - oy, px - ox) - rot);
+    let bestRad = Math.PI;
+    for (let k = 0; k < 4; k++) {
+      if (order[k] === pColor) {
+        bestRad = Math.min(bestRad, segAngularDist(rel, k * HALF_PI, HALF_PI));
+      }
+    }
+    const edgeRad = Math.max(0.012, bestRad - FORGIVE_RAD);
+    return Math.max(0.01, Math.min(0.35, edgeRad / Math.max(0.6, Math.abs(rotSpeed))));
+  }
+
+  function getCrashMissInfo(ob, px, py, pColor) {
+    const wasPulse = Boolean(ob && ob.hasReversePulse && (ob.pulseFlash > 0.08 || ob.pulseWarn > 0.35));
+    let missSec = 0.04;
+    if (!ob) return { missSec, wasPulse: false };
+    if (ob.kind === 'single_ring' || ob.kind === 'star_gauntlet') {
+      missSec = ringEdgeMissSec(ob.cx, ob.y, ob.rot, ob.order, ob.rotSpeed, px, py, pColor);
+    } else if (ob.kind === 'double_ring') {
+      const sOut = ringEdgeMissSec(ob.cx, ob.y, ob.rot, ob.outerOrder, ob.rotSpeed, px, py, pColor);
+      const sIn = ringEdgeMissSec(ob.cx, ob.y, Math.PI - ob.rot, ob.innerOrder, ob.rotSpeed, px, py, pColor);
+      missSec = Math.min(sOut, sIn);
+    } else if (ob.kind === 'breathing_trio') {
+      missSec = 0.35;
+      for (let i = 0; i < ob.subRings.length; i++) {
+        const sr = ob.subRings[i];
+        missSec = Math.min(missSec, ringEdgeMissSec(ob.cx, ob.y + sr.dy, sr.rot, ob.order, ob.rotSpeed * sr.speedMul, px, py, pColor));
+      }
+    } else if (ob.kind === 'portal_warp') {
+      missSec = ringEdgeMissSec(ob.cx, ob.entryY, ob.rot, ob.order, ob.rotSpeed, px, py, pColor);
+    } else {
+      const segs = getObstacleSegments(ob);
+      let minDist = 999;
+      for (let i = 0; i < segs.length; i++) {
+        if (segs[i].color === pColor) {
+          minDist = Math.min(minDist, pointSegDist(px, py, segs[i].x1, segs[i].y1, segs[i].x2, segs[i].y2));
+        }
+      }
+      const linSpd = ob.kind === 'sliding_bars' ? ob.slideSpeed : Math.max(70, Math.abs(ob.rotSpeed) * 68);
+      missSec = Math.max(0.01, Math.min(0.35, Math.max(1.5, minDist - 12) / linSpd));
+    }
+    return { missSec: Number(missSec.toFixed(2)), wasPulse };
+  }
+
   NS.Obstacles = {
     COLORS,
     TYPES,
@@ -984,7 +1115,8 @@ html, body {
     createObstacle,
     updateObstacle,
     getObstacleSegments,
-    checkObstacleCollision
+    checkObstacleCollision,
+    getCrashMissInfo
   };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 
@@ -1080,7 +1212,7 @@ html, body {
     }
   }
 
-  function drawRingArcs(ctx, cx, cy, r, thickness, rot, order, colors, feverT) {
+  function drawRingArcs(ctx, cx, cy, r, thickness, rot, order, colors, feverT, pulseFlash) {
     ctx.save();
     ctx.lineWidth = thickness;
     ctx.lineCap = 'butt';
@@ -1088,9 +1220,9 @@ html, body {
       const col = colors[order[k]];
       const a0 = rot + k * HALF_PI;
       const a1 = a0 + HALF_PI;
-      ctx.strokeStyle = col.hex;
-      ctx.shadowColor = col.hex;
-      ctx.shadowBlur = feverT > 0 ? 18 : 12;
+      ctx.strokeStyle = pulseFlash > 0.62 ? '#FFFFFF' : col.hex;
+      ctx.shadowColor = pulseFlash > 0.3 ? '#FFFFFF' : col.hex;
+      ctx.shadowBlur = pulseFlash > 0.3 ? 24 : (feverT > 0 ? 18 : 12);
       ctx.beginPath();
       ctx.arc(cx, cy, r, a0, a1);
       ctx.stroke();
@@ -1117,6 +1249,55 @@ html, body {
         ctx.arc(mx + 3, my, 1.5, 0, TWO_PI);
       }
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawReversePulseCore(ctx, cx, cy, ob, t) {
+    if (!ob.hasReversePulse) return;
+    ctx.save();
+    ctx.translate(cx, cy);
+    const dir = ob.rotSpeed >= 0 ? 1 : -1;
+    ctx.strokeStyle = ob.pulseWarn > 0 ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = ob.pulseWarn > 0 ? 2.8 : 1.5;
+    for (let i = 0; i < 2; i++) {
+      const a0 = t * dir * 2.2 + i * Math.PI;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, a0, a0 + 0.85);
+      ctx.stroke();
+    }
+    if (ob.pulseWarn > 0) {
+      const w = ob.pulseWarn;
+      const flashR = 16 + w * 26;
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, flashR);
+      g.addColorStop(0, 'rgba(255,255,255,' + (0.65 + w * 0.35).toFixed(2) + ')');
+      g.addColorStop(0.55, 'rgba(210,250,255,' + (0.35 + w * 0.3).toFixed(2) + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, flashR, 0, TWO_PI);
+      ctx.fill();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.shadowColor = '#FFFFFF';
+      ctx.shadowBlur = 16;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34 - w * 18, 0, TWO_PI);
+      ctx.stroke();
+
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 11px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚡⇄变向', 0, -24);
+    }
+    if (ob.pulseFlash > 0) {
+      ctx.strokeStyle = 'rgba(255,255,255,' + ob.pulseFlash.toFixed(2) + ')';
+      ctx.lineWidth = 3 * ob.pulseFlash + 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18 + (1 - ob.pulseFlash) * 68, 0, TWO_PI);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -1180,16 +1361,20 @@ html, body {
     const O = NS.Obstacles;
     const cols = O.COLORS;
 
+    const pf = ob.pulseFlash || 0;
     if (ob.kind === 'single_ring') {
-      drawRingArcs(ctx, ob.cx, ob.y, ob.radius, ob.thickness, ob.rot, ob.order, cols, feverT);
+      drawRingArcs(ctx, ob.cx, ob.y, ob.radius, ob.thickness, ob.rot, ob.order, cols, feverT, pf);
+      drawReversePulseCore(ctx, ob.cx, ob.y, ob, t);
     } else if (ob.kind === 'double_ring') {
-      drawRingArcs(ctx, ob.cx, ob.y, ob.outerR, ob.thickness, ob.rot, ob.outerOrder, cols, feverT);
-      drawRingArcs(ctx, ob.cx, ob.y, ob.innerR, ob.thickness, Math.PI - ob.rot, ob.innerOrder, cols, feverT);
+      drawRingArcs(ctx, ob.cx, ob.y, ob.outerR, ob.thickness, ob.rot, ob.outerOrder, cols, feverT, pf);
+      drawRingArcs(ctx, ob.cx, ob.y, ob.innerR, ob.thickness, Math.PI - ob.rot, ob.innerOrder, cols, feverT, pf);
+      drawReversePulseCore(ctx, ob.cx, ob.y, ob, t);
     } else if (ob.kind === 'breathing_trio') {
       for (let i = 0; i < ob.subRings.length; i++) {
         const sr = ob.subRings[i];
         const r = ob.baseR + ob.amp * Math.sin(ob.time * ob.freq + sr.phase);
-        drawRingArcs(ctx, ob.cx, ob.y + sr.dy, r, ob.thickness, sr.rot, ob.order, cols, feverT);
+        drawRingArcs(ctx, ob.cx, ob.y + sr.dy, r, ob.thickness, sr.rot, ob.order, cols, feverT, pf);
+        drawReversePulseCore(ctx, ob.cx, ob.y + sr.dy, ob, t);
       }
     } else if (ob.kind === 'portal_warp') {
       // Glowing star-track corridor between entry & exit portals
@@ -1215,12 +1400,14 @@ html, body {
       }
       ctx.restore();
       if (!ob.warped) {
-        drawRingArcs(ctx, ob.cx, ob.entryY, ob.guardR, ob.thickness, ob.rot, ob.order, cols, feverT);
+        drawRingArcs(ctx, ob.cx, ob.entryY, ob.guardR, ob.thickness, ob.rot, ob.order, cols, feverT, pf);
+        drawReversePulseCore(ctx, ob.cx, ob.entryY, ob, t);
       }
       drawPortalVortex(ctx, ob.cx, ob.entryY, t, false);
       drawPortalVortex(ctx, ob.cx, ob.exitY, t, true);
     } else if (ob.kind === 'star_gauntlet') {
-      drawRingArcs(ctx, ob.cx, ob.y, ob.radius, ob.thickness, ob.rot, ob.order, cols, feverT);
+      drawRingArcs(ctx, ob.cx, ob.y, ob.radius, ob.thickness, ob.rot, ob.order, cols, feverT, pf);
+      drawReversePulseCore(ctx, ob.cx, ob.y, ob, t);
       ctx.save();
       ctx.strokeStyle = 'rgba(255,209,102,0.35)';
       ctx.setLineDash([6, 8]);
@@ -1252,9 +1439,9 @@ html, body {
       for (let i = 0; i < segs.length; i++) {
         const s = segs[i];
         const col = cols[s.color];
-        ctx.strokeStyle = col.hex;
-        ctx.shadowColor = col.hex;
-        ctx.shadowBlur = 12;
+        ctx.strokeStyle = pf > 0.62 ? '#FFFFFF' : col.hex;
+        ctx.shadowColor = pf > 0.3 ? '#FFFFFF' : col.hex;
+        ctx.shadowBlur = pf > 0.3 ? 22 : 12;
         ctx.lineWidth = s.thickness;
         ctx.beginPath();
         ctx.moveTo(s.x1, s.y1);
@@ -1270,6 +1457,8 @@ html, body {
         ctx.fill();
       }
       ctx.restore();
+      if (ob.kind === 'windmill') drawReversePulseCore(ctx, ob.hubX, ob.y, ob, t);
+      else if (ob.kind === 'diamond_box') drawReversePulseCore(ctx, ob.cx, ob.y, ob, t);
     }
 
     if (ob.star && !ob.star.collected) {
@@ -1627,7 +1816,7 @@ html, body {
     titleOv: $('titleOverlay'), titleBest: $('titleBest'), pauseOv: $('pauseOverlay'),
     resumeBtn: $('resumeBtn'), pauseRestartBtn: $('pauseRestartBtn'),
     goOv: $('gameOverOverlay'), goRank: $('goRank'), goScore: $('goScore'),
-    goReason: $('goReason'), goHeight: $('goHeight'), goCombo: $('goCombo'),
+    goReason: $('goReason'), goStreak: $('goStreak'), goHeight: $('goHeight'), goCombo: $('goCombo'),
     goBest: $('goBest'), restartBtn: $('restartBtn'), cardBtn: $('cardBtn'),
     cardModal: $('cardModal'), cardImg: $('cardPreviewImg'),
     dlCardBtn: $('downloadCardBtn'), closeCardBtn: $('closeCardBtn')
@@ -1635,7 +1824,7 @@ html, body {
 
   const ctx = el.canvas.getContext('2d');
   const snapCanvas = document.createElement('canvas');
-  let vh = 780, dpr = 1, starsBg = [], save = { bestScore: 0, bestHeight: 0 };
+  let vh = 780, dpr = 1, starsBg = [], save = { bestScore: 0, bestHeight: 0, crashCount: 0, failStreak: 0 };
   let mode = 'ready', worldT = 0, acc = 0, lastTs = 0;
   let camY = -520, maxClimb = 0, score = 0, ringsPassed = 0;
   let starStreak = 0, maxCombo = 0, feverCharge = 0, shatters = 0;
@@ -1649,6 +1838,8 @@ html, body {
       const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
       save.bestScore = Number(raw.bestScore) || 0;
       save.bestHeight = Number(raw.bestHeight) || 0;
+      save.crashCount = Number(raw.crashCount) || 0;
+      save.failStreak = Number(raw.failStreak) || 0;
     } catch (_) {}
   }
 
@@ -1696,7 +1887,9 @@ html, body {
   function spawnNextObstacle() {
     const O = NS.Obstacles;
     const kind = O.chooseNextKind(lastSpawnIdx, lastKind);
-    const spd = 1 + Math.min(0.65, lastSpawnIdx * 0.042);
+    const spd = lastSpawnIdx < 3
+      ? 1 + lastSpawnIdx * 0.045
+      : 1 + Math.min(0.92, 0.26 + (lastSpawnIdx - 3) * 0.075);
     let targetY;
     if (obstacles.length === 0) {
       targetY = -195;
@@ -1717,7 +1910,8 @@ html, body {
     el.score.textContent = String(score);
     el.height.textContent = h + 'm';
     el.best.textContent = '纪录 ' + Math.max(save.bestScore, score);
-    el.titleBest.textContent = '历史最高：' + save.bestScore + ' 分 · ' + save.bestHeight + 'm';
+    const crashNote = save.crashCount > 0 ? ' · 已撞碎 ' + save.crashCount + ' 次' : '';
+    el.titleBest.textContent = '历史最高：' + save.bestScore + ' 分 · ' + save.bestHeight + 'm' + crashNote;
     el.combo.style.display = starStreak >= 2 ? 'inline-block' : 'none';
     el.combo.textContent = '连星 ×' + starStreak;
     const active = player.feverTimer > 0;
@@ -1752,7 +1946,7 @@ html, body {
   function doHop() {
     if (mode === 'paused' || warp) return;
     if (mode === 'dead') {
-      if (deadTimer >= 0.15 && el.cardModal.classList.contains('hidden')) resetRun(true);
+      if (deadTimer >= 0.1 && el.cardModal.classList.contains('hidden')) resetRun(true);
       return;
     }
     if (mode === 'ready') {
@@ -1795,7 +1989,39 @@ html, body {
     updateHud();
   }
 
-  function triggerDeath(reason) {
+  function buildCrashTaunt(info, curH, prevBestScore, prevBestHeight) {
+    const scoreGap = prevBestScore - score;
+    const heightGap = prevBestHeight - curH;
+    if (info.fell) {
+      if (prevBestHeight > 0 && heightGap >= 0 && heightGap <= 6) {
+        return '啊啊啊！就差 ' + Math.max(1, heightGap) + ' 米破新高！！结果手松坠入极夜了！';
+      }
+      return '在 ' + curH + 'm 处失重坠落！手指别停，轻点稳住悬停节奏！';
+    }
+    const obName = info.ob ? info.ob.label : '极光色环';
+    const missStr = (info.missSec || 0.02).toFixed(2);
+    const edgeDesc = info.wasPulse
+      ? '刚被【闪光变向脉冲】反杀（差 ' + missStr + ' 秒）'
+      : '异色边上差 ' + missStr + ' 秒';
+    if (prevBestScore > 0 && scoreGap === 0) {
+      return '啊啊啊！平了最高纪录 ' + prevBestScore + ' 分，就差 1 分破新高！！死在【' + obName + '】' + edgeDesc + '！';
+    }
+    if (prevBestScore > 0 && scoreGap > 0 && scoreGap <= 3) {
+      return '就差 ' + scoreGap + ' 分破纪录！！死在【' + obName + '】' + edgeDesc + '！';
+    }
+    if (prevBestHeight > 0 && heightGap > 0 && heightGap <= 6) {
+      return '就差 ' + heightGap + ' 米破新高！！撞在【' + obName + '】' + edgeDesc + '！';
+    }
+    if (prevBestScore > 0 && score > prevBestScore) {
+      return '🔥 破纪录 +' + (score - prevBestScore) + ' 分！可惜死在【' + obName + '】' + edgeDesc + '！';
+    }
+    if (ringsPassed <= 2) {
+      return '开局第 ' + (ringsPassed + 1) + ' 个环【' + obName + '】就炸成烟花？手太急了！';
+    }
+    return '连过 ' + ringsPassed + ' 环倒在【' + obName + '】！' + edgeDesc + '！';
+  }
+
+  function triggerDeath(crashInfo) {
     if (mode === 'dead') return;
     mode = 'dead';
     deadTimer = 0;
@@ -1805,12 +2031,20 @@ html, body {
     if (navigator.vibrate) navigator.vibrate(35);
     spawnBurst(player.x, player.y, 24, null, true, 290);
     spawnRipple(player.x, player.y, NS.Obstacles.COLORS[player.color].hex, 10, 96, 0.48);
+    const curH = Math.floor(maxClimb / 18);
+    const prevBestScore = save.bestScore;
+    const prevBestHeight = save.bestHeight;
+    save.crashCount += 1;
+    save.failStreak = score > prevBestScore ? 0 : (save.failStreak + 1);
     persistSave();
     const rank = NS.Card.getRankMeta(ringsPassed, maxCombo, score);
     el.goRank.textContent = '【' + rank.title + '】';
     el.goScore.textContent = String(score);
-    el.goReason.textContent = reason;
-    el.goHeight.textContent = Math.floor(maxClimb / 18) + 'm';
+    el.goReason.textContent = buildCrashTaunt(crashInfo || {}, curH, prevBestScore, prevBestHeight);
+    el.goStreak.textContent = save.failStreak >= 2
+      ? '🔥 已撞碎第 ' + save.crashCount + ' 次（连败 ' + save.failStreak + ' 局）· 我就不信飞不过去！'
+      : '💥 已撞碎第 ' + save.crashCount + ' 次 · 我就不信飞不过去！';
+    el.goHeight.textContent = curH + 'm';
     el.goCombo.textContent = '×' + maxCombo;
     el.goBest.textContent = String(save.bestScore);
     updateHud();
@@ -1825,7 +2059,23 @@ html, body {
       if (bannerTimer <= 0) el.banner.classList.remove('show');
     }
 
-    for (let i = 0; i < obstacles.length; i++) NS.Obstacles.updateObstacle(obstacles[i], dt);
+    for (let i = 0; i < obstacles.length; i++) {
+      const ob = obstacles[i];
+      NS.Obstacles.updateObstacle(ob, dt);
+      if (mode === 'playing' && ob.hasReversePulse && !ob.shattered && Math.abs(ob.y - player.y) < 340) {
+        if (ob.pulseWarn > 0 && !ob.pulseWarned) {
+          ob.pulseWarned = true;
+          NS.Audio.playPulseWarn();
+        }
+        if (ob.reverseCount !== (ob._seenRev || 0)) {
+          ob._seenRev = ob.reverseCount;
+          NS.Audio.playPulseFlip();
+          const fx = ob.kind === 'windmill' ? ob.hubX : ob.cx;
+          const fy = ob.kind === 'portal_warp' ? ob.entryY : ob.y;
+          spawnRipple(fx, fy, '#FFFFFF', 16, 94, 0.34);
+        }
+      }
+    }
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       pt.age += dt;
@@ -1847,7 +2097,7 @@ html, body {
 
     if (mode === 'dead') {
       deadTimer += dt;
-      if (deadTimer >= 0.15 && el.goOv.classList.contains('hidden')) {
+      if (deadTimer >= 0.1 && el.goOv.classList.contains('hidden')) {
         el.goOv.classList.remove('hidden');
       }
       return;
@@ -1958,7 +2208,8 @@ html, body {
           addPopup(ob.cx, ob.y - 16, '💥 碎环 +2', '#FFD166', true);
           shake = 8;
         } else if (hit === 'crash' && player.graceTimer <= 0) {
-          triggerDeath('异色碰撞 · 极光棱晶碎裂');
+          const miss = NS.Obstacles.getCrashMissInfo(ob, player.x, player.y, player.color);
+          triggerDeath({ fell: false, ob, missSec: miss.missSec, wasPulse: miss.wasPulse });
           return;
         }
       }
@@ -1973,9 +2224,11 @@ html, body {
       }
       if (!ob.passed && ob.y < player.y && ob.y > player.y - 340 && ob.kind !== lastBannerKind) {
         lastBannerKind = ob.kind;
-        el.banner.textContent = ob.label;
+        el.banner.textContent = ob.id === 4
+          ? '⚡ 第4环起疾风加速 · 警惕闪白变向！'
+          : (ob.hasReversePulse ? '⚡ ' + ob.label + ' · 变向脉冲' : ob.label);
         el.banner.classList.add('show');
-        bannerTimer = 1.65;
+        bannerTimer = 1.75;
       }
     }
 
@@ -1985,7 +2238,7 @@ html, body {
       obstacles.shift();
     }
     while (switchers.length > 8 && switchers[0].y > camY + vh + 120) switchers.shift();
-    if (maxClimb > 120 && player.y > camY + vh + 24) triggerDeath('坠入极夜 · 失重陨落');
+    if (maxClimb > 120 && player.y > camY + vh + 24) triggerDeath({ fell: true });
   }
 
   function renderFrame() {

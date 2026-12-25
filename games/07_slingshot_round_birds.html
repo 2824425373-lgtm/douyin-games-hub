@@ -96,6 +96,41 @@ html, body {
   color: #fffef9;
   text-shadow: 0 1px 0 #1f6930;
 }
+.pill-btn.rage-btn {
+  background: linear-gradient(180deg, #ff6347 0%, #e02424 100%);
+  color: #fffef9;
+  border-color: #54140e;
+  box-shadow: 0 4px 0 #54140e, 0 8px 20px rgba(224, 36, 36, 0.42);
+  text-shadow: 0 1px 0 #6e100a;
+  animation: ragePulse 1.15s ease-in-out infinite;
+}
+@keyframes ragePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+.hud-right { justify-content: flex-end; }
+.hidden { display: none !important; }
+
+.wind-pill {
+  background: linear-gradient(180deg, #eefcff 0%, #c8f0ff 100%);
+  border-color: #1d5773;
+  color: #0e4a69;
+  box-shadow: 0 3px 0 #1d5773, 0 5px 12px rgba(18, 72, 102, 0.22);
+}
+.wind-pill.wind-head {
+  background: linear-gradient(180deg, #fff5eb 0%, #ffd8b5 100%);
+  border-color: #7d3512;
+  color: #9e2d0b;
+  box-shadow: 0 3px 0 #7d3512, 0 5px 12px rgba(130, 42, 10, 0.22);
+}
+
+.fail-pill {
+  background: linear-gradient(180deg, #ffe7e3 0%, #ffbfb5 100%);
+  border-color: #7d1a14;
+  color: #a6140c;
+  box-shadow: 0 3px 0 #7d1a14;
+}
 
 .score-pill {
   flex-direction: column;
@@ -178,6 +213,60 @@ html, body {
   padding: 20px 18px;
   text-align: center;
 }
+.modal-card.is-lose {
+  background: linear-gradient(180deg, #fff6f2 0%, #ffe4d6 100%);
+  border-color: #6b1d14;
+  box-shadow: 0 7px 0 #6b1d14, 0 20px 42px rgba(72, 14, 8, 0.5);
+}
+
+.fail-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(180deg, #ff5640 0%, #cf1f17 100%);
+  color: #fffdf8;
+  border: 2.5px solid #59110c;
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #59110c;
+  margin-bottom: 10px;
+  letter-spacing: 0.3px;
+}
+.fail-badge.is-redemption {
+  background: linear-gradient(180deg, #49d46e 0%, #249e47 100%);
+  border-color: #165928;
+  box-shadow: 0 3px 0 #165928;
+}
+
+.taunt-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: rgba(255, 252, 240, 0.92);
+  border: 2.5px dashed #d64526;
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin: 6px 0 12px;
+}
+.taunt-pig-icon {
+  font-size: 32px;
+  line-height: 1;
+  flex-shrink: 0;
+  animation: pigBounce 0.52s ease-in-out infinite alternate;
+}
+@keyframes pigBounce {
+  from { transform: translateY(0) rotate(-6deg) scale(1); }
+  to { transform: translateY(-5px) rotate(8deg) scale(1.1); }
+}
+.taunt-text {
+  font-size: 13px;
+  font-weight: 800;
+  color: #7d2012;
+  line-height: 1.45;
+}
 
 .modal-title {
   font-size: 26px;
@@ -259,6 +348,7 @@ html, body {
   .score-val { font-size: 14px; }
   .level-grid { grid-template-columns: repeat(2, 1fr); }
   .modal-title { font-size: 22px; }
+  .toast { top: 82px; font-size: 12px; max-width: 92vw; white-space: normal; text-align: center; }
 }
 
   </style>
@@ -274,7 +364,9 @@ html, body {
         <button id="btn-overview" class="pill pill-btn">🔍 全景</button>
         <button id="btn-mute" class="pill pill-btn">🔊</button>
       </div>
-      <div class="hud-group">
+      <div class="hud-group hud-right">
+        <div class="pill wind-pill hidden" id="hud-wind">🌬️ 无风</div>
+        <div class="pill fail-pill hidden" id="hud-fails">😤 翻车 ×0</div>
         <div class="pill" id="hud-level">第 1/10 关 · 牧场积木屋</div>
         <div class="pill score-pill">
           <span class="score-val" id="hud-score">0</span>
@@ -293,7 +385,7 @@ html, body {
     <div id="title-modal" class="modal-backdrop">
       <div class="modal-card">
         <div class="modal-title">🐦 圆滚滚弹弓团</div>
-        <div class="modal-sub">手绘绘本物理拆楼 · 5只圆滚滚技能鸟 · 10大奇趣城堡</div>
+        <div class="modal-sub">手绘绘本物理拆楼 · 5只圆滚滚技能鸟 · 山谷阵风与10大坚固城堡</div>
         <div class="stat-box">
           <span>🔴 红团震波</span>
           <span>🔵 蓝豆三分</span>
@@ -322,17 +414,22 @@ html, body {
 
     <!-- Result Modal -->
     <div id="result-modal" class="modal-backdrop hidden">
-      <div class="modal-card">
+      <div class="modal-card" id="result-card">
+        <div id="res-badge" class="fail-badge hidden">💥 第 1 次翻车 · 气死我了！</div>
         <div id="res-title" class="modal-title">🎉 通关！</div>
         <div id="res-sub" class="modal-sub"></div>
-        <div class="stars-row">
+        <div id="res-taunt-box" class="taunt-box hidden">
+          <div class="taunt-pig-icon" id="res-taunt-icon">🐷😜</div>
+          <div class="taunt-text" id="res-taunt-text"></div>
+        </div>
+        <div class="stars-row" id="res-stars-row">
           <span id="star-0" class="star-slot">★</span>
           <span id="star-1" class="star-slot">★</span>
           <span id="star-2" class="star-slot">★</span>
         </div>
         <div class="stat-box">
           <div>总得分：<span id="res-score" style="color:#d6421d">0</span></div>
-          <div>余鸟奖励：<span id="res-bonus" style="color:#2e9944">0</span></div>
+          <div id="res-stat-right">余鸟奖励：<span id="res-bonus" style="color:#2e9944">0</span></div>
         </div>
         <div class="btn-row">
           <button id="btn-replay" class="pill pill-btn big-btn">🔄 重玩</button>
@@ -512,6 +609,21 @@ html, body {
 
     fail() {
       [392, 349.2, 311.1, 261.6].forEach((f, i) => tone('triangle', f, f * 0.96, 0.24, 0.13, i * 0.12));
+    },
+
+    pigTaunt() {
+      // Cheeky snorting pig giggle: "hee-hee-oink-hee!"
+      [520, 640, 560, 720, 620].forEach((f, i) => {
+        tone('triangle', f, f * 1.18, 0.085, 0.14, i * 0.11);
+        tone('sine', f * 0.5, f * 0.62, 0.075, 0.08, i * 0.11 + 0.02);
+      });
+      noise('bandpass', 480, 920, 4.5, 0.09, 0.11, 0.22);
+    },
+
+    quickSnap() {
+      // Punchy 0.1s rematch slingshot snap!
+      tone('sine', 280, 760, 0.09, 0.18);
+      tone('triangle', 620, 980, 0.07, 0.13, 0.04);
     }
   };
 
@@ -533,18 +645,18 @@ html, body {
   };
 
   const MATERIALS = {
-    glass: { density: 0.0012, friction: 0.16, restitution: 0.05, hp: 34, vMin: 55, score: 500 },
-    wood:  { density: 0.0020, friction: 0.68, restitution: 0.05, hp: 72, vMin: 75, score: 600 },
-    stone: { density: 0.0036, friction: 0.82, restitution: 0.03, hp: 145, vMin: 105, score: 850 },
+    glass: { density: 0.0012, friction: 0.16, restitution: 0.05, hp: 36, vMin: 56, score: 500 },
+    wood:  { density: 0.0020, friction: 0.68, restitution: 0.05, hp: 84, vMin: 80, score: 600 },
+    stone: { density: 0.0036, friction: 0.82, restitution: 0.03, hp: 175, vMin: 112, score: 850 },
     steel: { density: 0, friction: 0.72, restitution: 0.12, hp: 1e9, vMin: 9999, score: 0, isStatic: true },
-    tnt:   { density: 0.0018, friction: 0.68, restitution: 0.05, hp: 20, vMin: 40, score: 1200 },
+    tnt:   { density: 0.0018, friction: 0.68, restitution: 0.05, hp: 22, vMin: 44, score: 1200 },
     jelly: { density: 0, friction: 0.15, restitution: 1.08, hp: 1e9, vMin: 9999, score: 0, isStatic: true }
   };
 
   const PIGS = {
-    small:  { r: 16, hp: 26, score: 3000, label: '呆萌小猪' },
-    helmet: { r: 20, hp: 62, score: 5000, label: '铁盔猪' },
-    king:   { r: 26, hp: 112, score: 10000, label: '皇冠猪王' }
+    small:  { r: 16, hp: 30,  vMin: 50, score: 3000, label: '呆萌小猪' },
+    helmet: { r: 20, hp: 96,  vMin: 76, score: 5000, label: '铁盔猪' },
+    king:   { r: 26, hp: 168, vMin: 86, score: 10000, label: '皇冠猪王' }
   };
 
   // Flush bottom-up builders (0 initial overlap, 0 floating gap = rock-solid stacks!)
@@ -561,53 +673,63 @@ html, body {
   };
 
   const LEVELS = [
-    // 1. 牧场积木屋 — Red bird tutorial: hit left wooden pillar to crush both pigs
+    // 1. 牧场积木屋 — Tight 2-bird opener: low stone curb + rear shed requires solid pillar hit & sonic roar!
     {
-      id: 1, name: '牧场积木屋', biome: 'pasture',
-      tip: '向左后拖拽蓄力发射！撞断左侧木柱让屋顶塌下来砸晕绿猪',
-      birds: ['red', 'red', 'red'], stars: [14000, 22000, 29000],
+      id: 1, name: '牧场积木屋', biome: 'pasture', windX: 0, windLabel: '',
+      tip: '只有 2 只红团！绕过前石墩，空中点屏「怒吼震波」掀翻木屋与后棚！',
+      birds: ['red', 'red'], stars: [13000, 19000, 24000],
       items: [
+        box(932, G, 24, 52, 'stone'),
         box(980, G, 22, 96, 'wood'), box(1120, G, 22, 96, 'wood'),
         box(1050, G - 96, 176, 20, 'wood'),
         pig(1050, G, 'small'),
         box(1002, G - 116, 18, 72, 'wood'), box(1098, G - 116, 18, 72, 'wood'),
         box(1050, G - 188, 132, 18, 'wood'),
         pig(1050, G - 116, 'small'),
-        box(1050, G - 206, 44, 24, 'glass')
+        box(1050, G - 206, 44, 24, 'glass'),
+        // Rear mini-shed that survives sloppy front grazes
+        box(1158, G, 18, 74, 'wood'), box(1252, G, 18, 74, 'wood'),
+        box(1205, G - 74, 118, 16, 'wood'),
+        pig(1205, G, 'small')
       ]
     },
 
-    // 2. 玻璃温室 — Blue bird triple-split showcase
+    // 2. 晶莹玻璃温室 — Tight 2 Blue birds: wood framing forces well-timed triple split!
     {
-      id: 2, name: '晶莹玻璃温室', biome: 'pasture',
-      tip: '三胞胎蓝豆飞在空中点击屏幕「一分为三」，横扫整座玻璃温室！',
-      birds: ['blue', 'blue', 'red'], stars: [18000, 26000, 34000],
+      id: 2, name: '晶莹玻璃温室', biome: 'pasture', windX: 0, windLabel: '',
+      tip: '仅 2 只蓝豆！空中把握时机「一分为三」同步粉碎前后玻璃仓！',
+      birds: ['blue', 'blue'], stars: [16000, 22000, 28000],
       items: [
-        box(910, G, 20, 92, 'glass'), box(1030, G, 24, 92, 'glass'), box(1150, G, 20, 92, 'glass'),
+        box(910, G, 20, 92, 'glass'), box(1030, G, 24, 92, 'wood'), box(1150, G, 22, 92, 'wood'),
         box(965, G - 92, 128, 18, 'glass'), box(1095, G - 92, 128, 18, 'glass'),
         pig(970, G, 'small'), pig(1090, G, 'small'),
         box(962, G - 110, 18, 76, 'glass'), box(1098, G - 110, 18, 76, 'glass'),
         box(1030, G - 186, 172, 18, 'wood'),
         pig(1030, G - 110, 'small'),
         box(995, G - 204, 16, 56, 'glass'), box(1065, G - 204, 16, 56, 'glass'),
-        box(1030, G - 260, 100, 16, 'glass')
+        box(1030, G - 260, 100, 16, 'glass'),
+        // Rear conservatory pocket
+        box(1188, G, 18, 76, 'glass'), box(1282, G, 18, 76, 'glass'),
+        box(1235, G - 76, 116, 16, 'glass'),
+        pig(1235, G, 'small')
       ]
     },
 
-    // 3. 双塔木桥 — Yellow bird piercing dash through twin towers & central bridge
+    // 3. 双塔木桥 — Tight 2 Yellow birds: stone front curb + thick timber + tough helmet pig on bridge!
     {
-      id: 3, name: '双塔木桥', biome: 'pasture',
-      tip: '闪电黄鸟在空中点击「极速冲刺」，一击洞穿厚木墙引爆桥底 TNT！',
-      birds: ['yellow', 'yellow', 'red'], stars: [20000, 29000, 38000],
+      id: 3, name: '双塔木桥', biome: 'pasture', windX: 0, windLabel: '',
+      tip: '仅 2 只闪电黄鸟！空中「极速冲刺」洞穿厚木塔，引爆桥底 TNT 干掉铁盔猪！',
+      birds: ['yellow', 'yellow'], stars: [18000, 25000, 32000],
       items: [
-        box(875, G, 22, 110, 'wood'), box(985, G, 22, 110, 'wood'),
+        box(834, G, 24, 62, 'stone'),
+        box(875, G, 26, 110, 'wood'), box(985, G, 24, 110, 'wood'),
         box(930, G - 110, 138, 20, 'wood'), pig(930, G, 'small'),
-        box(1145, G, 22, 110, 'wood'), box(1255, G, 22, 110, 'wood'),
+        box(1145, G, 24, 110, 'wood'), box(1255, G, 26, 110, 'wood'),
         box(1200, G - 110, 138, 20, 'wood'), pig(1200, G, 'small'),
         tnt(1065, G),
         // Elevated bridge resting solidly on both tower decks
-        box(1065, G - 130, 194, 18, 'wood'),
-        pig(1065, G - 148, 'helmet'),
+        box(1065, G - 130, 194, 20, 'wood'),
+        pig(1065, G - 150, 'helmet'),
         // Flanking upper mini-turrets
         box(896, G - 130, 18, 70, 'wood'), box(954, G - 130, 18, 70, 'wood'),
         box(925, G - 200, 84, 16, 'wood'),
@@ -616,18 +738,19 @@ html, body {
       ]
     },
 
-    // 4. TNT 炸药塔 — Chain reaction playground
+    // 4. TNT 炸药塔 — Tight 2 birds + outer stone shield + armored right vault so blind graze won't free-clear!
     {
-      id: 4, name: 'TNT 炸药塔', biome: 'pasture',
-      tip: '瞄准玻璃窗或炸药箱，引发连环慢动作连锁大爆炸！',
-      birds: ['blue', 'yellow', 'red'], stars: [24000, 34000, 44000],
+      id: 4, name: 'TNT 炸药塔', biome: 'pasture', windX: 0, windLabel: '',
+      tip: '仅 2 只鸟！避开外围挡石，用蓝豆/黄鸟精准引爆双层 TNT 端掉铁盔猪窝！',
+      birds: ['blue', 'yellow'], stars: [22000, 29000, 36000],
       items: [
+        box(866, G, 26, 86, 'stone'),
         box(920, G, 24, 92, 'stone'), box(1030, G, 26, 92, 'wood'),
-        box(1140, G, 26, 92, 'wood'), box(1250, G, 24, 92, 'stone'),
-        box(970, G - 92, 118, 18, 'wood'), box(1085, G - 92, 108, 18, 'glass'), box(1200, G - 92, 118, 18, 'wood'),
-        tnt(975, G), pig(1085, G, 'small'), tnt(1195, G),
+        box(1140, G, 26, 92, 'stone'), box(1258, G, 26, 92, 'stone'),
+        box(970, G - 92, 118, 18, 'wood'), box(1085, G - 92, 108, 18, 'glass'), box(1200, G - 92, 126, 20, 'stone'),
+        tnt(975, G), pig(1085, G, 'small'), pig(1200, G, 'helmet'),
         // Second tier
-        box(965, G - 110, 20, 84, 'glass'), box(1085, G - 110, 26, 84, 'wood'), box(1205, G - 110, 20, 84, 'glass'),
+        box(965, G - 110, 20, 84, 'glass'), box(1085, G - 110, 26, 84, 'wood'), box(1205, G - 112, 22, 82, 'wood'),
         box(1020, G - 194, 128, 18, 'wood'), box(1150, G - 194, 128, 18, 'wood'),
         pig(1025, G - 110, 'small'), pig(1145, G - 110, 'helmet'),
         // Third tier TNT crown
@@ -637,12 +760,13 @@ html, body {
       ]
     },
 
-    // 5. 巨石风车堡 — Black Bomb bird stone fortress
+    // 5. 巨石风车堡 — Mild Valley Headwind (-44) + 2 Black Bombs + outer stone shield!
     {
-      id: 5, name: '巨石风车堡', biome: 'windmill',
-      tip: '爆爆黑胖专炸巨石！抛进石堡或空中点击立刻炸飞厚青石壁',
-      birds: ['black', 'black', 'yellow'], stars: [22000, 32000, 41000],
+      id: 5, name: '巨石风车堡', biome: 'windmill', windX: -44, windLabel: '逆风 2级 ←',
+      tip: '山谷逆风！抬高仰角越过外围挡石，让 2 只爆爆黑胖在石堡核心精准引爆！',
+      birds: ['black', 'black'], stars: [22000, 29000, 35000],
       items: [
+        box(864, G, 26, 92, 'stone'),
         box(920, G, 26, 108, 'stone'), box(1040, G, 28, 108, 'stone'),
         box(1160, G, 28, 108, 'stone'), box(1280, G, 26, 108, 'stone'),
         box(974, G - 108, 130, 22, 'stone'), box(1100, G - 108, 118, 22, 'wood'), box(1226, G - 108, 130, 22, 'stone'),
@@ -651,77 +775,82 @@ html, body {
         box(1010, G - 130, 22, 86, 'stone'), box(1190, G - 130, 22, 86, 'stone'),
         box(1100, G - 216, 212, 22, 'stone'),
         box(1055, G - 130, 18, 52, 'wood'), box(1145, G - 130, 18, 52, 'wood'),
-        pig(1100, G - 238, 'small')
+        pig(1100, G - 238, 'helmet')
       ]
     },
 
-    // 6. 钢棚空袭屋 — White Egg-Dropper bird under steel overhang
+    // 6. 钢棚空袭屋 — Valley Tailwind (+48) + 3 tight birds (White, White, Red) + front stone shield + dual helmet pigs!
     {
-      id: 6, name: '钢棚空袭屋', biome: 'windmill',
-      tip: '吐蛋大白飞过钢棚或高空点击「下蛋轰炸」，本体还会腾空砸高台！',
-      birds: ['white', 'white', 'black'], stars: [24000, 34000, 43000],
+      id: 6, name: '钢棚空袭屋', biome: 'windmill', windX: 48, windLabel: '顺风 2级 →',
+      tip: '顺风推背！适当压低蓄力，大白空中提前下蛋炸穿 TNT 并借反冲扫高台！',
+      birds: ['white', 'white', 'red'], stars: [24000, 33000, 41000],
       items: [
+        box(846, G, 24, 82, 'stone'),
         plat(935, G - 220, 165, 22, 'steel'),
         plat(1205, G - 265, 160, 22, 'steel'),
         box(890, G, 22, 96, 'wood'), box(1020, G, 22, 96, 'wood'),
         box(955, G - 96, 156, 18, 'wood'),
         pig(955, G, 'small'), tnt(1085, G),
-        box(1140, G, 22, 96, 'stone'), box(1265, G, 22, 96, 'stone'),
-        box(1202, G - 96, 152, 20, 'wood'), pig(1202, G, 'helmet'),
+        box(1140, G, 24, 96, 'stone'), box(1265, G, 24, 96, 'stone'),
+        box(1202, G - 96, 152, 20, 'stone'), pig(1202, G, 'helmet'),
         // Lookout turret on high steel shelf
         box(1152, G - 265, 18, 72, 'glass'), box(1258, G - 265, 18, 72, 'glass'),
         box(1205, G - 337, 134, 18, 'wood'),
-        pig(1205, G - 265, 'small'),
+        pig(1205, G - 265, 'helmet'),
         pig(935, G - 220, 'small')
       ]
     },
 
-    // 7. 滚石陷阱堡 — Knock glass chock so perched boulders crush the valley below!
+    // 7. 滚石陷阱堡 — Valley Headwind (-52) + 2 tight birds (cut from 4!) + stone curb & extra helmet pig!
     {
-      id: 7, name: '滚石陷阱堡', biome: 'windmill',
-      tip: '敲碎高台前端薄玻璃垫块，让巨石呼啸滚下把猪窝保龄球全倒！',
-      birds: ['blue', 'red', 'yellow', 'red'], stars: [25000, 36000, 48000],
+      id: 7, name: '滚石陷阱堡', biome: 'windmill', windX: -52, windLabel: '逆风 3级 ←',
+      tip: '逆风 3 级！仅 2 只鸟，抬高瞄准高台薄玻璃垫块放滚石，黄鸟收尾残余铁盔猪！',
+      birds: ['blue', 'yellow'], stars: [20000, 28000, 36000],
       items: [
         plat(885, G - 255, 174, 20, 'steel', 0),
         box(952, G - 255, 16, 44, 'glass'),
         boulder(908, G - 255, 24),
         boulder(854, G - 255, 24),
         plat(1015, G - 180, 110, 18, 'steel', 0.24),
-        // Crowded pig village below
-        box(1070, G, 20, 88, 'wood'), box(1170, G, 24, 88, 'wood'), box(1270, G, 20, 88, 'wood'),
+        // Protective stone curb + crowded pig village below
+        box(976, G, 24, 68, 'stone'),
+        box(1070, G, 22, 88, 'wood'), box(1170, G, 24, 88, 'wood'), box(1270, G, 24, 88, 'stone'),
         box(1115, G - 88, 108, 18, 'glass'), box(1225, G - 88, 108, 18, 'wood'),
         pig(1120, G, 'small'), pig(1220, G, 'helmet'),
         tnt(1170, G - 106),
         box(1122, G - 106, 18, 68, 'wood'), box(1218, G - 106, 18, 68, 'wood'),
         box(1170, G - 174, 124, 16, 'wood'),
-        pig(1020, G, 'small'), pig(1320, G, 'small')
+        pig(1020, G, 'small'), pig(1324, G, 'helmet')
       ]
     },
 
-    // 8. 果冻弹弹秘堡 — Steel front shield + overhead bouncy jelly pad bank-shot!
+    // 8. 果冻弹弹秘堡 — High Tailwind (+56) + 3 tight birds (cut from 4!) + stone rear fortress!
     {
-      id: 8, name: '果冻弹弹秘堡', biome: 'castle',
-      tip: '正面钢墙打不穿？朝上方粉色果冻弹簧垫反弹进后院炸翻全场！',
-      birds: ['yellow', 'blue', 'black', 'red'], stars: [24000, 35000, 47000],
+      id: 8, name: '果冻弹弹秘堡', biome: 'castle', windX: 56, windLabel: '顺风 3级 →',
+      tip: '高空顺风！压低弧线弹上粉色果冻垫反弹入后院，再用黑胖爆破石碉堡！',
+      birds: ['yellow', 'black', 'blue'], stars: [24000, 33000, 42000],
       items: [
         box(865, G, 26, 220, 'steel'),
         plat(1055, G - 380, 155, 24, 'jelly', 0.34),
-        box(960, G, 20, 92, 'glass'), box(1070, G, 24, 92, 'glass'), box(1180, G, 20, 92, 'wood'),
+        box(960, G, 20, 92, 'glass'), box(1070, G, 24, 92, 'glass'), box(1180, G, 22, 92, 'wood'),
         box(1010, G - 92, 118, 18, 'glass'), box(1130, G - 92, 118, 18, 'wood'),
         pig(1015, G, 'small'), tnt(1125, G),
         pig(1015, G - 110, 'helmet'),
-        box(1250, G, 22, 110, 'stone'), box(1355, G, 22, 110, 'stone'),
-        box(1302, G - 110, 134, 20, 'wood'),
-        pig(1302, G, 'small'), pig(1302, G - 130, 'helmet')
+        // Reinforced rear stone bastion
+        box(1222, G, 22, 74, 'stone'),
+        box(1260, G, 24, 110, 'stone'), box(1366, G, 24, 110, 'stone'),
+        box(1313, G - 110, 134, 22, 'stone'),
+        pig(1313, G, 'helmet'), pig(1313, G - 132, 'helmet')
       ]
     },
 
-    // 9. 双子空中圣殿 — Vertical duplex castle
+    // 9. 双子空中圣殿 — Strong Twilight Headwind (-60) + 3 tight birds (cut from 4!) + front stone barricade & 3 helmets!
     {
-      id: 9, name: '双子空中圣殿', biome: 'castle',
-      tip: '上下双层复式圣殿！炸塌上层让碎石与冲击波垂直倾泻轰穿下层',
-      birds: ['white', 'blue', 'yellow', 'black'], stars: [28000, 40000, 52000],
+      id: 9, name: '双子空中圣殿', biome: 'castle', windX: -60, windLabel: '强逆风 4级 ←',
+      tip: '强逆风 4 级！仅 3 只鸟，抬高弧线炸塌上层引爆天桥，让碎石连环砸穿下层铁盔猪！',
+      birds: ['white', 'yellow', 'black'], stars: [28000, 38000, 47000],
       items: [
+        box(886, G, 26, 94, 'stone'),
         box(940, G, 24, 108, 'stone'), box(1080, G, 26, 108, 'wood'), box(1220, G, 24, 108, 'stone'),
         box(1005, G - 108, 148, 20, 'wood'), box(1155, G - 108, 148, 20, 'wood'),
         pig(1010, G, 'helmet'), pig(1150, G, 'helmet'), tnt(1080, G - 128),
@@ -733,30 +862,31 @@ html, body {
         box(962, G - 326, 104, 18, 'glass'), box(1198, G - 326, 104, 18, 'glass'),
         // Sky bridge spanning firmly across both upper decks
         box(1080, G - 344, 198, 18, 'wood'),
-        pig(962, G - 240, 'small'), pig(1198, G - 240, 'small'), pig(1080, G - 362, 'small'),
+        pig(962, G - 240, 'small'), pig(1198, G - 240, 'small'), pig(1080, G - 362, 'helmet'),
         tnt(962, G - 344)
       ]
     },
 
-    // 10. 猪王暮色大殿 — Epic 3-tier grand palace + Crown Pig King!
+    // 10. 猪王暮色大殿 — Gale Headwind (-66) + 4 tight birds (cut from 5!) + outer gate stone + armored King!
     {
-      id: 10, name: '猪王暮色大殿', biome: 'castle',
-      tip: '终极决战！五只圆滚滚小鸟齐上阵，掀翻皇冠猪王的暮色大殿！',
-      birds: ['blue', 'yellow', 'white', 'black', 'black'], stars: [38000, 52000, 68000],
+      id: 10, name: '猪王暮色大殿', biome: 'castle', windX: -66, windLabel: '王殿狂风 4级 ←',
+      tip: '终极王殿狂风！只有 4 只精英鸟，绕开挡石逐层攻破王座，绝不让猪王笑到最后！',
+      birds: ['blue', 'yellow', 'white', 'black'], stars: [35000, 46000, 58000],
       items: [
-        box(870, G, 24, 104, 'stone'), box(990, G, 28, 104, 'wood'),
-        box(1110, G, 24, 104, 'wood'), box(1230, G, 28, 104, 'wood'), box(1350, G, 24, 104, 'stone'),
-        box(924, G - 104, 130, 20, 'wood'), box(1110, G - 104, 238, 22, 'stone'), box(1296, G - 104, 130, 20, 'wood'),
-        tnt(930, G), pig(1050, G, 'small'), pig(1170, G, 'small'), tnt(1290, G),
+        box(816, G, 28, 100, 'stone'),
+        box(870, G, 26, 104, 'stone'), box(990, G, 28, 104, 'wood'),
+        box(1110, G, 26, 104, 'wood'), box(1230, G, 28, 104, 'stone'), box(1356, G, 26, 104, 'stone'),
+        box(924, G - 104, 130, 20, 'wood'), box(1110, G - 104, 238, 22, 'stone'), box(1296, G - 104, 136, 22, 'stone'),
+        tnt(930, G), pig(1050, G, 'small'), pig(1170, G, 'small'), pig(1296, G, 'helmet'),
         // Second floor throne hall
-        box(930, G - 124, 20, 96, 'wood'), box(1030, G - 126, 26, 94, 'stone'),
-        box(1190, G - 126, 26, 94, 'stone'), box(1290, G - 124, 20, 96, 'wood'),
-        box(974, G - 220, 110, 18, 'glass'), box(1110, G - 220, 158, 22, 'wood'), box(1246, G - 220, 110, 18, 'glass'),
+        box(930, G - 124, 20, 96, 'wood'), box(1030, G - 126, 28, 94, 'stone'),
+        box(1190, G - 126, 28, 94, 'stone'), box(1296, G - 126, 24, 94, 'stone'),
+        box(974, G - 220, 110, 18, 'glass'), box(1110, G - 220, 158, 22, 'stone'), box(1246, G - 220, 114, 20, 'wood'),
         pig(978, G - 124, 'helmet'),
         pig(1110, G - 126, 'king'),
-        pig(1242, G - 124, 'helmet'),
-        // Third floor bell tower + perched boulder
-        box(1052, G - 242, 18, 78, 'glass'), box(1168, G - 242, 18, 78, 'glass'),
+        pig(1242, G - 126, 'helmet'),
+        // Third floor bell tower + perched boulder (wood front wall prevents accidental 1-shot blue clear!)
+        box(1052, G - 242, 20, 78, 'wood'), box(1168, G - 242, 18, 78, 'glass'),
         box(1110, G - 320, 148, 18, 'wood'),
         tnt(1110, G - 242),
         boulder(1110, G - 338, 22)
@@ -957,11 +1087,15 @@ html, body {
       const nx = dist > 1 ? dx / dist : 0, ny = dist > 1 ? dy / dist : -1;
       const dv = fall * maxForce * (b.kind === 'pig' ? 1.1 : 1.0);
       b.vx += nx * dv; b.vy += ny * dv - fall * 95;
-      b.omega += (Math.random() - 0.5) * fall * 9;
+      b.omega += (dx >= 0 ? 1 : -1) * fall * 4.2;
       if (b.kind === 'block' && b.mat === 'tnt') {
         world.pendingBlasts.push({ timer: 0.09, body: b });
       } else if (b.kind === 'block' || b.kind === 'pig') {
-        const mult = (source === 'black' && b.mat === 'stone') ? 2.4 : 1.0;
+        let mult = (source === 'black' && b.mat === 'stone') ? 2.4 : 1.0;
+        if (b.kind === 'pig') {
+          if (b.pigType === 'helmet') mult = 0.84;
+          else if (b.pigType === 'king') mult = 0.76;
+        }
         damageBody(world, b, fall * maxDmg * mult, source);
       }
     }
@@ -977,7 +1111,8 @@ html, body {
     const hitOne = (target, hitter) => {
       if (!target.alive || target.isStatic || target.kind === 'bird' || target.kind === 'egg') return;
       const mCfg = target.mat ? world.data.MATERIALS[target.mat] : null;
-      const vMin = target.kind === 'pig' ? 48 : (mCfg ? mCfg.vMin : 75);
+      const pCfg = target.pigType ? world.data.PIGS[target.pigType] : null;
+      const vMin = target.kind === 'pig' ? (pCfg?.vMin || 50) : (mCfg ? mCfg.vMin : 75);
       if (normalSpeed < vMin) return;
       let mult = 1.0;
       if (hitter.kind === 'bird') {
@@ -1063,6 +1198,7 @@ html, body {
       this.simTime = 0;
       this.graceTimer = 0.55;
       this.damageEnabled = false;
+      this.windX = 0;
     }
 
     loadLevel(lvl) {
@@ -1074,6 +1210,7 @@ html, body {
       this.simTime = 0;
       this.graceTimer = 0.55;
       this.damageEnabled = false;
+      this.windX = lvl.windX || 0;
       this.addBody({ kind: 'ground', shape: 'box', x: 800, y: this.data.G + 100, w: 3800, h: 200, mat: 'steel', isStatic: true, friction: 0.88, restitution: 0.05 });
       for (const it of lvl.items) this.addBody(it);
     }
@@ -1116,6 +1253,7 @@ html, body {
       let px = x, py = y, pvx = vx, pvy = vy;
       for (let i = 1; i <= dots * 4; i++) {
         pvy += GRAVITY * dt;
+        if (this.windX) pvx += this.windX * dt;
         pvx *= BIRD_DAMP; pvy *= BIRD_DAMP;
         px += pvx * dt; py += pvy * dt;
         if (i % 4 === 0) pts.push({ x: px, y: py });
@@ -1166,6 +1304,7 @@ html, body {
       for (const b of list) {
         if (!b.alive || b.isStatic || b.sleeping) continue;
         b.vy += GRAVITY * (b.lowGravTimer > 0 ? 0.42 : 1.0) * dt;
+        if (b.kind === 'bird' && !b.contacted && this.windX) b.vx += this.windX * dt;
         const ld = (b.kind === 'bird' || b.kind === 'egg') ? BIRD_DAMP : LIN_DAMP;
         b.vx *= ld; b.vy *= ld; b.omega *= ANG_DAMP;
       }
@@ -1283,7 +1422,7 @@ html, body {
     ctx.restore();
   }
 
-  function drawWindmill(ctx, x, y, s, time, phase) {
+  function drawWindmill(ctx, x, y, s, time, phase, windX = 0) {
     ctx.save();
     ctx.translate(x, y); ctx.scale(s, s);
     ctx.fillStyle = '#c58754'; ctx.strokeStyle = '#5a331a'; ctx.lineWidth = 2.5;
@@ -1294,7 +1433,8 @@ html, body {
     ctx.beginPath(); ctx.moveTo(-15, -70); ctx.lineTo(0, -90); ctx.lineTo(15, -70); ctx.closePath();
     ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ffe599'; ctx.fillRect(-5, -48, 10, 14);
-    ctx.translate(0, -68); ctx.rotate(time * 0.75 + phase);
+    const spinRate = windX ? (windX > 0 ? 1 : -1) * (0.95 + Math.abs(windX) * 0.018) : 0.75;
+    ctx.translate(0, -68); ctx.rotate(time * spinRate + phase);
     for (let i = 0; i < 4; i++) {
       ctx.rotate(Math.PI / 2);
       ctx.fillStyle = '#6b3b1e'; ctx.fillRect(-2, -46, 4, 46);
@@ -1324,7 +1464,7 @@ html, body {
     ctx.restore();
   }
 
-  function drawBackground(ctx, vw, vh, cam, biome, time) {
+  function drawBackground(ctx, vw, vh, cam, biome, time, windX = 0) {
     const grad = ctx.createLinearGradient(0, 0, 0, vh);
     if (biome === 'windmill') {
       grad.addColorStop(0, '#f38c4e'); grad.addColorStop(0.52, '#ffd086'); grad.addColorStop(1, '#fff2c6');
@@ -1357,8 +1497,10 @@ html, body {
     }
 
     const cAlpha = biome === 'castle' ? 0.32 : 0.85;
+    const cloudDrift = windX ? windX * 0.65 : 12;
     for (let i = 0; i < 6; i++) {
-      const cx = (((i * 290 + time * (10 + (i % 3) * 4) - cam.x * 0.12) % (vw + 260)) + (vw + 260)) % (vw + 260) - 130;
+      const spd = cloudDrift + (windX >= 0 ? 1 : -1) * (i % 3) * 5;
+      const cx = (((i * 290 + time * spd - cam.x * 0.12) % (vw + 260)) + (vw + 260)) % (vw + 260) - 130;
       const cy = vh * (0.12 + (i % 3) * 0.09);
       drawCloud(ctx, cx, cy, 0.72 + (i % 3) * 0.25, cAlpha);
     }
@@ -1378,8 +1520,8 @@ html, body {
       }
       ctx.lineTo(vw + 40, vh + 20); ctx.closePath(); ctx.fill();
       if (idx === 1 && biome === 'windmill') {
-        drawWindmill(ctx, vw * 0.28 - (cam.x * 0.22) % 120, yOff + 6, 0.9, time, 0);
-        drawWindmill(ctx, vw * 0.74 - (cam.x * 0.22) % 120, yOff + 14, 0.72, time, 1.4);
+        drawWindmill(ctx, vw * 0.28 - (cam.x * 0.22) % 120, yOff + 6, 0.9, time, 0, windX);
+        drawWindmill(ctx, vw * 0.74 - (cam.x * 0.22) % 120, yOff + 14, 0.72, time, 1.4, windX);
       }
       if (idx === 0 && biome === 'castle') {
         drawDistantCastle(ctx, vw * 0.66 - (cam.x - 600) * 0.15, yOff + 18, 1.05, time);
@@ -1518,7 +1660,39 @@ html, body {
     ctx.restore();
   }
 
-  function drawTrajectories(ctx, ghostTrail, aimDots, pull) {
+  function drawWindStreaks(ctx, windX, G, time) {
+    if (!windX) return;
+    const dir = windX > 0 ? 1 : -1;
+    const strength = Math.min(1, Math.abs(windX) / 70);
+    const speed = windX * 3.6;
+    const span = 1850;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 14; i++) {
+      const rawX = (i * 143 + time * speed * (0.8 + (i % 3) * 0.18)) % span;
+      const x = ((rawX + span) % span) - 120;
+      const baseY = 120 + ((i * 89) % (G - 200));
+      const wave = Math.sin(time * 3.2 + i * 1.7) * 9;
+      const len = 46 + (i % 4) * 22 + strength * 24;
+      const alpha = (0.16 + strength * 0.16) * (0.65 + 0.35 * Math.sin(time * 2.5 + i));
+      ctx.strokeStyle = `rgba(255,252,240,${alpha.toFixed(3)})`;
+      ctx.lineWidth = 2 + (i % 2);
+      ctx.beginPath();
+      ctx.moveTo(x, baseY + wave);
+      ctx.quadraticCurveTo(x + dir * len * 0.5, baseY + wave - 7, x + dir * len, baseY + wave);
+      ctx.stroke();
+      // Tiny drifting petal/dandelion speck
+      if (i % 2 === 0) {
+        ctx.fillStyle = `rgba(255,248,220,${(alpha * 1.5).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x + dir * (len + 8), baseY + wave - 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawTrajectories(ctx, ghostTrail, aimDots, pull, windX = 0) {
     if (ghostTrail && ghostTrail.length) {
       for (let i = 0; i < ghostTrail.length; i++) {
         const pt = ghostTrail[i];
@@ -1534,8 +1708,13 @@ html, body {
       for (let i = 0; i < aimDots.length; i++) {
         const pt = aimDots[i], t = i / aimDots.length;
         const rad = Math.max(2.6, 6.2 * (1 - t * 0.58));
-        ctx.fillStyle = `rgba(255,252,240,${0.92 * (1 - t * 0.72)})`;
-        ctx.strokeStyle = `rgba(62,36,20,${0.7 * (1 - t * 0.72)})`; ctx.lineWidth = 1.6;
+        ctx.fillStyle = windX && t > 0.45
+          ? `rgba(218,248,255,${0.92 * (1 - t * 0.68)})`
+          : `rgba(255,252,240,${0.92 * (1 - t * 0.72)})`;
+        ctx.strokeStyle = windX && t > 0.45
+          ? `rgba(22,94,132,${0.72 * (1 - t * 0.68)})`
+          : `rgba(62,36,20,${0.7 * (1 - t * 0.72)})`;
+        ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
     }
@@ -1558,7 +1737,7 @@ html, body {
     ctx.restore();
   }
 
-  root.BirdRenderWorld = { drawGround, drawSlingshot, drawBlock, drawTrajectories, drawRadar };
+  root.BirdRenderWorld = { drawGround, drawSlingshot, drawBlock, drawWindStreaks, drawTrajectories, drawRadar };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -1667,68 +1846,151 @@ html, body {
     ctx.restore();
   }
 
-  function drawPig(ctx, p, time) {
+  function drawPig(ctx, p, time, opts = {}) {
     const r = p.r;
+    const taunt = !!opts.taunt;
     const hurt = p.hp < p.maxHp * 0.68;
-    const panic = p.panicTimer > 0 || Math.hypot(p.vx, p.vy) > 65;
+    const panic = !taunt && (p.panicTimer > 0 || Math.hypot(p.vx, p.vy) > 65);
+    const laughBounce = taunt ? Math.abs(Math.sin(time * 13.5 + p.id * 1.3)) : 0;
+    const laughTilt = taunt ? Math.sin(time * 9.5 + p.id) * 0.16 : 0;
     ctx.save();
-    ctx.translate(p.x, p.y); ctx.rotate(p.angle);
-    const breath = 1 + 0.03 * Math.sin(time * 4 + p.id);
+    ctx.translate(p.x, p.y - laughBounce * 7.5);
+    ctx.rotate((taunt ? p.angle * 0.25 : p.angle) + laughTilt);
+    const breath = taunt ? (1 + 0.09 * laughBounce) : (1 + 0.03 * Math.sin(time * 4 + p.id));
     ctx.scale(breath, 1 / breath);
 
     // Wiggling round ears
+    const earWig = taunt ? Math.sin(time * 22 + p.id) * r * 0.08 : 0;
     ctx.fillStyle = '#6ad651'; ctx.strokeStyle = '#294d1d'; ctx.lineWidth = 2.5;
-    [[-r * 0.68, -r * 0.72], [r * 0.68, -r * 0.72]].forEach(([ex, ey]) => {
+    [[-r * 0.68, -r * 0.72 + earWig], [r * 0.68, -r * 0.72 - earWig]].forEach(([ex, ey]) => {
       ctx.beginPath(); ctx.arc(ex, ey, r * 0.27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
     // Plump mint-green body
     const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, 2, 0, 0, r * 1.05);
     g.addColorStop(0, p.hitFlash > 0 ? '#e3ffcf' : '#96f073'); g.addColorStop(1, '#4db835');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Cute eyes
-    [[-r * 0.36, -r * 0.14], [r * 0.36, -r * 0.14]].forEach(([ex, ey]) => {
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#294d1d'; ctx.lineWidth = 1.9;
-      ctx.beginPath(); ctx.arc(ex, ey, r * (panic ? 0.26 : 0.21), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#1b2b14';
-      ctx.beginPath(); ctx.arc(ex, ey, r * (panic ? 0.07 : 0.1), 0, Math.PI * 2); ctx.fill();
-    });
+
+    // Cheeky rosy blush when taunting!
+    if (taunt) {
+      ctx.fillStyle = 'rgba(255, 112, 146, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.56, r * 0.16, r * 0.2, r * 0.12, 0, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.56, r * 0.16, r * 0.2, r * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Expressive eyes: mocking wink & happy squint on taunt!
+    if (taunt) {
+      const winkRight = Math.sin(time * 5.4 + p.id) > 0.15;
+      // Left eye: laughing smug arch "^"
+      ctx.strokeStyle = '#1f3b14'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-r * 0.36, -r * 0.1, r * 0.19, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.stroke();
+      // Right eye: alternating cheeky wink ">" and wide mocking side-eye
+      if (winkRight) {
+        ctx.beginPath();
+        ctx.moveTo(r * 0.22, -r * 0.24);
+        ctx.lineTo(r * 0.46, -r * 0.13);
+        ctx.lineTo(r * 0.22, -r * 0.02);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#294d1d'; ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.arc(r * 0.36, -r * 0.15, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1b2b14';
+        ctx.beginPath(); ctx.arc(r * 0.31, -r * 0.13, r * 0.1, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      [[-r * 0.36, -r * 0.14], [r * 0.36, -r * 0.14]].forEach(([ex, ey]) => {
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#294d1d'; ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.arc(ex, ey, r * (panic ? 0.26 : 0.21), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1b2b14';
+        ctx.beginPath(); ctx.arc(ex, ey, r * (panic ? 0.07 : 0.1), 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
     // Big goofy snout
     ctx.fillStyle = '#b4fa8e'; ctx.strokeStyle = '#294d1d'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, r * 0.14, r * 0.38, r * 0.28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, r * (taunt ? 0.08 : 0.14), r * 0.38, r * 0.26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#294d1d';
-    ctx.beginPath(); ctx.ellipse(-r * 0.13, r * 0.14, r * 0.07, r * 0.11, 0, 0, Math.PI * 2);
-    ctx.ellipse(r * 0.13, r * 0.14, r * 0.07, r * 0.11, 0, 0, Math.PI * 2); ctx.fill();
-    // Mouth (panicked O or cheeky grin)
-    if (panic) {
+    ctx.beginPath(); ctx.ellipse(-r * 0.13, r * (taunt ? 0.08 : 0.14), r * 0.07, r * 0.10, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.13, r * (taunt ? 0.08 : 0.14), r * 0.07, r * 0.10, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Mouth: Mocking Big Grin + Waggling Pink Tongue on taunt!
+    if (taunt) {
+      const wag = Math.sin(time * 20 + p.id) * r * 0.14;
+      // Wide open laughing mouth
+      ctx.fillStyle = '#5a1423'; ctx.strokeStyle = '#294d1d'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, r * 0.42, r * 0.34, 0.05, Math.PI - 0.05);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Mocking upper grin teeth
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-r * 0.22, r * 0.43, r * 0.44, r * 0.1);
+      // Waggling pink tongue sticking out ("略略略~")!
+      ctx.fillStyle = '#ff6b93'; ctx.strokeStyle = '#8c1e42'; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.14, r * 0.56);
+      ctx.quadraticCurveTo(wag, r * 1.16, r * 0.16 + wag * 0.5, r * 0.88);
+      ctx.quadraticCurveTo(r * 0.22, r * 0.62, r * 0.14, r * 0.56);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Tongue center crease
+      ctx.strokeStyle = '#c4315d'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, r * 0.58); ctx.lineTo(wag * 0.45, r * 0.86); ctx.stroke();
+    } else if (panic) {
       ctx.fillStyle = '#4a1b24'; ctx.beginPath(); ctx.arc(0, r * 0.56, r * 0.17, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.strokeStyle = '#294d1d'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, r * 0.44, r * 0.22, 0.2, Math.PI - 0.2); ctx.stroke();
     }
-    // Helmet or King Crown
+
+    // Helmet or King Crown (bobs merrily on taunt!)
+    const hatY = taunt ? -laughBounce * 2.5 : 0;
     if (p.pigType === 'helmet') {
       ctx.fillStyle = '#9aa6b5'; ctx.strokeStyle = '#333b47'; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.arc(0, -r * 0.22, r * 0.96, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.68, r * 0.22, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -r * 0.22 + hatY, r * 0.96, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(-r * 0.3, -r * 0.68 + hatY, r * 0.22, 0, Math.PI * 2); ctx.fill();
     } else if (p.pigType === 'king') {
       ctx.fillStyle = '#ffca28'; ctx.strokeStyle = '#6e4509'; ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(-r * 0.62, -r * 0.78); ctx.lineTo(-r * 0.72, -r * 1.38); ctx.lineTo(-r * 0.24, -r * 1.05);
-      ctx.lineTo(0, -r * 1.52); ctx.lineTo(r * 0.24, -r * 1.05); ctx.lineTo(r * 0.72, -r * 1.38);
-      ctx.lineTo(r * 0.62, -r * 0.78); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ff3b5c'; ctx.beginPath(); ctx.arc(0, -r * 0.96, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.moveTo(-r * 0.62, -r * 0.78 + hatY); ctx.lineTo(-r * 0.72, -r * 1.38 + hatY); ctx.lineTo(-r * 0.24, -r * 1.05 + hatY);
+      ctx.lineTo(0, -r * 1.52 + hatY); ctx.lineTo(r * 0.24, -r * 1.05 + hatY); ctx.lineTo(r * 0.72, -r * 1.38 + hatY);
+      ctx.lineTo(r * 0.62, -r * 0.78 + hatY); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ff3b5c'; ctx.beginPath(); ctx.arc(0, -r * 0.96 + hatY, 4.2, 0, Math.PI * 2); ctx.fill();
     }
-    // Band-aid & orbiting dizzy stars when hurt!
+    // Band-aid & orbiting dizzy stars when hurt (still mocking even with a band-aid!)
     if (hurt) {
       ctx.fillStyle = '#f5d2a4'; ctx.strokeStyle = '#6b4728'; ctx.lineWidth = 1.4;
       ctx.fillRect(-r * 0.5, -r * 0.55, r * 0.36, r * 0.16);
-      for (let i = 0; i < 3; i++) {
-        const a = time * 5.2 + i * (Math.PI * 2 / 3);
-        ctx.fillStyle = '#ffe047'; ctx.beginPath();
-        ctx.arc(Math.cos(a) * r * 0.75, -r * 1.15 + Math.sin(a) * 5, 3.6, 0, Math.PI * 2); ctx.fill();
+      if (!taunt) {
+        for (let i = 0; i < 3; i++) {
+          const a = time * 5.2 + i * (Math.PI * 2 / 3);
+          ctx.fillStyle = '#ffe047'; ctx.beginPath();
+          ctx.arc(Math.cos(a) * r * 0.75, -r * 1.15 + Math.sin(a) * 5, 3.6, 0, Math.PI * 2); ctx.fill();
+        }
       }
     }
     ctx.restore();
+
+    // Comic mocking speech bubble floating upright above taunting pig!
+    if (taunt) {
+      const bubbleY = p.y - r * (p.pigType === 'king' ? 2.1 : 1.75) - laughBounce * 9;
+      const texts = ['哈哈略略略😝', '就差一点点~', '打不到我呀😜', '再来一发呀~'];
+      const label = texts[p.id % texts.length];
+      ctx.save();
+      ctx.translate(p.x, bubbleY);
+      ctx.font = '900 13px "PingFang SC", sans-serif';
+      const tw = ctx.measureText(label).width + 18;
+      ctx.fillStyle = '#fff9e6'; ctx.strokeStyle = '#4a2d1d'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.roundRect(-tw / 2, -22, tw, 24, 12); ctx.fill(); ctx.stroke();
+      // Speech tail
+      ctx.beginPath(); ctx.moveTo(-5, 1); ctx.lineTo(0, 8); ctx.lineTo(6, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d63022'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, 0, -10);
+      ctx.restore();
+    }
   }
 
   class ParticlePool {
@@ -1829,6 +2091,7 @@ html, body {
     game.canvas.addEventListener('pointerdown', e => {
       SFX.unlock();
       if (game.state === 'intro') { game.state = 'ready'; return; }
+      if (game.state === 'taunt') { game.revealLoseModal(); return; }
       if (game.state === 'flying' && game.activeBird && game.activeBird.alive) {
         game.world.triggerSkill(game.activeBird); game.updateHUD(); return;
       }
@@ -1895,7 +2158,7 @@ html, body {
     });
     byId('btn-close-levels')?.addEventListener('click', () => byId('levels-modal').classList.add('hidden'));
     byId('btn-restart')?.addEventListener('click', () => {
-      SFX.unlock(); byId('result-modal').classList.add('hidden'); game.loadLevel(game.lvlIdx, false);
+      SFX.unlock(); game.quickRestart();
     });
     byId('btn-overview')?.addEventListener('click', () => {
       game.cam.overview = !game.cam.overview;
@@ -1906,13 +2169,21 @@ html, body {
       byId('btn-mute').textContent = SFX.isMuted() ? '🔇' : '🔊';
     });
     byId('btn-replay')?.addEventListener('click', () => {
-      byId('result-modal').classList.add('hidden'); game.loadLevel(game.lvlIdx, false);
+      SFX.unlock(); game.quickRestart();
     });
     byId('btn-next-lvl')?.addEventListener('click', () => {
       byId('result-modal').classList.add('hidden'); game.loadLevel(game.lvlIdx + 1, false);
     });
     byId('btn-res-levels')?.addEventListener('click', () => {
       byId('result-modal').classList.add('hidden'); renderLevelGrid(game, D, SFX); byId('levels-modal').classList.remove('hidden');
+    });
+
+    window.addEventListener('keydown', e => {
+      if ((e.key === 'r' || e.key === 'R' || e.key === ' ' || e.key === 'Enter') && game.state === 'lose') {
+        e.preventDefault();
+        SFX.unlock();
+        game.quickRestart();
+      }
     });
   }
 
@@ -1921,10 +2192,12 @@ html, body {
     if (!grid) return;
     grid.innerHTML = '';
     D.LEVELS.forEach((lvl, idx) => {
-      const rec = game.save[lvl.id] || { stars: 0 };
+      const rec = game.save[lvl.id] || { stars: 0, fails: 0 };
       const btn = document.createElement('button');
       btn.className = 'lvl-cell' + (idx === game.lvlIdx ? ' current' : '');
-      btn.innerHTML = `<span class="lvl-num">${lvl.id}</span><span class="lvl-stars">${'★'.repeat(rec.stars)}${'☆'.repeat(3 - rec.stars)}</span><span class="lvl-biome">${D.BIOMES[lvl.biome].tag}</span>`;
+      const windTag = lvl.windX ? '🌬️' : '';
+      const subTag = (!rec.stars && rec.fails > 0) ? `😤×${rec.fails}` : `${D.BIOMES[lvl.biome].tag}${windTag}`;
+      btn.innerHTML = `<span class="lvl-num">${lvl.id}</span><span class="lvl-stars">${'★'.repeat(rec.stars || 0)}${'☆'.repeat(3 - (rec.stars || 0))}</span><span class="lvl-biome">${subTag}</span>`;
       btn.onclick = () => {
         SFX.unlock();
         ['levels-modal', 'title-modal', 'result-modal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
@@ -1934,13 +2207,66 @@ html, body {
     });
   }
 
-  function openResultModal(game, D, SFX, win, stars, bonus) {
+  function openResultModal(game, D, SFX, win, stars, bonus, info = {}) {
     const m = document.getElementById('result-modal'), lvl = D.LEVELS[game.lvlIdx];
     if (!m) return;
-    document.getElementById('res-title').textContent = win ? `🎉 关卡 ${lvl.id} 通关！` : '😅 差一点点！';
-    document.getElementById('res-sub').textContent = win ? `${lvl.name} 已被拆成快乐废墟！` : '绿猪还在偷笑，调整角度再来一发！';
+    const card = document.getElementById('result-card');
+    const badge = document.getElementById('res-badge');
+    const tauntBox = document.getElementById('res-taunt-box');
+    const tauntText = document.getElementById('res-taunt-text');
+    const tauntIcon = document.getElementById('res-taunt-icon');
+    const starsRow = document.getElementById('res-stars-row');
+    const statRight = document.getElementById('res-stat-right');
+    const replayBtn = document.getElementById('btn-replay');
+
+    if (win) {
+      card?.classList.remove('is-lose');
+      tauntBox?.classList.add('hidden');
+      starsRow?.classList.remove('hidden');
+      const prevFails = info?.prevFails || 0;
+      if (badge) {
+        if (prevFails > 0) {
+          badge.textContent = `🏆 第 ${prevFails + 1} 次终于雪耻！绿猪笑不出来了！`;
+          badge.classList.remove('hidden');
+          badge.classList.add('is-redemption');
+        } else {
+          badge.classList.add('hidden');
+          badge.classList.remove('is-redemption');
+        }
+      }
+      document.getElementById('res-title').textContent = `🎉 关卡 ${lvl.id} 通关！`;
+      document.getElementById('res-sub').textContent = `${lvl.name} 已被拆成快乐废墟！`;
+      if (statRight) statRight.innerHTML = `余鸟奖励：<span id="res-bonus" style="color:#2e9944">+${bonus.toLocaleString()}</span>`;
+      if (replayBtn) {
+        replayBtn.textContent = '🔄 重玩';
+        replayBtn.className = 'pill pill-btn big-btn';
+      }
+    } else {
+      card?.classList.add('is-lose');
+      starsRow?.classList.add('hidden');
+      const fails = info?.fails || 1;
+      const count = info?.count || 1;
+      if (badge) {
+        badge.textContent = fails >= 3
+          ? `🔥 第 ${fails} 次翻车 · 气死我了！这波必雪耻！`
+          : `💥 第 ${fails} 次翻车 · 气死我了！`;
+        badge.classList.remove('hidden', 'is-redemption');
+      }
+      document.getElementById('res-title').textContent = info?.title || '🤬 就差最后 1 只猪！！';
+      document.getElementById('res-sub').textContent = `${lvl.name}${lvl.windX ? ` · 🌬️ ${lvl.windLabel}` : ''} · 弹药已耗尽`;
+      if (tauntBox && tauntText) {
+        tauntText.textContent = info?.diagnosis || '就差最后 1 只绿猪！！它还在那冲你咧嘴大笑！刚才空中早点 0.2 秒放技能就全塌了！';
+        if (tauntIcon) tauntIcon.textContent = info?.hasKing ? '👑🐷😜' : (count === 1 ? '🐷😜' : '🐷😂');
+        tauntBox.classList.remove('hidden');
+      }
+      if (statRight) statRight.innerHTML = `残存绿猪：<span id="res-bonus" style="color:#2e9944">${count} 只在笑你</span>`;
+      if (replayBtn) {
+        replayBtn.textContent = '🔥 不服！0.1秒重新开弹';
+        replayBtn.className = 'pill pill-btn rage-btn big-btn';
+      }
+    }
+
     document.getElementById('res-score').textContent = game.score.toLocaleString();
-    document.getElementById('res-bonus').textContent = win ? `+${bonus.toLocaleString()}` : '0';
     document.getElementById('btn-next-lvl').style.display = (win && game.lvlIdx < D.LEVELS.length - 1) ? 'inline-flex' : 'none';
     [0, 1, 2].forEach(i => {
       const el = document.getElementById(`star-${i}`);
@@ -1983,6 +2309,7 @@ html, body {
       this.cam = { x: 760, y: 420, zoom: 1, overview: false };
       this.trauma = 0; this.hitstop = 0; this.slowMoTimer = 0; this.flashAlpha = 0;
       this.introTimer = 0; this.settleTimer = 0; this.flightTimer = 0;
+      this.tauntTimer = 0; this.tauntTarget = null; this.skillMissedShots = 0; this.lastLoseInfo = null;
       this.comboCount = 0; this.comboTimer = 0; this.toastTimer = 0;
       this.vw = window.innerWidth; this.vh = window.innerHeight;
       UI.attachInputAndUI(this, D, SFX);
@@ -2017,7 +2344,7 @@ html, body {
       };
     }
 
-    loadLevel(idx, stayTitle = false) {
+    loadLevel(idx, stayTitle = false, instant = false) {
       this.lvlIdx = (idx + D.LEVELS.length) % D.LEVELS.length;
       const lvl = D.LEVELS[this.lvlIdx];
       this.world.loadLevel(lvl);
@@ -2026,11 +2353,26 @@ html, body {
       this.pull.active = false; this.pull.snapAmp = 0; this.pan.offsetX = 0; this.cam.overview = false;
       this.trauma = 0; this.hitstop = 0; this.slowMoTimer = 0; this.flashAlpha = 0;
       this.comboCount = 0; this.settleTimer = 0; this.flightTimer = 0;
+      this.tauntTimer = 0; this.tauntTarget = null; this.skillMissedShots = 0; this.lastLoseInfo = null;
       const bv = this.baseView(); this.cam.zoom = bv.zoom;
-      if (this.isPortrait() && !stayTitle) { this.state = 'intro'; this.introTimer = 1.05; this.cam.x = 1090; this.cam.y = 435; }
+      if (this.isPortrait() && !stayTitle && !instant) { this.state = 'intro'; this.introTimer = 1.05; this.cam.x = 1090; this.cam.y = 435; }
       else { this.state = stayTitle ? 'title' : 'ready'; this.cam.x = bv.x; this.cam.y = bv.y; }
       this.updateHUD();
-      if (!stayTitle) this.showToast(`第 ${lvl.id} 关 · ${lvl.name} — ${lvl.tip}`, 3.4);
+      if (!stayTitle) {
+        const windNote = lvl.windX ? ` · 🌬️${lvl.windLabel}` : '';
+        if (instant) {
+          const fails = (this.save[lvl.id]?.fails) || 0;
+          this.showToast(`🔥 0.1秒重弹！第 ${fails + 1} 轮复仇${windNote}，干翻绿猪！`, 2.2);
+        } else {
+          this.showToast(`第 ${lvl.id} 关 · ${lvl.name}${windNote} — ${lvl.tip}`, 3.5);
+        }
+      }
+    }
+
+    quickRestart() {
+      SFX.quickSnap();
+      document.getElementById('result-modal')?.classList.add('hidden');
+      this.loadLevel(this.lvlIdx, false, true);
     }
 
     showToast(msg, dur = 2.0) { const el = document.getElementById('toast-bar'); if (el) { el.textContent = msg; el.classList.add('show'); this.toastTimer = dur; } }
@@ -2042,12 +2384,34 @@ html, body {
       setT('hud-level', `第 ${lvl.id}/10 关 · ${lvl.name}`);
       setT('hud-score', this.score.toLocaleString());
       setT('hud-pigs', `🐷 剩余 ${pigsLeft}`);
+      const windEl = document.getElementById('hud-wind');
+      if (windEl) {
+        if (lvl.windX) {
+          const cue = lvl.windX < 0 ? '抬头' : '压低';
+          windEl.textContent = `🌬️ ${lvl.windLabel} · ${cue}`;
+          windEl.classList.remove('hidden');
+          windEl.classList.toggle('wind-head', lvl.windX < 0);
+        } else {
+          windEl.classList.add('hidden');
+        }
+      }
+      const failEl = document.getElementById('hud-fails');
+      if (failEl) {
+        const fails = (this.save[lvl.id]?.fails) || 0;
+        if (fails > 0) {
+          failEl.textContent = `😤 第 ${fails} 次翻车`;
+          failEl.classList.remove('hidden');
+        } else {
+          failEl.classList.add('hidden');
+        }
+      }
       const card = document.getElementById('bird-card');
       const curType = this.activeBird ? this.activeBird.birdType : this.queue[0];
       if (card && curType) {
         const b = D.BIRDS[curType];
         const tag = (this.state === 'flying' && this.activeBird && !this.activeBird.skillUsed) ? ' · 点屏放技能!' : '';
-        card.innerHTML = `<div class="b-name">${b.name}${tag}</div><div class="b-desc">${b.desc}</div>`;
+        const rem = this.queue.length + (this.activeBird ? 1 : 0);
+        card.innerHTML = `<div class="b-name">${b.name}（余 ${rem} 鸟）${tag}</div><div class="b-desc">${b.desc}</div>`;
       } else if (card) {
         card.innerHTML = `<div class="b-name">全员出击</div><div class="b-desc">等待城堡塌方结算…</div>`;
       }
@@ -2106,6 +2470,7 @@ html, body {
       if (this.comboTimer > 0 && (this.comboTimer -= dt) <= 0) this.comboCount = 0;
       if (!this.pan.active) { if (this.pan.returnTimer > 0) this.pan.returnTimer -= dt; else this.pan.offsetX *= Math.pow(0.05, dt); }
       if (this.state === 'intro' && (this.introTimer -= dt) <= 0) this.state = 'ready';
+      if (this.state === 'taunt' && (this.tauntTimer -= dt) <= 0) this.revealLoseModal();
       if (this.hitstop > 0) { this.hitstop -= dt; this.updateCamera(dt); return; }
       const simDt = dt * (this.slowMoTimer > 0 ? ((this.slowMoTimer -= dt), 0.30) : 1.0);
       if (this.state !== 'title') { this.world.step(simDt); this.processEvents(); this.fx.update(simDt); }
@@ -2127,20 +2492,89 @@ html, body {
       this.updateCamera(dt);
     }
 
+    buildLoseDiagnosis(lvl, pigsArr, fails) {
+      const count = pigsArr.length;
+      const tilted = this.world.bodies.filter(b => b.kind === 'block' && !b.isStatic && Math.abs(b.angle) > 0.14).length;
+      const hasWind = Math.abs(lvl.windX || 0) > 0;
+      const hasKing = pigsArr.some(p => p.pigType === 'king');
+      const hasHelmet = pigsArr.some(p => p.pigType === 'helmet');
+      const hurtPig = pigsArr.find(p => p.hp < p.maxHp * 0.82);
+      const leadPig = hurtPig || pigsArr[0];
+      const leadLabel = (D.PIGS[leadPig?.pigType]?.label) || '绿猪';
+      let title = count === 1 ? '🤬 就差最后 1 只猪！！' : `😤 还剩 ${count} 只绿猪在笑你！`;
+      let diagnosis = '';
+      if (count === 1) {
+        if (hurtPig) {
+          const pct = Math.max(1, Math.ceil((hurtPig.hp / hurtPig.maxHp) * 100));
+          diagnosis = `就差最后 1 只${leadLabel}（只剩 ${pct}% 血皮）！！它顶着创可贴还在废墟里冲你咧嘴吐舌大笑！刚才再重一丢丢就全灭了！`;
+        } else if (this.skillMissedShots > 0) {
+          diagnosis = `就差最后 1 只${leadLabel}！！它还在那冲你咧嘴大笑！刚才空中早点 0.2 秒点屏放技能就全塌了！`;
+        } else if (tilted > 0) {
+          diagnosis = `就差最后 1 只${leadLabel}！！旁边的木梁都歪了一半就是没倒，它还在残墙里冲你眨眼吐舌头！`;
+        } else if (hasWind) {
+          diagnosis = `就差最后 1 只${leadLabel}！！山谷${lvl.windX < 0 ? '逆风' : '顺风'}把鸟吹偏了半个身位，${lvl.windX < 0 ? '抬高一点' : '压低一点'}就能精准砸扁它！`;
+        } else {
+          diagnosis = `就差最后 1 只${leadLabel}！！它还在那冲你咧嘴大笑！刚才空中早点 0.2 秒放技能就全塌了！`;
+        }
+      } else if (count === 2) {
+        if (tilted > 0) {
+          diagnosis = `还剩 2 只猪，木梁都歪了一半就是没倒！两只绿猪正在废墟里冲你挤眉弄眼吐舌头！`;
+        } else if (hasKing || hasHelmet) {
+          diagnosis = `还剩 2 只猪（含硬骨头${hasKing ? '皇冠猪王' : '铁盔猪'}）！外围护甲扛住了边缘擦伤，瞄准承重柱或 TNT 正心轰进去！`;
+        } else if (hasWind) {
+          diagnosis = `还剩 2 只猪还在咧嘴笑！顶栏${lvl.windLabel}已悄悄吹偏弹道，${lvl.windX < 0 ? '抬头蓄力' : '压低角度'}一发清场！`;
+        } else {
+          diagnosis = `还剩 2 只猪在残墙里得意大笑！刚才空中把握好二段技能时机，整栋楼就一起塌了！`;
+        }
+      } else {
+        if (hasKing) {
+          diagnosis = `皇冠猪王带着 ${count - 1} 只小弟在暮色大殿里狂笑！别乱撞外围挡石，活用 4 只精英鸟的空中技能直捣核心！`;
+        } else if (hasWind) {
+          diagnosis = `还剩 ${count} 只猪排排坐冲你吐舌头！看清顶栏${lvl.windLabel}（${lvl.windX < 0 ? '抬头补偿' : '压低补偿'}），用空中技能打断承重柱！`;
+        } else {
+          diagnosis = `还剩 ${count} 只猪还在城堡里得意大笑！盯准脆弱承重柱或 TNT，空中点屏放技能才是王道！`;
+        }
+      }
+      return { count, fails, title, diagnosis, hasKing };
+    }
+
+    revealLoseModal() {
+      if (this.state !== 'taunt') return;
+      this.state = 'lose';
+      SFX.fail();
+      UI.openResultModal(this, D, SFX, false, 0, 0, this.lastLoseInfo);
+    }
+
     finishTurn(pigsLeft) {
+      if (this.activeBird && !this.activeBird.skillUsed) this.skillMissedShots++;
       if (this.curTrail.length > 2) this.ghostTrail = this.curTrail.slice();
       this.curTrail = []; this.lastTrailPt = null; this.activeBird = null;
+      const lvl = D.LEVELS[this.lvlIdx];
       if (pigsLeft === 0) {
         const bonus = this.queue.length * 10000;
         if (bonus > 0) { this.score += bonus; this.fx.popup(D.SLING_X, D.SLING_Y - 50, `余鸟奖励 +${bonus}`, '#ffe047', 24); }
         this.state = 'win';
-        const lvl = D.LEVELS[this.lvlIdx];
         const stars = this.score >= lvl.stars[2] ? 3 : this.score >= lvl.stars[1] ? 2 : 1;
-        const prev = this.save[lvl.id] || { best: 0, stars: 0 };
-        this.save[lvl.id] = { best: Math.max(prev.best, this.score), stars: Math.max(prev.stars, stars) };
-        writeSave(this.save); SFX.victory(); UI.openResultModal(this, D, SFX, true, stars, bonus);
+        const prev = this.save[lvl.id] || { best: 0, stars: 0, fails: 0 };
+        const prevFails = prev.fails || 0;
+        this.save[lvl.id] = { best: Math.max(prev.best || 0, this.score), stars: Math.max(prev.stars || 0, stars), fails: prevFails };
+        writeSave(this.save); SFX.victory(); UI.openResultModal(this, D, SFX, true, stars, bonus, { prevFails });
       } else if (this.queue.length === 0) {
-        this.state = 'lose'; SFX.fail(); UI.openResultModal(this, D, SFX, false, 0, 0);
+        const pigsArr = this.world.bodies.filter(b => b.kind === 'pig');
+        const prev = this.save[lvl.id] || { best: 0, stars: 0, fails: 0 };
+        const fails = (prev.fails || 0) + 1;
+        this.save[lvl.id] = { best: prev.best || 0, stars: prev.stars || 0, fails };
+        writeSave(this.save);
+        this.lastLoseInfo = this.buildLoseDiagnosis(lvl, pigsArr, fails);
+        // Camera zoom-in on laughing surviving pigs!
+        const cx = pigsArr.reduce((s, p) => s + p.x, 0) / Math.max(1, pigsArr.length);
+        const cy = pigsArr.reduce((s, p) => s + p.y, 0) / Math.max(1, pigsArr.length);
+        this.tauntTarget = { x: Math.max(660, Math.min(1260, cx)), y: Math.max(300, Math.min(500, cy - 20)) };
+        this.state = 'taunt';
+        this.tauntTimer = 1.25;
+        SFX.pigTaunt();
+        this.showToast(pigsLeft === 1 ? '🤬 就差最后 1 只猪！！它还在冲你吐舌大笑！' : `😤 翻车第 ${fails} 次！还有 ${pigsLeft} 只猪在嘲笑你！`, 2.6);
+        this.updateHUD();
       } else {
         this.state = 'ready'; this.settleTimer = 0; this.flightTimer = 0; this.updateHUD();
       }
@@ -2150,6 +2584,9 @@ html, body {
       const bv = this.baseView();
       let tx = bv.x + this.pan.offsetX, ty = bv.y, tz = bv.zoom;
       if (this.state === 'intro') { tx = 1090; ty = 435; }
+      else if ((this.state === 'taunt' || this.state === 'lose') && this.tauntTarget) {
+        tx = this.tauntTarget.x; ty = this.tauntTarget.y; tz = Math.min(1.38, bv.zoom * (this.isPortrait() ? 1.15 : 1.32));
+      }
       else if (this.pull.active && this.isPortrait()) { tx = 480 + this.pull.ratio * 90; }
       else if ((this.state === 'flying' || this.state === 'settle') && !this.cam.overview) {
         const b = this.activeBird && this.activeBird.alive ? this.activeBird : null;
@@ -2166,13 +2603,14 @@ html, body {
 
     render() {
       const ctx = this.ctx, lvl = D.LEVELS[this.lvlIdx];
-      RB.drawBackground(ctx, this.vw, this.vh, this.cam, lvl.biome, this.time);
+      RB.drawBackground(ctx, this.vw, this.vh, this.cam, lvl.biome, this.time, lvl.windX || 0);
       ctx.save();
       const shk = this.trauma * this.trauma * 18;
       ctx.translate(this.vw / 2 + (Math.random() * 2 - 1) * shk, this.vh / 2 + (Math.random() * 2 - 1) * shk);
       ctx.scale(this.cam.zoom, this.cam.zoom);
       ctx.translate(-this.cam.x, -this.cam.y);
 
+      RW.drawWindStreaks(ctx, lvl.windX || 0, D.G, this.time);
       RW.drawGround(ctx, D.G, lvl.biome);
       const startIdx = (this.state === 'ready' || this.state === 'intro' || this.state === 'title') ? 1 : 0;
       for (let i = startIdx; i < this.queue.length; i++) {
@@ -2183,7 +2621,7 @@ html, body {
       RW.drawSlingshot(ctx, D.SLING_X, D.SLING_Y, D.G, this.pull, true);
       const aimDots = (this.pull.active && !this.pull.cancel)
         ? this.world.predictTrajectory(this.pull.x, this.pull.y, -this.pull.dx * UI.LAUNCH_K, -this.pull.dy * UI.LAUNCH_K, 22) : null;
-      RW.drawTrajectories(ctx, this.ghostTrail, aimDots, this.pull);
+      RW.drawTrajectories(ctx, this.ghostTrail, aimDots, this.pull, lvl.windX || 0);
       if ((this.state === 'ready' || this.state === 'intro' || this.state === 'title') && this.queue.length) {
         const type = this.queue[0], cfg = D.BIRDS[type];
         const bx = this.pull.active ? this.pull.x : D.SLING_X, by = this.pull.active ? this.pull.y : D.SLING_Y;
@@ -2191,10 +2629,11 @@ html, body {
         RA.drawBird(ctx, bx, by, cfg.r, type, { angle: aimAng * 0.4, aiming: this.pull.active, time: this.time });
       }
       RW.drawSlingshot(ctx, D.SLING_X, D.SLING_Y, D.G, this.pull, false);
+      const pigsTaunting = this.state === 'taunt' || this.state === 'lose';
       for (const b of this.world.bodies) {
         if (b.kind === 'block') RW.drawBlock(ctx, b, this.time);
         else if (b.kind === 'egg') RA.drawEgg(ctx, b);
-        else if (b.kind === 'pig') RA.drawPig(ctx, b, this.time);
+        else if (b.kind === 'pig') RA.drawPig(ctx, b, this.time, { taunt: pigsTaunting });
         else if (b.kind === 'bird') RA.drawBird(ctx, b.x, b.y, b.r, b.birdType, { angle: b.angle, flying: !b.contacted, vx: b.vx, vy: b.vy, fuse: b.fuseTimer, skillUsed: b.skillUsed, time: this.time });
       }
       this.fx.draw(ctx);

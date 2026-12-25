@@ -88,8 +88,8 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 66px;
-  padding: 4px 9px;
+  min-width: 56px;
+  padding: 4px 6px;
   border-radius: 12px;
   border: 1.5px solid #d6a24c;
   background: linear-gradient(180deg, #4b3523 0%, #2b1d14 100%);
@@ -105,6 +105,7 @@ html, body {
 
 #hud-title-box {
   flex: 1;
+  min-width: 0;
   text-align: center;
   padding: 3px 6px;
   border-radius: 11px;
@@ -159,6 +160,71 @@ html, body {
 
 .brass-ico:active { transform: scale(0.9); }
 
+.brass-hint-btn {
+  height: 34px;
+  padding: 0 7px;
+  border-radius: 11px;
+  border: 1.5px solid #c99642;
+  background: linear-gradient(180deg, #4e3824 0%, #2a1d14 100%);
+  color: #ffe9b8;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 226, 154, 0.35);
+  transition: transform 0.12s ease;
+}
+
+.brass-hint-btn:active { transform: scale(0.92); }
+
+.tremor-bar {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: rgba(24, 16, 32, 0.84);
+  border: 1px solid rgba(214, 162, 76, 0.42);
+  color: #e8cfa0;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.tremor-lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #63d991;
+  box-shadow: 0 0 6px rgba(99, 217, 145, 0.7);
+}
+
+.tremor-bar.alert {
+  background: linear-gradient(180deg, rgba(168, 34, 24, 0.94), rgba(96, 16, 14, 0.94));
+  border-color: #ff9c6e;
+  color: #fff3d6;
+  animation: tremorFlash 0.6s infinite;
+}
+
+.tremor-bar.alert .tremor-lamp {
+  background: #ff4524;
+  box-shadow: 0 0 10px #ff5c33;
+}
+
+@keyframes tremorFlash {
+  0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(255, 86, 48, 0.65); }
+  50% { transform: translateX(-50%) scale(1.04); box-shadow: 0 0 14px 2px rgba(255, 86, 48, 0.45); }
+}
+
 .tip-bar {
   position: absolute;
   bottom: 8px;
@@ -178,7 +244,7 @@ html, body {
 
 .banner-toast {
   position: absolute;
-  top: 58px;
+  top: 78px;
   left: 50%;
   transform: translateX(-50%);
   padding: 5px 14px;
@@ -239,9 +305,15 @@ html, body {
 .res-badge.small { margin-bottom: 3px; font-size: 10px; }
 
 .modal-card h2 {
-  font-size: 22px;
+  font-size: 21px;
+  line-height: 1.3;
   color: #ffeaad;
   margin-bottom: 6px;
+}
+
+.modal-card h2.fail-head {
+  font-size: 18px;
+  color: #ffd5a8;
 }
 
 .modal-card p {
@@ -325,6 +397,33 @@ html, body {
 .lvl-num { display: block; font-size: 13px; font-weight: 800; color: #ffda82; }
 .lvl-name { display: block; font-size: 10px; opacity: 0.9; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+.fail-counter {
+  margin: -4px 0 11px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(214, 62, 34, 0.22);
+  border: 1px dashed rgba(255, 148, 96, 0.62);
+  color: #ffd0a6;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.btn-brass.fire {
+  flex: 1.55;
+  background: linear-gradient(180deg, #ff6d38 0%, #c42818 100%);
+  border-color: #ffcf82;
+  color: #fffaf0;
+  font-size: 13px;
+  box-shadow: 0 5px 16px rgba(224, 54, 24, 0.48);
+}
+
+.res-stat-chip.master {
+  background: rgba(245, 200, 74, 0.22);
+  border-color: #ffd86b;
+  color: #ffe88a;
+  font-weight: 800;
+}
+
 .legend-note {
   font-size: 10.5px !important;
   text-align: center;
@@ -351,11 +450,16 @@ html, body {
       </div>
 
       <div class="hud-actions">
-        <button id="btn-hint" class="brass-ico" type="button" title="机关提示">💡</button>
+        <button id="btn-hint" class="brass-hint-btn" type="button" title="急智点拨（鼓励不看提示硬解）">💡急智点拨</button>
         <button id="btn-mute" class="brass-ico" type="button" title="音效开关">🔊</button>
-        <button id="btn-reset" class="brass-ico accent" type="button" title="0.2秒重开">↺</button>
+        <button id="btn-reset" class="brass-ico accent" type="button" title="0.1秒重拔">↺</button>
       </div>
     </header>
+
+    <div id="tremor-bar" class="tremor-bar hidden">
+      <span class="tremor-lamp" id="tremor-lamp"></span>
+      <span id="tremor-text">古堡稳态 · 25s 内果断拔栓</span>
+    </div>
 
     <div id="tip-bar" class="tip-bar">
       <span id="tip-text">轻点或顺着拉环方向拔出金属插销，让金币安全落给探险家！</span>
@@ -368,6 +472,7 @@ html, body {
         <div id="res-badge" class="res-badge">炼金成功</div>
         <h2 id="res-heading">满载而归！</h2>
         <p id="res-desc">探险家抱住了满满一怀闪亮金币！</p>
+        <div id="res-fail-counter" class="fail-counter hidden"></div>
         <div id="res-stats" class="res-stats"></div>
         <div class="modal-btns">
           <button id="btn-retry" class="btn-brass secondary" type="button">↺ 再玩一次</button>
@@ -528,12 +633,16 @@ const SoundFX = (() => {
     });
   }
 
-  // Comedy fail sneeze / goofy wah-wah
+  // Comedy fail sneeze / goofy wah-wah / smug slime giggle
   function playFail(kind) {
     if (kind === 'lava' || kind === 'elixir') {
-      playTone(420, 0.12, 'sawtooth', 0.09, 720, 0);
-      playNoise(0.22, 2600, 750, 1.3, 0.18, 0.12);
-      playTone(280, 0.25, 'triangle', 0.11, 140, 0.14);
+      playTone(420, 0.12, 'sawtooth', 0.11, 780, 0);
+      playNoise(0.24, 2800, 720, 1.3, 0.2, 0.11);
+      playTone(280, 0.28, 'triangle', 0.12, 130, 0.14);
+    } else if (kind === 'slime') {
+      playTone(540, 0.09, 'sine', 0.13, 740, 0);
+      playTone(660, 0.09, 'sine', 0.13, 880, 0.1);
+      playTone(460, 0.24, 'triangle', 0.12, 240, 0.22);
     } else {
       playTone(392, 0.16, 'triangle', 0.13, 349, 0);
       playTone(349, 0.16, 'triangle', 0.13, 311, 0.17);
@@ -541,10 +650,17 @@ const SoundFX = (() => {
     }
   }
 
+  // Steampunk castle tremor alert chime (Levels 4-12 after 25s hesitation)
+  function playTremorWarn() {
+    playTone(135, 0.24, 'sawtooth', 0.07, 92, 0);
+    playTone(620, 0.14, 'triangle', 0.1, 520, 0.03);
+    playTone(620, 0.16, 'triangle', 0.1, 520, 0.22);
+  }
+
   return {
     ensure, setMuted, isMuted,
     playPinPull, playSplash, playSizzle, playCoin,
-    playTransmute, playSlimePoof, playWin, playFail
+    playTransmute, playSlimePoof, playWin, playFail, playTremorWarn
   };
 })();
 
@@ -618,13 +734,15 @@ const AlchemyPhysics = (() => {
     }
     const slimes = (level.slimes || []).map((s, idx) => ({
       id: idx, x: s.x, y: s.y, vx: 0, vy: 0, r: 15.5,
-      alive: true, stolen: 0, smug: 0, hopPhase: idx * 1.7, poof: 0
+      alive: true, stolen: 0, smug: 0, hopPhase: idx * 1.7, poof: 0, victoryHold: false
     }));
     return {
       level, rng, walls, pins, particles, slimes,
       hero: { x: level.hero.x, y: level.hero.y, r: 18, mood: 'idle', joy: 0, blink: 0 },
       collectedGold: 0, meltedGold: 0, lostGold: 0, pulledCount: 0,
-      status: 'playing', failKind: null, failMsg: '',
+      pullHistory: [], lastMeltPos: null,
+      status: 'playing', failKind: null, failCause: null, failMsg: '',
+      failFocus: null, failBubble: null, failDiagnosis: null,
       time: 0, winTimer: 0, failTimer: 0, idleTimer: 0,
       pendingFail: null, events: [], vfx: []
     };
@@ -667,6 +785,10 @@ const AlchemyPhysics = (() => {
     pin.state = 'pulling';
     pin.dragPull = 0;
     world.pulledCount++;
+    world.pullHistory.push({
+      id: pin.id, order: world.pulledCount,
+      color: pin.color || 'bronze', warn: !!pin.warn, time: world.time
+    });
     emit(world, 'pin_pull', pin.ax, pin.ay, { id: pin.id });
     addVfx(world, 'spark', pin.ax, pin.ay, '#ffe082', 6);
     return true;
@@ -706,15 +828,111 @@ const AlchemyPhysics = (() => {
       (ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy));
   }
 
-  function triggerFail(world, kind, msg) {
+  function pinColorLabel(entry) {
+    if (!entry) return '栓';
+    if (entry.warn && entry.color === 'bronze') return '活桥栓';
+    if (entry.warn && entry.color === 'crimson') return '陷阱红栓';
+    const map = { gold: '金栓', crimson: '红栓', aqua: '蓝水栓', amethyst: '紫药栓', bronze: '铜栓' };
+    return map[entry.color] || '栓';
+  }
+
+  function findCulpritPin(world) {
+    const hist = world.pullHistory || [];
+    const sol = (world.level && world.level.solution) || [];
+    if (!hist.length) return { order: 1, label: '栓', id: null };
+    const warnPull = hist.find(h => h.warn);
+    if (warnPull) return { order: warnPull.order, label: pinColorLabel(warnPull), id: warnPull.id };
+    for (let i = 0; i < hist.length; i++) {
+      if (!sol[i] || sol[i].id !== hist[i].id) {
+        return { order: hist[i].order, label: pinColorLabel(hist[i]), id: hist[i].id };
+      }
+    }
+    const last = hist[hist.length - 1];
+    return { order: last.order, label: pinColorLabel(last), id: last.id };
+  }
+
+  function diagnoseFail(world) {
+    const c = findCulpritPin(world);
+    const ord = c.order;
+    const lbl = c.label;
+    const cause = world.failCause || world.failKind || 'stuck';
+    const hasWater = (world.level.clusters || []).some(cl => cl.type === 'water');
+    if (cause === 'lava_melt_gold') {
+      return {
+        pinOrder: ord, pinLabel: lbl, cause,
+        headline: `手快拔错第 ${ord} 根${lbl}！金币全烧成灰了！`,
+        detail: hasWater
+          ? `没先放蓝水浇灭岩浆，手快拔了第 ${ord} 根${lbl}，整堆金币瞬间化成滚烫金汤！`
+          : `没先把岩浆排空就动了第 ${ord} 根${lbl}，满仓闪亮金币全被岩浆烧成了灰！`
+      };
+    }
+    if (cause === 'lava_hero') {
+      return {
+        pinOrder: ord, pinLabel: lbl, cause,
+        headline: `手快拔错第 ${ord} 根${lbl}！熏成爆炸头了！`,
+        detail: hasWater
+          ? `没先放蓝水灭岩浆就拔第 ${ord} 根${lbl}，滚烫岩浆直接把探险家熏成爆炸头——阿嚏！`
+          : `没先借斜栓把岩浆排进废坑，拔错第 ${ord} 根${lbl}把探险家烫得直打喷嚏！`
+      };
+    }
+    if (cause === 'bridge_abyss') {
+      return {
+        pinOrder: ord, pinLabel: lbl, cause,
+        headline: `手快误拔第 ${ord} 根活桥栓！金币坠深渊了！`,
+        detail: `第 ${ord} 根斜栓正充当导流活桥，根本不该拔！金币失去滑道直接坠进古堡深渊！`
+      };
+    }
+    if (cause === 'abyss') {
+      return {
+        pinOrder: ord, pinLabel: lbl, cause,
+        headline: `第 ${ord} 根${lbl}拔早了！金币全坠深渊了！`,
+        detail: `没先搭好玄武石桥或排好滑道就拔了第 ${ord} 根${lbl}，金币顺缝滚进深渊抓不回啦！`
+      };
+    }
+    if (cause === 'slime_steal' || cause === 'slime_hero') {
+      return {
+        pinOrder: ord, pinLabel: lbl, cause,
+        headline: `手快拔错第 ${ord} 根${lbl}！史莱姆抢劫得手啦！`,
+        detail: `没先用岩浆驱走史莱姆就拔第 ${ord} 根${lbl}，它拦路抢走金币还吐着舌头得意大笑！`
+      };
+    }
+    if (cause === 'elixir_hero') {
+      return {
+        pinOrder: ord, pinLabel: lbl, cause,
+        headline: `手快拔错第 ${ord} 根${lbl}！直吐紫泡泡啦！`,
+        detail: `没先用紫药浇白石球就拔第 ${ord} 根${lbl}，紫色药水灌得探险家直吐大泡泡！`
+      };
+    }
+    if (cause === 'stone_stuck') {
+      return {
+        pinOrder: ord, pinLabel: lbl, cause,
+        headline: `手快拔错第 ${ord} 根${lbl}！全是普通白石头！`,
+        detail: `没先放紫药点石成金就拔了第 ${ord} 根${lbl}，落进怀里全是分文不值的白石头！`
+      };
+    }
+    return {
+      pinOrder: ord, pinLabel: lbl, cause,
+      headline: `第 ${ord} 根${lbl}次序拔错！差一步卡死啦！`,
+      detail: world.failMsg || '金币被机关挡住过不去啦，换个拔销节拍立刻重来！'
+    };
+  }
+
+  function triggerFail(world, kind, msg, cause, focus, bubble) {
     if (world.status !== 'playing') return;
     world.status = 'fail';
     world.failKind = kind;
+    world.failCause = cause || kind;
     world.failMsg = msg;
+    world.failFocus = focus || { x: world.hero.x, y: world.hero.y };
+    world.failBubble = bubble || null;
     world.hero.mood = kind === 'lava' ? 'afro' : (kind === 'elixir' ? 'dizzy' : 'shock');
-    emit(world, 'fail', world.hero.x, world.hero.y, { kind, msg });
-    if (kind === 'lava') addVfx(world, 'steam', world.hero.x, world.hero.y - 16, '#444', 12);
-    if (kind === 'elixir') addVfx(world, 'bubble', world.hero.x, world.hero.y - 14, '#d580ff', 10);
+    world.failDiagnosis = diagnoseFail(world);
+    emit(world, 'fail', world.failFocus.x, world.failFocus.y, {
+      kind, cause: world.failCause, msg, focus: world.failFocus, diagnosis: world.failDiagnosis
+    });
+    if (kind === 'lava') addVfx(world, 'steam', world.failFocus.x, world.failFocus.y - 14, '#3c3842', 16);
+    if (kind === 'elixir') addVfx(world, 'bubble', world.hero.x, world.hero.y - 14, '#d580ff', 12);
+    if (kind === 'slime') addVfx(world, 'spark', world.failFocus.x, world.failFocus.y - 12, '#ffe470', 10);
   }
 
   function interactPair(world, a, b) {
@@ -734,6 +952,7 @@ const AlchemyPhysics = (() => {
     if ((m = pair('lava', 'gold'))) {
       const [, gd] = m;
       gd.dead = true; world.meltedGold++;
+      world.lastMeltPos = { x: gd.x, y: gd.y };
       emit(world, 'melt', gd.x, gd.y);
       addVfx(world, 'spark', gd.x, gd.y, '#ff6d2e', 4);
       return;
@@ -900,8 +1119,14 @@ const AlchemyPhysics = (() => {
       movingEnergy += Math.abs(p.vx) + Math.abs(p.vy);
       if (p.type === 'water' && Math.abs(p.vy) > 120) emit(world, 'splash', p.x, p.y);
       const hd = Math.hypot(p.x - hr.x, p.y - hr.y);
-      if (p.type === 'lava' && hd < hr.r + p.r - 1) return triggerFail(world, 'lava', '哎呀！滚烫岩浆把探险家熏出了爆炸头——阿嚏！');
-      if (p.type === 'elixir' && hd < hr.r + p.r - 1) return triggerFail(world, 'elixir', '紫药没先浇白石球，探险家被熏得直吐泡泡！');
+      if (p.type === 'lava' && hd < hr.r + p.r - 1) {
+        return triggerFail(world, 'lava', '哎呀！滚烫岩浆把探险家熏出了爆炸头——阿嚏！', 'lava_hero',
+          { x: hr.x, y: hr.y - 4 }, { x: hr.x, y: hr.y - 38, text: '阿嚏！炸成爆炸头啦！', tone: 'soot' });
+      }
+      if (p.type === 'elixir' && hd < hr.r + p.r - 1) {
+        return triggerFail(world, 'elixir', '紫药没先浇白石球，探险家被熏得直吐泡泡！', 'elixir_hero',
+          { x: hr.x, y: hr.y - 4 }, { x: hr.x, y: hr.y - 36, text: '咕噜噜！吐紫泡泡啦！', tone: 'elixir' });
+      }
       if (p.type === 'gold' && hd < hr.r + p.r + 9) {
         p.dead = true; world.collectedGold++; hr.joy = 0.55;
         emit(world, 'coin', p.x, p.y, { count: world.collectedGold });
@@ -920,7 +1145,11 @@ const AlchemyPhysics = (() => {
         if (p.type === 'gold' && sd < sl.r + p.r + 4) {
           p.dead = true; sl.stolen++; sl.smug = 0.9;
           emit(world, 'steal', sl.x, sl.y);
-          if (sl.stolen >= 3) return triggerFail(world, 'slime', '小史莱姆抢走金币做了个大鬼脸溜啦！');
+          if (sl.stolen >= 3) {
+            sl.victoryHold = true; sl.smug = 9;
+            return triggerFail(world, 'slime', '小史莱姆抢走金币做了个大鬼脸溜啦！', 'slime_steal',
+              { x: sl.x, y: sl.y }, { x: sl.x, y: sl.y - 28, text: '略略略！金币归我啦哈哈！', tone: 'slime' });
+          }
         }
       }
     }
@@ -928,7 +1157,9 @@ const AlchemyPhysics = (() => {
       if (!sl.alive) continue;
       if (sl.smug > 0) sl.smug = Math.max(0, sl.smug - dt);
       if (Math.hypot(sl.x - hr.x, sl.y - hr.y) < sl.r + hr.r - 1) {
-        return triggerFail(world, 'slime', '小史莱姆抢先跳进炼金室，朝探险家吐舌头！');
+        sl.victoryHold = true; sl.smug = 9;
+        return triggerFail(world, 'slime', '小史莱姆抢先跳进炼金室，朝探险家吐舌头！', 'slime_hero',
+          { x: (sl.x + hr.x) * 0.5, y: sl.y - 4 }, { x: sl.x, y: sl.y - 28, text: '略略略！抢先一步哈哈！', tone: 'slime' });
       }
     }
     if (world.collectedGold >= world.level.goalGold) {
@@ -944,21 +1175,30 @@ const AlchemyPhysics = (() => {
     if (possible < world.level.goalGold) {
       world.failTimer += dt;
       if (world.failTimer >= 0.6) {
-        const msg = world.meltedGold > 0 ? '哎呀！金币全被岩浆化成滚烫金汤啦！' : '糟糕！金币掉进古堡深渊抓不回来啦！';
-        return triggerFail(world, world.meltedGold > 0 ? 'lava' : 'abyss', msg);
+        if (world.meltedGold > 0) {
+          const fp = world.lastMeltPos || { x: hr.x, y: hr.y - 30 };
+          return triggerFail(world, 'lava', '哎呀！金币全被岩浆化成滚烫金汤啦！', 'lava_melt_gold',
+            fp, { x: fp.x, y: fp.y - 26, text: '金币全烧成灰啦！', tone: 'lava' });
+        }
+        const pulledBridge = world.pullHistory.some(h => h.warn && h.color === 'bronze');
+        return triggerFail(world, 'abyss', '糟糕！金币掉进古堡深渊抓不回来啦！',
+          pulledBridge ? 'bridge_abyss' : 'abyss',
+          { x: hr.x, y: hr.y - 10 }, { x: hr.x, y: hr.y - 36, text: '啊啊！金币坠深渊啦！', tone: 'abyss' });
       }
     } else if (world.pins.every(p => p.state === 'removed') && movingEnergy < 35) {
       world.idleTimer += dt;
       if (world.idleTimer >= 1.45) {
-        const msg = aliveStone > 0 ? '只捞到普通白石头！记得先用紫药点石成金！' : '金币被机关挡住过不去啦，换个拔销顺序试试！';
-        return triggerFail(world, 'stuck', msg);
+        const isStone = aliveStone > 0;
+        const msg = isStone ? '只捞到普通白石头！记得先用紫药点石成金！' : '金币被机关挡住过不去啦，换个拔销顺序试试！';
+        return triggerFail(world, 'stuck', msg, isStone ? 'stone_stuck' : 'stuck',
+          { x: hr.x, y: hr.y - 10 }, { x: hr.x, y: hr.y - 36, text: isStone ? '全是白石头呀！' : '金币卡住啦！', tone: 'abyss' });
       }
     } else {
       world.idleTimer = 0;
     }
   }
 
-  return { W, H, createWorld, pullPin, step, pinSegment };
+  return { W, H, createWorld, pullPin, step, pinSegment, diagnoseFail };
 })();
 
 
@@ -1762,14 +2002,22 @@ const AlchemyRenderer = (() => {
 
     // Comedy Soot Afro Hair (behind head) when lava hits!
     if (h.mood === 'afro') {
-      ctx.fillStyle = '#221f26';
-      for (let i = 0; i < 9; i++) {
-        const a = Math.PI + (i / 8) * Math.PI;
+      const sneeze = Math.sin(t * 28) * 1.4;
+      ctx.fillStyle = '#1e1b24';
+      for (let i = 0; i < 11; i++) {
+        const a = Math.PI * 0.92 + (i / 10) * Math.PI * 1.16;
         ctx.beginPath();
-        ctx.arc(Math.cos(a) * 14, -10 + Math.sin(a) * 11, 9.5, 0, Math.PI * 2);
+        ctx.arc(Math.cos(a) * (15 + sneeze * 0.4), -11 + Math.sin(a) * 12, 10.2, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.beginPath(); ctx.arc(0, -17, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -19, 12.2, 0, Math.PI * 2); ctx.fill();
+      // Rising cartoon soot smoke puffs from afro
+      ctx.fillStyle = 'rgba(130, 122, 140, 0.55)';
+      for (let s = 0; s < 3; s++) {
+        const sy = -30 - ((t * 28 + s * 11) % 24);
+        const sx = Math.sin(t * 7 + s * 2.1) * 7 + (s - 1) * 8;
+        ctx.beginPath(); ctx.arc(sx, sy, 4.2 + s * 0.8, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     // Round Chibi Head
@@ -1841,8 +2089,8 @@ const AlchemyRenderer = (() => {
       ctx.beginPath(); ctx.arc(0, -2.8, 2.8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
     }
 
-    // Comedy sneeze / bubble callout tag
-    if (h.mood === 'afro') {
+    // Comedy sneeze tag (when failBubble is not already rendering full callout)
+    if (h.mood === 'afro' && !world.failBubble) {
       ctx.fillStyle = '#fff7df';
       ctx.beginPath(); ctx.roundRect(12, -36, 42, 18, 8); ctx.fill();
       ctx.fillStyle = '#331c10'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
@@ -1889,27 +2137,82 @@ const AlchemyRenderer = (() => {
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.beginPath(); ctx.ellipse(-6, -8, 4.2, 2.2, -0.4, 0, Math.PI * 2); ctx.fill();
 
-      // Googly asymmetric eyes
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(-5.5, -2, 4.4, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(5.5, -2, 3.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#1a121f';
-      ctx.beginPath(); ctx.arc(-4.8, -1.6, 1.9, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(4.9, -1.8, 1.7, 0, Math.PI * 2); ctx.fill();
+      // Googly eyes or smug laughing squint when holding stolen gold!
+      if (sl.victoryHold) {
+        ctx.strokeStyle = '#123e1a'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(-5.5, -2, 3.6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        ctx.beginPath(); ctx.arc(5.5, -2, 3.6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(-5.5, -2, 4.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(5.5, -2, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1a121f';
+        ctx.beginPath(); ctx.arc(-4.8, -1.6, 1.9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(4.9, -1.8, 1.7, 0, Math.PI * 2); ctx.fill();
+      }
 
-      // Goofy grin + wiggling pink sticking-out tongue!
+      // Goofy grin + extra-smug wiggling pink sticking-out tongue!
       ctx.strokeStyle = '#14441c'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 3.2, 5.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
-      const tw = sl.smug > 0 ? 4.2 : 2.8;
-      const th = sl.smug > 0 ? 7.5 : 5.2 + Math.sin(t * 9 + sl.hopPhase) * 1.1;
+      ctx.beginPath(); ctx.arc(0, 3.2, sl.victoryHold ? 6.8 : 5.5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      const tw = sl.victoryHold ? 4.8 : (sl.smug > 0 ? 4.2 : 2.8);
+      const th = sl.victoryHold ? 9.5 + Math.sin(t * 22) * 1.6 : (sl.smug > 0 ? 7.5 : 5.2 + Math.sin(t * 9 + sl.hopPhase) * 1.1);
       ctx.fillStyle = '#ff6b9d';
       ctx.beginPath();
-      ctx.ellipse(2.2, 6.2, tw, th * 0.65, 0.15, 0, Math.PI * 2);
+      ctx.ellipse(2.2, 6.8, tw, th * 0.65, 0.15, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#9c2c55'; ctx.lineWidth = 1; ctx.stroke();
 
+      // Gleefully hugging stolen gold coins on fail!
+      if (sl.victoryHold) {
+        for (const [cx, cy] of [[-7, 9], [0, 10.5], [7, 9], [-3, 6.5], [4, 6.5]]) {
+          ctx.fillStyle = '#995c06'; ctx.beginPath(); ctx.arc(cx, cy, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffd54a'; ctx.beginPath(); ctx.arc(cx, cy, 3.3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff5b0'; ctx.beginPath(); ctx.arc(cx - 1, cy - 1, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
       ctx.restore();
     }
+  }
+
+  function drawFailBubble(ctx, world, opts, cam) {
+    const b = world.failBubble;
+    if (!b || world.status !== 'fail') return;
+    const sc = (cam && cam.sc) || 1;
+    const ox = (cam && cam.ox) || W * 0.5;
+    const oy = (cam && cam.oy) || H * 0.5;
+    const ax = W * 0.5 + (b.x - ox) * sc;
+    const ay = H * 0.5 + (b.y - oy) * sc;
+    ctx.save();
+    ctx.font = 'bold 12px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const padX = 10, tw = ctx.measureText(b.text).width;
+    const bw = Math.min(W - 24, tw + padX * 2), bh = 26;
+    const bx = Math.max(12, Math.min(W - 12 - bw, ax - bw * 0.5));
+    const by = Math.max(82, Math.min(H - 64, ay - bh * 0.5));
+    const tailX = Math.max(bx + 14, Math.min(bx + bw - 14, ax));
+    const borderCol = b.tone === 'slime' ? '#5ae05c' : (b.tone === 'elixir' ? '#d47cff' : '#ff7b3b');
+
+    ctx.fillStyle = '#fff8e8';
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 11);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(tailX - 6, by + bh - 1);
+    ctx.lineTo(tailX, by + bh + 7);
+    ctx.lineTo(tailX + 6, by + bh - 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#28130d';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(b.text, bx + bw * 0.5, by + bh * 0.5 + 0.5);
+    ctx.restore();
   }
 
   function drawVfx(ctx, world, opts) {
@@ -1956,6 +2259,26 @@ const AlchemyRenderer = (() => {
 
   function render(ctx, world, opts) {
     if (!bgCache) bgCache = buildBgCache();
+    const zoom = (opts && opts.slowmoZoom) || 0;
+    const fx = (opts && opts.failFocus && opts.failFocus.x) || W * 0.5;
+    const fy = (opts && opts.failFocus && opts.failFocus.y) || H * 0.5;
+    const shake = (opts && opts.shakeAmt) || 0;
+
+    const sc = 1 + zoom * 0.36;
+    const clx = Math.max(W * 0.25, Math.min(W * 0.75, fx));
+    const cly = Math.max(H * 0.22, Math.min(H * 0.82, fy));
+    const ox = clx * zoom + W * 0.5 * (1 - zoom);
+    const oy = cly * zoom + H * 0.5 * (1 - zoom);
+
+    ctx.save();
+    if (zoom > 0.001 || shake > 0.05) {
+      const sx = shake > 0 ? Math.sin(world.time * 68) * shake : 0;
+      const sy = shake > 0 ? Math.cos(world.time * 54) * shake * 0.7 : 0;
+      ctx.translate(W * 0.5 + sx, H * 0.5 + sy);
+      ctx.scale(sc, sc);
+      ctx.translate(-ox, -oy);
+    }
+
     ctx.drawImage(bgCache, 0, 0);
 
     // Subtle animated steampunk gears + flickering wall torches
@@ -1972,10 +2295,21 @@ const AlchemyRenderer = (() => {
     drawHero(ctx, world);
     drawPins(ctx, world, opts);
     drawVfx(ctx, world, opts);
+    ctx.restore();
 
-    // Quick 0.2s restart brass flash curtain
+    // Dramatic slow-mo freeze-zoom radial vignette + comic taunt bubble
+    if (zoom > 0.05) {
+      const vg = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.22, W * 0.5, H * 0.5, H * 0.65);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, `rgba(185, 32, 18, ${0.34 * zoom})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+    }
+    drawFailBubble(ctx, world, opts, { sc, ox, oy });
+
+    // Quick 0.1s restart brass flash curtain
     if (opts && opts.resetFlash > 0) {
-      ctx.fillStyle = `rgba(255, 224, 138, ${(opts.resetFlash / 0.2) * 0.22})`;
+      ctx.fillStyle = `rgba(255, 224, 138, ${(opts.resetFlash / 0.12) * 0.24})`;
       ctx.fillRect(0, 0, W, H);
     }
   }
@@ -2000,12 +2334,15 @@ const AlchemyGame = (() => {
     btnHint: document.getElementById('btn-hint'),
     btnMute: document.getElementById('btn-mute'),
     btnReset: document.getElementById('btn-reset'),
+    tremorBar: document.getElementById('tremor-bar'),
+    tremorText: document.getElementById('tremor-text'),
     tipText: document.getElementById('tip-text'),
     toast: document.getElementById('banner-toast'),
     resModal: document.getElementById('result-modal'),
     resBadge: document.getElementById('res-badge'),
     resHeading: document.getElementById('res-heading'),
     resDesc: document.getElementById('res-desc'),
+    resFailCounter: document.getElementById('res-fail-counter'),
     resStats: document.getElementById('res-stats'),
     btnRetry: document.getElementById('btn-retry'),
     btnNext: document.getElementById('btn-next'),
@@ -2014,12 +2351,19 @@ const AlchemyGame = (() => {
     lvlGrid: document.getElementById('level-grid')
   };
 
+  const TREMOR_MIN_LEVEL = 4;
+  const TREMOR_LIMIT_SEC = 25;
+
   let save = loadSave();
   let levelIdx = Math.max(0, Math.min(LEVELS.length - 1, save.current || 0));
   let world = null;
   let drag = null;
   let hoverPinId = null;
   let hintPinId = null;
+  let usedHint = false;
+  let slowmo = null;
+  let tremorWarned = false;
+  let failModalTimer = null;
   let popups = [];
   let toastTimer = 0;
   let resetFlash = 0;
@@ -2035,12 +2379,13 @@ const AlchemyGame = (() => {
         const parsed = JSON.parse(raw);
         return {
           cleared: Array.isArray(parsed.cleared) ? parsed.cleared : [],
+          fails: parsed.fails && typeof parsed.fails === 'object' ? parsed.fails : {},
           current: Number(parsed.current) || 0,
           muted: !!parsed.muted
         };
       }
     } catch (_) {}
-    return { cleared: [], current: 0, muted: false };
+    return { cleared: [], fails: {}, current: 0, muted: false };
   }
 
   function persistSave() {
@@ -2066,6 +2411,7 @@ const AlchemyGame = (() => {
   }
 
   function startLevel(idx, withFlash) {
+    clearTimeout(failModalTimer);
     levelIdx = (idx + LEVELS.length) % LEVELS.length;
     save.current = levelIdx;
     persistSave();
@@ -2074,10 +2420,13 @@ const AlchemyGame = (() => {
     drag = null;
     hoverPinId = null;
     hintPinId = null;
+    usedHint = false;
+    slowmo = null;
+    tremorWarned = false;
     popups = [];
     shownFlags = {};
     modalShown = false;
-    resetFlash = withFlash ? 0.2 : 0;
+    resetFlash = withFlash ? 0.12 : 0;
 
     dom.hudLevel.textContent = `${lv.id} / ${LEVELS.length}`;
     dom.hudTitle.textContent = lv.name;
@@ -2086,6 +2435,9 @@ const AlchemyGame = (() => {
     dom.tipText.textContent = lv.tip;
     dom.resModal.classList.add('hidden');
     dom.lvlModal.classList.add('hidden');
+    dom.tremorBar.classList.toggle('hidden', lv.id < TREMOR_MIN_LEVEL);
+    dom.tremorBar.classList.remove('alert');
+    dom.tremorText.textContent = `古堡稳态 · ${TREMOR_LIMIT_SEC}s 内果断拔栓`;
   }
 
   function toLogical(ev) {
@@ -2179,6 +2531,7 @@ const AlchemyGame = (() => {
   function triggerHint() {
     SoundFX.ensure();
     if (!world || world.status !== 'playing') return;
+    usedHint = true;
     const sol = world.level.solution || [];
     const nextStep = sol.find(s => {
       const p = world.pins.find(x => x.id === s.id);
@@ -2188,9 +2541,9 @@ const AlchemyGame = (() => {
       hintPinId = nextStep.id;
       const msg = nextStep.hint || '拔出闪光高亮的金属插销！';
       dom.tipText.textContent = msg;
-      showToast('💡 ' + msg, 2.8);
+      showToast('💡 急智点拨：' + msg, 2.8);
     } else {
-      showToast('💡 关键步骤已错过，点右上角 ↺ 0.2秒重开试试！', 2.4);
+      showToast('💡 关键栓已错过，按 R 或 ↺ 0.1秒秒重拔！', 2.4);
     }
   }
 
@@ -2199,30 +2552,42 @@ const AlchemyGame = (() => {
     const win = world.status === 'win';
     const lv = world.level;
     dom.resBadge.className = 'res-badge' + (win ? '' : ' fail');
-    dom.resBadge.textContent = win ? '炼金成功' : '机关失手';
+    dom.resBadge.textContent = win ? '炼金成功' : '机关失手 · 翻车现场';
     if (win) {
       if (!save.cleared.includes(lv.id)) {
         save.cleared.push(lv.id);
         persistSave();
       }
+      dom.resHeading.className = '';
       dom.resHeading.textContent = lv.id === LEVELS.length ? '👑 终极古堡通关！' : '满载而归！';
       dom.resDesc.textContent = lv.id === LEVELS.length
         ? '你破解了全部 12 座炼金机关，成为传奇古堡机关大师！'
-        : '探险家稳稳抱住满怀金币，欢呼雀跃！';
+        : (usedHint ? '探险家稳稳抱住满怀金币！下次挑战不看急智点拨硬解吧！' : '零点拨纯硬解！探险家稳稳抱住满怀金币欢呼雀跃！');
+      dom.resFailCounter.classList.add('hidden');
+      dom.btnRetry.textContent = '↺ 再玩一次';
+      dom.btnRetry.dataset.mode = 'retry';
+      dom.btnNext.className = 'btn-brass primary';
       dom.btnNext.textContent = lv.id === LEVELS.length ? '重温第 1 关 ↻' : '下一关 ➔';
       dom.btnNext.dataset.mode = 'next';
     } else {
-      dom.resHeading.textContent = world.failKind === 'lava' ? '阿嚏！变成爆炸头啦！'
-        : (world.failKind === 'elixir' ? '咕噜噜！直吐紫泡泡！'
-        : (world.failKind === 'slime' ? '哎呀！史莱姆抢跑啦！' : '差一点就成功！'));
-      dom.resDesc.textContent = world.failMsg || '换个拔插销的顺序再试一次吧！';
-      dom.btnNext.textContent = '💡 看提示重来';
-      dom.btnNext.dataset.mode = 'hint_retry';
+      const diag = world.failDiagnosis || AlchemyPhysics.diagnoseFail(world);
+      const failCnt = save.fails[lv.id] || 1;
+      dom.resHeading.className = 'fail-head';
+      dom.resHeading.textContent = diag.headline;
+      dom.resDesc.textContent = diag.detail;
+      dom.resFailCounter.textContent = `第 ${failCnt} 次炸成爆炸头 · 今天非把这 12 关全掏空不可！`;
+      dom.resFailCounter.classList.remove('hidden');
+      dom.btnRetry.textContent = '💡 急智点拨';
+      dom.btnRetry.dataset.mode = 'hint_retry';
+      dom.btnNext.className = 'btn-brass fire';
+      dom.btnNext.textContent = '🔥 不服！0.1秒重新拔栓（R/空格）';
+      dom.btnNext.dataset.mode = 'instant_retry';
     }
     dom.resStats.innerHTML =
       `<span class="res-stat-chip">🪙 ${world.collectedGold}/${lv.goalGold}</span>` +
       `<span class="res-stat-chip">🔧 拔销 ${world.pulledCount} 次</span>` +
-      `<span class="res-stat-chip">⏱ ${world.time.toFixed(1)}s</span>`;
+      `<span class="res-stat-chip">⏱ ${world.time.toFixed(1)}s</span>` +
+      (win && !usedHint ? `<span class="res-stat-chip master">🏆 无点拨硬解</span>` : '');
     dom.resModal.classList.remove('hidden');
   }
 
@@ -2276,10 +2641,14 @@ const AlchemyGame = (() => {
         SoundFX.playSizzle();
       } else if (ev.type === 'win') {
         SoundFX.playWin();
-        setTimeout(() => { if (world.status === 'win' && !modalShown) openResultModal(); }, 460);
+        failModalTimer = setTimeout(() => { if (world.status === 'win' && !modalShown) openResultModal(); }, 460);
       } else if (ev.type === 'fail') {
+        const lid = world.level.id;
+        save.fails[lid] = (save.fails[lid] || 0) + 1;
+        persistSave();
+        slowmo = { t: 0, dur: 0.30, focus: ev.focus || world.failFocus || { x: world.hero.x, y: world.hero.y } };
         SoundFX.playFail(ev.kind);
-        setTimeout(() => { if (world.status === 'fail' && !modalShown) openResultModal(); }, 520);
+        failModalTimer = setTimeout(() => { if (world.status === 'fail' && !modalShown) openResultModal(); }, 680);
       }
     }
   }
@@ -2288,12 +2657,40 @@ const AlchemyGame = (() => {
     if (!lastTs) lastTs = ts;
     const rawDt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
-    acc += rawDt;
+    let timeScale = 1;
+    let slowmoZoom = 0;
+    let shakeAmt = 0;
+    if (slowmo) {
+      slowmo.t += rawDt;
+      if (slowmo.t < slowmo.dur) {
+        timeScale = 0.18;
+        slowmoZoom = Math.min(1, slowmo.t / 0.14);
+        shakeAmt = (1 - slowmo.t / slowmo.dur) * 5.2;
+      } else {
+        slowmoZoom = 1;
+      }
+    }
+    acc += rawDt * timeScale;
     const fixed = 1 / 60;
     while (acc >= fixed) {
       AlchemyPhysics.step(world, fixed);
       drainEvents();
       acc -= fixed;
+    }
+    if (world.status === 'playing' && world.level.id >= TREMOR_MIN_LEVEL) {
+      const left = Math.max(0, Math.ceil(TREMOR_LIMIT_SEC - world.time));
+      if (world.time >= TREMOR_LIMIT_SEC) {
+        if (!tremorWarned) {
+          tremorWarned = true;
+          dom.tremorBar.classList.add('alert');
+          dom.tremorText.textContent = '🚨 古堡震颤！别犹豫，快拔关键栓！';
+          SoundFX.playTremorWarn();
+        }
+        const beat = world.time % 1.4;
+        if (beat < 0.28) shakeAmt = Math.max(shakeAmt, 1.35);
+      } else {
+        dom.tremorText.textContent = `古堡稳态 · 震颤预警 ${left}s`;
+      }
     }
     if (toastTimer > 0) {
       toastTimer -= rawDt;
@@ -2305,7 +2702,10 @@ const AlchemyGame = (() => {
       popups[i].y -= 26 * rawDt;
       if (popups[i].life >= popups[i].maxLife) popups.splice(i, 1);
     }
-    AlchemyRenderer.render(ctx, world, { hintPinId, hoverPinId, popups, resetFlash });
+    AlchemyRenderer.render(ctx, world, {
+      hintPinId, hoverPinId, popups, resetFlash,
+      slowmoZoom, failFocus: slowmo ? slowmo.focus : world.failFocus, shakeAmt
+    });
     requestAnimationFrame(frame);
   }
 
@@ -2336,12 +2736,19 @@ const AlchemyGame = (() => {
     });
     dom.btnCloseLevels.addEventListener('click', () => dom.lvlModal.classList.add('hidden'));
     dom.lvlModal.addEventListener('click', ev => { if (ev.target === dom.lvlModal) dom.lvlModal.classList.add('hidden'); });
-    dom.btnRetry.addEventListener('click', () => { SoundFX.ensure(); startLevel(levelIdx, true); });
-    dom.btnNext.addEventListener('click', () => {
+    dom.btnRetry.addEventListener('click', () => {
       SoundFX.ensure();
-      if (dom.btnNext.dataset.mode === 'hint_retry') {
+      if (dom.btnRetry.dataset.mode === 'hint_retry') {
         startLevel(levelIdx, true);
         triggerHint();
+      } else {
+        startLevel(levelIdx, true);
+      }
+    });
+    dom.btnNext.addEventListener('click', () => {
+      SoundFX.ensure();
+      if (dom.btnNext.dataset.mode === 'instant_retry') {
+        startLevel(levelIdx, true);
       } else {
         startLevel(levelIdx + 1, true);
       }
@@ -2350,7 +2757,9 @@ const AlchemyGame = (() => {
       if (ev.key === 'r' || ev.key === 'R') startLevel(levelIdx, true);
       else if (ev.key === 'h' || ev.key === 'H') triggerHint();
       else if (ev.key === 'm' || ev.key === 'M') dom.btnMute.click();
-      else if ((ev.key === 'Enter' || ev.key === ' ') && !dom.resModal.classList.contains('hidden')) {
+      else if (ev.key === ' ' && world && world.status === 'fail' && dom.resModal.classList.contains('hidden')) {
+        ev.preventDefault(); startLevel(levelIdx, true);
+      } else if ((ev.key === 'Enter' || ev.key === ' ') && !dom.resModal.classList.contains('hidden')) {
         ev.preventDefault(); dom.btnNext.click();
       }
     });

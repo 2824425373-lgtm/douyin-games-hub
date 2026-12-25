@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>破阵十三策 · 古风宣纸微战棋</title>
+<title>破阵十三策 · 严苛军令古风微战棋</title>
 <style>
 :root {
   --paper: #f2e8d5;
@@ -12,6 +12,7 @@
   --ink-soft: #4c525c;
   --cinnabar: #c83e2b;
   --cinnabar-dark: #972819;
+  --crimson: #a81216;
   --jade: #2b8a78;
   --jade-light: #49b39d;
   --gold: #c99438;
@@ -43,35 +44,56 @@ html, body {
   position: relative; z-index: 5; flex: 0 0 auto;
   padding: max(8px, env(safe-area-inset-top)) 10px 6px;
   display: flex; flex-direction: column; gap: 5px;
-  background: linear-gradient(180deg, rgba(242,232,213,0.96), rgba(235,222,198,0.82));
+  background: linear-gradient(180deg, rgba(242,232,213,0.96), rgba(235,222,198,0.84));
   border-bottom: 1px solid rgba(120, 92, 54, 0.28);
 }
 .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hud-status { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .stage-btn {
-  display: flex; align-items: center; gap: 6px; border: 1.5px solid var(--cinnabar);
+  display: flex; align-items: center; gap: 5px; border: 1.5px solid var(--cinnabar);
   background: rgba(200,62,43,0.08); color: var(--cinnabar-dark); border-radius: 4px;
   padding: 4px 8px; font-weight: 700; font-size: 13px; cursor: pointer;
+  white-space: nowrap;
 }
 .seal-tag {
-  background: var(--cinnabar); color: #fbf4e6; font-size: 11px; padding: 1px 4px;
+  background: var(--cinnabar); color: #fbf4e6; font-size: 10.5px; padding: 1px 4px;
   border-radius: 2px; letter-spacing: 1px;
 }
-.hud-pills { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.hud-pills { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; flex-wrap: nowrap; }
 .pill {
-  padding: 3px 7px; border-radius: 12px; background: rgba(31,36,45,0.07);
-  border: 1px solid rgba(31,36,45,0.15); display: flex; align-items: center; gap: 3px;
+  padding: 2px 7px; border-radius: 12px; background: rgba(31,36,45,0.07);
+  border: 1px solid rgba(31,36,45,0.15); display: flex; align-items: center; gap: 2px;
+  white-space: nowrap;
 }
 .pill-granary { color: var(--cinnabar-dark); }
-.icon-btn {
-  width: 30px; height: 28px; border-radius: 4px; border: 1px solid rgba(31,36,45,0.22);
-  background: rgba(255,250,240,0.8); color: var(--ink); font-size: 13px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; font-weight: 700;
+.pill-granary.danger-pulse {
+  background: rgba(168,18,22,0.16); border-color: var(--crimson); color: var(--crimson);
+  animation: pulseWarn 0.9s ease-in-out infinite;
 }
-.icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.pill-fail {
+  background: rgba(168,18,22,0.13); border-color: rgba(168,18,22,0.42); color: #8c1215;
+}
+.pill-strict {
+  background: rgba(122,86,32,0.14); border-color: rgba(122,86,32,0.35); color: #6c4616;
+}
+.icon-btn {
+  height: 27px; min-width: 29px; padding: 0 6px; border-radius: 4px; border: 1px solid rgba(31,36,45,0.22);
+  background: rgba(255,250,240,0.82); color: var(--ink); font-size: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; white-space: nowrap;
+}
+.icon-btn.fast-restart {
+  border-color: rgba(200,62,43,0.55); color: var(--cinnabar-dark); background: rgba(255,244,236,0.94);
+  padding: 0 8px; font-size: 11.5px;
+}
+.icon-btn.fast-restart:active { transform: scale(0.92); background: #f8d8ce; }
+.icon-btn:disabled { opacity: 0.34; cursor: not-allowed; }
 .tip-bar {
   font-size: 11.5px; color: #54412b; background: rgba(201,148,56,0.14);
   border-left: 3px solid var(--gold); padding: 3px 8px; border-radius: 2px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 0.18s, color 0.18s;
+}
+.tip-bar.danger-tip {
+  background: rgba(168,18,22,0.16); border-left-color: var(--crimson); color: #8b0d11; font-weight: 700;
 }
 .board-wrap {
   position: relative; flex: 1 1 auto; min-height: 0;
@@ -80,10 +102,13 @@ html, body {
 #board { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .banner-toast {
   position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  z-index: 8; pointer-events: none; padding: 4px 14px; border-radius: 3px;
-  background: rgba(31,36,45,0.88); color: #f8ecd5; border: 1px solid var(--gold);
-  font-size: 13px; font-weight: 700; letter-spacing: 1px; opacity: 0; transition: opacity 0.2s;
-  white-space: nowrap;
+  z-index: 8; pointer-events: none; padding: 5px 14px; border-radius: 3px;
+  background: rgba(31,36,45,0.9); color: #f8ecd5; border: 1px solid var(--gold);
+  font-size: 12.5px; font-weight: 700; letter-spacing: 0.6px; opacity: 0; transition: opacity 0.18s;
+  white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+}
+.banner-toast.danger-toast {
+  background: rgba(122,12,16,0.94); border-color: #ff6b6b; color: #fff0ea;
 }
 .banner-toast.show { opacity: 1; }
 .dock {
@@ -100,8 +125,12 @@ html, body {
   cursor: pointer; transition: transform 0.12s, border-color 0.12s;
 }
 .unit-card.active { border-color: var(--jade); background: #f8fffc; transform: translateY(-2px); box-shadow: 0 3px 8px rgba(43,138,120,0.22); }
-.unit-card.done { opacity: 0.55; filter: saturate(0.45); }
-.unit-card.dead { opacity: 0.3; pointer-events: none; }
+.unit-card.in-danger {
+  border-color: var(--crimson); background: #fff0ee;
+  box-shadow: 0 0 0 1px rgba(168,18,22,0.35), 0 2px 8px rgba(168,18,22,0.25);
+}
+.unit-card.done { opacity: 0.58; filter: saturate(0.48); }
+.unit-card.dead { opacity: 0.28; pointer-events: none; }
 .u-name { font-size: 11.5px; font-weight: 700; line-height: 1.2; }
 .u-hp { display: flex; justify-content: center; gap: 2px; margin-top: 3px; }
 .u-pip { width: 7px; height: 5px; border-radius: 1px; background: var(--jade); }
@@ -109,6 +138,9 @@ html, body {
 .u-dot {
   position: absolute; top: 3px; right: 4px; width: 6px; height: 6px;
   border-radius: 50%; background: var(--jade-light);
+}
+.u-skull {
+  position: absolute; top: 1px; left: 3px; font-size: 11px; color: var(--crimson); line-height: 1;
 }
 .unit-card.done .u-dot, .unit-card.dead .u-dot { display: none; }
 .skills-row { display: flex; gap: 6px; align-items: stretch; }
@@ -127,40 +159,97 @@ html, body {
 .sk-desc { font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.2; }
 .action-row { display: flex; gap: 6px; }
 .btn-sub {
-  flex: 0 0 82px; height: 40px; border-radius: 6px; font-size: 12.5px; font-weight: 700;
+  flex: 0 0 100px; height: 40px; border-radius: 6px; font-size: 12px; font-weight: 700;
   border: 1.5px solid rgba(31,36,45,0.28); background: #f8f0df; color: var(--ink); cursor: pointer;
+  white-space: nowrap;
 }
-.btn-sub:disabled { opacity: 0.36; cursor: not-allowed; }
+.btn-sub:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-sub.locked {
+  background: #d8d0c0; border-color: rgba(88,76,62,0.45); color: #5b5349;
+  opacity: 0.72; letter-spacing: 0.5px;
+}
 .btn-main {
-  flex: 1 1 auto; height: 40px; border-radius: 6px; font-size: 14px; font-weight: 700;
-  letter-spacing: 1px; border: none; cursor: pointer; color: #fdf6e8;
+  flex: 1 1 auto; height: 40px; border-radius: 6px; font-size: 13.5px; font-weight: 700;
+  letter-spacing: 0.8px; border: none; cursor: pointer; color: #fdf6e8;
   background: linear-gradient(180deg, #d34a35, #a92d1d);
   box-shadow: 0 3px 10px rgba(169,45,29,0.35);
 }
 .btn-main.confirm { background: linear-gradient(180deg, #2d9884, #1e6e5f); box-shadow: 0 3px 10px rgba(30,110,95,0.38); }
-.btn-main:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-main.danger-end {
+  background: linear-gradient(180deg, #b81b1b, #7d0c0f);
+  box-shadow: 0 0 0 2px rgba(255,95,86,0.45), 0 3px 12px rgba(140,12,16,0.5);
+  animation: pulseWarn 1.0s ease-in-out infinite;
+}
+.btn-main:disabled { opacity: 0.45; cursor: not-allowed; animation: none; }
 .modal {
   position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
-  background: rgba(20, 24, 28, 0.68); padding: 16px;
+  background: rgba(18, 20, 24, 0.74); padding: 14px;
 }
 .modal.open { display: flex; }
 .scroll-card {
-  width: 100%; max-width: 360px; max-height: 86vh; overflow-y: auto;
+  width: 100%; max-width: 372px; max-height: 88vh; overflow-y: auto;
   background: linear-gradient(180deg, #f8efe0, #ead8b8);
   border: 2px solid #8a6434; border-radius: 8px; padding: 16px; text-align: center;
-  box-shadow: 0 12px 34px rgba(0,0,0,0.45);
+  box-shadow: 0 14px 38px rgba(0,0,0,0.52);
+}
+.scroll-card.defeat-card {
+  border-color: #9e1b18;
+  background: linear-gradient(180deg, #faf0e4, #ebd2be);
 }
 .stamp-title {
   display: inline-block; padding: 4px 16px; border: 2.5px solid var(--cinnabar);
   color: var(--cinnabar); font-size: 22px; font-weight: 900; letter-spacing: 4px;
   transform: rotate(-3deg); margin-bottom: 8px; background: rgba(200,62,43,0.06);
 }
-.stamp-title.lose { border-color: #4b5563; color: #374151; }
-.stars { font-size: 24px; color: var(--gold); letter-spacing: 4px; margin: 4px 0 8px; }
-.stat-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 14px;
+.stamp-title.lose {
+  border-color: #9c1418; color: #9c1418; background: rgba(156,20,24,0.1);
 }
-.stat-box { background: rgba(255,250,240,0.75); border: 1px solid rgba(120,92,54,0.25); border-radius: 5px; padding: 6px 4px; }
+.gold-seal-badge {
+  display: inline-block; margin: 4px 0 6px; padding: 4px 12px; border-radius: 4px;
+  border: 1.5px solid #b57a17; background: linear-gradient(180deg, #fff4cb, #ebd07f);
+  color: #7c4d04; font-size: 12.5px; font-weight: 900; letter-spacing: 1px;
+  box-shadow: 0 2px 8px rgba(181,122,23,0.3);
+}
+.grudge-row {
+  display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+  margin: 4px 0 8px;
+}
+.grudge-pill {
+  padding: 2px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 800;
+  background: #8f1114; color: #fff2e6; letter-spacing: 0.5px;
+}
+.grudge-streak {
+  padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700;
+  background: rgba(143,17,20,0.14); color: #8f1114; border: 1px solid rgba(143,17,20,0.32);
+}
+.nearmiss-ribbon {
+  background: linear-gradient(90deg, rgba(168,18,22,0.12), rgba(168,18,22,0.22), rgba(168,18,22,0.12));
+  border-top: 1px solid rgba(168,18,22,0.35); border-bottom: 1px solid rgba(168,18,22,0.35);
+  color: #8f0e12; font-size: 13px; font-weight: 900; padding: 5px 8px; margin: 6px 0 8px;
+}
+.taunt-box {
+  background: rgba(255,250,243,0.88); border-left: 3.5px solid #b3191d;
+  border-radius: 4px; padding: 9px 10px; margin: 6px 0 10px; text-align: left;
+  font-size: 13px; line-height: 1.5; font-weight: 700; color: #3c1614;
+}
+.revenge-banner {
+  background: rgba(43,138,120,0.14); border: 1px solid rgba(43,138,120,0.38);
+  color: #176153; border-radius: 4px; padding: 4px 8px; font-size: 12px; font-weight: 700;
+  margin: 4px 0 8px;
+}
+.btn-rematch {
+  width: 100%; height: 46px; border-radius: 7px; border: 1.5px solid #ff9d76;
+  background: linear-gradient(180deg, #e03a26, #a61612);
+  color: #fffaf0; font-size: 15.5px; font-weight: 900; letter-spacing: 1px; cursor: pointer;
+  box-shadow: 0 5px 16px rgba(166,22,18,0.48);
+  animation: pulseRematch 1.15s ease-in-out infinite;
+}
+.btn-rematch:active { transform: scale(0.97); }
+.stars { font-size: 24px; color: var(--gold); letter-spacing: 4px; margin: 4px 0 6px; }
+.stat-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 12px;
+}
+.stat-box { background: rgba(255,250,240,0.78); border: 1px solid rgba(120,92,54,0.25); border-radius: 5px; padding: 6px 4px; }
 .stat-v { font-size: 17px; font-weight: 800; color: var(--cinnabar-dark); }
 .stat-k { font-size: 10.5px; color: var(--ink-soft); }
 .stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; text-align: left; }
@@ -170,7 +259,17 @@ html, body {
 }
 .stage-item.cur { border-color: var(--cinnabar); background: #fff5ea; }
 .stage-item .st-t { font-size: 12.5px; font-weight: 700; }
-.stage-item .st-s { font-size: 10.5px; color: var(--gold); margin-top: 2px; }
+.stage-item .st-s { font-size: 10.5px; color: var(--gold); margin-top: 2px; display: flex; justify-content: space-between; gap: 4px; }
+.st-gold { color: #a86c08; font-weight: 800; }
+.st-fail { color: #a81216; font-weight: 700; }
+@keyframes pulseWarn {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.14); }
+}
+@keyframes pulseRematch {
+  0%, 100% { transform: scale(1); box-shadow: 0 5px 16px rgba(166,22,18,0.48); }
+  50% { transform: scale(1.02); box-shadow: 0 6px 22px rgba(210,36,24,0.68); }
+}
 
 </style>
 </head>
@@ -179,15 +278,18 @@ html, body {
   <header class="hud">
     <div class="hud-row">
       <button id="stageBtn" class="stage-btn"></button>
+      <div style="display:flex;gap:4px;">
+        <button id="resetTurnBtn" class="icon-btn" title="军令底牌：回溯本回合（每关与悔步共用仅1次）">↺ 回溯</button>
+        <button id="restartBtn" class="icon-btn fast-restart" title="0.1秒极速重开本策">⟳ 0.1s重开</button>
+        <button id="muteBtn" class="icon-btn" title="音效开关">🔊</button>
+      </div>
+    </div>
+    <div class="hud-status">
       <div class="hud-pills">
         <span id="turnPill" class="pill">回合 1/3</span>
         <span id="granaryPill" class="pill pill-granary">粮道 ◆◆</span>
       </div>
-      <div style="display:flex;gap:4px;">
-        <button id="resetTurnBtn" class="icon-btn" title="时光回溯（每局一次重演本回合）">↺</button>
-        <button id="restartBtn" class="icon-btn" title="重开本策">⟳</button>
-        <button id="muteBtn" class="icon-btn" title="音效开关">🔊</button>
-      </div>
+      <span id="failPill" class="pill pill-strict">严苛军令 · 悔步1/1</span>
     </div>
     <div id="tipBar" class="tip-bar"></div>
   </header>
@@ -199,7 +301,7 @@ html, body {
     <div id="roster" class="roster"></div>
     <div id="skillsRow" class="skills-row"></div>
     <div class="action-row">
-      <button id="undoBtn" class="btn-sub">↩ 悔步</button>
+      <button id="undoBtn" class="btn-sub">↩ 悔步(余1)</button>
       <button id="mainBtn" class="btn-main">结束回合</button>
     </div>
   </footer>
@@ -209,7 +311,7 @@ html, body {
 <script>
 (() => {
 "use strict";
-// 《破阵十三策》兵种、招式与十关古风残局配置（纯数据，零依赖）
+// 《破阵十三策》兵种、招式与十关严苛军令残局配置（纯数据，零依赖）
 const BOARD_W = 6;
 const BOARD_H = 7;
 const UNIT_TEMPLATES = {
@@ -234,7 +336,7 @@ const UNIT_TEMPLATES = {
     hp: 3, atk: 2, move: 3, frontGuard: false, heavy: false,
     skills: ['pierce_bolt', 'fire_arrow']
   },
-  // 敌方五兵
+  // 敌方五兵（含铁甲重盾卒与玄铁重甲）
   grunt: {
     team: 'enemy', cls: 'grunt', name: '刀盾卒', badge: '卒',
     hp: 3, atk: 2, move: 3, frontGuard: false, heavy: false,
@@ -249,6 +351,11 @@ const UNIT_TEMPLATES = {
     team: 'enemy', cls: 'bowman', name: '强弩卒', badge: '弓',
     hp: 2, atk: 2, move: 2, frontGuard: false, heavy: false,
     skills: ['enemy_shot']
+  },
+  iron_shield: {
+    team: 'enemy', cls: 'iron_shield', name: '铁甲重盾', badge: '铁',
+    hp: 4, atk: 2, move: 3, frontGuard: true, heavy: false,
+    skills: ['enemy_ram']
   },
   heavy_guard: {
     team: 'enemy', cls: 'heavy_guard', name: '玄铁重甲', badge: '甲',
@@ -278,7 +385,7 @@ const SKILLS = {
     minR: 1, maxR: 3, line: false, dmg: 1, push: 1, pickDir: true, uses: 99, kind: 'wind'
   },
   swap_art: {
-    id: 'swap_art', name: '移花接木', desc: '与3格内任意棋子互换位置',
+    id: 'swap_art', name: '移花接木', desc: '与4格内任意棋子互换位置',
     minR: 1, maxR: 4, line: false, dmg: 0, push: 0, uses: 2, kind: 'swap'
   },
   pierce_bolt: {
@@ -296,11 +403,11 @@ const SKILLS = {
   enemy_crush: { id: 'enemy_crush', name: '重锤', minR: 1, maxR: 1, line: true, dmg: 3, push: 1, kind: 'melee' }
 };
 
-// 地图字符：. 平地  ~ 江流  r 火油芦苇  ^ 高台  # 岩壁  G 烽火粮仓
+// 地图字符：. 平地  ~ 江流  r 火油芦苇  ^ 高台  # 岩壁  G 烽火粮仓（全十策双粮仓·1血即焚）
 const LEVELS = [
   {
     id: 1, title: '第一策 · 顺水推舟', maxTurns: 3,
-    tip: '锦囊：玄甲盾卫与游骑向两侧江流击退敌卒，落水即溃！',
+    tip: '严令：双粮仓仅1血一箭即焚！盾卫与游骑速将两翼敌卒推落江流！',
     map: ['~....~', '~..#.~', '~....~', '~..r.~', '~....~', '.G..G.', '......'],
     allies: [
       { key: 'shield', x: 2, y: 4 },
@@ -315,7 +422,7 @@ const LEVELS = [
   },
   {
     id: 2, title: '第二策 · 借刀杀人', maxTurns: 4,
-    tip: '锦囊：羽扇策士「借东风」将强弩吹偏一格，其箭自射友军！',
+    tip: '严令：羽扇策士「借东风」将强弩吹偏一格，令其红线自射友军！',
     map: ['~....~', '......', '#....#', '..^^.~', '.....~', '.G..G.', '......'],
     allies: [
       { key: 'tactician', x: 1, y: 4 },
@@ -327,11 +434,14 @@ const LEVELS = [
       { key: 'grunt', x: 2, y: 3, dir: 2 },
       { key: 'grunt', x: 4, y: 4, dir: 2 }
     ],
-    waves: [{ turn: 2, spawns: [{ key: 'raider', x: 3, y: 0 }] }]
+    waves: [
+      { turn: 2, spawns: [{ key: 'raider', x: 3, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'grunt', x: 1, y: 0 }] }
+    ]
   },
   {
     id: 3, title: '第三策 · 火烧博望', maxTurns: 4,
-    tip: '锦囊：高台神臂连弩射出「火油火箭」，引燃连片芦苇焚阵！',
+    tip: '严令：铁甲重盾正面减伤！高台连弩火箭焚芦苇，并谨防北岸精锐伏兵！',
     map: ['..##..', '.rrrr.', '.rrrr.', '~r^^r~', '~r...~', '.G.G..', '...^..'],
     allies: [
       { key: 'archer', x: 3, y: 6 },
@@ -340,15 +450,18 @@ const LEVELS = [
     ],
     enemies: [
       { key: 'bowman', x: 3, y: 1, dir: 2 },
-      { key: 'grunt', x: 2, y: 2, dir: 2 },
+      { key: 'iron_shield', x: 2, y: 2, dir: 2 },
       { key: 'raider', x: 4, y: 3, dir: 2 },
       { key: 'grunt', x: 1, y: 4, dir: 2 }
     ],
-    waves: [{ turn: 2, spawns: [{ key: 'grunt', x: 1, y: 0 }, { key: 'grunt', x: 4, y: 0 }] }]
+    waves: [
+      { turn: 2, spawns: [{ key: 'iron_shield', x: 1, y: 0 }, { key: 'raider', x: 4, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 4, y: 0 }] }
+    ]
   },
   {
     id: 4, title: '第四策 · 铁索连环', maxTurns: 4,
-    tip: '锦囊：白马游骑「破阵冲锋」撞击队列，连环动量可撞敌沉江！',
+    tip: '严令：硬砍铁甲重盾必亏！白马游骑侧翼冲锋连环撞沉江，踩「伏」封渡！',
     map: ['~....~', '~....~', '~.##.~', '~....~', '~r..r~', '.G..G.', '......'],
     allies: [
       { key: 'cavalry', x: 1, y: 3 },
@@ -356,80 +469,84 @@ const LEVELS = [
       { key: 'tactician', x: 3, y: 4 }
     ],
     enemies: [
-      { key: 'grunt', x: 2, y: 3, dir: 2 },
+      { key: 'iron_shield', x: 2, y: 3, dir: 2 },
       { key: 'grunt', x: 3, y: 3, dir: 2 },
       { key: 'bowman', x: 4, y: 3, dir: 2 },
       { key: 'raider', x: 1, y: 4, dir: 2 }
     ],
-    waves: [{ turn: 2, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'grunt', x: 3, y: 0 }] }]
+    waves: [
+      { turn: 2, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'iron_shield', x: 3, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'raider', x: 1, y: 0 }] }
+    ]
   },
   {
     id: 5, title: '第五策 · 暗度陈仓', maxTurns: 4,
-    tip: '锦囊：四职齐出！善用「移花接木」换位破局与高台连弩破盾！',
-    map: ['..~~..', '.^..^.', '.#..#.', '~....~', '..rr..', 'G.G..G', '......'],
+    tip: '严令：双粮仓悬于一线！善用移花接木破重盾，高台贯穿弩点杀两翼强弩！',
+    map: ['..~~..', '.^..^.', '.#..#.', '~....~', '..rr..', '.G..G.', '......'],
     allies: [
       { key: 'shield', x: 1, y: 4 },
       { key: 'cavalry', x: 4, y: 4 },
-      { key: 'tactician', x: 3, y: 5 },
-      { key: 'archer', x: 1, y: 5 }
+      { key: 'tactician', x: 2, y: 5 },
+      { key: 'archer', x: 3, y: 5 }
     ],
     enemies: [
       { key: 'bowman', x: 1, y: 1, dir: 2 },
       { key: 'bowman', x: 4, y: 1, dir: 2 },
-      { key: 'grunt', x: 2, y: 3, dir: 2 },
+      { key: 'iron_shield', x: 2, y: 3, dir: 2 },
       { key: 'raider', x: 3, y: 3, dir: 2 }
     ],
     waves: [
-      { turn: 2, spawns: [{ key: 'grunt', x: 0, y: 0 }, { key: 'raider', x: 5, y: 0 }] },
-      { turn: 3, spawns: [{ key: 'bowman', x: 4, y: 0 }] }
+      { turn: 2, spawns: [{ key: 'iron_shield', x: 0, y: 0 }, { key: 'raider', x: 5, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 4, y: 0 }, { key: 'grunt', x: 1, y: 0 }] }
     ]
   },
   {
     id: 6, title: '第六策 · 背水一战', maxTurns: 4,
-    tip: '锦囊：两岸皆是急流，玄甲盾卫「铁壁排浪」一举横扫三敌！',
-    map: ['~....~', '~....~', '~r..r~', '~....~', '~G..G~', '~.G..~', '......'],
+    tip: '严令：两岸急流环伺！盾卫排浪与策士吹风推重盾沉江，严防北渡精锐伏兵！',
+    map: ['~....~', '~....~', '~r..r~', '~....~', '~G..G~', '~....~', '......'],
     allies: [
       { key: 'shield', x: 2, y: 3 },
       { key: 'cavalry', x: 3, y: 3 },
-      { key: 'tactician', x: 3, y: 5 },
-      { key: 'archer', x: 4, y: 5 }
-    ],
-    enemies: [
-      { key: 'grunt', x: 1, y: 2, dir: 2 },
-      { key: 'grunt', x: 2, y: 1, dir: 2 },
-      { key: 'grunt', x: 3, y: 1, dir: 2 },
-      { key: 'bowman', x: 4, y: 1, dir: 2 }
-    ],
-    waves: [
-      { turn: 2, spawns: [{ key: 'raider', x: 1, y: 0 }, { key: 'bowman', x: 4, y: 0 }] },
-      { turn: 3, spawns: [{ key: 'grunt', x: 2, y: 0 }] }
-    ]
-  },
-  {
-    id: 7, title: '第七策 · 围魏救赵', maxTurns: 5,
-    tip: '锦囊：玄铁重甲正面举盾减伤，绕后背刺或推入江流方为上策！',
-    map: ['......', '.#~~#.', '.r..r.', '..^^..', '~....~', '.G.G.G', '......'],
-    allies: [
-      { key: 'shield', x: 2, y: 4 },
-      { key: 'cavalry', x: 4, y: 4 },
       { key: 'tactician', x: 2, y: 5 },
       { key: 'archer', x: 4, y: 5 }
     ],
     enemies: [
-      { key: 'heavy_guard', x: 2, y: 2, dir: 2 },
-      { key: 'raider', x: 0, y: 2, dir: 2 },
-      { key: 'bowman', x: 5, y: 2, dir: 2 },
-      { key: 'grunt', x: 3, y: 3, dir: 2 }
+      { key: 'iron_shield', x: 1, y: 2, dir: 2 },
+      { key: 'grunt', x: 2, y: 1, dir: 2 },
+      { key: 'iron_shield', x: 3, y: 1, dir: 2 },
+      { key: 'bowman', x: 4, y: 1, dir: 2 }
     ],
     waves: [
-      { turn: 2, spawns: [{ key: 'grunt', x: 0, y: 0 }, { key: 'raider', x: 5, y: 0 }] },
-      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }] }
+      { turn: 2, spawns: [{ key: 'raider', x: 1, y: 0 }, { key: 'iron_shield', x: 4, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'raider', x: 3, y: 0 }] }
+    ]
+  },
+  {
+    id: 7, title: '第七策 · 围魏救赵', maxTurns: 5,
+    tip: '严令：重甲重盾齐压境，硬砍必折！绕后背刺、撞岩双伤或推入江流方破局！',
+    map: ['......', '.#~~#.', '.r..r.', '..^^..', '~....~', '.G..G.', '......'],
+    allies: [
+      { key: 'shield', x: 2, y: 4 },
+      { key: 'cavalry', x: 3, y: 4 },
+      { key: 'tactician', x: 2, y: 5 },
+      { key: 'archer', x: 3, y: 5 }
+    ],
+    enemies: [
+      { key: 'heavy_guard', x: 2, y: 2, dir: 2 },
+      { key: 'iron_shield', x: 3, y: 3, dir: 2 },
+      { key: 'raider', x: 0, y: 2, dir: 2 },
+      { key: 'bowman', x: 5, y: 2, dir: 2 }
+    ],
+    waves: [
+      { turn: 2, spawns: [{ key: 'iron_shield', x: 0, y: 0 }, { key: 'raider', x: 5, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'iron_shield', x: 3, y: 0 }] },
+      { turn: 4, spawns: [{ key: 'raider', x: 1, y: 0 }] }
     ]
   },
   {
     id: 8, title: '第八策 · 空城诱敌', maxTurns: 5,
-    tip: '锦囊：踩住北岸「伏」字渡口可封渡截击伏兵，借火油封锁中路！',
-    map: ['~....~', '..rr..', '.rG.r.', '~....~', '.#..#.', '.G..G.', '..^^..'],
+    tip: '严令：北岸「伏」字渡口将涌出精锐重盾与重甲！踩渡截击并借火油锁中路！',
+    map: ['~....~', '..rr..', '.r..r.', '~....~', '.#..#.', '.G..G.', '..^^..'],
     allies: [
       { key: 'shield', x: 3, y: 2 },
       { key: 'cavalry', x: 1, y: 3 },
@@ -439,44 +556,46 @@ const LEVELS = [
     enemies: [
       { key: 'raider', x: 2, y: 0, dir: 2 },
       { key: 'bowman', x: 4, y: 0, dir: 2 },
-      { key: 'grunt', x: 1, y: 1, dir: 2 },
+      { key: 'iron_shield', x: 1, y: 1, dir: 2 },
       { key: 'heavy_guard', x: 4, y: 3, dir: 2 }
     ],
     waves: [
-      { turn: 2, spawns: [{ key: 'grunt', x: 1, y: 0 }, { key: 'raider', x: 3, y: 0 }] },
-      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'grunt', x: 4, y: 0 }] }
+      { turn: 2, spawns: [{ key: 'iron_shield', x: 1, y: 0 }, { key: 'raider', x: 3, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'iron_shield', x: 4, y: 0 }] },
+      { turn: 4, spawns: [{ key: 'heavy_guard', x: 3, y: 0 }] }
     ]
   },
   {
     id: 9, title: '第九策 · 十面埋伏', maxTurns: 5,
-    tip: '锦囊：双高台强弩压阵，先吹偏箭线借刀伤敌，再火烧两翼芦苇！',
-    map: ['~....~', '.^##^.', 'r....r', '~r^^r~', '......', 'G.G..G', '......'],
+    tip: '严令：双高台强弩配重甲铁盾步步紧逼！吹偏箭线借刀伤敌，火烧两翼芦苇！',
+    map: ['~....~', '.^##^.', 'r....r', '~r^^r~', '......', '.G..G.', '......'],
     allies: [
       { key: 'shield', x: 2, y: 4 },
       { key: 'cavalry', x: 4, y: 4 },
       { key: 'tactician', x: 3, y: 5 },
-      { key: 'archer', x: 1, y: 5 }
+      { key: 'archer', x: 2, y: 5 }
     ],
     enemies: [
       { key: 'bowman', x: 1, y: 1, dir: 2 },
       { key: 'bowman', x: 4, y: 1, dir: 2 },
       { key: 'heavy_guard', x: 2, y: 2, dir: 2 },
-      { key: 'raider', x: 3, y: 2, dir: 2 },
-      { key: 'grunt', x: 5, y: 2, dir: 2 }
+      { key: 'iron_shield', x: 3, y: 2, dir: 2 },
+      { key: 'raider', x: 5, y: 2, dir: 2 }
     ],
     waves: [
-      { turn: 2, spawns: [{ key: 'grunt', x: 1, y: 0 }, { key: 'raider', x: 4, y: 0 }] },
-      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'grunt', x: 3, y: 0 }] }
+      { turn: 2, spawns: [{ key: 'iron_shield', x: 1, y: 0 }, { key: 'raider', x: 4, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 2, y: 0 }, { key: 'iron_shield', x: 3, y: 0 }] },
+      { turn: 4, spawns: [{ key: 'raider', x: 4, y: 0 }] }
     ]
   },
   {
     id: 10, title: '第十策 · 八阵破敌', maxTurns: 5,
-    tip: '锦囊：水火岩台八阵俱全，双玄铁重甲坐镇，尽施平生筹谋！',
-    map: ['~....~', '.#rr#.', '.r^^r.', '~....~', '.r..r.', 'G.G.G.', '...^..'],
+    tip: '严令：双玄铁重甲携重盾伏兵倾巢而出！水火岩台尽施筹谋，一着不慎满盘皆焚！',
+    map: ['~....~', '.#rr#.', '.r^^r.', '~....~', '.r..r.', '.G..G.', '...^..'],
     allies: [
       { key: 'shield', x: 1, y: 4 },
       { key: 'cavalry', x: 3, y: 4 },
-      { key: 'tactician', x: 3, y: 5 },
+      { key: 'tactician', x: 2, y: 5 },
       { key: 'archer', x: 3, y: 6 }
     ],
     enemies: [
@@ -484,17 +603,18 @@ const LEVELS = [
       { key: 'heavy_guard', x: 3, y: 2, dir: 2 },
       { key: 'bowman', x: 1, y: 0, dir: 2 },
       { key: 'bowman', x: 4, y: 0, dir: 2 },
-      { key: 'raider', x: 2, y: 3, dir: 2 }
+      { key: 'iron_shield', x: 2, y: 3, dir: 2 }
     ],
     waves: [
-      { turn: 2, spawns: [{ key: 'raider', x: 2, y: 0 }, { key: 'grunt', x: 3, y: 0 }] },
-      { turn: 3, spawns: [{ key: 'bowman', x: 1, y: 0 }, { key: 'raider', x: 4, y: 0 }] }
+      { turn: 2, spawns: [{ key: 'raider', x: 2, y: 0 }, { key: 'iron_shield', x: 3, y: 0 }] },
+      { turn: 3, spawns: [{ key: 'bowman', x: 1, y: 0 }, { key: 'heavy_guard', x: 4, y: 0 }] },
+      { turn: 4, spawns: [{ key: 'iron_shield', x: 2, y: 0 }] }
     ]
   }
 ];
 
 
-// 《破阵十三策》纯逻辑微战棋内核（零DOM依赖，支持预览/AI/实战统一推演与Node自检）
+// 《破阵十三策》纯逻辑微战棋内核（严苛军令版：零DOM依赖，支持预览/AI/危险评估/败北复盘/Node自检）
 const DX = [0, 1, 0, -1];
 const DY = [-1, 0, 1, 0];
 const idx = (x, y) => y * BOARD_W + x;
@@ -531,7 +651,7 @@ function createBattle(levelIdx) {
     for (let x = 0; x < BOARD_W; x++) {
       const t = mapChar[lv.map[y][x]] || 'plain';
       if (t === 'objective') granaries++;
-      tiles.push({ t, hp: t === 'wall' ? 2 : t === 'objective' ? 1 : 0, fire: false, emerge: '' });
+      tiles.push({ t, hp: t === 'wall' ? 2 : t === 'objective' ? 1 : 0, fire: false, ruined: false, emerge: '' });
     }
   }
   let nid = 1;
@@ -541,10 +661,12 @@ function createBattle(levelIdx) {
   const s = {
     levelIdx, title: lv.title, tip: lv.tip, w: BOARD_W, h: BOARD_H,
     turn: 1, maxTurns: lv.maxTurns, gridIntegrity: granaries, maxGranary: granaries,
-    phase: 'player', tiles, units, nextId: nid, seed: (levelIdx + 1) * 9173,
+    phase: 'player', loseReason: '', lastFatal: null,
+    strictMode: true, maxUndo: 1, undoLeft: 1, undoUsed: 0,
     resetUsed: false, turnSnap: null,
+    tiles, units, nextId: nid, seed: (levelIdx + 1) * 9173,
     waves: JSON.parse(JSON.stringify(lv.waves || [])),
-    stats: { drowns: 0, friendlyFire: 0, bumps: 0, burns: 0, kills: 0 }
+    stats: { drowns: 0, friendlyFire: 0, bumps: 0, burns: 0, kills: 0, blocks: 0, granariesLost: 0, guardBlocks: 0 }
   };
   markNextWave(s);
   if (levelIdx < 4) setupOpeningIntents(s, lv);
@@ -672,7 +794,7 @@ function getIntentTrace(s, u) {
   return { cells, endIdx, hitUnit, hitObj, friendly: !!(hitUnit && hitUnit.team === u.team) };
 }
 
-function applyDmg(s, target, val, tag, log, fromEnemy = false) {
+function applyDmg(s, target, val, tag, log, fromEnemy = false, sourceUnit = null) {
   if (!target || target.hp <= 0 || val <= 0) return;
   target.hp = Math.max(0, target.hp - val);
   log.push({ type: 'dmg', unitId: target.id, to: idx(target.x, target.y), val, tag });
@@ -680,21 +802,27 @@ function applyDmg(s, target, val, tag, log, fromEnemy = false) {
   if (target.hp === 0) {
     target.intent = null;
     if (target.team === 'enemy') s.stats.kills++;
-    log.push({ type: 'kill', unitId: target.id, to: idx(target.x, target.y), tag: target.team === 'enemy' ? '溃退' : '撤离' });
+    else s.lastFatal = { kind: 'ally_kill', actorName: sourceUnit?.name || '烈焰', actorCls: sourceUnit?.cls || '', victimName: target.name, to: idx(target.x, target.y) };
+    log.push({ type: 'kill', unitId: target.id, to: idx(target.x, target.y), tag: target.team === 'enemy' ? '溃退' : '阵亡' });
   }
 }
 
-function damageTile(s, ti, val, log) {
+function damageTile(s, ti, val, log, sourceUnit = null) {
   const tile = s.tiles[ti];
   if (tile.t === 'wall') {
     tile.hp -= val;
     log.push({ type: 'tile_hit', to: ti, val, tag: tile.hp <= 0 ? '岩崩' : '岩裂' });
     if (tile.hp <= 0) { tile.t = 'plain'; tile.hp = 0; }
   } else if (tile.t === 'objective') {
-    tile.hp = Math.max(0, tile.hp - val);
+    // 严苛军令：每座粮仓仅 1 滴血，一击瞬间起火焚毁！
+    tile.hp = 0;
+    tile.t = 'plain';
+    tile.ruined = true;
+    tile.fire = true;
     s.gridIntegrity = Math.max(0, s.gridIntegrity - 1);
-    log.push({ type: 'obj_hit', to: ti, val: 1, tag: '粮仓受损!' });
-    if (tile.hp <= 0) tile.t = 'plain';
+    s.stats.granariesLost++;
+    s.lastFatal = { kind: 'granary_burn', actorName: sourceUnit?.name || '敌军', actorCls: sourceUnit?.cls || '', to: ti };
+    log.push({ type: 'obj_hit', to: ti, val: 1, tag: '粮仓起火焚毁!' });
   }
 }
 
@@ -719,7 +847,7 @@ function igniteSpread(s, startTi, log) {
     }
   }
 }
-function resolvePush(s, target, dir, steps, chain, log, depth = 0) {
+function resolvePush(s, target, dir, steps, chain, log, depth = 0, sourceUnit = null) {
   if (!target || target.hp <= 0 || target.heavy || steps <= 0 || depth > 3) return;
   for (let k = 0; k < steps; k++) {
     if (target.hp <= 0) break;
@@ -727,17 +855,17 @@ function resolvePush(s, target, dir, steps, chain, log, depth = 0) {
     if (!inB(nx, ny)) {
       s.stats.bumps++;
       log.push({ type: 'bump', unitId: target.id, from: idx(target.x, target.y), to: idx(target.x, target.y), tag: '撞壁!' });
-      applyDmg(s, target, 1, '撞壁', log);
+      applyDmg(s, target, 1, '撞壁', log, false, sourceUnit);
       return;
     }
     const ni = idx(nx, ny), tile = s.tiles[ni], blocker = unitAt(s, nx, ny);
     if (blocker) {
       s.stats.bumps++;
       log.push({ type: 'bump', unitId: target.id, from: idx(target.x, target.y), to: ni, tag: '连环撞阵!' });
-      applyDmg(s, target, 1, '撞阵', log);
-      applyDmg(s, blocker, 1, '撞阵', log);
+      applyDmg(s, target, 1, '撞阵', log, false, sourceUnit);
+      applyDmg(s, blocker, 1, '撞阵', log, false, sourceUnit);
       if (chain && blocker.hp > 0 && !blocker.heavy) {
-        resolvePush(s, blocker, dir, 1, true, log, depth + 1);
+        resolvePush(s, blocker, dir, 1, true, log, depth + 1, sourceUnit);
         if (!unitAt(s, nx, ny) && target.hp > 0) {
           const from = idx(target.x, target.y);
           target.x = nx; target.y = ny;
@@ -748,9 +876,9 @@ function resolvePush(s, target, dir, steps, chain, log, depth = 0) {
     }
     if (tile.t === 'wall' || tile.t === 'objective') {
       s.stats.bumps++;
-      log.push({ type: 'bump', unitId: target.id, from: idx(target.x, target.y), to: ni, tag: tile.t === 'wall' ? '撞岩双伤!' : '撞毁粮仓!' });
-      applyDmg(s, target, 1, '撞壁', log);
-      damageTile(s, ni, 1, log);
+      log.push({ type: 'bump', unitId: target.id, from: idx(target.x, target.y), to: ni, tag: tile.t === 'wall' ? '撞岩双伤!' : '撞焚粮仓!' });
+      applyDmg(s, target, 1, '撞壁', log, false, sourceUnit);
+      damageTile(s, ni, 1, log, sourceUnit);
       return;
     }
     const from = idx(target.x, target.y);
@@ -759,6 +887,7 @@ function resolvePush(s, target, dir, steps, chain, log, depth = 0) {
     if (tile.t === 'water') {
       target.hp = 0; target.intent = null;
       if (target.team === 'enemy') { s.stats.drowns++; s.stats.kills++; }
+      else s.lastFatal = { kind: 'ally_drown', actorName: sourceUnit?.name || '江流', actorCls: sourceUnit?.cls || '', victimName: target.name, to: ni };
       log.push({ type: 'drown', unitId: target.id, to: ni, tag: '沉江溃退!' });
       return;
     }
@@ -769,10 +898,9 @@ function resolvePush(s, target, dir, steps, chain, log, depth = 0) {
     if (target.intent) log.push({ type: 'redirect', unitId: target.id, to: ni, tag: '移形偏转!' });
   }
 }
-
 function calcHit(s, atk, def, dir, sk, chargeDist) {
-  if (!sk.dmg) return { dmg: 0, tag: '' };
-  let d = sk.dmg, tag = '';
+  if (!sk.dmg) return { dmg: 0, tag: '', blocked: false };
+  let d = sk.dmg, tag = '', blocked = false;
   if ((atk.cls === 'shield' && (def.cls === 'raider' || def.cls === 'cavalry')) ||
       ((atk.cls === 'cavalry' || atk.cls === 'raider') && (def.cls === 'bowman' || def.cls === 'archer' || def.cls === 'tactician'))) {
     d += 1; tag = '克制!';
@@ -787,8 +915,12 @@ function calcHit(s, atk, def, dir, sk, chargeDist) {
   if (s.tiles[idx(atk.x, atk.y)].t === 'highland') { d += 1; tag = tag || '居高临下!'; }
   const defTile = s.tiles[idx(def.x, def.y)];
   if (defTile.t === 'reed' && !defTile.fire && !sk.fire) d -= 1;
-  if (def.frontGuard && ((dir + 2) & 3) === def.facing && !sk.pierce && !backstab) d -= 1;
-  return { dmg: Math.max(1, d), tag };
+  if (def.frontGuard && ((dir + 2) & 3) === def.facing && !sk.pierce && !backstab) {
+    d -= 1;
+    blocked = true;
+    tag = tag ? `${tag}·重盾-1` : '重盾减伤-1';
+  }
+  return { dmg: Math.max(1, d), tag, blocked };
 }
 function executeSkillCore(s, u, skillId, targetIdx, pushDir, log) {
   const sk = SKILLS[skillId];
@@ -829,8 +961,9 @@ function executeSkillCore(s, u, skillId, targetIdx, pushDir, log) {
       const t = unitAt(s, cx, cy);
       if (t) {
         const hit = calcHit(s, u, t, dir, sk, 0);
-        applyDmg(s, t, hit.dmg, hit.tag, log, u.team === 'enemy');
-        if (t.hp > 0) resolvePush(s, t, dir, sk.push, false, log);
+        if (hit.blocked) s.stats.guardBlocks++;
+        applyDmg(s, t, hit.dmg, hit.tag, log, u.team === 'enemy', u);
+        if (t.hp > 0) resolvePush(s, t, dir, sk.push, false, log, 0, u);
       }
     }
     return true;
@@ -840,13 +973,14 @@ function executeSkillCore(s, u, skillId, targetIdx, pushDir, log) {
   const effDir = (sk.pickDir && pushDir !== undefined && pushDir !== null) ? pushDir : dir;
   if (target) {
     const hit = calcHit(s, u, target, dir, sk, chargeDist);
+    if (hit.blocked) s.stats.guardBlocks++;
     const ffTag = (u.team === 'enemy' && target.team === 'enemy') ? '借刀杀人!' : hit.tag;
     if (sk.fire) igniteSpread(s, targetIdx, log);
-    if (sk.push > 0 && target.hp > 0) resolvePush(s, target, effDir, sk.push, !!sk.chain, log);
-    if (target.hp > 0) applyDmg(s, target, hit.dmg, ffTag, log, u.team === 'enemy');
+    if (sk.push > 0 && target.hp > 0) resolvePush(s, target, effDir, sk.push, !!sk.chain, log, 0, u);
+    if (target.hp > 0) applyDmg(s, target, hit.dmg, ffTag, log, u.team === 'enemy', u);
   } else {
     if (sk.fire) igniteSpread(s, targetIdx, log);
-    else if (s.tiles[targetIdx].t === 'wall' || s.tiles[targetIdx].t === 'objective') damageTile(s, targetIdx, 1, log);
+    else if (s.tiles[targetIdx].t === 'wall' || s.tiles[targetIdx].t === 'objective') damageTile(s, targetIdx, 1, log, u);
   }
   if (sk.retreat && u.hp > 0) {
     const rx = u.x - DX[dir], ry = u.y - DY[dir];
@@ -869,7 +1003,8 @@ function previewSkill(s, unitId, skillId, targetIdx, pushDir) {
     const nw = sim.units.find(x => x.id === old.id);
     const lost = old.hp - (nw ? nw.hp : 0);
     const drowned = events.some(e => e.type === 'drown' && e.unitId === old.id);
-    if (lost > 0 || drowned) dmgMap.set(old.id, { lost, kill: !nw || nw.hp <= 0, drowned });
+    const blocked = events.some(e => e.type === 'dmg' && e.unitId === old.id && e.tag && e.tag.includes('重盾'));
+    if (lost > 0 || drowned) dmgMap.set(old.id, { lost, kill: !nw || nw.hp <= 0, drowned, blocked });
     if (nw && (old.x !== nw.x || old.y !== nw.y)) {
       pushArrows.push({ from: idx(old.x, old.y), to: idx(nw.x, nw.y), unitId: old.id });
     }
@@ -882,10 +1017,85 @@ function previewSkill(s, unitId, skillId, targetIdx, pushDir) {
   }
   return { afterState: sim, events, dmgMap, pushArrows, friendlyFires };
 }
+
+// 评估某己方棋子处于 targetIdx 格时，是否落入敌军红线射程（含推江即死与重盾/火焰算伤）
+function assessTileDanger(s, unitId, targetIdx) {
+  const u = s.units.find(x => x.id === unitId && x.hp > 0);
+  if (!u) return { danger: false, lethal: false, willDrown: false, totalDmg: 0, isRanged: false, sources: [] };
+  const ox = u.x, oy = u.y, ofacing = u.facing;
+  const tx = targetIdx % BOARD_W, ty = (targetIdx / BOARD_W) | 0;
+  let totalDmg = 0, willDrown = false, isRanged = false;
+  const sources = [];
+  try {
+    if (tx !== ox || ty !== oy) {
+      u.facing = Math.abs(tx - ox) >= Math.abs(ty - oy) ? (tx > ox ? 1 : 3) : (ty > oy ? 2 : 0);
+    }
+    u.x = tx; u.y = ty;
+    for (const e of s.units) {
+      if (e.team !== 'enemy' || e.hp <= 0 || !e.intent) continue;
+      const tr = getIntentTrace(s, e);
+      if (tr.hitUnit && tr.hitUnit.id === unitId) {
+        const sk = SKILLS[e.intent.skillId];
+        const hit = calcHit(s, e, u, e.intent.dir, sk, 0);
+        totalDmg += hit.dmg;
+        if (sk.kind === 'shot' || e.cls === 'bowman') isRanged = true;
+        sources.push(e.name);
+        if (sk.push > 0 && !u.heavy) {
+          const px = tx + DX[e.intent.dir], py = ty + DY[e.intent.dir];
+          if (!inB(px, py)) totalDmg += 1;
+          else {
+            const pt = s.tiles[idx(px, py)];
+            if (pt.t === 'water') willDrown = true;
+            else if (pt.t === 'wall' || pt.t === 'objective' || unitAt(s, px, py)) totalDmg += 1;
+          }
+        }
+      }
+    }
+    if (sources.length > 0 && (u.burning || s.tiles[targetIdx].fire)) totalDmg += 1;
+  } finally {
+    u.x = ox; u.y = oy; u.facing = ofacing;
+  }
+  const danger = sources.length > 0;
+  const lethal = danger && (willDrown || totalDmg >= u.hp);
+  return { danger, lethal, willDrown, totalDmg, isRanged, sources };
+}
+function computeDangerMap(s, unitId, moveMap) {
+  const map = new Map();
+  if (!moveMap || !unitId) return map;
+  for (const [ti] of moveMap) {
+    const info = assessTileDanger(s, unitId, ti);
+    if (info.danger) map.set(ti, info);
+  }
+  return map;
+}
+function getBoardThreats(s) {
+  const unitThreats = new Map();
+  const granaryThreats = new Set();
+  let willLoseAllyCount = 0;
+  for (const u of s.units) {
+    if (u.team !== 'player' || u.hp <= 0) continue;
+    const info = assessTileDanger(s, u.id, idx(u.x, u.y));
+    if (info.danger) {
+      unitThreats.set(u.id, info);
+      if (info.lethal) willLoseAllyCount++;
+    }
+  }
+  for (const e of s.units) {
+    if (e.team !== 'enemy' || e.hp <= 0 || !e.intent) continue;
+    const tr = getIntentTrace(s, e);
+    if (tr.hitObj && tr.endIdx >= 0) granaryThreats.add(tr.endIdx);
+  }
+  return {
+    unitThreats,
+    granaryThreats,
+    willLoseGranaryCount: granaryThreats.size,
+    willLoseAllyCount
+  };
+}
 function moveUnit(s, unitId, toIdx) {
   const u = s.units.find(x => x.id === unitId);
   if (!u || u.moved || u.acted) return false;
-  u.origin = { x: u.x, y: u.y, facing: u.facing };
+  u.origin = { x: u.x, y: u.y, facing: u.facing, burning: u.burning };
   const tx = toIdx % BOARD_W, ty = (toIdx / BOARD_W) | 0;
   if (Math.abs(tx - u.x) + Math.abs(ty - u.y) > 0) {
     u.facing = Math.abs(tx - u.x) >= Math.abs(ty - u.y) ? (tx > u.x ? 1 : 3) : (ty > u.y ? 2 : 0);
@@ -897,14 +1107,21 @@ function moveUnit(s, unitId, toIdx) {
 function undoMove(s, unitId) {
   const u = s.units.find(x => x.id === unitId);
   if (!u || !u.moved || u.acted || !u.origin) return false;
+  if (s.undoLeft <= 0) return false;
   u.x = u.origin.x; u.y = u.origin.y; u.facing = u.origin.facing;
+  if (u.origin.burning !== undefined) u.burning = u.origin.burning;
   u.moved = false; u.origin = null;
+  s.undoLeft = Math.max(0, s.undoLeft - 1);
+  s.undoUsed = (s.undoUsed || 0) + 1;
+  if (s.undoLeft === 0) s.resetUsed = true;
   return true;
 }
 function resetTurn(s) {
-  if (s.resetUsed || !s.turnSnap) return null;
+  if (s.resetUsed || s.undoLeft <= 0 || !s.turnSnap) return null;
   const restored = JSON.parse(s.turnSnap);
   restored.resetUsed = true;
+  restored.undoLeft = Math.max(0, (s.undoLeft || 1) - 1);
+  restored.undoUsed = (s.undoUsed || 0) + 1;
   restored.turnSnap = s.turnSnap;
   return restored;
 }
@@ -926,7 +1143,7 @@ function planEnemyIntents(s, subset = null, startOrder = 1) {
     e.intent = null;
     const reach = computeMoveRange(s, e);
     let bestScore = -1e9, bestPos = idx(e.x, e.y), bestDir = -1;
-    const objW = rand(s) < 0.7 ? 1.0 : 0.5;
+    const objW = rand(s) < 0.72 ? 1.0 : 0.55;
     for (const [ti] of reach) {
       const px = ti % BOARD_W, py = (ti / BOARD_W) | 0;
       let base = s.tiles[ti].fire ? -9 : 0;
@@ -941,7 +1158,7 @@ function planEnemyIntents(s, subset = null, startOrder = 1) {
         const tr = getIntentTrace(s, fake);
         if (!tr.hitObj && !tr.hitUnit) continue;
         let sc = base + rand(s) * 0.8;
-        if (tr.hitObj) sc += 12 * objW * (claimed.has(tr.endIdx) ? 0.35 : 1);
+        if (tr.hitObj) sc += 13 * objW * (claimed.has(tr.endIdx) ? 0.35 : 1);
         else if (tr.hitUnit.team === 'enemy') sc -= 18;
         else {
           const u = tr.hitUnit;
@@ -964,6 +1181,15 @@ function planEnemyIntents(s, subset = null, startOrder = 1) {
       const tr = getIntentTrace(s, e);
       if (tr.hitObj) claimed.set(tr.endIdx, 1);
       if (tr.hitUnit && tr.hitUnit.team === 'player') claimed.set(1000 + tr.hitUnit.id, 1);
+    } else {
+      // 无攻击目标时，正面盾朝向最近我军或粮仓
+      let tx = e.x, ty = e.y + 1, bestD = 99;
+      for (const a of s.units) if (a.team === 'player' && a.hp > 0) {
+        const md = Math.abs(a.x - e.x) + Math.abs(a.y - e.y);
+        if (md < bestD) { bestD = md; tx = a.x; ty = a.y; }
+      }
+      if (Math.abs(tx - e.x) >= Math.abs(ty - e.y)) e.facing = tx >= e.x ? 1 : 3;
+      else e.facing = ty >= e.y ? 2 : 0;
     }
   }
 }
@@ -973,9 +1199,10 @@ function endPlayerTurn(s) {
   for (const u of s.units) {
     if (u.hp > 0 && (u.burning || s.tiles[idx(u.x, u.y)].fire)) {
       u.burning = true;
-      applyDmg(s, u, 1, '烈焰灼烧', log);
+      applyDmg(s, u, 1, '烈焰灼烧', log, false, null);
     }
   }
+  if (checkOutcome(s, false)) return log;
   // 2. 敌军按序号 ①②③ 依次执行明牌预告
   const actors = s.units.filter(u => u.team === 'enemy' && u.hp > 0 && u.intent)
     .sort((a, b) => a.intent.order - b.intent.order);
@@ -984,8 +1211,12 @@ function endPlayerTurn(s) {
     const tr = getIntentTrace(s, e);
     if (tr.endIdx >= 0) executeSkillCore(s, e, e.intent.skillId, tr.endIdx, e.intent.dir, log);
     e.intent = null;
+    if (s.gridIntegrity <= 0 || s.units.filter(u => u.team === 'player' && u.hp > 0).length === 0) {
+      checkOutcome(s, true);
+      return log;
+    }
   }
-  // 3. 渡口增援现身（踩住可封渡截击并自损1血）
+  // 3. 渡口增援现身（踩住可封渡截击并自损1血，漏踩则跳出满血精锐伏兵！）
   for (let i = 0; i < s.tiles.length; i++) {
     const key = s.tiles[i].emerge;
     if (!key) continue;
@@ -993,12 +1224,15 @@ function endPlayerTurn(s) {
     const sx = i % BOARD_W, sy = (i / BOARD_W) | 0;
     const blocker = unitAt(s, sx, sy);
     if (blocker) {
-      log.push({ type: 'block_spawn', to: i, unitId: blocker.id, tag: '封渡截击!' });
+      s.stats.blocks++;
+      const bTag = blocker.team === 'enemy' ? '借敌封渡!' : '封渡截击!';
+      log.push({ type: 'block_spawn', to: i, unitId: blocker.id, tag: bTag });
       applyDmg(s, blocker, 1, '截击反伤', log);
     } else if (s.tiles[i].t !== 'water' && s.tiles[i].t !== 'wall') {
       const nu = makeUnit(s.nextId++, key, sx, sy, 2);
       s.units.push(nu);
-      log.push({ type: 'spawn', unitId: nu.id, to: i, tag: '伏兵登岸!' });
+      const isElite = key === 'iron_shield' || key === 'heavy_guard' || key === 'raider';
+      log.push({ type: 'spawn', unitId: nu.id, to: i, tag: isElite ? `精锐${nu.name}伏击!` : '伏兵登岸!' });
     }
   }
   if (checkOutcome(s, true)) return log;
@@ -1014,17 +1248,83 @@ function checkOutcome(s, endOfTurn) {
   const allies = s.units.filter(u => u.team === 'player' && u.hp > 0).length;
   const enemies = s.units.filter(u => u.team === 'enemy' && u.hp > 0).length;
   const futureWaves = s.waves.some(w => w.turn > s.turn);
-  if (s.gridIntegrity <= 0 || allies === 0) { s.phase = 'lost'; return true; }
+  if (s.gridIntegrity <= 0) { s.phase = 'lost'; s.loseReason = 'granary'; return true; }
+  if (allies === 0) { s.phase = 'lost'; s.loseReason = 'wiped'; return true; }
   if (enemies === 0 && !futureWaves) { s.phase = 'won'; return true; }
   if (endOfTurn && s.turn >= s.maxTurns) { s.phase = 'won'; return true; }
   return false;
 }
 
+// 「就差 1 步 / 敌剩 1 血」扎心败北复盘生成器
+function buildDefeatReport(s, failCount = 1, streakFail = 1) {
+  const enemies = s.units.filter(u => u.team === 'enemy' && u.hp > 0);
+  const totalEnemyHp = enemies.reduce((sum, e) => sum + e.hp, 0);
+  const turnsLeft = Math.max(0, s.maxTurns - s.turn);
+  const byGranary = s.loseReason === 'granary' || s.gridIntegrity <= 0;
 
-// 《破阵十三策》宣纸工笔 Canvas 沙盘渲染 + 战鼓金戈音效 + 单手竖屏交互
+  // 寻找距离江流仅 1 格的残敌（精准扎心！）
+  let waterEnemy = null;
+  for (const e of enemies) {
+    for (let d = 0; d < 4; d++) {
+      const nx = e.x + DX[d], ny = e.y + DY[d];
+      if (inB(nx, ny) && s.tiles[idx(nx, ny)].t === 'water') {
+        waterEnemy = { unit: e, side: e.x <= 1 ? '左翼' : e.x >= BOARD_W - 2 ? '右翼' : '江边' };
+        break;
+      }
+    }
+    if (waterEnemy) break;
+  }
+  const waterHint = waterEnemy
+    ? `刚才把${waterEnemy.side}${waterEnemy.unit.name}推下江就赢了！`
+    : '';
+  const hasArmor = enemies.some(e => e.frontGuard);
+  const killer = s.lastFatal?.actorName ? `【${s.lastFatal.actorName}】` : '';
+
+  let stampTitle = byGranary ? '双仓尽焚' : '全军折戟';
+  let nearMissTag = '';
+  let taunt = '';
+
+  if (totalEnemyHp > 0 && totalEnemyHp <= 2) {
+    nearMissTag = `🔥 场上残敌总共只剩 ${totalEnemyHp} 滴血！`;
+    taunt = `${byGranary ? '粮仓被烧！' : '我军力竭！'}场上残敌总共只剩 ${totalEnemyHp} 滴血！${waterHint || '差这一招就能全歼破阵，气不气？'}`;
+  } else if (turnsLeft === 0) {
+    nearMissTag = `🔥 第 ${s.turn} 回合差 1 步守住！`;
+    taunt = `第 ${s.turn} 回合差 1 步守住！熬过敌军这一轮就大捷了！军令难违，不服速速重布阵！`;
+  } else if (enemies.length === 1) {
+    nearMissTag = `🔥 全场仅余最后 1 名残敌（${enemies[0].hp}血）！`;
+    taunt = `${byGranary ? '双粮仓全毁！' : '我军折损！'}敌军明明只剩最后 1 名【${enemies[0].name}】（余 ${enemies[0].hp} 血）！${waterHint || '竟在最后一步翻车，不服速来复仇！'}`;
+  } else if (turnsLeft === 1) {
+    nearMissTag = `🔥 距守成破阵仅差 1 回合！`;
+    taunt = `第 ${s.turn} 回合${byGranary ? '粮仓起火焚毁' : '防线失守'}！再撑 1 回合就能赢！${waterHint || (killer ? `偏偏漏防了${killer}这一击！` : '差一步就守住了！')}`;
+  } else if (byGranary) {
+    nearMissTag = `🔥 1血粮仓瞬间起火焚毁！`;
+    taunt = `双粮仓全毁！${killer ? `竟被${killer}一击焚尽最后一座粮仓！` : '漏防敌军红线冷箭！'}${waterHint || (hasArmor ? '重盾硬砍不掉血，快靠推江、撞墙或火油破阵！' : '铁血军令一步不可错，不服速速重布阵！')}`;
+  } else {
+    nearMissTag = hasArmor ? '🔥 正面硬刚铁甲重盾折戟！' : `🔥 第 ${s.turn} 回合全军覆没！`;
+    taunt = hasArmor
+      ? `我军全灭！铁甲重盾正面减伤，硬砍必败！${waterHint || '必须借推入江流、撞墙双伤、借刀杀人或火油芦苇破阵！'}`
+      : `第 ${s.turn} 回合走位落入敌军红线全军覆没！${waterHint || '军令如山，速速重布阵雪耻！'}`;
+  }
+
+  const unusedUndoNote = s.undoLeft > 0 ? '（连唯一 1 次悔步底牌都还没用！）' : '';
+  const streakNote = streakFail >= 3 ? `已连败 ${streakFail} 局，真咽得下这口气？` : '';
+  return {
+    stampTitle,
+    nearMissTag,
+    taunt: `${taunt}${unusedUndoNote}`,
+    streakNote,
+    failCount,
+    totalEnemyHp,
+    enemiesLeft: enemies.length,
+    turnsLeft
+  };
+}
 
 
-const SAVE_KEY = 'tactics_thirteen_moves_v1';
+// 《破阵十三策》宣纸工笔 Canvas 沙盘渲染 + 严苛军令红线警示 + 扎心复盘 + 0.1秒极速重开
+
+
+const SAVE_KEY = 'tactics_thirteen_moves_v2';
 let audioCtx = null, muted = false;
 
 function sfx(kind) {
@@ -1044,15 +1344,20 @@ function sfx(kind) {
       o.start(now + delay); o.stop(now + delay + dur + 0.02);
     };
     if (kind === 'tap') tone(520, 390, 0.07, 'sine', 0.11);
+    else if (kind === 'drum') { tone(145, 58, 0.16, 'triangle', 0.2); tone(210, 88, 0.11, 'sine', 0.14, 0.04); }
     else if (kind === 'move') { tone(260, 190, 0.06, 'triangle', 0.1); tone(330, 240, 0.06, 'triangle', 0.08, 0.05); }
+    else if (kind === 'warn') { tone(640, 420, 0.11, 'sawtooth', 0.12); tone(480, 310, 0.14, 'sawtooth', 0.12, 0.08); }
     else if (kind === 'hit') { tone(165, 58, 0.16, 'sawtooth', 0.16); tone(620, 220, 0.11, 'triangle', 0.1); }
+    else if (kind === 'clang') { tone(880, 520, 0.14, 'square', 0.11); tone(310, 180, 0.12, 'triangle', 0.1, 0.03); }
     else if (kind === 'bump') { tone(120, 48, 0.2, 'square', 0.14); tone(210, 90, 0.14, 'triangle', 0.12, 0.05); }
     else if (kind === 'drown') { tone(360, 75, 0.34, 'sine', 0.18); tone(180, 52, 0.38, 'triangle', 0.15, 0.06); }
     else if (kind === 'fire') { tone(780, 310, 0.18, 'sawtooth', 0.1); tone(540, 220, 0.2, 'triangle', 0.09, 0.07); }
+    else if (kind === 'burn_granary') { tone(140, 42, 0.32, 'sawtooth', 0.2); tone(690, 190, 0.26, 'square', 0.12, 0.05); }
+    else if (kind === 'spawn') { tone(180, 110, 0.22, 'sawtooth', 0.15); tone(240, 145, 0.22, 'triangle', 0.12, 0.09); }
     else if (kind === 'wind') { tone(440, 720, 0.22, 'sine', 0.11); tone(660, 480, 0.2, 'sine', 0.08, 0.08); }
     else if (kind === 'ff') { [523, 659, 784].forEach((f, i) => tone(f, f * 1.01, 0.24, 'triangle', 0.13, i * 0.06)); }
     else if (kind === 'win') { [261, 329, 392, 523].forEach((f, i) => tone(f, f, 0.28, 'triangle', 0.14, i * 0.09)); tone(110, 55, 0.3, 'sine', 0.18); }
-    else if (kind === 'lose') { [330, 293, 247, 196].forEach((f, i) => tone(f, f * 0.96, 0.28, 'sine', 0.12, i * 0.11)); }
+    else if (kind === 'lose') { [311, 277, 233, 174].forEach((f, i) => tone(f, f * 0.94, 0.28, 'sawtooth', 0.11, i * 0.1)); }
   } catch (_) {}
 }
 function bootGame() {
@@ -1062,6 +1367,7 @@ function bootGame() {
     stageBtn: document.getElementById('stageBtn'),
     turnPill: document.getElementById('turnPill'),
     granaryPill: document.getElementById('granaryPill'),
+    failPill: document.getElementById('failPill'),
     resetTurnBtn: document.getElementById('resetTurnBtn'),
     restartBtn: document.getElementById('restartBtn'),
     muteBtn: document.getElementById('muteBtn'),
@@ -1075,25 +1381,51 @@ function bootGame() {
     stageModal: document.getElementById('stageModal')
   };
 
-  let progress = {};
-  try { progress = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) {}
-  const saveStars = (lvIdx, stars) => {
-    progress[lvIdx] = Math.max(progress[lvIdx] || 0, stars);
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (_) {}
+  let meta = { stars: {}, gold: {}, fails: {}, streak: {} };
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+    meta = {
+      stars: raw.stars || {},
+      gold: raw.gold || {},
+      fails: raw.fails || {},
+      streak: raw.streak || {}
+    };
+  } catch (_) {}
+  const saveMeta = () => {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(meta)); } catch (_) {}
   };
 
   let state = null, selId = null, selSkill = null, targetIdx = null, pushDir = null, preview = null;
-  let moveMap = new Map(), atkSet = new Set(), busy = false;
+  let moveMap = new Map(), dangerMap = new Map(), atkSet = new Set(), busy = false, hoverIdx = -1;
   let particles = [], floats = [], anims = [], shake = 0, layout = { ox: 0, oy: 0, cell: 52, w: 360, h: 420 };
   let toastTimer = null;
 
-  const showToast = (msg) => {
-    ui.toast.textContent = msg; ui.toast.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 1400);
+  const showToast = (msg, isDanger = false) => {
+    ui.toast.textContent = msg;
+    ui.toast.classList.toggle('danger-toast', !!isDanger);
+    ui.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => ui.toast.classList.remove('show'), isDanger ? 2100 : 1450);
+  };
+
+  const setTip = (msg, isDanger = false) => {
+    ui.tipBar.textContent = msg;
+    ui.tipBar.classList.toggle('danger-tip', !!isDanger);
   };
 
   const getSel = () => state?.units.find(u => u.id === selId && u.hp > 0 && u.team === 'player') || null;
   const clearPreview = () => { targetIdx = null; pushDir = null; preview = null; };
+
+  function refreshSelectionRanges() {
+    const u = getSel();
+    if (u) {
+      moveMap = u.moved ? new Map() : computeMoveRange(state, u);
+      dangerMap = u.moved ? new Map() : computeDangerMap(state, u.id, moveMap);
+      atkSet = u.acted ? new Set() : computeAttackCells(state, u, selSkill);
+    } else {
+      moveMap = new Map(); dangerMap = new Map(); atkSet = new Set();
+    }
+  }
 
   function selectUnit(id) {
     clearPreview();
@@ -1101,27 +1433,40 @@ function bootGame() {
     selId = u ? u.id : null;
     if (u) {
       selSkill = u.skills[0];
-      moveMap = u.moved ? new Map() : computeMoveRange(state, u);
-      atkSet = u.acted ? new Set() : computeAttackCells(state, u, selSkill);
-      ui.tipBar.textContent = state.tip;
-    } else { moveMap = new Map(); atkSet = new Set(); selSkill = null; }
+      refreshSelectionRanges();
+      const curThreat = assessTileDanger(state, u.id, idx(u.x, u.y));
+      if (curThreat.danger) {
+        setTip(`⚠ 必中敌矢！${u.name}正处于【${curThreat.sources.join('·')}】红线射程（将损${curThreat.totalDmg}血${curThreat.lethal ? '·致命!' : ''}）！`, true);
+      } else {
+        setTip(state.tip, false);
+      }
+    } else {
+      selSkill = null;
+      refreshSelectionRanges();
+    }
     syncUI();
   }
 
   function autoSelectNext() {
     const next = state.units.find(u => u.team === 'player' && u.hp > 0 && !u.acted);
     if (next) selectUnit(next.id);
-    else { selId = null; selSkill = null; moveMap = new Map(); atkSet = new Set(); clearPreview(); syncUI(); }
+    else { selId = null; selSkill = null; refreshSelectionRanges(); clearPreview(); syncUI(); }
   }
 
-  function loadStage(lvIdx) {
+  function loadStage(lvIdx, isFastRematch = false) {
     state = createBattle(lvIdx);
-    busy = false; particles = []; floats = []; anims = [];
+    busy = false; hoverIdx = -1; particles = []; floats = []; anims = [];
     ui.endModal.classList.remove('open'); ui.stageModal.classList.remove('open');
-    ui.tipBar.textContent = state.tip;
+    setTip(state.tip, false);
     autoSelectNext();
-    showToast(state.title);
-    sfx('tap');
+    const fc = meta.fails[lvIdx] || 0;
+    if (isFastRematch) {
+      sfx('drum');
+      showToast(`第 ${fc + 1} 战 · 破釜沉舟！双粮仓 1 血严守！`, true);
+    } else {
+      sfx('tap');
+      showToast(`${state.title}${fc > 0 ? ` · 已折戟${fc}次` : ' · 严苛军令'}`);
+    }
   }
 
   function bestWindDir(u, ti) {
@@ -1136,7 +1481,7 @@ function bootGame() {
       if (pv.events.some(e => e.type === 'bump')) sc += 25;
       const nx = tx + DX[d], ny = ty + DY[d];
       if (!inB(nx, ny)) sc += 12;
-      else if (state.tiles[idx(nx, ny)].t === 'objective') sc -= 80;
+      else if (state.tiles[idx(nx, ny)].t === 'objective') sc -= 120;
       if (sc > bestSc) { bestSc = sc; bestD = d; }
     }
     return bestD;
@@ -1150,6 +1495,11 @@ function bootGame() {
     pushDir = sk.pickDir ? (forcedDir !== null ? forcedDir : bestWindDir(u, ti)) : null;
     preview = previewSkill(state, u.id, selSkill, ti, pushDir);
     sfx('tap');
+    if (preview) {
+      const hasBlocked = [...preview.dmgMap.values()].some(v => v.blocked);
+      if (hasBlocked) setTip('⚠ 警告：正面硬砍铁甲重盾减伤 1 点！建议改用推江、撞墙、借刀或火攻破盾！', true);
+      else setTip(state.tip, false);
+    }
     syncUI();
   }
 
@@ -1173,15 +1523,22 @@ function bootGame() {
         for (let i = 0; i < 8; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 70, r: 3, color: i % 2 ? '#ff6b35' : '#ffd166', life: 0.65 });
       } else if (ev.type === 'dmg') {
         if (ev.tag === '借刀杀人!') { sfx('ff'); floats.push({ x, y: y - 24, text: '借刀杀人!', color: '#52e09b', life: 1.35 }); }
+        else if (ev.tag && ev.tag.includes('重盾')) { sfx('clang'); floats.push({ x, y: y - 20, text: ev.tag, color: '#d0d7de', life: 1.15 }); }
         else if (ev.tag) floats.push({ x, y: y - 18, text: ev.tag, color: '#ffe082', life: 0.95 });
         floats.push({ x: x + 10, y: y - 4, text: `-${ev.val}`, color: '#ff5252', life: 0.85 });
-        sfx('hit'); shake = Math.max(shake, 4);
+        if (!ev.tag || !ev.tag.includes('重盾')) sfx('hit');
+        shake = Math.max(shake, 4);
       } else if (ev.type === 'swap' || ev.type === 'redirect' || ev.type === 'block_spawn') {
         sfx('wind');
-        if (ev.tag) floats.push({ x, y: y - 16, text: ev.tag, color: '#80e5d1', life: 1.0 });
+        if (ev.tag) floats.push({ x, y: y - 16, text: ev.tag, color: '#80e5d1', life: 1.05 });
+      } else if (ev.type === 'spawn') {
+        sfx('spawn'); shake = Math.max(shake, 6);
+        floats.push({ x, y: y - 14, text: ev.tag || '精锐伏兵杀出!', color: '#ff7066', life: 1.25 });
+        for (let i = 0; i < 14; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 110, vy: -25 - Math.random() * 80, r: 2.8, color: i % 2 ? '#ff5252' : '#ffd166', life: 0.6 });
       } else if (ev.type === 'obj_hit') {
-        sfx('bump'); shake = 9;
-        floats.push({ x, y: y - 14, text: '粮仓受损!', color: '#ff5252', life: 1.2 });
+        sfx('burn_granary'); shake = 12;
+        floats.push({ x, y: y - 14, text: '🔥 粮仓起火焚毁!', color: '#ff4438', life: 1.4 });
+        for (let i = 0; i < 22; i++) particles.push({ x, y, vx: (Math.random() - 0.5) * 150, vy: -50 - Math.random() * 110, r: 3.5, color: i % 2 ? '#ff6b35' : '#ffcf56', life: 0.85 });
       }
       if (ev.type === 'attack' && ev.from !== undefined && ev.to !== undefined) {
         anims.push({ from: ev.from, to: ev.to, t: 0, dur: 0.24, color: ev.kind === 'fire' ? '#ff6b35' : '#fff5d6' });
@@ -1201,75 +1558,147 @@ function bootGame() {
 
   function doEndTurn() {
     if (busy || state.phase !== 'player') return;
-    busy = true; clearPreview(); selId = null; moveMap = new Map(); atkSet = new Set(); syncUI();
+    busy = true; clearPreview(); selId = null; refreshSelectionRanges(); syncUI();
     showToast('敌军动向结算…');
     setTimeout(() => {
       const log = endPlayerTurn(state);
       spawnFX(log);
       busy = false;
       if (state.phase === 'won' || state.phase === 'lost') { finishBattle(); return; }
-      showToast(`第 ${state.turn} / ${state.maxTurns} 回合`);
+      const lostG = log.some(e => e.type === 'obj_hit');
+      if (lostG) showToast(`🔥 粮仓被焚！仅剩 ${state.gridIntegrity} 座粮仓，再漏必败！`, true);
+      else showToast(`第 ${state.turn} / ${state.maxTurns} 回合`);
       autoSelectNext();
-    }, 360);
+    }, 340);
   }
 
   function finishBattle() {
     syncUI();
+    const lv = state.levelIdx;
     const won = state.phase === 'won';
     sfx(won ? 'win' : 'lose');
-    const stars = won ? (state.gridIntegrity === state.maxGranary ? 3 : state.gridIntegrity >= 2 ? 2 : 1) : 0;
-    if (won) saveStars(state.levelIdx, stars);
-    const rank = stars === 3 ? '神机妙算' : stars === 2 ? '奇正相生' : won ? '险中求胜' : '阵势受挫';
-    const nextIdx = (state.levelIdx + 1) % LEVELS.length;
-    ui.endModal.innerHTML = `<div class="scroll-card">
-      <div class="stamp-title ${won ? '' : 'lose'}">${won ? '破阵大捷' : '粮道告急'}</div>
-      <div style="font-size:13px;font-weight:700;color:#5a4630;">${state.title} · ${rank}</div>
-      <div class="stars">${won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '— 卷土重来 —'}</div>
+
+    if (won) {
+      const aliveAllies = state.units.filter(u => u.team === 'player' && u.hp > 0).length;
+      const startAllies = LEVELS[lv].allies.length;
+      const stars = state.gridIntegrity === state.maxGranary ? 3 : (aliveAllies === startAllies ? 2 : 1);
+      const gotGoldSeal = state.undoUsed === 0;
+      meta.stars[lv] = Math.max(meta.stars[lv] || 0, stars);
+      if (gotGoldSeal) meta.gold[lv] = true;
+      meta.streak[lv] = 0;
+      saveMeta();
+
+      const prevFails = meta.fails[lv] || 0;
+      const rank = (stars === 3 && gotGoldSeal) ? '无双国士 · 绝世奇谋'
+        : gotGoldSeal ? '铁血破阵 · 军令如山'
+        : stars === 3 ? '神机妙算'
+        : stars === 2 ? '奇正相生' : '险中求胜';
+      const nextIdx = (lv + 1) % LEVELS.length;
+
+      ui.endModal.innerHTML = `<div class="scroll-card">
+        <div class="stamp-title">破阵大捷</div>
+        <div style="font-size:13px;font-weight:700;color:#5a4630;">${state.title} · ${rank}</div>
+        <div class="stars">${'★'.repeat(stars) + '☆'.repeat(3 - stars)}</div>
+        ${gotGoldSeal
+          ? `<div class="gold-seal-badge">🏅 无双金印 · 零悔步破阵</div>`
+          : `<div style="font-size:11.5px;color:#7a5b32;margin:2px 0 6px;">本局已用悔步底牌 · 零悔步重破可摘「无双金印」</div>`}
+        ${prevFails > 0 ? `<div class="revenge-banner">历经 ${prevFails} 次折戟，终于破阵雪耻！</div>` : ''}
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-v">${state.stats.drowns}</div><div class="stat-k">沉江破敌</div></div>
+          <div class="stat-box"><div class="stat-v">${state.stats.friendlyFire}</div><div class="stat-k">借刀杀人</div></div>
+          <div class="stat-box"><div class="stat-v">${state.stats.bumps}</div><div class="stat-k">连环撞阵</div></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sub" style="flex:1" id="mRetry">再弈冲金印</button>
+          <button class="btn-main confirm" id="mNext">${lv < LEVELS.length - 1 ? '下一策 ▶' : '重游首策'}</button>
+        </div></div>`;
+      ui.endModal.classList.add('open');
+      document.getElementById('mRetry').onclick = () => loadStage(lv, true);
+      document.getElementById('mNext').onclick = () => loadStage(nextIdx, false);
+      return;
+    }
+
+    // 败北：累计折戟次数 + 扎心复盘 + 0.1秒极速重布阵！
+    meta.fails[lv] = (meta.fails[lv] || 0) + 1;
+    meta.streak[lv] = (meta.streak[lv] || 0) + 1;
+    saveMeta();
+    const report = buildDefeatReport(state, meta.fails[lv], meta.streak[lv]);
+
+    ui.endModal.innerHTML = `<div class="scroll-card defeat-card">
+      <div class="stamp-title lose">${report.stampTitle}</div>
+      <div style="font-size:12.5px;font-weight:700;color:#6c362c;">${state.title} · 第 ${state.turn}/${state.maxTurns} 回合</div>
+      <div class="grudge-row">
+        <span class="grudge-pill">本策已折戟 ${report.failCount} 次</span>
+        ${meta.streak[lv] >= 2 ? `<span class="grudge-streak">连败 ${meta.streak[lv]} 局</span>` : ''}
+      </div>
+      <div class="nearmiss-ribbon">${report.nearMissTag}</div>
+      <div class="taunt-box">${report.taunt}${report.streakNote ? `<div style="margin-top:4px;color:#9c1418;font-size:12px;">${report.streakNote}</div>` : ''}</div>
       <div class="stat-grid">
+        <div class="stat-box"><div class="stat-v">${report.totalEnemyHp}</div><div class="stat-k">残敌总血量</div></div>
         <div class="stat-box"><div class="stat-v">${state.stats.drowns}</div><div class="stat-k">沉江破敌</div></div>
         <div class="stat-box"><div class="stat-v">${state.stats.friendlyFire}</div><div class="stat-k">借刀杀人</div></div>
-        <div class="stat-box"><div class="stat-v">${state.stats.bumps}</div><div class="stat-k">连环撞阵</div></div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn-sub" style="flex:1" id="mRetry">再弈此局</button>
-        ${won ? `<button class="btn-main confirm" id="mNext">${state.levelIdx < LEVELS.length - 1 ? '下一策 ▶' : '重游首策'}</button>` : ''}
-      </div></div>`;
+      <button class="btn-rematch" id="mRetry">🔥 不服！0.1秒重布此阵</button>
+      <div style="margin-top:7px;">
+        <button class="btn-sub" style="width:100%;height:34px;font-size:12px;" id="mPick">切换其他策局</button>
+      </div>
+    </div>`;
     ui.endModal.classList.add('open');
-    document.getElementById('mRetry').onclick = () => loadStage(state.levelIdx);
-    const nb = document.getElementById('mNext');
-    if (nb) nb.onclick = () => loadStage(nextIdx);
+    document.getElementById('mRetry').onclick = () => loadStage(lv, true);
+    document.getElementById('mPick').onclick = () => { ui.endModal.classList.remove('open'); openStagePicker(); };
   }
 
   function openStagePicker() {
     const items = LEVELS.map((lv, i) => {
-      const st = progress[i] || 0;
+      const st = meta.stars[i] || 0;
+      const gd = meta.gold[i];
+      const fc = meta.fails[i] || 0;
       return `<div class="stage-item ${i === state.levelIdx ? 'cur' : ''}" data-lv="${i}">
         <div class="st-t">${lv.title}</div>
-        <div class="st-s">${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '未破此阵'} · ${lv.maxTurns}回合</div></div>`;
+        <div class="st-s">
+          <span>${st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '未破此阵'} · ${lv.maxTurns}回</span>
+          ${gd ? '<span class="st-gold">🏅金印</span>' : (fc > 0 ? `<span class="st-fail">折戟${fc}</span>` : '')}
+        </div></div>`;
     }).join('');
     ui.stageModal.innerHTML = `<div class="scroll-card">
-      <div class="stamp-title" style="font-size:18px;margin-bottom:4px;">十策残局图谱</div>
+      <div class="stamp-title" style="font-size:18px;margin-bottom:4px;">十策铁血残局谱</div>
+      <div style="font-size:11.5px;color:#6c4f2b;margin-bottom:4px;">每关仅1次悔步 · 双粮仓1血即焚 · 零悔步摘无双金印</div>
       <div class="stage-grid">${items}</div>
       <button class="btn-sub" style="width:100%" id="closePicker">合卷返阵</button></div>`;
     ui.stageModal.classList.add('open');
-    ui.stageModal.querySelectorAll('.stage-item').forEach(el => { el.onclick = () => loadStage(+el.dataset.lv); });
+    ui.stageModal.querySelectorAll('.stage-item').forEach(el => { el.onclick = () => loadStage(+el.dataset.lv, false); });
     document.getElementById('closePicker').onclick = () => ui.stageModal.classList.remove('open');
   }
 
   function syncUI() {
     if (!state) return;
+    const threats = getBoardThreats(preview ? preview.afterState : state);
+    const fc = meta.fails[state.levelIdx] || 0;
+
     ui.stageBtn.innerHTML = `<span class="seal-tag">策${state.levelIdx + 1}</span><span>${state.title.split('·')[1]?.trim() || state.title} ▾</span>`;
     ui.turnPill.textContent = `回合 ${state.turn}/${state.maxTurns}`;
-    ui.granaryPill.textContent = `粮道 ${'◆'.repeat(state.gridIntegrity)}${'◇'.repeat(Math.max(0, state.maxGranary - state.gridIntegrity))}`;
-    ui.resetTurnBtn.disabled = state.resetUsed || busy;
+    ui.granaryPill.textContent = `粮道 ${'◆'.repeat(state.gridIntegrity)}${'◇'.repeat(Math.max(0, state.maxGranary - state.gridIntegrity))}${state.gridIntegrity === 1 ? ' 危!' : ''}`;
+    ui.granaryPill.classList.toggle('danger-pulse', state.gridIntegrity <= 1 || threats.willLoseGranaryCount > 0);
+    if (ui.failPill) {
+      if (fc > 0) {
+        ui.failPill.textContent = `本策已折戟 ${fc} 次`;
+        ui.failPill.className = 'pill pill-fail';
+      } else {
+        ui.failPill.textContent = state.undoLeft > 0 ? '严苛军令 · 悔步1/1' : '严苛军令 · 军令如山';
+        ui.failPill.className = state.undoLeft > 0 ? 'pill pill-strict' : 'pill pill-fail';
+      }
+    }
+    ui.resetTurnBtn.disabled = state.resetUsed || state.undoLeft <= 0 || busy;
+    ui.resetTurnBtn.title = state.undoLeft > 0 ? '军令底牌：回溯本回合（与悔步共用每关仅1次）' : '军令如山：本关悔步/回溯底牌已耗尽';
     ui.muteBtn.textContent = muted ? '🔇' : '🔊';
 
     const allies = state.units.filter(u => u.team === 'player');
     ui.roster.style.gridTemplateColumns = `repeat(${allies.length}, 1fr)`;
     ui.roster.innerHTML = allies.map(u => {
       const pips = Array.from({ length: u.maxHp }, (_, i) => `<span class="u-pip ${i >= u.hp ? 'lost' : ''}"></span>`).join('');
-      const cls = `unit-card ${u.id === selId ? 'active' : ''} ${u.acted ? 'done' : ''} ${u.hp <= 0 ? 'dead' : ''}`;
-      return `<div class="${cls}" data-uid="${u.id}"><span class="u-dot"></span><div class="u-name">${u.name}</div><div class="u-hp">${pips}</div></div>`;
+      const inDanger = u.hp > 0 && threats.unitThreats.has(u.id);
+      const cls = `unit-card ${u.id === selId ? 'active' : ''} ${inDanger ? 'in-danger' : ''} ${u.acted ? 'done' : ''} ${u.hp <= 0 ? 'dead' : ''}`;
+      return `<div class="${cls}" data-uid="${u.id}">${inDanger ? '<span class="u-skull" title="落入敌军红线射程">☠</span>' : ''}<span class="u-dot"></span><div class="u-name">${u.name}</div><div class="u-hp">${pips}</div></div>`;
     }).join('');
     ui.roster.querySelectorAll('.unit-card').forEach(el => {
       el.onclick = () => { if (!busy) { selectUnit(+el.dataset.uid); sfx('tap'); } };
@@ -1292,18 +1721,36 @@ function bootGame() {
         };
       });
     } else {
-      ui.skillsRow.innerHTML = `<div class="skill-btn" style="text-align:center;opacity:0.75"><div class="sk-desc">本回合将士皆已就位，请点击下方「结束回合」观敌破阵</div></div>`;
+      ui.skillsRow.innerHTML = `<div class="skill-btn" style="text-align:center;opacity:0.78"><div class="sk-desc">${threats.willLoseGranaryCount > 0 ? '⚠ 警告：当前仍有粮仓处于敌军红线中，结束回合将即刻焚毁！' : '本回合将士皆已就位，请点击下方「结束回合」观敌破阵'}</div></div>`;
     }
 
-    ui.undoBtn.disabled = !(u && u.moved && !u.acted) || busy;
+    // 严苛军令：每关仅限 1 次悔步，用完置灰并显示「军令如山」
+    if (state.undoLeft <= 0) {
+      ui.undoBtn.textContent = '军令如山';
+      ui.undoBtn.disabled = true;
+      ui.undoBtn.classList.add('locked');
+    } else {
+      ui.undoBtn.textContent = `↩ 悔步(余${state.undoLeft})`;
+      ui.undoBtn.disabled = !(u && u.moved && !u.acted) || busy;
+      ui.undoBtn.classList.remove('locked');
+    }
+
     const readyCount = allies.filter(a => a.hp > 0 && !a.acted).length;
+    ui.mainBtn.classList.remove('confirm', 'danger-end');
     if (preview && targetIdx !== null) {
       ui.mainBtn.textContent = '确认出招 · 破阵!';
       ui.mainBtn.classList.add('confirm');
       ui.mainBtn.disabled = busy;
+    } else if (threats.willLoseGranaryCount > 0) {
+      ui.mainBtn.textContent = `结束回合 (⚠ ${threats.willLoseGranaryCount}粮仓将焚!)`;
+      ui.mainBtn.classList.add('danger-end');
+      ui.mainBtn.disabled = busy;
+    } else if (threats.willLoseAllyCount > 0) {
+      ui.mainBtn.textContent = `结束回合 (☠ 必中敌矢!)`;
+      ui.mainBtn.classList.add('danger-end');
+      ui.mainBtn.disabled = busy;
     } else {
       ui.mainBtn.textContent = readyCount > 0 ? `结束回合 (余${readyCount}人未动)` : '结束回合 · 敌军动向 ▶';
-      ui.mainBtn.classList.remove('confirm');
       ui.mainBtn.disabled = busy;
     }
   }
@@ -1323,24 +1770,58 @@ function bootGame() {
       }
     }
     if (u && targetIdx === ti && preview) { confirmAttack(); return; }
-    // 点击原点虚影直接免费悔步
+    // 仅当仍有悔步底牌时，点击原点虚影可消耗 1 次悔步
     if (u && u.moved && !u.acted && u.origin && u.origin.x === gx && u.origin.y === gy) {
-      undoMove(state, u.id); sfx('move'); selectUnit(u.id); return;
+      if (state.undoLeft > 0 && undoMove(state, u.id)) {
+        sfx('move');
+        showToast('已用本关唯一悔步 · 余下军令如山！');
+        selectUnit(u.id);
+      } else {
+        sfx('warn');
+        showToast('军令如山！本关 1 次悔步底牌已用尽！', true);
+      }
+      return;
     }
     if (u && !u.acted && atkSet.has(ti)) { setTargetPreview(ti); return; }
     const tapped = unitAt(state, gx, gy);
     if (tapped && tapped.team === 'player') { selectUnit(tapped.id); sfx('tap'); return; }
     if (u && !u.moved && !u.acted && moveMap.has(ti) && ti !== idx(u.x, u.y)) {
-      moveUnit(state, u.id, ti); sfx('move'); clearPreview();
-      moveMap = new Map(); atkSet = computeAttackCells(state, u, selSkill); syncUI(); return;
+      moveUnit(state, u.id, ti);
+      clearPreview();
+      refreshSelectionRanges();
+      const info = assessTileDanger(state, u.id, ti);
+      if (info.danger) {
+        sfx('warn'); shake = Math.max(shake, 4);
+        const fx = layout.ox + (gx + 0.5) * layout.cell, fy = layout.oy + (gy + 0.25) * layout.cell;
+        floats.push({ x: fx, y: fy, text: '☠ ⚠ 必中敌矢!', color: '#ff4b4b', life: 1.35 });
+        showToast(`☠ ⚠ 必中敌矢！落入【${info.sources.join('·')}】射程${info.lethal ? '（必死!）' : `（-${info.totalDmg}血）`}`, true);
+        setTip(`☠ ⚠ 必中敌矢！${u.name}若留此位将遭重击，${state.undoLeft > 0 ? '速点「悔步」或立刻推开敌军！' : '悔步已尽，速用招式解围！'}`, true);
+      } else {
+        sfx('move');
+        setTip(state.tip, false);
+      }
+      syncUI();
+      return;
     }
     if (tapped && tapped.team === 'enemy') {
       clearPreview();
       const dirN = ['北', '东', '南', '西'][tapped.intent?.dir ?? tapped.facing];
-      ui.tipBar.textContent = `${tapped.name} · 血${tapped.hp}/${tapped.maxHp} 攻${tapped.atk}${tapped.frontGuard ? ' · 正面举盾减伤' : ''}${tapped.intent ? ` · 预告朝${dirN}出击` : ''}`;
+      setTip(`${tapped.name} · 血${tapped.hp}/${tapped.maxHp} 攻${tapped.atk}${tapped.frontGuard ? ' · 正面重盾减伤-1（请推江/撞墙/火攻/背刺）' : ''}${tapped.intent ? ` · 预告朝${dirN}出击` : ''}`, tapped.frontGuard);
       sfx('tap'); syncUI(); return;
     }
-    clearPreview(); syncUI();
+    const tile = state.tiles[ti];
+    if (tile.emerge) {
+      clearPreview();
+      const tpl = UNIT_TEMPLATES[tile.emerge];
+      setTip(`⚠ 伏兵渡口！下回合将跳出满血【${tpl?.name || '精锐敌兵'}(${tpl?.hp || 3}血)】！踩住此格可封渡截击（仅损1血）！`, true);
+      sfx('tap'); syncUI(); return;
+    }
+    if (tile.t === 'objective') {
+      clearPreview();
+      setTip('🔥 烽火粮仓（仅 1 滴血）！漏防任何 1 支敌箭/敌卒将瞬间起火焚毁！双仓全毁即军败！', true);
+      sfx('tap'); syncUI(); return;
+    }
+    clearPreview(); setTip(state.tip, false); syncUI();
   }
 
   cvs.addEventListener('pointerdown', (e) => {
@@ -1349,15 +1830,61 @@ function bootGame() {
     const gy = Math.floor((e.clientY - r.top - layout.oy) / layout.cell);
     handleBoardTap(gx, gy);
   });
-  ui.undoBtn.onclick = () => { const u = getSel(); if (u && undoMove(state, u.id)) { sfx('move'); selectUnit(u.id); } };
+  cvs.addEventListener('pointermove', (e) => {
+    if (!state || busy || state.phase !== 'player') return;
+    const r = cvs.getBoundingClientRect();
+    const gx = Math.floor((e.clientX - r.left - layout.ox) / layout.cell);
+    const gy = Math.floor((e.clientY - r.top - layout.oy) / layout.cell);
+    const ni = inB(gx, gy) ? idx(gx, gy) : -1;
+    if (ni !== hoverIdx) {
+      hoverIdx = ni;
+      if (ni >= 0 && dangerMap.has(ni)) {
+        const d = dangerMap.get(ni);
+        setTip(`☠ ⚠ 必中敌矢！若走此格将遭【${d.sources.join('·')}】迎头痛击（-${d.totalDmg}血${d.lethal ? '·必死!' : ''}）！`, true);
+      } else if (!preview) {
+        const u = getSel();
+        const curT = u ? assessTileDanger(state, u.id, idx(u.x, u.y)) : null;
+        if (curT && curT.danger) setTip(`⚠ 必中敌矢！${u.name}正处于敌军红线射程中！`, true);
+        else setTip(state.tip, false);
+      }
+    }
+  });
+  cvs.addEventListener('pointerleave', () => { hoverIdx = -1; });
+
+  ui.undoBtn.onclick = () => {
+    const u = getSel();
+    if (!u || busy) return;
+    if (state.undoLeft <= 0) {
+      sfx('warn'); showToast('军令如山！每关仅限 1 次悔步！', true); return;
+    }
+    if (undoMove(state, u.id)) {
+      sfx('move');
+      showToast('已消耗本关唯一悔步 · 军令如山！');
+      selectUnit(u.id);
+    }
+  };
   ui.mainBtn.onclick = () => { if (preview && targetIdx !== null) confirmAttack(); else doEndTurn(); };
   ui.stageBtn.onclick = openStagePicker;
-  ui.restartBtn.onclick = () => loadStage(state.levelIdx);
+  ui.restartBtn.onclick = () => loadStage(state.levelIdx, true);
   ui.muteBtn.onclick = () => { muted = !muted; syncUI(); };
   ui.resetTurnBtn.onclick = () => {
+    if (state.undoLeft <= 0) {
+      sfx('warn'); showToast('军令如山！本关底牌已耗尽，请点 ⟳ 0.1秒重开！', true); return;
+    }
     const res = resetTurn(state);
-    if (res) { state = res; showToast('时光回溯 · 重演本回合'); sfx('wind'); autoSelectNext(); }
+    if (res) {
+      state = res;
+      showToast('已动用唯一底牌回溯本回合 · 军令如山！', true);
+      sfx('wind');
+      autoSelectNext();
+    }
   };
+
+  window.addEventListener('keydown', (e) => {
+    if (!state || busy) return;
+    if (e.key === 'r' || e.key === 'R') loadStage(state.levelIdx, true);
+    else if ((e.key === 'z' || e.key === 'Z') && ui.undoBtn && !ui.undoBtn.disabled) ui.undoBtn.click();
+  });
 
   function resize() {
     const r = cvs.parentElement.getBoundingClientRect();
@@ -1370,16 +1897,36 @@ function bootGame() {
   }
   window.addEventListener('resize', resize);
 
+  function drawDangerBanner(cx, cy, cell, text, isLethal) {
+    const padW = Math.max(cell + 14, 68);
+    const bh = 16;
+    const bx = Math.max(4, Math.min(layout.w - padW - 4, cx - padW / 2));
+    const by = Math.max(4, cy);
+    ctx.fillStyle = isLethal ? 'rgba(130, 8, 12, 0.96)' : 'rgba(155, 18, 22, 0.94)';
+    ctx.fillRect(bx, by, padW, bh);
+    ctx.strokeStyle = isLethal ? '#ffd54f' : '#ff8a80';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(bx, by, padW, bh);
+    ctx.fillStyle = '#fff5ee';
+    ctx.font = '900 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, bx + padW / 2, by + 11.5);
+  }
+
   function draw(now) {
     requestAnimationFrame(draw);
     if (!state) return;
-    const t = now * 0.001, { ox, oy, cell, w, h } = layout;
+    const t = now * 0.001, pulse = 0.5 + 0.5 * Math.sin(t * 7.5);
+    const { ox, oy, cell, w, h } = layout;
+    const intentState = preview ? preview.afterState : state;
+    const threats = getBoardThreats(intentState);
+
     ctx.clearRect(0, 0, w, h);
     ctx.save();
     if (shake > 0.2) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.84; }
 
     // 卷轴沙盘底影与框线
-    ctx.fillStyle = 'rgba(54,42,28,0.16)';
+    ctx.fillStyle = 'rgba(54,42,28,0.18)';
     ctx.fillRect(ox - 5, oy - 3, cell * BOARD_W + 10, cell * BOARD_H + 14);
     ctx.strokeStyle = 'rgba(122,92,52,0.55)'; ctx.lineWidth = 2;
     ctx.strokeRect(ox - 4, oy - 4, cell * BOARD_W + 8, cell * BOARD_H + 10);
@@ -1405,11 +1952,20 @@ function bootGame() {
           ctx.stroke();
         }
       } else {
-        ctx.fillStyle = tile.t === 'highland' ? '#dcd1bc' : tile.t === 'reed' ? '#d8cca6' : tile.t === 'wall' ? '#586068' : '#efe3cb';
+        ctx.fillStyle = tile.ruined ? '#cbb79b' : tile.t === 'highland' ? '#dcd1bc' : tile.t === 'reed' ? '#d8cca6' : tile.t === 'wall' ? '#586068' : '#efe3cb';
         ctx.fillRect(px + 1, py + 1 + lift, cell - 2, cell - 2);
         ctx.strokeStyle = 'rgba(116,92,62,0.28)'; ctx.lineWidth = 1;
         ctx.strokeRect(px + 1, py + 1 + lift, cell - 2, cell - 2);
-        if (tile.t === 'reed') {
+        if (tile.ruined) {
+          // 焚毁粮仓焦黑断梁
+          ctx.fillStyle = 'rgba(38,26,20,0.65)';
+          ctx.fillRect(px + 8, py + cell * 0.56, cell - 16, cell * 0.24);
+          ctx.strokeStyle = '#241712'; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(px + 8, py + cell * 0.78); ctx.lineTo(px + cell - 9, py + cell * 0.42);
+          ctx.moveTo(px + 10, py + cell * 0.46); ctx.lineTo(px + cell - 8, py + cell * 0.78);
+          ctx.stroke();
+        } else if (tile.t === 'reed') {
           ctx.strokeStyle = tile.fire ? '#b85021' : '#4a7a5c'; ctx.lineWidth = 1.6;
           for (let k = 0; k < 5; k++) {
             const rx = px + 9 + k * (cell - 18) / 4, sw = Math.sin(t * 2.5 + k + x) * 2;
@@ -1420,15 +1976,25 @@ function bootGame() {
           ctx.strokeStyle = '#9aa3ad'; ctx.strokeRect(px + 6, py + 6, cell - 12, cell - 14);
           if (tile.hp === 1) { ctx.strokeStyle = '#1b1f24'; ctx.beginPath(); ctx.moveTo(px + 10, py + 10); ctx.lineTo(px + cell / 2, py + cell / 2); ctx.lineTo(px + cell - 12, py + cell - 10); ctx.stroke(); }
         } else if (tile.t === 'objective') {
-          ctx.fillStyle = '#8b5e34'; ctx.fillRect(px + 9, py + cell * 0.48, cell - 18, cell * 0.36);
+          ctx.fillStyle = '#8b5e34'; ctx.fillRect(px + 9, py + cell * 0.46, cell - 18, cell * 0.34);
           ctx.fillStyle = '#b93624';
-          ctx.beginPath(); ctx.moveTo(px + 5, py + cell * 0.5); ctx.lineTo(px + cell / 2, py + 8); ctx.lineTo(px + cell - 5, py + cell * 0.5); ctx.closePath(); ctx.fill();
-          ctx.fillStyle = '#fdf3dc'; ctx.font = `700 ${Math.floor(cell * 0.28)}px serif`; ctx.textAlign = 'center'; ctx.fillText('粮', px + cell / 2, py + cell * 0.75);
+          ctx.beginPath(); ctx.moveTo(px + 5, py + cell * 0.48); ctx.lineTo(px + cell / 2, py + 7); ctx.lineTo(px + cell - 5, py + cell * 0.48); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fdf3dc'; ctx.font = `700 ${Math.floor(cell * 0.27)}px serif`; ctx.textAlign = 'center'; ctx.fillText('粮', px + cell / 2, py + cell * 0.72);
+          // 1滴血脆弱警示血豆
+          ctx.fillStyle = '#ff3b30';
+          ctx.fillRect(px + cell / 2 - 7, py + cell - 9, 14, 4);
+          ctx.strokeStyle = '#4a1410'; ctx.lineWidth = 0.8;
+          ctx.strokeRect(px + cell / 2 - 7, py + cell - 9, 14, 4);
+          if (threats.granaryThreats.has(ti)) {
+            ctx.strokeStyle = `rgba(214,24,24,${0.55 + 0.45 * pulse})`;
+            ctx.lineWidth = 2.8;
+            ctx.strokeRect(px + 2, py + 2, cell - 4, cell - 4);
+          }
         }
       }
       if (tile.fire) {
         const fl = Math.sin(t * 11 + ti) * 2;
-        ctx.fillStyle = 'rgba(235,88,35,0.45)'; ctx.fillRect(px + 3, py + 3, cell - 6, cell - 6);
+        ctx.fillStyle = 'rgba(235,88,35,0.46)'; ctx.fillRect(px + 3, py + 3, cell - 6, cell - 6);
         ctx.fillStyle = '#ff9800';
         ctx.beginPath(); ctx.moveTo(px + cell * 0.3, py + cell - 7); ctx.lineTo(px + cell * 0.5, py + 12 + fl); ctx.lineTo(px + cell * 0.7, py + cell - 7); ctx.fill();
       } else if (preview && preview.afterState.tiles[ti].fire) {
@@ -1436,13 +2002,42 @@ function bootGame() {
         ctx.fillRect(px + 3, py + 3, cell - 6, cell - 6);
       }
       if (tile.emerge) {
-        ctx.strokeStyle = 'rgba(200,62,43,0.75)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(px + cell / 2, py + cell / 2, cell * 0.3 + Math.sin(t * 5) * 2, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#b93624'; ctx.font = `700 ${Math.floor(cell * 0.3)}px serif`; ctx.textAlign = 'center'; ctx.fillText('伏', px + cell / 2, py + cell * 0.6);
+        const etpl = UNIT_TEMPLATES[tile.emerge];
+        ctx.fillStyle = `rgba(175,24,24,${0.12 + 0.1 * pulse})`;
+        ctx.fillRect(px + 3, py + 3, cell - 6, cell - 6);
+        ctx.strokeStyle = 'rgba(196,28,28,0.88)'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(px + cell / 2, py + cell / 2, cell * 0.32 + Math.sin(t * 5) * 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#a31618'; ctx.font = `900 ${Math.floor(cell * 0.25)}px serif`; ctx.textAlign = 'center';
+        ctx.fillText(`伏${etpl ? '·' + etpl.badge : ''}`, px + cell / 2, py + cell * 0.59);
       }
       if (moveMap.has(ti)) {
-        ctx.fillStyle = 'rgba(43,138,120,0.24)'; ctx.fillRect(px + 3, py + 3 + lift, cell - 6, cell - 6);
-        ctx.strokeStyle = 'rgba(43,138,120,0.72)'; ctx.lineWidth = 1.5; ctx.strokeRect(px + 4, py + 4 + lift, cell - 8, cell - 8);
+        if (dangerMap.has(ti)) {
+          // 落入敌军红线射程的走位格：醒目暗红骷髅预警框！
+          ctx.fillStyle = `rgba(148, 16, 20, ${0.28 + 0.18 * pulse})`;
+          ctx.fillRect(px + 2, py + 2 + lift, cell - 4, cell - 4);
+          ctx.save();
+          ctx.beginPath(); ctx.rect(px + 3, py + 3 + lift, cell - 6, cell - 6); ctx.clip();
+          ctx.strokeStyle = 'rgba(255, 110, 100, 0.32)'; ctx.lineWidth = 2;
+          for (let d = -cell; d < cell * 2; d += 10) {
+            ctx.beginPath(); ctx.moveTo(px + d, py + lift); ctx.lineTo(px + d + cell, py + cell + lift); ctx.stroke();
+          }
+          ctx.restore();
+          ctx.strokeStyle = `rgba(186, 18, 24, ${0.72 + 0.28 * pulse})`; ctx.lineWidth = 2.4;
+          ctx.strokeRect(px + 3, py + 3 + lift, cell - 6, cell - 6);
+          ctx.fillStyle = '#fff1eb';
+          ctx.font = `900 ${Math.floor(cell * 0.34)}px sans-serif`; ctx.textAlign = 'center';
+          ctx.strokeStyle = '#6e070a'; ctx.lineWidth = 2.5;
+          ctx.strokeText('☠', px + cell / 2, py + cell * 0.5 + lift);
+          ctx.fillText('☠', px + cell / 2, py + cell * 0.5 + lift);
+          ctx.fillStyle = 'rgba(130, 10, 14, 0.92)';
+          ctx.fillRect(px + 2, py + cell - 16 + lift, cell - 4, 13);
+          ctx.fillStyle = '#ffeae4';
+          ctx.font = `900 ${Math.max(8, Math.floor(cell * 0.16))}px sans-serif`;
+          ctx.fillText('⚠必中敌矢', px + cell / 2, py + cell - 6.5 + lift);
+        } else {
+          ctx.fillStyle = 'rgba(43,138,120,0.24)'; ctx.fillRect(px + 3, py + 3 + lift, cell - 6, cell - 6);
+          ctx.strokeStyle = 'rgba(43,138,120,0.72)'; ctx.lineWidth = 1.5; ctx.strokeRect(px + 4, py + 4 + lift, cell - 8, cell - 8);
+        }
       }
       if (atkSet.has(ti)) {
         ctx.fillStyle = ti === targetIdx ? 'rgba(200,62,43,0.36)' : 'rgba(200,62,43,0.16)';
@@ -1452,9 +2047,9 @@ function bootGame() {
       }
     }
 
-    // 原点悔步虚影
+    // 原点悔步虚影（仅余悔步次数 > 0 时显示）
     const selU = getSel();
-    if (selU && selU.moved && !selU.acted && selU.origin) {
+    if (selU && selU.moved && !selU.acted && selU.origin && state.undoLeft > 0) {
       const gx = ox + (selU.origin.x + 0.5) * cell, gy = oy + (selU.origin.y + 0.5) * cell;
       ctx.strokeStyle = '#2b8a78'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(gx, gy, cell * 0.3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
@@ -1462,19 +2057,18 @@ function bootGame() {
     }
 
     // 2. 敌方明牌序号红线预告（预览时自动展示偏转后的真实红/绿线！）
-    const intentState = preview ? preview.afterState : state;
     for (const e of intentState.units) {
       if (e.team !== 'enemy' || e.hp <= 0 || !e.intent) continue;
       const tr = getIntentTrace(intentState, e);
       if (tr.endIdx < 0) continue;
       const sx = ox + (e.x + 0.5) * cell, sy = oy + (e.y + 0.5) * cell;
       const ex = ox + (tr.endIdx % BOARD_W + 0.5) * cell, ey = oy + (((tr.endIdx / BOARD_W) | 0) + 0.5) * cell;
-      ctx.strokeStyle = tr.friendly ? '#1ca66b' : '#d63322';
-      ctx.lineWidth = tr.friendly ? 3.2 : 2.5;
-      ctx.setLineDash([6, 4]); ctx.lineDashOffset = -t * 28;
+      ctx.strokeStyle = tr.friendly ? '#1ca66b' : '#d6221a';
+      ctx.lineWidth = tr.friendly ? 3.2 : 2.7;
+      ctx.setLineDash([6, 4]); ctx.lineDashOffset = -t * 30;
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.strokeStyle = tr.friendly ? '#1ca66b' : '#d63322'; ctx.lineWidth = 2;
+      ctx.strokeStyle = tr.friendly ? '#1ca66b' : '#d6221a'; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(ex, ey, cell * 0.22 + Math.sin(t * 7) * 2, 0, Math.PI * 2); ctx.stroke();
       if (tr.friendly) {
         ctx.fillStyle = '#147d4f'; ctx.fillRect(ex - 20, ey - cell * 0.46, 40, 15);
@@ -1487,23 +2081,35 @@ function bootGame() {
       if (u.hp <= 0) continue;
       const lift = state.tiles[idx(u.x, u.y)].t === 'highland' ? -4 : 0;
       const cx = ox + (u.x + 0.5) * cell, cy = oy + (u.y + 0.5) * cell + lift, r = cell * 0.35;
+      const unitThreat = u.team === 'player' ? threats.unitThreats.get(u.id) : null;
+      if (unitThreat) {
+        // 我方棋子身处敌军红线射程：暗红警报格框闪烁
+        const px = ox + u.x * cell, py = oy + u.y * cell;
+        ctx.fillStyle = `rgba(165, 16, 20, ${0.18 + 0.14 * pulse})`;
+        ctx.fillRect(px + 2, py + 2 + lift, cell - 4, cell - 4);
+        ctx.strokeStyle = `rgba(190, 18, 22, ${0.7 + 0.3 * pulse})`; ctx.lineWidth = 2.5;
+        ctx.strokeRect(px + 2, py + 2 + lift, cell - 4, cell - 4);
+      }
       if (u.id === selId) {
         ctx.strokeStyle = '#d9a441'; ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.arc(cx, cy, r + 4 + Math.sin(t * 6) * 1.5, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.fillStyle = 'rgba(20,24,28,0.28)'; ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.72, r * 0.9, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = u.team === 'player' ? (u.acted ? '#5b827a' : '#257d6d') : '#ba3b2a';
+      const isArmoredEnemy = u.team === 'enemy' && u.frontGuard;
+      ctx.fillStyle = u.team === 'player' ? (u.acted ? '#5b827a' : '#257d6d') : (isArmoredEnemy ? '#7b1e19' : '#ba3b2a');
       ctx.beginPath(); ctx.arc(cx, cy - 1, r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = u.team === 'player' ? '#e7c676' : '#f3d4b5'; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,248,225,0.35)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = u.team === 'player' ? '#e7c676' : (isArmoredEnemy ? '#d9dde2' : '#f3d4b5');
+      ctx.lineWidth = isArmoredEnemy ? 2.8 : 2.2; ctx.stroke();
+      ctx.strokeStyle = isArmoredEnemy ? 'rgba(246,211,101,0.55)' : 'rgba(255,248,225,0.35)'; ctx.lineWidth = 1.1;
       ctx.beginPath(); ctx.arc(cx, cy - 1, r - 3.5, 0, Math.PI * 2); ctx.stroke();
       if (u.burning) {
         ctx.fillStyle = '#ff9800'; ctx.beginPath(); ctx.arc(cx - r * 0.72, cy - r * 0.72, 4.5, 0, Math.PI * 2); ctx.fill();
       }
       if (u.frontGuard) {
         const ang = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][u.facing];
-        ctx.strokeStyle = '#f5d278'; ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.arc(cx, cy - 1, r + 2.5, ang - 0.7, ang + 0.7); ctx.stroke();
+        ctx.strokeStyle = u.team === 'enemy' ? '#f6d365' : '#f5d278';
+        ctx.lineWidth = u.team === 'enemy' ? 4.2 : 3.2;
+        ctx.beginPath(); ctx.arc(cx, cy - 1, r + 2.8, ang - 0.78, ang + 0.78); ctx.stroke();
       }
       ctx.fillStyle = '#fdf6e4'; ctx.font = `900 ${Math.floor(cell * 0.36)}px serif`; ctx.textAlign = 'center';
       ctx.fillText(u.badge, cx, cy + cell * 0.11);
@@ -1524,7 +2130,28 @@ function bootGame() {
       if (dm?.drowned) {
         ctx.fillStyle = '#186475'; ctx.fillRect(cx - 18, cy - r - 15, 36, 14);
         ctx.fillStyle = '#e0fbff'; ctx.font = '700 10px serif'; ctx.fillText('沉江!', cx, cy - r - 5);
+      } else if (dm?.blocked) {
+        ctx.fillStyle = '#475569'; ctx.fillRect(cx - 22, cy - r - 15, 44, 14);
+        ctx.fillStyle = '#fde68a'; ctx.font = '700 9.5px serif'; ctx.fillText('重盾-1', cx, cy - r - 5);
       }
+    }
+
+    // 3.5 顶层高辨识警示浮签（不被棋子遮挡：粮仓1血即焚 + 我方必中敌矢 + 鼠标悬停危险走位）
+    for (const gti of threats.granaryThreats) {
+      const gx = ox + (gti % BOARD_W + 0.5) * cell, gy = oy + ((gti / BOARD_W) | 0) * cell - 11;
+      drawDangerBanner(gx, gy, cell * 0.72, '🔥 1血即焚!', true);
+    }
+    for (const u of state.units) {
+      if (u.team !== 'player' || u.hp <= 0) continue;
+      const ut = threats.unitThreats.get(u.id);
+      if (!ut) continue;
+      const ux = ox + (u.x + 0.5) * cell, uy = oy + u.y * cell - 13;
+      drawDangerBanner(ux, uy, cell + (ut.lethal ? 10 : 0), ut.lethal ? '☠ ⚠ 必中敌矢·必死!' : '☠ ⚠ 必中敌矢!', ut.lethal);
+    }
+    if (hoverIdx >= 0 && dangerMap.has(hoverIdx)) {
+      const hd = dangerMap.get(hoverIdx);
+      const hx = ox + (hoverIdx % BOARD_W + 0.5) * cell, hy = oy + ((hoverIdx / BOARD_W) | 0) * cell - 15;
+      drawDangerBanner(hx, hy, cell + 8, hd.lethal ? '☠ ⚠ 必中敌矢·必死!' : `☠ ⚠ 必中敌矢(-${hd.totalDmg})`, hd.lethal);
     }
 
     // 4. 推撞位移预览箭头 & 借东风四向选推按钮
@@ -1570,13 +2197,13 @@ function bootGame() {
     floats = floats.filter(f => (f.life -= 0.016) > 0);
     for (const f of floats) {
       f.y -= 22 * 0.016; ctx.globalAlpha = Math.min(1, f.life * 1.4);
-      ctx.font = '900 15px serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#1d1c19'; ctx.lineWidth = 3.5;
+      ctx.font = '900 14.5px serif'; ctx.textAlign = 'center'; ctx.strokeStyle = '#1d1c19'; ctx.lineWidth = 3.5;
       ctx.strokeText(f.text, f.x, f.y); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
     }
     ctx.globalAlpha = 1; ctx.restore();
   }
 
-  resize(); loadStage(0); requestAnimationFrame(draw);
+  resize(); loadStage(0, false); requestAnimationFrame(draw);
 }
 
 

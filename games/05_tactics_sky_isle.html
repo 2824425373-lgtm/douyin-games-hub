@@ -66,6 +66,7 @@ html, body {
 }
 .badge.tower { color: #166ea8; border-color: rgba(30, 140, 210, 0.35); background: #e8f6ff; }
 .badge.danger { color: var(--coral); border-color: rgba(217, 67, 78, 0.38); background: var(--coral-soft); }
+.badge.fail-pill { color: #fff; border-color: #b0182a; background: linear-gradient(135deg, #d92638, #9e1226); font-size: 10.5px; padding: 3px 7px; }
 .icon-btn {
   width: 28px; height: 28px; border-radius: 50%;
   border: 1px solid var(--panel-border); background: var(--panel-bg);
@@ -89,6 +90,16 @@ html, body {
 }
 .tip-bar.has-kill .preview-tag { display: inline-block; }
 .tip-bar.has-ff .preview-tag { display: inline-block; background: #14966e; }
+.tip-bar.has-danger {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffd6da 100%);
+  border-color: #e6263b; color: #9c0d1f; font-weight: 800;
+  animation: dangerPulse 0.9s ease-in-out infinite;
+}
+.tip-bar.has-danger .preview-tag { display: inline-block; background: #cf1428; }
+@keyframes dangerPulse {
+  0%, 100% { box-shadow: 0 3px 10px rgba(230, 38, 59, 0.22); }
+  50% { box-shadow: 0 0 0 3px rgba(230, 38, 59, 0.32), 0 4px 14px rgba(230, 38, 59, 0.38); }
+}
 .stage-wrap {
   position: relative; flex: 1 1 auto; min-height: 0; width: 100%;
   display: flex; align-items: center; justify-content: center;
@@ -116,6 +127,8 @@ html, body {
 }
 .hero-chip.done { opacity: 0.56; }
 .hero-chip.dead { opacity: 0.34; filter: grayscale(0.9); }
+.hero-chip.in-danger { border-color: #e6263b; background: #fff0f2; }
+.hero-chip.in-danger .hero-chip-sub { color: #c7162a; font-weight: 800; }
 .hero-chip-top { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 800; }
 .hero-chip-sub { font-size: 10px; color: var(--ink-soft); display: flex; justify-content: space-between; }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 3px; }
@@ -133,16 +146,20 @@ html, body {
 .skill-btn:disabled { opacity: 0.44; cursor: not-allowed; }
 .skill-name { font-size: 11.5px; font-weight: 800; display: flex; justify-content: space-between; }
 .skill-desc { font-size: 10px; color: var(--ink-soft); line-height: 1.25; }
-.action-row { display: flex; gap: 5px; align-items: stretch; }
+.action-row { display: flex; gap: 4px; align-items: stretch; }
 .btn {
   border-radius: 10px; border: 1px solid var(--panel-border);
-  background: #fff; color: var(--ink); font-size: 12px; font-weight: 800;
-  padding: 8px 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px;
+  background: #fff; color: var(--ink); font-size: 11.5px; font-weight: 800;
+  padding: 8px 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px;
   white-space: nowrap;
 }
 .btn:active { transform: scale(0.96); }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-.btn-sec { flex: 0 0 auto; min-width: 52px; }
+.btn-sec { flex: 0 0 auto; min-width: 42px; padding: 8px 5px; font-size: 10.5px; }
+.btn-undo-locked {
+  background: #2b1a22 !important; color: #ff808e !important; border-color: #8f2230 !important;
+  opacity: 0.92 !important; font-size: 10.5px; letter-spacing: -0.3px;
+}
 .btn-turn-reset { color: #b86b0f; border-color: rgba(217, 139, 30, 0.35); background: #fff9ec; }
 .btn-confirm {
   flex: 1.35 1 0; background: linear-gradient(135deg, #eb5a46 0%, #cf353f 100%);
@@ -180,6 +197,34 @@ html, body {
 .stat-lbl { font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
 .modal-actions { display: flex; gap: 7px; }
 .modal-actions .btn { flex: 1; padding: 10px; font-size: 13px; }
+.modal-actions.lost-layout { flex-direction: column; gap: 7px; }
+.modal-actions.lost-layout .btn-fury { order: -1; width: 100%; padding: 12px 10px; font-size: 14.5px; }
+.btn-fury {
+  background: linear-gradient(135deg, #ff5436 0%, #d4192e 100%) !important;
+  color: #fff !important; border: none !important;
+  box-shadow: 0 6px 18px rgba(212, 25, 46, 0.44);
+  animation: furyPulse 1.1s ease-in-out infinite;
+}
+@keyframes furyPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 6px 18px rgba(212, 25, 46, 0.42); }
+  50% { transform: scale(1.02); box-shadow: 0 0 0 5px rgba(255, 84, 54, 0.28), 0 8px 22px rgba(212, 25, 46, 0.56); }
+}
+.fail-banner {
+  display: inline-block; margin-bottom: 8px; padding: 4px 11px; border-radius: 999px;
+  background: linear-gradient(135deg, #2d141c 0%, #6e1424 100%);
+  color: #ffd76e; font-size: 11.5px; font-weight: 900; letter-spacing: 0.2px;
+  border: 1px solid rgba(255, 110, 120, 0.55);
+}
+.fail-banner.win-revenge {
+  background: linear-gradient(135deg, #1b5c4d 0%, #0e8c72 100%);
+  color: #fff3b0; border-color: rgba(120, 255, 220, 0.55);
+}
+.roast-box {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe2e6 100%);
+  border: 1.5px solid #e6394c; border-radius: 11px;
+  padding: 9px 11px; margin: 0 0 11px; text-align: left;
+  font-size: 12.5px; font-weight: 800; line-height: 1.48; color: #8c0f22;
+}
 .stage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 9px 0 13px; text-align: left; }
 .stage-card {
   border-radius: 11px; border: 1.5px solid var(--panel-border);
@@ -205,6 +250,7 @@ html, body {
         <div class="badge" id="turnBadge">1/3回</div>
         <div class="badge tower" id="towerBadge">◆2/2</div>
         <div class="badge danger" id="enemyBadge">敌2</div>
+        <div class="badge fail-pill" id="failBadge" style="display:none">翻0</div>
         <button id="helpBtn" class="icon-btn" title="规则">?</button>
         <button id="muteBtn" class="icon-btn" title="静音">♪</button>
       </div>
@@ -223,9 +269,9 @@ html, body {
       <div class="hero-strip" id="heroStrip"></div>
       <div class="skill-row" id="skillRow"></div>
       <div class="action-row">
-        <button id="undoBtn" class="btn btn-sec" title="无限悔步 (Z)">↩ 悔步</button>
-        <button id="turnResetBtn" class="btn btn-sec btn-turn-reset" title="每关1次整回合重置">↺ 重置回(1)</button>
-        <button id="resetBtn" class="btn btn-sec" title="重开本关 (R)">↻ 重开</button>
+        <button id="undoBtn" class="btn btn-sec" title="每局仅限1次悔步 (Z)">↩ 悔步(1)</button>
+        <button id="turnResetBtn" class="btn btn-sec btn-turn-reset" title="每关1次整回合重置">↺ 重回(1)</button>
+        <button id="resetBtn" class="btn btn-sec" title="0.1秒极速重开 (R)">↻ 秒开</button>
         <button id="confirmBtn" class="btn btn-confirm">⚡ 确认出招</button>
         <button id="endTurnBtn" class="btn btn-end">结束回合 ▸</button>
       </div>
@@ -233,14 +279,16 @@ html, body {
 
     <div class="overlay" id="resultOverlay">
       <div class="modal">
+        <div class="fail-banner" id="failCountBanner" style="display:none"></div>
         <h2 id="resTitle">浮岛清台</h2>
         <p id="resSub">全部构装敌兽已清出浮空岛</p>
+        <div class="roast-box" id="resRoast" style="display:none"></div>
         <div class="modal-stats">
           <div class="stat-box"><div class="stat-val" id="statTurns">1</div><div class="stat-lbl">耗时回合</div></div>
           <div class="stat-box"><div class="stat-val" id="statAbyss">2</div><div class="stat-lbl">坠渊秒杀</div></div>
           <div class="stat-box"><div class="stat-val" id="statRank">★★★</div><div class="stat-lbl">残局评级</div></div>
         </div>
-        <div class="modal-actions">
+        <div class="modal-actions" id="resultModalActions">
           <button id="resRewindBtn" class="btn btn-turn-reset" style="display:none">↺ 倒流本回</button>
           <button id="resRetryBtn" class="btn">重开本关</button>
           <button id="resNextBtn" class="btn btn-end">下一关 ▸</button>
@@ -263,12 +311,12 @@ html, body {
       <div class="modal">
         <h2>战术手记</h2>
         <div class="legend-list">
-          <div class="legend-item"><b>☁ 云海深渊与裂洞：</b>任何单位被推、拉、滑出石岛边沿或落入黑洞即刻<b>坠渊秒杀</b>，无视血量。</div>
-          <div class="legend-item"><b>◆ 守护晶石塔：</b>全灭敌方或守至回合终即胜；所有晶石塔碎毁或我方全灭即败。</div>
-          <div class="legend-item"><b>🎯 明牌红线与友军互殴：</b>敌方按 ①②③ 朝红线开火。把敌方推偏，或拉另一敌怪挡线，就能让敌军互轰！</div>
-          <div class="legend-item"><b>🌀 风柱与极冰：</b>推上风柱按箭头二次飞射 3 格；推上极冰一滑到底，撞人撞石双双掉血。</div>
-          <div class="legend-item"><b>⚡ 裂纹石板：</b>金红裂纹会在回合末崩塌化渊，把敌人卡在裂板上即绝杀。</div>
-          <div class="legend-item"><b>↩ 悔步 / ↺ 重置回：</b>当前回合无限免费悔步；每关另有 1 次整回合重置机会。</div>
+          <div class="legend-item"><b>☁ 云海深渊与裂洞：</b>任何单位被推、拉、滑出石岛边沿或落入黑洞即刻<b>坠渊秒杀</b>，无视血量与重甲。</div>
+          <div class="legend-item"><b>◆ 极脆晶石塔：</b>仅 <b>1 点耐久</b>！只要被敌方明牌击中或误撞即瞬间爆碎 1 座，全毁立刻 GG！</div>
+          <div class="legend-item"><b>🛡 雷霆重甲兽：</b>正面硬打只掉 <b>1 血</b>，瞎平 A 必被耗死！必须靠<b>推下深渊 / 撞风柱 / 拉挡敌炮友军互殴</b>一击制敌！</div>
+          <div class="legend-item"><b>🎯 明牌红线与红警：</b>敌方按 ①②③ 开火。落子若踏入红线火区或裂纹石板将触发<b>高危红警</b>。</div>
+          <div class="legend-item"><b>🌀 风柱、极冰与崩岸：</b>推上风柱二次飞射 3 格；极冰一滑到底；第 3 关起外圈金红裂纹回合末即塌！</div>
+          <div class="legend-item"><b>🔒 绝境限悔：</b>每局仅限 <b>1 次悔步</b>（用完锁死「绝境无退路」），另有 1 次整回合重置与 0.1 秒秒重开。</div>
         </div>
         <div class="modal-actions">
           <button id="helpCloseBtn" class="btn btn-end">进入战局</button>
@@ -344,6 +392,23 @@ html, body {
       select() { tone(659.25, 0.11, 'sine', 0.08, 783.99); },
       move() { tone(440, 0.09, 'triangle', 0.08, 523.25); },
       preview() { tone(783.99, 0.07, 'sine', 0.05, 880); },
+      warn() {
+        tone(880, 0.08, 'sawtooth', 0.09, 660);
+        tone(880, 0.09, 'sawtooth', 0.1, 587.33, 0.09);
+      },
+      restart() {
+        tone(392, 0.07, 'triangle', 0.09, 587.33);
+        tone(587.33, 0.09, 'sine', 0.1, 880, 0.05);
+      },
+      armor() {
+        tone(220, 0.12, 'square', 0.07, 140);
+        tone(960, 0.08, 'triangle', 0.08, 740, 0.02);
+      },
+      shatter() {
+        noise(0.32, 1650, 1.8, 0.22);
+        tone(740, 0.16, 'sawtooth', 0.11, 210);
+        tone(310, 0.28, 'triangle', 0.14, 72, 0.05);
+      },
       push() {
         noise(0.24, 980, 1.4, 0.18);
         tone(340, 0.18, 'triangle', 0.12, 160);
@@ -561,6 +626,20 @@ html, body {
       range: 3,
       dmg: 2,
       push: 0
+    },
+    thunder: {
+      type: 'thunder',
+      name: '雷霆重甲兽',
+      shortName: '雷甲',
+      color: '#4e338c',
+      accent: '#ffe45e',
+      maxHp: 6,
+      move: 2,
+      attackType: 'melee',
+      range: 1,
+      dmg: 3,
+      push: 1,
+      armor: true
     }
   };
 
@@ -615,96 +694,96 @@ html, body {
       ]
     },
     {
-      id: 3, title: '风柱接力', sub: '踩上风眼二连飞渊', maxTurns: 4,
-      tip: '巨拳朝上推巨像踩风柱，触发双风柱接力直飞云海！',
-      map: ['..###..', '.#####.', '##>##>.', '#T#####', '####T##', '#<###^#', '.#####.', '..###..'],
+      id: 3, title: '风柱接力', sub: '裂岸崩塌·雷甲初现', maxTurns: 4,
+      tip: '外圈裂纹回合末即塌！巨拳推巨像走双风柱，雷霆重甲兽硬打只掉1血，必须推渊或撞风柱！',
+      map: ['..C#C..', '.####C.', '##>##>.', '#T#####', '####T##', '#<###^#', '.C####.', '..C#C..'],
       heroes: [{ id: 'fist', x: 2, y: 4 }, { id: 'hook', x: 4, y: 6 }, { id: 'frost', x: 2, y: 6 }],
       enemies: [
         { type: 'golem', x: 2, y: 3, intent: { dir: 3 } },
-        { type: 'ram', x: 4, y: 3, intent: { dir: 2 } },
+        { type: 'thunder', x: 4, y: 3, intent: { dir: 2 } },
         { type: 'spitter', x: 1, y: 1, intent: { dir: 2 } }
       ]
     },
     {
       id: 4, title: '极冰绝杀', sub: '一炮震滑双敌坠崖', maxTurns: 4,
-      tip: '冰霜跳跳炮瞄准冰道中央，十字震退让两只敌兽双双滑出悬崖！',
-      map: ['.#####.', '##III##', '#######', 'IIIIIII', '##T#T##', '#######', '.##I##.', '..###..'],
+      tip: '雷霆重甲兽平A刮痧！冰霜跳跳炮瞄准冰道中央，十字震退把双敌直接滑出悬崖！',
+      map: ['.C###C.', 'C#III#C', '#######', 'IIIIIII', '##T#T##', 'C#####C', '.C#I#C.', '..C#C..'],
       heroes: [{ id: 'fist', x: 1, y: 5 }, { id: 'hook', x: 5, y: 5 }, { id: 'frost', x: 3, y: 6 }],
       enemies: [
         { type: 'ram', x: 2, y: 3, intent: { dir: 2 } },
-        { type: 'golem', x: 4, y: 3, intent: { dir: 2 } },
+        { type: 'thunder', x: 4, y: 3, intent: { dir: 2 } },
         { type: 'spitter', x: 3, y: 1, intent: { dir: 2 } }
       ]
     },
     {
-      id: 5, title: '裂洞悬钩', sub: '隔洞直拉，瞬坠深渊', maxTurns: 4,
-      tip: '勾爪手隔着中路裂洞直接拉人，敌人过洞即刻坠渊秒杀！',
-      map: ['.#####.', '#######', '##.#.##', '###.###', '#T###T#', '###T###', '.#####.', '..###..'],
+      id: 5, title: '裂洞悬钩', sub: '隔洞直拉，崩岸绝杀', maxTurns: 4,
+      tip: '晶石塔一击即碎！勾爪隔洞秒杀炮虫，再用地形把右侧雷霆重甲兽推落深渊！',
+      map: ['.C###C.', 'C#####C', '##.#.##', '###.###', '#T###T#', 'C##T##C', '.C###C.', '..C#C..'],
       heroes: [{ id: 'fist', x: 2, y: 4 }, { id: 'hook', x: 4, y: 4 }, { id: 'frost', x: 3, y: 6 }],
       enemies: [
         { type: 'spitter', x: 2, y: 1, intent: { dir: 2 } },
         { type: 'spitter', x: 4, y: 1, intent: { dir: 2 } },
-        { type: 'golem', x: 5, y: 3, intent: { dir: 2 } },
+        { type: 'thunder', x: 5, y: 3, intent: { dir: 2 } },
         { type: 'ram', x: 1, y: 3, intent: { dir: 2 } }
       ]
     },
     {
-      id: 6, title: '碎石崩岸', sub: '外圈裂纹回合末塌陷', maxTurns: 4,
-      tip: '金红裂纹回合末崩塌化渊！推上去或急冻锁死外圈敌军',
-      map: ['.CCCCC.', 'C#####C', 'C##W##C', '##T#T##', '###T###', 'C#####C', '.CCCCC.', '..###..'],
+      id: 6, title: '碎石崩岸', sub: '外圈全裂，一步即渊', maxTurns: 4,
+      tip: '金红裂纹回合末化渊！切忌误入崩塌格，把雷甲与巨像逼上绝岸！',
+      map: ['.CCCCC.', 'C#####C', 'C##W##C', '##T#T##', '###T###', 'C#####C', '.CCCCC.', '..C#C..'],
       heroes: [{ id: 'fist', x: 2, y: 4 }, { id: 'hook', x: 4, y: 4 }, { id: 'frost', x: 3, y: 5 }],
       enemies: [
         { type: 'golem', x: 2, y: 2, intent: { dir: 2 } },
-        { type: 'golem', x: 4, y: 2, intent: { dir: 2 } },
+        { type: 'thunder', x: 4, y: 2, intent: { dir: 2 } },
         { type: 'wasp', x: 3, y: 1, intent: { dx: 0, dy: 3 } },
         { type: 'ram', x: 1, y: 4, intent: { dir: 1 } }
       ]
     },
     {
-      id: 7, title: '双风回廊', sub: '极冰接风柱连环轨道', maxTurns: 4,
-      tip: '把上排敌军推入极冰滑道，顺势冲上风柱弹板飞出云海！',
-      map: ['..###..', '.##v##.', '#<III>#', '##T#T##', '###T###', '#<III>#', '.##^##.', '..###..'],
+      id: 7, title: '双风回廊', sub: '极冰接风柱秒碎雷甲', maxTurns: 4,
+      tip: '雷霆重甲兽就在冰风走廊上！推入风眼或极冰直飞云海，别傻傻平A耗回合！',
+      map: ['..C#C..', '.C#v#C.', '#<III>#', 'C#T#T#C', 'C##T##C', '#<III>#', '.C#^#C.', '..C#C..'],
       heroes: [{ id: 'fist', x: 2, y: 4 }, { id: 'hook', x: 4, y: 4 }, { id: 'frost', x: 3, y: 6 }],
       enemies: [
-        { type: 'golem', x: 2, y: 2, intent: { dir: 2 } },
+        { type: 'thunder', x: 2, y: 2, intent: { dir: 2 } },
         { type: 'ram', x: 4, y: 2, intent: { dir: 2 } },
         { type: 'spitter', x: 3, y: 1, intent: { dir: 2 } },
         { type: 'wasp', x: 5, y: 4, intent: { dx: -2, dy: 0 } }
       ]
     },
     {
-      id: 8, title: '铁壁合围', sub: '四面受敌，横扫背摔', maxTurns: 5,
-      tip: '三座晶塔遭四方围攻，善用震荡横扫、背摔与偏转破阵',
-      map: ['.#C#C#.', '###>###', '#W###W#', '##T#T##', '###T###', '#W#I#W#', '.#<##>.', '..###..'],
+      id: 8, title: '铁壁合围', sub: '四面火线，借炮破甲', maxTurns: 5,
+      tip: '三塔全脆、外圈连崩！把雷甲拽进炮虫红线触发友军破甲秒杀！',
+      map: ['.CC#CC.', 'C##>##C', '#W###W#', '##T#T##', 'C##T##C', '#W#I#W#', '.C<##>.', '..C#C..'],
       heroes: [{ id: 'fist', x: 3, y: 3 }, { id: 'hook', x: 2, y: 4 }, { id: 'frost', x: 4, y: 4 }],
       enemies: [
         { type: 'golem', x: 2, y: 2, intent: { dir: 2 } },
-        { type: 'ram', x: 4, y: 2, intent: { dir: 2 } },
+        { type: 'thunder', x: 4, y: 2, intent: { dir: 2 } },
         { type: 'spitter', x: 0, y: 3, intent: { dir: 1 } },
         { type: 'spitter', x: 6, y: 3, intent: { dir: 3 } }
       ],
       spawns: [{ turn: 2, x: 3, y: 0, type: 'ram' }]
     },
     {
-      id: 9, title: '十字火网', sub: '双炮交错，借力互毁', maxTurns: 5,
-      tip: '敌方炮虫交叉锁塔，拉敌挡线或推偏弹道让敌阵自乱！',
-      map: ['.#####.', '##.#.##', '#>###<#', '##T#T##', '#I#T#I#', '#######', '.C###C.', '..###..'],
+      id: 9, title: '十字火网', sub: '双炮交错，诱敌破雷甲', maxTurns: 5,
+      tip: '雷霆重甲兽卡在双炮之间！轻推1格让炽焰炮虫帮我们一炮破甲秒杀！',
+      map: ['.C###C.', 'C#.#.#C', '#>###<#', '##T#T##', '#I#T#I#', 'C#####C', '.C###C.', '..C#C..'],
       heroes: [{ id: 'fist', x: 3, y: 3 }, { id: 'hook', x: 2, y: 5 }, { id: 'frost', x: 4, y: 5 }],
       enemies: [
         { type: 'spitter', x: 2, y: 0, intent: { dir: 2 } },
         { type: 'spitter', x: 4, y: 0, intent: { dir: 2 } },
-        { type: 'golem', x: 3, y: 2, intent: { dir: 2 } },
+        { type: 'thunder', x: 3, y: 2, intent: { dir: 2 } },
         { type: 'ram', x: 1, y: 3, intent: { dir: 1 } },
         { type: 'wasp', x: 5, y: 3, intent: { dx: -2, dy: 1 } }
       ]
     },
     {
-      id: 10, title: '天穹终局', sub: '双巨像压境，全机制终战', maxTurns: 5,
-      tip: '风柱、极冰、裂洞与崩岸齐聚！倾尽三甲绝技清扫天穹！',
-      map: ['.C###C.', 'C#>I<#C', '##.#.##', '##T#T##', '#I#T#I#', '#>###<#', '.C###C.', '..###..'],
+      id: 10, title: '天穹终局', sub: '雷甲巨像压境，孤岛终战', maxTurns: 5,
+      tip: '晶塔1击即碎、仅1次悔步！倾尽推落、风柱、极冰与互殴绝技杀出绝境！',
+      map: ['.C###C.', 'C#>I<#C', '##.#.##', '##T#T##', '#I#T#I#', '#>###<#', '.C###C.', '..C#C..'],
       heroes: [{ id: 'fist', x: 3, y: 3 }, { id: 'hook', x: 2, y: 5 }, { id: 'frost', x: 4, y: 5 }],
       enemies: [
-        { type: 'golem', x: 1, y: 3, intent: { dir: 1 } },
+        { type: 'thunder', x: 1, y: 3, intent: { dir: 1 } },
         { type: 'golem', x: 5, y: 3, intent: { dir: 3 } },
         { type: 'spitter', x: 3, y: 0, intent: { dir: 2 } },
         { type: 'ram', x: 3, y: 5, intent: { dir: 0 } },
@@ -896,10 +975,29 @@ html, body {
     return n;
   }
 
-  function damageUnit(s, u, amt, tag, events) {
+  function damageUnit(s, u, amt, tag, events, opts) {
     if (!u || u.hp <= 0 || amt <= 0) return;
-    u.hp = Math.max(0, u.hp - amt);
-    events.push({ type: 'dmg', unitId: u.id, x: u.x, y: u.y, val: amt, tag: tag || '' });
+    const def = u.team === 'enemy' ? D.ENEMY_DEFS[u.type] : null;
+    const src = opts && opts.source ? opts.source : 'direct';
+    let finalAmt = amt;
+    let finalTag = tag || '';
+    let armorHit = false;
+    if (def && def.armor) {
+      if (src === 'friendly_fire') {
+        finalAmt = Math.max(amt, u.hp);
+        finalTag = '友军破甲秒杀!';
+      } else if (src === 'wind_bump') {
+        finalAmt = Math.max(amt, u.hp);
+        finalTag = '风柱碎甲秒杀!';
+      } else if (src === 'direct') {
+        finalAmt = 1;
+        finalTag = amt > 1 ? '雷甲减伤-1' : '雷甲硬抗-1';
+        armorHit = true;
+        if (s.stats) s.stats.armorBlocked = (s.stats.armorBlocked || 0) + 1;
+      }
+    }
+    u.hp = Math.max(0, u.hp - finalAmt);
+    events.push({ type: 'dmg', unitId: u.id, x: u.x, y: u.y, val: finalAmt, tag: finalTag, armorHit });
     if (u.hp <= 0) {
       u.intent = null;
       events.push({ type: 'kill', unitId: u.id, x: u.x, y: u.y, team: u.team, tag: '击破' });
@@ -936,7 +1034,7 @@ html, body {
     });
   }
 
-  function resolvePush(s, u, dir, dist, events, depth) {
+  function resolvePush(s, u, dir, dist, events, depth, fromWind) {
     const hop = depth || 0;
     if (!u || u.hp <= 0 || dist <= 0 || hop > 6) return;
     let stepsLeft = dist;
@@ -957,17 +1055,19 @@ html, body {
       const blocker = G.getUnitAt(s, nx, ny);
 
       if (blocker) {
-        events.push({ type: 'bump', unitId: u.id, targetId: blocker.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, tag: '撞击!' });
-        damageUnit(s, u, 1, '撞伤', events);
-        damageUnit(s, blocker, 1, '被撞', events);
+        const bSrc = fromWind ? 'wind_bump' : 'bump';
+        events.push({ type: 'bump', unitId: u.id, targetId: blocker.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, tag: fromWind ? '风柱猛撞!' : '撞击!' });
+        damageUnit(s, u, 1, '撞伤', events, { source: bSrc });
+        damageUnit(s, blocker, 1, '被撞', events, { source: bSrc });
         return;
       }
 
       if (tile.type === 'wall' || tile.type === 'tower') {
         const bumpDmg = slidingIce ? 2 : 1;
-        events.push({ type: 'bump', unitId: u.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, tag: tile.type === 'tower' ? '撞塔!' : '撞岩!' });
-        damageUnit(s, u, bumpDmg, '撞岩', events);
-        damageTile(s, nx, ny, 1, '撞损', events);
+        const wSrc = fromWind ? 'wind_bump' : 'bump';
+        events.push({ type: 'bump', unitId: u.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, tag: tile.type === 'tower' ? '撞碎晶塔!' : (fromWind ? '风柱撞岩!' : '撞岩!') });
+        damageUnit(s, u, bumpDmg, '撞岩', events, { source: wSrc });
+        damageTile(s, nx, ny, 1, tile.type === 'tower' ? '晶塔爆碎!' : '撞损', events);
         return;
       }
 
@@ -981,7 +1081,7 @@ html, body {
       }
       if (tile.type === 'wind') {
         events.push({ type: 'wind', unitId: u.id, x: nx, y: ny, dir: tile.windDir, hop: hop, tag: '风柱飞射!' });
-        resolvePush(s, u, tile.windDir, 3, events, hop + 1);
+        resolvePush(s, u, tile.windDir, 3, events, hop + 1, true);
         return;
       }
       if (tile.type === 'ice') {
@@ -1090,8 +1190,8 @@ html, body {
       const blocker = L.getUnitAt(s, nx, ny);
       if (blocker) {
         events.push({ type: 'bump', unitId: target.id, targetId: blocker.id, from: { x: fx, y: fy }, to: { x: nx, y: ny }, tag: '勾撞!' });
-        L.damageUnit(s, target, 1, '撞伤', events);
-        L.damageUnit(s, blocker, 1, '被撞', events);
+        L.damageUnit(s, target, 1, '撞伤', events, { source: 'bump' });
+        L.damageUnit(s, blocker, 1, '被撞', events, { source: 'bump' });
         break;
       }
       const tile = L.getTile(s, nx, ny);
@@ -1104,7 +1204,7 @@ html, body {
       }
       if (tile.type === 'wind') {
         events.push({ type: 'wind', unitId: target.id, x: nx, y: ny, dir: tile.windDir, hop: 0, tag: '风柱飞射!' });
-        L.resolvePush(s, target, tile.windDir, 3, events, 1);
+        L.resolvePush(s, target, tile.windDir, 3, events, 1, true);
         return;
       }
     }
@@ -1131,20 +1231,19 @@ html, body {
     const blocker = L.getUnitAt(s, bx, by);
     if (blocker) {
       events.push({ type: 'bump', unitId: target.id, targetId: blocker.id, from: { x: fx, y: fy }, to: { x: bx, y: by }, tag: '背摔砸人!' });
-      L.damageUnit(s, target, 1, '撞伤', events);
-      L.damageUnit(s, blocker, 1, '被砸', events);
+      L.damageUnit(s, target, 1, '撞伤', events, { source: 'bump' });
+      L.damageUnit(s, blocker, 1, '被砸', events, { source: 'bump' });
       L.resolvePush(s, blocker, backDir, 1, events, 1);
       if (!L.getUnitAt(s, bx, by) && target.hp > 0) {
-        target.x = bx;
-        target.y = by;
+        target.x = bx; target.y = by;
         events.push({ type: 'slide', unitId: target.id, from: { x: fx, y: fy }, to: { x: bx, y: by } });
       }
       return;
     }
     if (tile.type === 'wall' || tile.type === 'tower') {
       events.push({ type: 'bump', unitId: target.id, from: { x: fx, y: fy }, to: { x: bx, y: by }, tag: '摔撞!' });
-      L.damageUnit(s, target, 1, '撞伤', events);
-      L.damageTile(s, bx, by, 1, '撞损', events);
+      L.damageUnit(s, target, 1, '撞伤', events, { source: 'bump' });
+      L.damageTile(s, bx, by, 1, tile.type === 'tower' ? '撞碎晶塔!' : '撞损', events);
       return;
     }
     target.x = bx;
@@ -1154,7 +1253,7 @@ html, body {
       L.killByAbyss(s, target, fx, fy, bx, by, events);
     } else if (tile.type === 'wind') {
       events.push({ type: 'wind', unitId: target.id, x: bx, y: by, dir: tile.windDir, hop: 0, tag: '风柱飞射!' });
-      L.resolvePush(s, target, tile.windDir, 3, events, 1);
+      L.resolvePush(s, target, tile.windDir, 3, events, 1, true);
     } else if (tile.type === 'ice') {
       events.push({ type: 'ice', unitId: target.id, x: bx, y: by, tag: '极冰滑行' });
       L.resolvePush(s, target, backDir, 1, events, 1);
@@ -1261,59 +1360,45 @@ html, body {
     if (!res.ok) return null;
 
     const afterT = countThreatHits(sim);
-    const arrows = [];
-    const falls = [];
-    const bumps = [];
-    let enemyAbyss = 0;
-    let towerHurt = false;
-
+    const arrows = [], falls = [], bumps = [];
+    let enemyAbyss = 0, towerHurt = false, armorWarn = false, windKill = false;
     for (let i = 0; i < res.events.length; i++) {
       const ev = res.events[i];
-      if (ev.type === 'slide' || ev.type === 'leap') {
-        arrows.push({ from: ev.from, to: ev.to, kind: ev.ice ? 'ice' : 'push' });
-      } else if (ev.type === 'fall') {
+      if (ev.type === 'slide' || ev.type === 'leap') arrows.push({ from: ev.from, to: ev.to, kind: ev.ice ? 'ice' : 'push' });
+      else if (ev.type === 'fall') {
         arrows.push({ from: ev.from, to: ev.to, kind: 'fall' });
         falls.push({ x: ev.to.x, y: ev.to.y, from: ev.from, team: ev.team, tag: ev.tag });
         if (ev.team === 'enemy') enemyAbyss++;
-      } else if (ev.type === 'bump') {
-        bumps.push({ from: ev.from, to: ev.to });
-      } else if (ev.type === 'tower_hit') {
-        towerHurt = true;
-      }
+      } else if (ev.type === 'bump') bumps.push({ from: ev.from, to: ev.to });
+      else if (ev.type === 'tower_hit') towerHurt = true;
+      else if (ev.type === 'dmg' && ev.armorHit) armorWarn = true;
+      else if (ev.type === 'dmg' && ev.tag === '风柱碎甲秒杀!') windKill = true;
     }
 
     const hpDeltas = [];
     for (let i = 0; i < s.units.length; i++) {
-      const bu = s.units[i];
-      const au = sim.units[i];
+      const bu = s.units[i], au = sim.units[i];
       if (bu.hp > 0 && (au.hp !== bu.hp || au.frozen !== bu.frozen)) {
         hpDeltas.push({
-          unitId: bu.id,
-          x: au.hp > 0 ? au.x : bu.x,
-          y: au.hp > 0 ? au.y : bu.y,
-          delta: au.hp - bu.hp,
-          killed: au.hp <= 0,
-          frozen: au.frozen && !bu.frozen
+          unitId: bu.id, x: au.hp > 0 ? au.x : bu.x, y: au.hp > 0 ? au.y : bu.y,
+          delta: au.hp - bu.hp, killed: au.hp <= 0, frozen: au.frozen && !bu.frozen
         });
       }
     }
 
     const saved = Math.max(0, beforeT.threats - afterT.threats);
     let badge = '';
-    if (enemyAbyss > 0) badge = enemyAbyss > 1 ? `双杀坠渊 ×${enemyAbyss}` : '坠渊秒杀!';
-    else if (afterT.friendly > beforeT.friendly) badge = '友军互殴!';
+    if (towerHurt) badge = '☠ 警告:撞碎晶塔!';
+    else if (enemyAbyss > 0) badge = enemyAbyss > 1 ? `双杀坠渊 ×${enemyAbyss}` : '坠渊秒杀!';
+    else if (windKill) badge = '风柱碎甲秒杀!';
+    else if (afterT.friendly > beforeT.friendly) badge = '友军互殴破甲!';
     else if (saved > 0) badge = `化解威胁 ×${saved}`;
+    else if (armorWarn) badge = '雷甲硬抗-1(需推落/互殴)';
     else if (bumps.length > 0) badge = '撞击双伤!';
-    else if (towerHurt) badge = '警告:伤及晶塔';
 
     return {
-      unitId, skillId, tx, ty, sim,
-      events: res.events, arrows, falls, bumps, hpDeltas,
-      enemyAbyss,
-      friendlyFireNew: afterT.friendly > beforeT.friendly,
-      threatsSaved: saved,
-      towerHurt,
-      badge
+      unitId, skillId, tx, ty, sim, events: res.events, arrows, falls, bumps, hpDeltas,
+      enemyAbyss, friendlyFireNew: afterT.friendly > beforeT.friendly, threatsSaved: saved, towerHurt, badge
     };
   }
 
@@ -1447,10 +1532,13 @@ html, body {
         if (nearVoid) edgeTiles.push({ x, y });
       }
     }
-    const count = Math.min(2, edgeTiles.length);
-    for (let i = 0; i < count; i++) {
-      const pick = edgeTiles[(s.turn * 5 + i * 3) % edgeTiles.length];
+    const targetCount = s.stageId >= 7 ? 4 : (s.stageId >= 3 ? 3 : 2);
+    const count = Math.min(targetCount, edgeTiles.length);
+    let idx = (s.turn * 5 + s.stageId * 3) % (edgeTiles.length || 1);
+    for (let i = 0; i < count && edgeTiles.length; i++) {
+      const pick = edgeTiles.splice(idx % edgeTiles.length, 1)[0];
       L.getTile(s, pick.x, pick.y).type = 'cracked';
+      idx += 2;
     }
   }
 
@@ -1470,7 +1558,7 @@ html, body {
   function parseTile(ch) {
     if (ch === '.') return { type: 'void', hp: 0, maxHp: 0, windDir: 0 };
     if (ch === 'W') return { type: 'wall', hp: 2, maxHp: 2, windDir: 0 };
-    if (ch === 'T') return { type: 'tower', hp: 2, maxHp: 2, windDir: 0 };
+    if (ch === 'T') return { type: 'tower', hp: 1, maxHp: 1, windDir: 0 };
     if (ch === 'I') return { type: 'ice', hp: 0, maxHp: 0, windDir: 0 };
     if (ch === 'C') return { type: 'cracked', hp: 1, maxHp: 1, windDir: 0 };
     const wi = '^>v<'.indexOf(ch);
@@ -1522,8 +1610,10 @@ html, body {
       turn: 1, maxTurns: cfg.maxTurns, maxTowers: 0, phase: 'player',
       tiles, units, nextUnitId: nextId,
       spawns: (cfg.spawns || []).map(sp => Object.assign({}, sp)),
-      turnResetUsed: false, lastTurnSnapshot: null, undoStack: [],
-      stats: { abyssKills: 0, friendlyFireHits: 0 }
+      turnResetUsed: false, undoLeft: 1, maxUndos: 1,
+      lastTurnSnapshot: null, undoStack: [],
+      lastFatal: null,
+      stats: { abyssKills: 0, friendlyFireHits: 0, armorBlocked: 0, heroCrumbled: false }
     };
     state.maxTowers = L.countTowers(state);
 
@@ -1537,12 +1627,13 @@ html, body {
   }
 
   function undoStep(s) {
-    if (!s.undoStack || !s.undoStack.length) return null;
+    if (!s.undoStack || !s.undoStack.length || (s.undoLeft || 0) <= 0) return null;
     const prevJson = s.undoStack.pop();
     const restored = JSON.parse(prevJson);
     restored.undoStack = s.undoStack;
     restored.lastTurnSnapshot = s.lastTurnSnapshot;
     restored.turnResetUsed = s.turnResetUsed;
+    restored.undoLeft = Math.max(0, (s.undoLeft || 0) - 1);
     return restored;
   }
 
@@ -1550,6 +1641,7 @@ html, body {
     if (s.turnResetUsed || !s.lastTurnSnapshot) return null;
     const restored = JSON.parse(s.lastTurnSnapshot);
     restored.turnResetUsed = true;
+    restored.undoLeft = s.undoLeft;
     restored.lastTurnSnapshot = s.lastTurnSnapshot;
     restored.undoStack = [];
     return restored;
@@ -1570,6 +1662,9 @@ html, body {
 
   function executeEnemyPhase(s) {
     const events = [];
+    s.lastFatal = null;
+    s.stats.heroCrumbled = false;
+    const unactedHeroes = s.units.filter(u => u.team === 'player' && u.hp > 0 && !u.acted).length;
 
     for (let y = 0; y < D.ROWS; y++) {
       for (let x = 0; x < D.COLS; x++) {
@@ -1578,9 +1673,20 @@ html, body {
           t.type = 'void';
           events.push({ type: 'crumble', x, y, tag: '石板崩塌' });
           const u = L.getUnitAt(s, x, y);
-          if (u) L.killByAbyss(s, u, x, y, x, y, events);
+          if (u) {
+            if (u.team === 'player') {
+              s.stats.heroCrumbled = true;
+              s.lastFatal = { reason: 'hero_crumble', killerName: '崩塌裂板', killerType: 'cracked', unactedHeroes };
+            }
+            L.killByAbyss(s, u, x, y, x, y, events);
+          }
         }
       }
+    }
+
+    if (L.countTeam(s, 'player') <= 0) {
+      s.phase = 'lost';
+      return { events, phase: s.phase };
     }
 
     const attackers = s.units
@@ -1602,11 +1708,23 @@ html, body {
         const tgt = L.getUnitById(s, ef.hitUnitId);
         if (tgt && tgt.hp > 0) {
           if (ef.friendlyFire) s.stats.friendlyFireHits++;
-          L.damageUnit(s, tgt, ef.dmg, ef.friendlyFire ? '友军互殴!' : '受击', events);
+          const src = ef.friendlyFire ? 'friendly_fire' : 'enemy_hit';
+          L.damageUnit(s, tgt, ef.dmg, ef.friendlyFire ? '友军互殴!' : '受击', events, { source: src });
           if (tgt.hp > 0 && ef.push > 0) L.resolvePush(s, tgt, ef.dir, ef.push, events, 0);
+          if (tgt.team === 'player' && tgt.hp <= 0) {
+            s.lastFatal = { reason: 'heroes_wiped', killerName: e.name, killerType: e.type, unactedHeroes };
+          }
         }
       } else if (ef.hitTile) {
-        L.damageTile(s, ef.hitTile.x, ef.hitTile.y, ef.dmg, '塔受损!', events);
+        const isTower = ef.hitTile.type === 'tower';
+        L.damageTile(s, ef.hitTile.x, ef.hitTile.y, ef.dmg, isTower ? '晶塔爆碎!' : '岩碎', events);
+        if (isTower) {
+          s.lastFatal = { reason: 'tower_shatter', killerName: e.name, killerType: e.type, unactedHeroes };
+        }
+      }
+      if (L.countTowers(s) <= 0 || L.countTeam(s, 'player') <= 0) {
+        s.phase = 'lost';
+        return { events, phase: s.phase };
       }
     }
 
@@ -1657,6 +1775,231 @@ html, body {
   }
 
   root.SkyIsleTurn = { initStage, pushUndo, undoStep, resetTurn, movePlayerUnit, executeEnemyPhase };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+// === tactics.js ===
+(function (root) {
+  'use strict';
+
+  const D = root.SkyIsleData;
+  const L = root.SkyIsleLogic;
+
+  function distToAbyss(s, x, y) {
+    let best = 9;
+    for (let d = 0; d < 4; d++) {
+      const nx1 = x + D.DX[d], ny1 = y + D.DY[d];
+      if (!D.inBounds(nx1, ny1)) return 1;
+      const t1 = L.getTile(s, nx1, ny1);
+      if (!t1 || t1.type === 'void') return 1;
+      if (t1.type === 'wall' || t1.type === 'tower') continue;
+      const nx2 = nx1 + D.DX[d], ny2 = ny1 + D.DY[d];
+      if (!D.inBounds(nx2, ny2)) { best = Math.min(best, 2); continue; }
+      const t2 = L.getTile(s, nx2, ny2);
+      if (!t2 || t2.type === 'void') best = Math.min(best, 2);
+    }
+    return best;
+  }
+
+  function isNearHazardTerrain(s, x, y) {
+    const cur = L.getTile(s, x, y);
+    if (cur && (cur.type === 'ice' || cur.type === 'wind')) return cur.type;
+    for (let d = 0; d < 4; d++) {
+      const t = L.getTile(s, x + D.DX[d], y + D.DY[d]);
+      if (t && (t.type === 'wind' || t.type === 'ice')) return t.type;
+    }
+    return null;
+  }
+
+  function wouldPushKill(s, x, y, dir, push) {
+    if (!push || dir == null) return false;
+    let cx = x, cy = y;
+    for (let step = 0; step < push; step++) {
+      const nx = cx + D.DX[dir];
+      const ny = cy + D.DY[dir];
+      if (!D.inBounds(nx, ny)) return true;
+      const t = L.getTile(s, nx, ny);
+      if (!t || t.type === 'void') return true;
+      if (t.type === 'wall' || t.type === 'tower' || L.getUnitAt(s, nx, ny)) return false;
+      cx = nx; cy = ny;
+    }
+    return false;
+  }
+
+  function getCellDanger(s, x, y, hero) {
+    if (!s || !hero || hero.hp <= 0) return null;
+    const tile = L.getTile(s, x, y);
+    if (!tile || tile.type === 'void') return null;
+
+    const cracked = tile.type === 'cracked';
+    const attackers = [];
+    let totalDmg = 0;
+    let pushAbyss = false;
+
+    const ox = hero.x, oy = hero.y;
+    const moved = (ox !== x || oy !== y);
+    if (moved) { hero.x = x; hero.y = y; }
+    try {
+      for (let i = 0; i < s.units.length; i++) {
+        const e = s.units[i];
+        if (e.team !== 'enemy' || e.hp <= 0 || e.frozen || !e.intent) continue;
+        const ef = L.computeIntentEffect(s, e);
+        if (ef && ef.hitUnitId === hero.id) {
+          attackers.push({ name: e.name, shortName: e.shortName, type: e.type, dmg: ef.dmg, push: ef.push });
+          totalDmg += ef.dmg;
+          if (ef.push > 0 && wouldPushKill(s, x, y, ef.dir, ef.push)) pushAbyss = true;
+        }
+      }
+    } finally {
+      if (moved) { hero.x = ox; hero.y = oy; }
+    }
+
+    const inFire = attackers.length > 0;
+    if (!cracked && !inFire) return null;
+
+    const lethal = cracked || pushAbyss || totalDmg >= hero.hp;
+    const names = attackers.map(a => a.name).join('、');
+    let shortTag = '⚠火线';
+    let warnText = '';
+    if (cracked && inFire) {
+      shortTag = '☠必死';
+      warnText = `☠ 绝命红警！此格在【${names}】火线内且裂板回合末即崩塌，落子必死！`;
+    } else if (cracked) {
+      shortTag = '☠崩塌';
+      warnText = '☠ 崩塌红警！裂纹石板回合末即化云海，站上去直接坠渊秒杀！';
+    } else if (pushAbyss) {
+      shortTag = '☠坠崖';
+      warnText = `☠ 坠崖红警！落子进入【${names}】火线，受击将被直接轰下深渊！`;
+    } else if (totalDmg >= hero.hp) {
+      shortTag = '☠必死';
+      warnText = `☠ 致命火线！处于【${names}】攻击线（受${totalDmg}伤，仅剩${hero.hp}血必死）！`;
+    } else {
+      shortTag = `⚠-${totalDmg}`;
+      warnText = `⚠ 高危火线！落子处于【${names}】攻击范围（将受 ${totalDmg} 点伤害）！`;
+    }
+
+    return { x, y, cracked, inFire, attackers, totalDmg, pushAbyss, lethal, shortTag, warnText };
+  }
+
+  function getMoveDangerMap(s, hero, moveCells) {
+    const map = {};
+    if (!s || !hero || !moveCells) return map;
+    for (let i = 0; i < moveCells.length; i++) {
+      const c = moveCells[i];
+      const dg = getCellDanger(s, c.x, c.y, hero);
+      if (dg) map[D.idxOf(c.x, c.y)] = dg;
+    }
+    return map;
+  }
+
+  function getUnitDanger(s, hero) {
+    if (!s || !hero || hero.hp <= 0) return null;
+    return getCellDanger(s, hero.x, hero.y, hero);
+  }
+
+  function getHeroDangerMap(s) {
+    const map = {};
+    if (!s || s.phase !== 'player') return map;
+    for (let i = 0; i < s.units.length; i++) {
+      const u = s.units[i];
+      if (u.team === 'player' && u.hp > 0) {
+        const dg = getCellDanger(s, u.x, u.y, u);
+        if (dg) map[u.id] = dg;
+      }
+    }
+    return map;
+  }
+
+  function diagnoseDefeat(s) {
+    const towersLeft = L.countTowers(s);
+    const aliveEnemies = s.units.filter(u => u.team === 'enemy' && u.hp > 0);
+    const fatal = s.lastFatal || {};
+    const killerName = fatal.killerName || (aliveEnemies[0] ? aliveEnemies[0].name : '敌军');
+    const edge1 = aliveEnemies.find(e => (e.type === 'thunder' || e.type === 'golem') && distToAbyss(s, e.x, e.y) === 1)
+      || aliveEnemies.find(e => distToAbyss(s, e.x, e.y) === 1);
+    const edge2 = aliveEnemies.find(e => (e.type === 'thunder' || e.type === 'golem') && distToAbyss(s, e.x, e.y) === 2)
+      || aliveEnemies.find(e => distToAbyss(s, e.x, e.y) === 2);
+    const hasSpitter = aliveEnemies.some(e => e.type === 'spitter') || fatal.killerType === 'spitter';
+    const aliveThunder = aliveEnemies.find(e => e.type === 'thunder');
+    const nearTerrain = aliveEnemies.find(e => isNearHazardTerrain(s, e.x, e.y));
+
+    if (s.stats && s.stats.heroCrumbled && L.countTeam(s, 'player') <= 0) {
+      return {
+        headline: '脚下崩塌 · 活活坠海！',
+        roast: '红警都贴脸亮了还站裂纹石板上！回合末石板碎裂，机甲直接全员坠海！'
+      };
+    }
+    if (s.turn >= s.maxTurns) {
+      if (hasSpitter) {
+        return {
+          headline: '只差最后 1 回合就撑住了！',
+          roast: '只差最后 1 回合就撑住了！刚才先用勾爪拉偏炮线触发友军互殴就稳赢！'
+        };
+      }
+      if (edge1) {
+        return {
+          headline: '终局饮恨 · 就差 1 格推落！',
+          roast: `只差最后 1 回合就撑住了！【${edge1.name}】就站崖边 1 格没推进去，功亏一篑！`
+        };
+      }
+      return {
+        headline: '只差最后 1 回合就撑住了！',
+        roast: `只差最后 1 回合就守住了！刚才没拦住【${killerName}】致命红线，再保 1 座晶塔就赢！`
+      };
+    }
+    if (edge1) {
+      const lead = towersLeft <= 0 ? '晶石塔碎了！' : '机甲全毁了！';
+      return {
+        headline: '就差 1 格推落深渊！',
+        roast: `${lead}【${edge1.name}】就站崖边 1 格没推进去！轻推一下这把就拿下了！`
+      };
+    }
+    if (aliveThunder && s.stats && (s.stats.armorBlocked || 0) >= 1) {
+      return {
+        headline: '平A刮痧 · 被雷甲反杀！',
+        roast: '【雷霆重甲兽】正面硬打只掉 1 血！别瞎平A，推下云海、撞风柱或拉挡敌炮才能一击制敌！'
+      };
+    }
+    if (edge2) {
+      const lead = towersLeft <= 0 ? '晶石塔碎了！' : '机甲全毁了！';
+      return {
+        headline: '距悬崖就差一拳！',
+        roast: `${lead}【${edge2.name}】距悬崖就差 1 拳没轰下去！重拳推落 2 格直接秒杀！`
+      };
+    }
+    if (aliveEnemies.length === 1) {
+      const e = aliveEnemies[0];
+      return {
+        headline: '全场就剩最后 1 只怪！',
+        roast: `就差最后 1 只【${e.name}】(剩${e.hp}血)没清掉，反手把防线拆穿了，这能忍？！`
+      };
+    }
+    if (nearTerrain) {
+      const tr = isNearHazardTerrain(s, nearTerrain.x, nearTerrain.y) === 'wind' ? '风柱' : '极冰滑道';
+      return {
+        headline: '地形绝杀近在咫尺！',
+        roast: `【${nearTerrain.name}】旁边 1 格就是${tr}！刚才顺手一推直接飞出云海，结果把塔送了！`
+      };
+    }
+    if (fatal.killerType === 'spitter') {
+      return {
+        headline: '炮线未偏 · 晶塔瞬碎！',
+        roast: '晶石塔被【炽焰炮虫】明牌一炮轰碎！用勾爪拉怪挡线或跳炮震偏炮口，直接变友军互殴！'
+      };
+    }
+    if (fatal.unactedHeroes > 0) {
+      return {
+        headline: '留手没出招 · 惨遭反杀！',
+        roast: `还有 ${fatal.unactedHeroes} 台机甲没出招就结束了回合！晶塔极脆一击即碎，绝境容不得半步松懈！`
+      };
+    }
+    return {
+      headline: towersLeft <= 0 ? '晶石塔全碎 · 防线失守！' : '全员损毁 · 坠入云海！',
+      roast: `【${killerName}】的红线早已明牌锁死！这局差一步推落与挡线，不服立刻杀回来！`
+    };
+  }
+
+  root.SkyIsleTactics = { getCellDanger, getMoveDangerMap, getUnitDanger, getHeroDangerMap, diagnoseDefeat };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -1796,14 +2139,16 @@ html, body {
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.stroke();
+      const pipW = tile.maxHp === 1 ? 16 : 7;
+      const startX = tile.maxHp === 1 ? cx - 8 : cx - 8;
       for (let i = 0; i < tile.maxHp; i++) {
         ctx.fillStyle = i < tile.hp ? '#44e5ff' : 'rgba(20,40,60,0.45)';
-        ctx.fillRect(cx - 8 + i * 9, py + sz - 7, 7, 4);
+        ctx.fillRect(startX + i * 9, py + sz - 7, pipW, 4);
       }
     }
   }
 
-  function drawUnit(ctx, u, cx, cy, sz, now, selected, scaleOpt, rotOpt) {
+  function drawUnit(ctx, u, cx, cy, sz, now, selected, scaleOpt, rotOpt, inDanger) {
     const isHero = u.team === 'player';
     const def = isHero ? D.HERO_DEFS[u.type] : D.ENEMY_DEFS[u.type];
     const r = sz * 0.36;
@@ -1819,18 +2164,36 @@ html, body {
     ctx.ellipse(0, r * 0.78, r * 0.85, r * 0.34, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    if (isHero && inDanger) {
+      const dp = 0.55 + 0.45 * Math.sin(now * 0.014);
+      ctx.strokeStyle = `rgba(255, 42, 62, ${dp})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.24, 0, Math.PI * 2); ctx.stroke();
+    }
     if (selected) {
       ctx.strokeStyle = '#0de0d8'; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2); ctx.stroke();
     }
 
     ctx.fillStyle = u.acted && isHero ? '#7c96aa' : def.color;
-    ctx.strokeStyle = '#142638'; ctx.lineWidth = 2;
+    ctx.strokeStyle = u.type === 'thunder' ? '#ffe45e' : '#142638';
+    ctx.lineWidth = u.type === 'thunder' ? 2.4 : 2;
     if (isHero) {
       roundRect(ctx, -r * 0.86, -r * 0.9, r * 1.72, r * 1.66, 7);
       ctx.fill(); ctx.stroke();
       ctx.fillStyle = def.accent;
       ctx.fillRect(-r * 0.56, -r * 0.62, r * 1.12, r * 0.38);
+    } else if (u.type === 'thunder') {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.96, r * 0.46); ctx.lineTo(-r * 0.96, -r * 0.56);
+      ctx.lineTo(-r * 0.36, -r * 1.02); ctx.lineTo(r * 0.36, -r * 1.02);
+      ctx.lineTo(r * 0.96, -r * 0.56); ctx.lineTo(r * 0.96, r * 0.46);
+      ctx.lineTo(0, r * 0.88);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = def.accent;
+      ctx.beginPath();
+      ctx.moveTo(2, -r * 0.84); ctx.lineTo(-r * 0.32, -r * 0.28); ctx.lineTo(0, -r * 0.28);
+      ctx.lineTo(-2, -r * 0.02); ctx.lineTo(r * 0.34, -r * 0.48); ctx.lineTo(2, -r * 0.48);
+      ctx.closePath(); ctx.fill();
     } else if (u.type === 'golem') {
       ctx.beginPath();
       ctx.moveTo(-r * 0.95, r * 0.65); ctx.lineTo(-r * 0.78, -r * 0.88);
@@ -1850,8 +2213,19 @@ html, body {
     ctx.fillStyle = '#ffffff';
     ctx.font = `900 ${Math.max(10, Math.round(sz * 0.24))}px sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const lbl = { fist: '拳', hook: '爪', frost: '炮', golem: '巨', spitter: '焰', wasp: '矛', ram: '冲' }[u.type] || '兵';
-    ctx.fillText(lbl, 0, r * 0.18);
+    const lbl = { fist: '拳', hook: '爪', frost: '炮', golem: '巨', spitter: '焰', wasp: '矛', ram: '冲', thunder: '雷' }[u.type] || '兵';
+    ctx.fillText(lbl, 0, r * 0.2);
+
+    if (u.type === 'thunder') {
+      ctx.fillStyle = '#ffe45e';
+      ctx.font = '900 9px sans-serif';
+      ctx.fillText('甲1', r * 0.72, r * 0.68);
+    }
+    if (isHero && inDanger) {
+      ctx.fillStyle = '#ff2a3e';
+      ctx.beginPath(); ctx.arc(r * 0.84, -r * 0.84, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '900 10px sans-serif'; ctx.fillText('!', r * 0.84, -r * 0.8);
+    }
 
     if (u.frozen) {
       ctx.fillStyle = 'rgba(130, 224, 255, 0.56)'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
@@ -1879,6 +2253,7 @@ html, body {
 (function (root) {
   'use strict';
 
+  const D = root.SkyIsleData;
   const L = root.SkyIsleLogic;
   const FX = root.SkyIsleFX;
 
@@ -1963,7 +2338,85 @@ html, body {
         ctx.fillStyle = '#0f8c64';
         ctx.font = '900 10px sans-serif';
         ctx.fillText('互殴', p1.cx, p1.cy - metrics.sz * 0.36);
+      } else if (ef.hitTile && ef.hitTile.type === 'tower' && alpha > 0.5) {
+        ctx.fillStyle = `rgba(220, 26, 46, ${0.78 + 0.22 * pulse})`;
+        ctx.font = '900 9.5px sans-serif';
+        ctx.fillText('☠1击碎', p1.cx, p1.cy - metrics.sz * 0.37);
       }
+      ctx.restore();
+    }
+  }
+
+  function drawMoveCells(ctx, metrics, cellCenter, moveCells, dangerMap, hoverCell, moveWarn, now) {
+    const pulse = 0.5 + 0.5 * Math.sin(now * 0.012);
+    for (let i = 0; i < moveCells.length; i++) {
+      const c = moveCells[i];
+      const dg = dangerMap && dangerMap[D.idxOf(c.x, c.y)];
+      const rx = metrics.ox + c.x * metrics.sz + 3;
+      const ry = metrics.oy + c.y * metrics.sz + 3;
+      const rw = metrics.sz - 6;
+
+      if (!dg) {
+        ctx.fillStyle = 'rgba(22, 184, 200, 0.28)';
+        ctx.strokeStyle = 'rgba(14, 148, 165, 0.85)';
+        ctx.lineWidth = 1.8;
+        FX.roundRect(ctx, rx, ry, rw, rw, 5);
+        ctx.fill(); ctx.stroke();
+        continue;
+      }
+
+      const focused = (moveWarn && moveWarn.x === c.x && moveWarn.y === c.y) ||
+        (hoverCell && hoverCell.x === c.x && hoverCell.y === c.y);
+      ctx.save();
+      FX.roundRect(ctx, rx, ry, rw, rw, 5);
+      ctx.fillStyle = focused
+        ? `rgba(235, 28, 48, ${0.36 + 0.16 * pulse})`
+        : `rgba(232, 42, 58, ${0.18 + 0.12 * pulse})`;
+      ctx.fill();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(255, 58, 72, 0.32)';
+      ctx.lineWidth = 2;
+      for (let d = -rw; d < rw * 2; d += 9) {
+        ctx.beginPath(); ctx.moveTo(rx + d, ry); ctx.lineTo(rx + d - rw, ry + rw); ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      FX.roundRect(ctx, rx, ry, rw, rw, 5);
+      ctx.strokeStyle = focused ? '#ff1c38' : `rgba(235, 36, 54, ${0.75 + 0.25 * pulse})`;
+      ctx.lineWidth = focused ? 3 : 2.1;
+      ctx.stroke();
+
+      const p = cellCenter(c.x, c.y);
+      ctx.fillStyle = dg.lethal ? '#d8162c' : '#e04826';
+      FX.roundRect(ctx, p.cx - rw * 0.44, ry + rw - 14, rw * 0.88, 13, 3);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(dg.shortTag, p.cx, ry + rw - 7.5);
+      ctx.restore();
+    }
+
+    if (moveWarn) {
+      const p = cellCenter(moveWarn.x, moveWarn.y);
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 24, 48, ${0.7 + 0.3 * pulse})`;
+      ctx.lineWidth = 3.2;
+      FX.roundRect(ctx, metrics.ox + moveWarn.x * metrics.sz + 1, metrics.oy + moveWarn.y * metrics.sz + 1, metrics.sz - 2, metrics.sz - 2, 7);
+      ctx.stroke();
+      const label = moveWarn.danger.lethal ? '☠ 落子必死! 再点强入' : '⚠ 入火线! 再点强入';
+      ctx.font = '900 10.5px sans-serif';
+      const tw = ctx.measureText(label).width + 12;
+      const lx = Math.max(tw / 2 + 4, Math.min(metrics.w - tw / 2 - 4, p.cx));
+      const ly = Math.max(14, p.cy - metrics.sz * 0.62);
+      ctx.fillStyle = '#cc142a';
+      FX.roundRect(ctx, lx - tw / 2, ly - 10, tw, 20, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx, ly + 0.5);
       ctx.restore();
     }
   }
@@ -2028,7 +2481,7 @@ html, body {
     }
   }
 
-  root.SkyIsleOverlay = { drawIntents, drawPreview };
+  root.SkyIsleOverlay = { drawIntents, drawMoveCells, drawPreview };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -2088,6 +2541,51 @@ html, body {
       shake = Math.max(shake, power || 6);
     }
 
+    function clearFX() {
+      floats.length = 0;
+      falling.length = 0;
+      shake = 0;
+    }
+
+    function playEvents(events, unitMapBefore, state, audio) {
+      const L = root.SkyIsleLogic;
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        if (ev.type === 'fall') {
+          audio.abyssKill(ev.isBig); triggerShake(ev.isBig ? 10 : 7);
+          const u = unitMapBefore[ev.unitId] || L.getUnitById(state, ev.unitId);
+          if (u) addFall(u, ev.from, ev.to);
+          addFloat(ev.from.x, ev.from.y, ev.tag || '坠渊秒杀!', '#ffe066');
+        } else if (ev.type === 'bump') {
+          audio.bump(); triggerShake(5);
+          addFloat(ev.to.x, ev.to.y, ev.tag || '撞击!', '#ffae33');
+        } else if (ev.type === 'wind') {
+          audio.windPad(ev.hop); addFloat(ev.x, ev.y, '风柱飞射!', '#59f2e6');
+        } else if (ev.type === 'ice') { audio.ice(); }
+        else if (ev.type === 'hook') { audio.hook(); }
+        else if (ev.type === 'leap') { audio.leap(); addFloat(ev.to.x, ev.to.y, ev.tag || '背摔!', '#ffe08a'); }
+        else if (ev.type === 'crumble') { audio.crumble(); triggerShake(6); }
+        else if (ev.type === 'tower_hit') {
+          audio.shatter(); triggerShake(11);
+          addFloat(ev.x, ev.y, '💥 晶塔爆碎!', '#ff3b4a');
+        } else if (ev.type === 'enemy_attack' && ev.friendlyFire) {
+          addFloat(ev.to.x, ev.to.y, '友军互殴!', '#44f2a8');
+        } else if (ev.type === 'freeze') {
+          audio.ice(); addFloat(ev.x, ev.y, '急冻破招!', '#8ce6ff');
+        } else if (ev.type === 'dmg' && ev.tag) {
+          if (ev.armorHit) {
+            audio.armor(); addFloat(ev.x, ev.y, ev.tag, '#ffe45e');
+          } else if (ev.tag === '友军破甲秒杀!' || ev.tag === '风柱碎甲秒杀!') {
+            audio.abyssKill(true); triggerShake(10);
+            addFloat(ev.x, ev.y, ev.tag, '#59f2e6');
+          } else {
+            if (ev.tag === '重拳' || ev.tag === '横扫') audio.push();
+            addFloat(ev.x, ev.y, ev.tag + ' -' + ev.val, '#ffffff');
+          }
+        }
+      }
+    }
+
     function render(view) {
       const now = performance.now();
       const s = view.state;
@@ -2117,14 +2615,7 @@ html, body {
         ctx.fillText('援', p.cx, p.cy + 3);
       }
 
-      for (let i = 0; i < view.moveCells.length; i++) {
-        const c = view.moveCells[i];
-        ctx.fillStyle = 'rgba(22, 184, 200, 0.28)';
-        ctx.strokeStyle = 'rgba(14, 148, 165, 0.85)';
-        ctx.lineWidth = 1.8;
-        FX.roundRect(ctx, metrics.ox + c.x * metrics.sz + 3, metrics.oy + c.y * metrics.sz + 3, metrics.sz - 6, metrics.sz - 6, 5);
-        ctx.fill(); ctx.stroke();
-      }
+      OV.drawMoveCells(ctx, metrics, cellCenter, view.moveCells, view.moveDangerMap, view.hoverCell, view.moveWarn, now);
 
       for (let i = 0; i < view.skillCells.length; i++) {
         const c = view.skillCells[i];
@@ -2141,7 +2632,8 @@ html, body {
         const u = s.units[i];
         if (u.hp <= 0) continue;
         const p = cellCenter(u.x, u.y);
-        FX.drawUnit(ctx, u, p.cx, p.cy, metrics.sz, now, u.id === view.selectedId, 1, 0);
+        const inDg = !!(view.heroDangerMap && view.heroDangerMap[u.id]);
+        FX.drawUnit(ctx, u, p.cx, p.cy, metrics.sz, now, u.id === view.selectedId, 1, 0, inDg);
       }
 
       for (let i = falling.length - 1; i >= 0; i--) {
@@ -2175,7 +2667,7 @@ html, body {
       ctx.restore();
     }
 
-    return { resize, hitCell, addFloat, addFall, triggerShake, render };
+    return { resize, hitCell, addFloat, addFall, triggerShake, clearFX, playEvents, render };
   }
 
   root.SkyIsleRender = { createRenderer };
@@ -2189,25 +2681,55 @@ html, body {
   const D = root.SkyIsleData;
   const LV = root.SkyIsleLevels;
   const L = root.SkyIsleLogic;
+  const TA = root.SkyIsleTactics;
 
   function createUI(handlers) {
     const $ = id => document.getElementById(id);
 
-    function sync(state, selectedId, selectedSkill, preview, busy) {
+    function sync(state, selectedId, selectedSkill, preview, busy, extra) {
+      const ex = extra || {};
+      const moveWarn = ex.moveWarn || null;
+      const hoverDanger = ex.hoverDanger || null;
+      const heroDangerMap = ex.heroDangerMap || {};
+      const stageFails = ex.stageFails || 0;
+
       $('stageNum').textContent = String(state.stageId).padStart(2, '0') + '/' + LV.LEVELS.length;
       $('stageTitle').textContent = state.title;
       $('turnBadge').textContent = state.turn + '/' + state.maxTurns + '回';
       $('towerBadge').textContent = '◆' + L.countTowers(state) + '/' + state.maxTowers;
       $('enemyBadge').textContent = '敌' + L.countTeam(state, 'enemy');
 
+      const failBadge = $('failBadge');
+      if (stageFails > 0) {
+        failBadge.style.display = 'flex';
+        failBadge.textContent = '💀翻' + stageFails;
+      } else {
+        failBadge.style.display = 'none';
+      }
+
       const tipBar = $('tipBar');
-      tipBar.classList.remove('has-kill', 'has-ff');
-      if (preview) {
-        $('tipText').textContent = '再次点击高亮格或点「确认出招」执行，推撞结果 100% 精准';
+      tipBar.classList.remove('has-kill', 'has-ff', 'has-danger');
+      const selDanger = selectedId ? heroDangerMap[selectedId] : null;
+      if (moveWarn) {
+        $('tipText').textContent = moveWarn.danger.warnText + ' 再点此格或点下方确认强入！';
+        $('previewTag').textContent = moveWarn.danger.shortTag;
+        tipBar.classList.add('has-danger');
+      } else if (hoverDanger) {
+        $('tipText').textContent = hoverDanger.warnText;
+        $('previewTag').textContent = hoverDanger.shortTag;
+        tipBar.classList.add('has-danger');
+      } else if (preview) {
+        $('tipText').textContent = preview.towerHurt
+          ? '警告！此招会直接撞碎脆弱晶石塔！请三思再出招！'
+          : '再次点击高亮格或点「确认出招」执行，推撞结果 100% 精准';
         if (preview.badge) {
           $('previewTag').textContent = preview.badge;
-          tipBar.classList.add(preview.friendlyFireNew ? 'has-ff' : 'has-kill');
+          tipBar.classList.add(preview.towerHurt ? 'has-danger' : (preview.friendlyFireNew ? 'has-ff' : 'has-kill'));
         }
+      } else if (selDanger && state.phase === 'player') {
+        $('tipText').textContent = '当前站位告急！' + selDanger.warnText;
+        $('previewTag').textContent = selDanger.shortTag;
+        tipBar.classList.add('has-danger');
       } else {
         $('tipText').textContent = state.tip;
       }
@@ -2216,10 +2738,12 @@ html, body {
       strip.innerHTML = '';
       state.units.filter(u => u.team === 'player').forEach(u => {
         const def = D.HERO_DEFS[u.type];
+        const dg = heroDangerMap[u.id];
         const btn = document.createElement('button');
-        btn.className = 'hero-chip' + (u.id === selectedId ? ' active' : '') + (u.acted ? ' done' : '') + (u.hp <= 0 ? ' dead' : '');
+        btn.className = 'hero-chip' + (u.id === selectedId ? ' active' : '') + (u.acted ? ' done' : '') + (u.hp <= 0 ? ' dead' : '') + (dg ? ' in-danger' : '');
+        const statusTxt = u.hp <= 0 ? '损毁' : (dg ? dg.shortTag : (u.acted ? '已出手' : (u.moved ? '待出招' : '可移可攻')));
         btn.innerHTML = `<div class="hero-chip-top"><span><i class="dot" style="background:${def.color}"></i>${u.shortName}</span><span>${u.hp}/${u.maxHp}</span></div>` +
-          `<div class="hero-chip-sub"><span>${u.hp <= 0 ? '损毁' : (u.acted ? '已出手' : (u.moved ? '待出招' : '可移可攻'))}</span><span>移${u.move}</span></div>`;
+          `<div class="hero-chip-sub"><span>${statusTxt}</span><span>移${u.move}</span></div>`;
         btn.onclick = () => handlers.onSelectHero(u.id);
         strip.appendChild(btn);
       });
@@ -2240,37 +2764,84 @@ html, body {
         });
       }
 
-      $('undoBtn').disabled = busy || !state.undoStack.length || state.phase !== 'player';
+      const undoBtn = $('undoBtn');
+      const undoLeft = state.undoLeft || 0;
+      if (undoLeft <= 0) {
+        undoBtn.textContent = '绝境无退路';
+        undoBtn.disabled = true;
+        undoBtn.classList.add('btn-undo-locked');
+      } else {
+        undoBtn.textContent = '↩ 悔步(' + undoLeft + ')';
+        undoBtn.disabled = busy || !state.undoStack.length || state.phase !== 'player';
+        undoBtn.classList.remove('btn-undo-locked');
+      }
+
       $('turnResetBtn').disabled = busy || state.turnResetUsed || !state.lastTurnSnapshot;
-      $('turnResetBtn').textContent = state.turnResetUsed ? '↺ 已用完' : '↺ 重置回(1)';
-      $('confirmBtn').classList.toggle('show', !!preview);
+      $('turnResetBtn').textContent = state.turnResetUsed ? '↺ 已用' : '↺ 重回(1)';
+      const confirmBtn = $('confirmBtn');
+      confirmBtn.classList.toggle('show', !!(preview || moveWarn));
+      confirmBtn.textContent = moveWarn ? '⚠ 强行踏入' : '⚡ 确认出招';
       const anyLeft = state.units.some(u => u.team === 'player' && u.hp > 0 && !u.acted);
       $('endTurnBtn').classList.toggle('pulse', !anyLeft && state.phase === 'player');
     }
 
-    function showResult(state, stars) {
+    function showResult(state, stars, stageFails) {
       const won = state.phase === 'won';
       const towersLeft = L.countTowers(state);
-      $('resTitle').textContent = won ? '浮岛清台' : '防线失守';
-      $('resSub').textContent = won
-        ? (L.countTeam(state, 'enemy') === 0 ? '敌方构装全数清出浮空岛' : '成功守住晶石能量塔至回合终')
-        : (towersLeft <= 0 ? '所有晶石能量塔均已碎毁' : '全部符文机甲已失去机能');
+      const banner = $('failCountBanner');
+      const roastBox = $('resRoast');
+      const retryBtn = $('resRetryBtn');
+      const actions = $('resultModalActions');
+
+      banner.classList.remove('win-revenge');
+      retryBtn.classList.remove('btn-fury');
+      actions.classList.remove('lost-layout');
+
+      if (won) {
+        $('resTitle').textContent = '浮岛清台';
+        $('resSub').textContent = L.countTeam(state, 'enemy') === 0
+          ? '敌方构装全数清出浮空岛'
+          : '成功守住脆弱晶石塔至回合终';
+        roastBox.style.display = 'none';
+        if (stageFails > 0) {
+          banner.style.display = 'inline-block';
+          banner.classList.add('win-revenge');
+          banner.textContent = `🔥 历经 ${stageFails} 次翻车 · 终破绝境！`;
+        } else {
+          banner.style.display = 'none';
+        }
+        retryBtn.textContent = '重玩本关';
+      } else {
+        const diag = TA.diagnoseDefeat(state);
+        $('resTitle').textContent = diag.headline;
+        $('resSub').textContent = `第 ${state.turn}/${state.maxTurns} 回合 · 晶塔 ${towersLeft}/${state.maxTowers} · 残敌 ${L.countTeam(state, 'enemy')}`;
+        banner.style.display = 'inline-block';
+        banner.textContent = `💀 第 ${Math.max(1, stageFails)} 次坠入云海 · 我就不信过不去`;
+        roastBox.style.display = 'block';
+        roastBox.textContent = diag.roast;
+        retryBtn.textContent = '🔥 不服！0.1秒重开此局';
+        retryBtn.classList.add('btn-fury');
+        actions.classList.add('lost-layout');
+      }
+
       $('statTurns').textContent = state.turn + '/' + state.maxTurns;
       $('statAbyss').textContent = String(state.stats.abyssKills);
-      $('statRank').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '败北';
+      $('statRank').textContent = won ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '翻车×' + Math.max(1, stageFails);
       $('resNextBtn').style.display = won && state.stageIdx < LV.LEVELS.length - 1 ? 'flex' : 'none';
       $('resRewindBtn').style.display = !won && !state.turnResetUsed ? 'flex' : 'none';
       $('resultOverlay').classList.add('show');
     }
 
-    function openStages(currentIdx, progress) {
+    function openStages(currentIdx, progress, fails) {
       const grid = $('stageGrid');
       grid.innerHTML = '';
       LV.LEVELS.forEach((lv, i) => {
         const st = progress[lv.id] || 0;
+        const f = (fails && fails[lv.id]) || 0;
         const card = document.createElement('button');
         card.className = 'stage-card' + (i === currentIdx ? ' current' : '') + (st ? ' cleared' : '');
-        card.innerHTML = `<div class="stage-card-t"><span>${String(lv.id).padStart(2, '0')} ${lv.title}</span><span>${st ? '★'.repeat(st) : lv.maxTurns + '回'}</span></div><div class="stage-card-s">${lv.sub}</div>`;
+        const rightTag = st ? '★'.repeat(st) : (f > 0 ? `💀翻${f}` : lv.maxTurns + '回');
+        card.innerHTML = `<div class="stage-card-t"><span>${String(lv.id).padStart(2, '0')} ${lv.title}</span><span>${rightTag}</span></div><div class="stage-card-s">${lv.sub}</div>`;
         card.onclick = () => handlers.onLoadStage(i);
         grid.appendChild(card);
       });
@@ -2288,10 +2859,12 @@ html, body {
 (function (root) {
   'use strict';
 
+  const D = root.SkyIsleData;
   const LV = root.SkyIsleLevels;
   const L = root.SkyIsleLogic;
   const SK = root.SkyIsleSkills;
   const T = root.SkyIsleTurn;
+  const TA = root.SkyIsleTactics;
 
   function boot() {
     const canvas = document.getElementById('boardCanvas');
@@ -2300,41 +2873,49 @@ html, body {
     const audio = root.SkyIsleAudio.createAudio();
     const renderer = root.SkyIsleRender.createRenderer(canvas);
     const STORE_KEY = 'sky_isle_tactics_v1';
+    const FAILS_KEY = 'sky_isle_fails_v1';
 
-    let progress = {};
-    try { progress = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { progress = {}; }
+    let progress = {}, fails = {};
+    try { progress = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) {}
+    try { fails = JSON.parse(localStorage.getItem(FAILS_KEY) || '{}'); } catch (e) {}
 
-    let state = null;
-    let selectedId = null;
-    let selectedSkill = null;
-    let preview = null;
-    let busy = false;
+    let state = null, selectedId = null, selectedSkill = null;
+    let preview = null, moveWarn = null, hoverCell = null;
+    let busy = false, pendingTimer = null;
 
     const ui = root.SkyIsleUI.createUI({
       onSelectHero(id) {
         const u = L.getUnitById(state, id);
         if (busy || !u || u.hp <= 0 || state.phase !== 'player') return;
         audio.select();
-        selectedId = u.id;
-        selectedSkill = u.skills[0];
-        preview = null;
+        selectedId = u.id; selectedSkill = u.skills[0]; preview = null; moveWarn = null;
         refresh();
       },
       onSelectSkill(sid) {
         if (busy) return;
         audio.select();
         selectedSkill = (selectedSkill === sid) ? null : sid;
-        preview = null;
+        preview = null; moveWarn = null;
         refresh();
       },
-      onLoadStage(idx) {
-        loadStage(idx);
-      }
+      onLoadStage(idx) { loadStage(idx, false); }
     });
     const $ = ui.$;
 
+    function getHoverDanger() {
+      const sel = state ? L.getUnitById(state, selectedId) : null;
+      if (!hoverCell || !sel || sel.team !== 'player' || sel.hp <= 0 || sel.acted || sel.moved || state.phase !== 'player') return null;
+      const rng = L.getMoveRange(state, sel);
+      if (!rng.map[D.idxOf(hoverCell.x, hoverCell.y)]) return null;
+      return TA.getCellDanger(state, hoverCell.x, hoverCell.y, sel);
+    }
+
     function refresh() {
-      ui.sync(state, selectedId, selectedSkill, preview, busy);
+      ui.sync(state, selectedId, selectedSkill, preview, busy, {
+        moveWarn, hoverDanger: getHoverDanger(),
+        heroDangerMap: TA.getHeroDangerMap(state),
+        stageFails: fails[state.stageId] || 0
+      });
     }
 
     function saveClear(stageId, stars) {
@@ -2342,60 +2923,51 @@ html, body {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); } catch (e) {}
     }
 
+    function recordFail(stageId) {
+      fails[stageId] = (fails[stageId] || 0) + 1;
+      try { localStorage.setItem(FAILS_KEY, JSON.stringify(fails)); } catch (e) {}
+      return fails[stageId];
+    }
+
     function autoSelectHero() {
       const next = state.units.find(u => u.team === 'player' && u.hp > 0 && !u.acted);
       selectedId = next ? next.id : null;
       selectedSkill = next ? next.skills[0] : null;
-      preview = null;
+      preview = null; moveWarn = null;
     }
 
-    function loadStage(idx) {
-      busy = false;
+    function loadStage(idx, isRetry) {
+      if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+      busy = false; preview = null; moveWarn = null; hoverCell = null;
+      renderer.clearFX();
       state = T.initStage(idx);
       autoSelectHero();
       $('resultOverlay').classList.remove('show');
       $('stageOverlay').classList.remove('show');
+      if (isRetry) audio.restart();
       refresh();
-    }
-
-    function playEvents(events, unitMapBefore) {
-      for (let i = 0; i < events.length; i++) {
-        const ev = events[i];
-        if (ev.type === 'fall') {
-          audio.abyssKill(ev.isBig);
-          renderer.triggerShake(ev.isBig ? 10 : 7);
-          const u = unitMapBefore[ev.unitId] || L.getUnitById(state, ev.unitId);
-          if (u) renderer.addFall(u, ev.from, ev.to);
-          renderer.addFloat(ev.from.x, ev.from.y, ev.tag || '坠渊秒杀!', '#ffe066');
-        } else if (ev.type === 'bump') {
-          audio.bump(); renderer.triggerShake(5);
-          renderer.addFloat(ev.to.x, ev.to.y, ev.tag || '撞击!', '#ffae33');
-        } else if (ev.type === 'wind') {
-          audio.windPad(ev.hop); renderer.addFloat(ev.x, ev.y, '风柱飞射!', '#59f2e6');
-        } else if (ev.type === 'ice') { audio.ice(); }
-        else if (ev.type === 'hook') { audio.hook(); }
-        else if (ev.type === 'leap') { audio.leap(); renderer.addFloat(ev.to.x, ev.to.y, ev.tag || '背摔!', '#ffe08a'); }
-        else if (ev.type === 'crumble') { audio.crumble(); renderer.triggerShake(6); }
-        else if (ev.type === 'tower_hit') {
-          audio.enemyHit(); renderer.triggerShake(7);
-          renderer.addFloat(ev.x, ev.y, '晶塔 -' + ev.val, '#ff6b6b');
-        } else if (ev.type === 'enemy_attack' && ev.friendlyFire) {
-          renderer.addFloat(ev.to.x, ev.to.y, '友军互殴!', '#44f2a8');
-        } else if (ev.type === 'freeze') {
-          audio.ice(); renderer.addFloat(ev.x, ev.y, '急冻破招!', '#8ce6ff');
-        } else if (ev.type === 'dmg' && ev.tag) {
-          if (ev.tag === '重拳' || ev.tag === '横扫') audio.push();
-          renderer.addFloat(ev.x, ev.y, ev.tag + ' -' + ev.val, '#ffffff');
-        }
-      }
     }
 
     function finishCheck() {
       const won = state.phase === 'won';
       const tl = L.countTowers(state);
       const stars = !won ? 0 : (tl === state.maxTowers && state.stats.abyssKills >= 1 ? 3 : (tl >= 1 ? 2 : 1));
-      if (won) { audio.win(); saveClear(state.stageId, stars); } else { audio.lose(); }
-      ui.showResult(state, stars);
+      let stageFails = fails[state.stageId] || 0;
+      if (won) { audio.win(); saveClear(state.stageId, stars); }
+      else { audio.lose(); stageFails = recordFail(state.stageId); }
+      ui.showResult(state, stars, stageFails);
+    }
+
+    function commitMove(unitId, tx, ty) {
+      const sel = L.getUnitById(state, unitId);
+      if (sel && T.movePlayerUnit(state, sel.id, tx, ty)) {
+        audio.move();
+        if (!selectedSkill) selectedSkill = sel.skills[0];
+        preview = null; moveWarn = null;
+        refresh();
+        return true;
+      }
+      return false;
     }
 
     function executePreview() {
@@ -2404,13 +2976,11 @@ html, body {
       state.units.forEach(u => { beforeMap[u.id] = Object.assign({}, u); });
       T.pushUndo(state);
       const res = SK.applySkill(state, preview.unitId, preview.skillId, preview.tx, preview.ty);
-      preview = null;
+      preview = null; moveWarn = null;
       if (res.ok) {
-        playEvents(res.events, beforeMap);
+        renderer.playEvents(res.events, beforeMap, state, audio);
         if (state.phase === 'won' || state.phase === 'lost') {
-          refresh();
-          setTimeout(finishCheck, 420);
-          return;
+          refresh(); pendingTimer = setTimeout(finishCheck, 380); return;
         }
         autoSelectHero();
       }
@@ -2419,54 +2989,70 @@ html, body {
 
     function onEndTurn() {
       if (busy || state.phase !== 'player') return;
-      busy = true;
-      preview = null;
+      busy = true; preview = null; moveWarn = null;
       const beforeMap = {};
       state.units.forEach(u => { beforeMap[u.id] = Object.assign({}, u); });
       const res = T.executeEnemyPhase(state);
-      playEvents(res.events, beforeMap);
+      renderer.playEvents(res.events, beforeMap, state, audio);
       refresh();
-      setTimeout(() => {
+      pendingTimer = setTimeout(() => {
         busy = false;
         if (state.phase === 'won' || state.phase === 'lost') finishCheck();
         else { autoSelectHero(); refresh(); }
-      }, 360);
+      }, 340);
     }
+
+    canvas.addEventListener('pointermove', ev => {
+      if (busy || state.phase !== 'player') return;
+      const cell = renderer.hitCell(ev.clientX, ev.clientY);
+      const changed = (!cell && hoverCell) || (cell && (!hoverCell || cell.x !== hoverCell.x || cell.y !== hoverCell.y));
+      if (changed) { hoverCell = cell; refresh(); }
+    });
+    canvas.addEventListener('pointerleave', () => { if (hoverCell) { hoverCell = null; refresh(); } });
 
     canvas.addEventListener('pointerdown', ev => {
       if (busy || state.phase !== 'player') return;
       const cell = renderer.hitCell(ev.clientX, ev.clientY);
-      if (!cell) { preview = null; refresh(); return; }
+      if (!cell) { preview = null; moveWarn = null; refresh(); return; }
       if (preview && preview.tx === cell.x && preview.ty === cell.y) { executePreview(); return; }
+      if (moveWarn && moveWarn.x === cell.x && moveWarn.y === cell.y) { commitMove(moveWarn.unitId, moveWarn.x, moveWarn.y); return; }
 
       const sel = L.getUnitById(state, selectedId);
       if (sel && sel.team === 'player' && sel.hp > 0 && !sel.acted) {
         const targets = selectedSkill ? L.getSkillTargets(state, sel, selectedSkill) : [];
         if (targets.some(t => t.x === cell.x && t.y === cell.y)) {
           preview = SK.previewSkill(state, sel.id, selectedSkill, cell.x, cell.y);
-          audio.preview(); refresh(); return;
+          moveWarn = null; audio.preview(); refresh(); return;
         }
-        if (!sel.moved && T.movePlayerUnit(state, sel.id, cell.x, cell.y)) {
-          audio.move();
-          if (!selectedSkill) selectedSkill = sel.skills[0];
-          preview = null; refresh(); return;
+        if (!sel.moved) {
+          const rng = L.getMoveRange(state, sel);
+          if (rng.map[D.idxOf(cell.x, cell.y)] && (cell.x !== sel.x || cell.y !== sel.y)) {
+            const dg = TA.getCellDanger(state, cell.x, cell.y, sel);
+            if (dg) {
+              moveWarn = { unitId: sel.id, x: cell.x, y: cell.y, danger: dg };
+              preview = null; audio.warn();
+              renderer.addFloat(cell.x, cell.y, dg.shortTag + '!', '#ff3b4a');
+              refresh(); return;
+            }
+            if (commitMove(sel.id, cell.x, cell.y)) return;
+          }
         }
       }
 
       const clicked = L.getUnitAt(state, cell.x, cell.y);
       if (clicked && clicked.team === 'player' && clicked.hp > 0) {
-        audio.select(); selectedId = clicked.id; selectedSkill = clicked.skills[0]; preview = null; refresh();
+        audio.select(); selectedId = clicked.id; selectedSkill = clicked.skills[0]; preview = null; moveWarn = null; refresh();
         return;
       }
-      preview = null; refresh();
+      preview = null; moveWarn = null; refresh();
     });
 
-    $('confirmBtn').onclick = executePreview;
+    $('confirmBtn').onclick = () => { if (moveWarn) commitMove(moveWarn.unitId, moveWarn.x, moveWarn.y); else executePreview(); };
     $('endTurnBtn').onclick = onEndTurn;
     $('undoBtn').onclick = () => {
       if (busy) return;
       const prev = T.undoStep(state);
-      if (prev) { state = prev; preview = null; audio.select(); refresh(); }
+      if (prev) { state = prev; preview = null; moveWarn = null; audio.select(); refresh(); }
     };
     const doTurnReset = () => {
       if (busy) return;
@@ -2475,31 +3061,36 @@ html, body {
     };
     $('turnResetBtn').onclick = doTurnReset;
     $('resRewindBtn').onclick = doTurnReset;
-    $('resetBtn').onclick = () => loadStage(state.stageIdx);
-    $('resRetryBtn').onclick = () => loadStage(state.stageIdx);
-    $('resNextBtn').onclick = () => loadStage(Math.min(LV.LEVELS.length - 1, state.stageIdx + 1));
+    $('resetBtn').onclick = () => loadStage(state.stageIdx, true);
+    $('resRetryBtn').onclick = () => loadStage(state.stageIdx, true);
+    $('resNextBtn').onclick = () => loadStage(Math.min(LV.LEVELS.length - 1, state.stageIdx + 1), false);
     $('helpBtn').onclick = () => $('helpOverlay').classList.add('show');
     $('helpCloseBtn').onclick = () => $('helpOverlay').classList.remove('show');
     $('muteBtn').onclick = () => { $('muteBtn').textContent = audio.toggleMute() ? '✕' : '♪'; };
     $('stageCloseBtn').onclick = () => $('stageOverlay').classList.remove('show');
-    $('stagePill').onclick = () => ui.openStages(state.stageIdx, progress);
+    $('stagePill').onclick = () => ui.openStages(state.stageIdx, progress, fails);
 
     root.addEventListener('keydown', e => {
+      if (state.phase === 'lost' && (e.key === 'r' || e.key === 'R' || e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); loadStage(state.stageIdx, true); return;
+      }
       if (e.key === 'z' || e.key === 'Z') $('undoBtn').click();
-      else if (e.key === 'r' || e.key === 'R') $('resetBtn').click();
+      else if (e.key === 'r' || e.key === 'R') loadStage(state.stageIdx, true);
+      else if (e.key === 'Enter' && moveWarn) commitMove(moveWarn.unitId, moveWarn.x, moveWarn.y);
       else if (e.key === 'Enter' && preview) executePreview();
     });
     root.addEventListener('resize', () => renderer.resize());
 
     renderer.resize();
-    loadStage(0);
+    loadStage(0, false);
 
     function frame() {
       const sel = L.getUnitById(state, selectedId);
       const canAct = !!(sel && sel.team === 'player' && sel.hp > 0 && !sel.acted && state.phase === 'player');
       const moveCells = (canAct && !sel.moved) ? L.getMoveRange(state, sel).list : [];
+      const moveDangerMap = (canAct && !sel.moved) ? TA.getMoveDangerMap(state, sel, moveCells) : {};
       const skillCells = canAct ? L.getSkillTargets(state, sel, selectedSkill) : [];
-      renderer.render({ state, selectedId, moveCells, skillCells, preview });
+      renderer.render({ state, selectedId, moveCells, moveDangerMap, skillCells, preview, hoverCell, moveWarn, heroDangerMap: TA.getHeroDangerMap(state) });
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

@@ -84,8 +84,30 @@ html, body {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px;
 }
 .stat-cell {
-  background: rgba(255, 252, 244, 0.65); border: 1px solid rgba(36, 74, 66, 0.16);
+  background: rgba(255, 252, 244, 0.65); border: 1.5px solid rgba(36, 74, 66, 0.16);
   border-radius: 5px; padding: 4px 5px; position: relative;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.stat-cell.danger {
+  border-color: #c91e1e;
+  background: rgba(201, 30, 30, 0.13);
+  animation: dangerPulse 0.92s ease-in-out infinite;
+}
+.stat-cell.danger .stat-name, .stat-cell.danger .stat-val { color: #b51414; }
+.stat-cell.danger .stat-fill { background: linear-gradient(90deg, #991010, #e02828) !important; }
+.danger-badge {
+  display: inline-block; margin-left: 2px; padding: 0 3px; border-radius: 2px;
+  background: #c91e1e; color: #fff8f0; font-size: 9px; font-weight: 700;
+  font-family: var(--sans); line-height: 13px; vertical-align: middle;
+  animation: badgeBlink 0.78s ease-in-out infinite;
+}
+@keyframes dangerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 30, 30, 0.48), inset 0 0 6px rgba(201, 30, 30, 0.16); }
+  50% { box-shadow: 0 0 0 4px rgba(201, 30, 30, 0.08), inset 0 0 11px rgba(201, 30, 30, 0.3); }
+}
+@keyframes badgeBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.92); }
 }
 .stat-head {
   display: flex; justify-content: space-between; align-items: baseline; font-size: 11px;
@@ -229,6 +251,12 @@ html, body {
   border-left: 3.5px solid var(--gold);
   background: linear-gradient(180deg, rgba(255, 252, 240, 0.98), rgba(249, 239, 212, 0.94));
 }
+.ev-card.crisis {
+  border: 2px solid #b51d1d;
+  background: linear-gradient(180deg, rgba(255, 238, 235, 0.98), rgba(248, 223, 217, 0.96));
+  box-shadow: 0 3px 14px rgba(181, 29, 29, 0.22);
+}
+.ev-tag.crisis { background: #b51d1d; color: #fff7f0; }
 @keyframes cardIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -279,7 +307,7 @@ html, body {
 .choice-lbl { font-size: 13.5px; font-weight: 700; color: var(--ink); }
 .choice-hint { font-size: 11px; color: var(--ink-muted); font-family: var(--sans); flex-shrink: 0; }
 /* 底部控制条 */
-.dock { display: flex; gap: 8px; padding-top: 2px; flex-shrink: 0; }
+.dock { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 2px; flex-shrink: 0; }
 .btn {
   flex: 1; border: none; border-radius: 8px; padding: 11px 12px; cursor: pointer;
   font-family: var(--serif); font-size: 14.5px; font-weight: 700; letter-spacing: 1.5px;
@@ -291,6 +319,24 @@ html, body {
   background: linear-gradient(180deg, #c23b2f, #98251c); color: #fdf6e8;
   box-shadow: 0 4px 12px rgba(152, 37, 28, 0.36);
 }
+.btn-revenge {
+  flex: 1 0 100%; border: none; border-radius: 8px; padding: 12px 12px; cursor: pointer;
+  background: linear-gradient(180deg, #d92a20, #99140d); color: #fffaf0;
+  font-family: var(--serif); font-size: 15.5px; font-weight: 700; letter-spacing: 1px;
+  box-shadow: 0 5px 18px rgba(181, 29, 29, 0.46), inset 0 1px 0 rgba(255, 224, 190, 0.42);
+  animation: revengePulse 1.45s ease-in-out infinite;
+  transition: transform 0.1s;
+}
+.btn-revenge:active { transform: scale(0.965); }
+.btn-danger-step {
+  background: linear-gradient(180deg, #cf2121, #8a1313) !important;
+  color: #fff8f0 !important;
+  animation: revengePulse 1.1s ease-in-out infinite;
+}
+@keyframes revengePulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(181, 29, 29, 0.42); }
+  50% { box-shadow: 0 6px 22px rgba(217, 42, 32, 0.7); }
+}
 .btn-jade {
   background: linear-gradient(180deg, #2d5d54, #1e423b); color: #f4eee0;
   box-shadow: 0 4px 12px rgba(20, 48, 43, 0.34);
@@ -300,7 +346,35 @@ html, body {
   border: 1px solid rgba(36, 74, 66, 0.34);
 }
 /* 终局与朱砂剑印 */
-.end-wrap { display: flex; flex-direction: column; gap: 9px; text-align: center; }
+.end-wrap { display: flex; flex-direction: column; gap: 8px; text-align: center; }
+.end-wrap.crash .seal-box {
+  border-color: #a81414; color: #a81414; background: rgba(181, 29, 29, 0.11);
+}
+.crash-banner {
+  padding: 6px 10px; border-radius: 6px;
+  background: rgba(181, 29, 29, 0.12); border: 1.5px solid rgba(181, 29, 29, 0.48);
+  color: #961313; font-size: 12px; font-weight: 700; font-family: var(--sans);
+}
+.fail-counter-pill {
+  display: inline-block; margin: 4px auto 0; padding: 3px 10px; border-radius: 99px;
+  background: rgba(181, 29, 29, 0.12); border: 1px solid rgba(181, 29, 29, 0.38);
+  color: #a01414; font-size: 11px; font-weight: 700; font-family: var(--sans);
+}
+.taunt-box {
+  text-align: left; padding: 9px 11px; border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 245, 242, 0.97), rgba(251, 232, 226, 0.94));
+  border: 1.5px solid rgba(181, 29, 29, 0.48);
+  box-shadow: 0 2px 10px rgba(181, 29, 29, 0.12);
+}
+.taunt-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; color: #b51d1d; font-family: var(--sans); margin-bottom: 4px;
+}
+.taunt-main { font-size: 13.5px; line-height: 1.55; color: #6e1111; font-weight: 700; }
+.taunt-sub {
+  margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(181, 29, 29, 0.28);
+  font-size: 11.5px; line-height: 1.48; color: #54332d; font-family: var(--sans);
+}
 .seal-box {
   margin: 4px auto 0; width: 92px; height: 92px; border: 3px solid var(--cinnabar);
   border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; place-items: center;
@@ -482,10 +556,10 @@ const AGES = [
 ];
 
 const STAT_META = {
-  WUYI: { name: "武艺", cls: "fill-wuyi", color: "#2d6a68", bands: [[0, "三脚猫"], [8, "粗通剑理"], [15, "剑出惊风"], [22, "独步武林"]] },
-  XIAYI: { name: "侠义", cls: "fill-xiayi", color: "#b53328", bands: [[0, "独善其身"], [8, "古道热肠"], [15, "一诺千金"], [22, "侠之大者"]] },
-  YINQIAN: { name: "银钱", cls: "fill-yinqian", color: "#b8882e", bands: [[0, "囊空如洗"], [8, "盘缠充裕"], [15, "衣马轻肥"], [22, "富甲一方"]] },
-  NEIXI: { name: "内息", cls: "fill-neixi", color: "#326e50", bands: [[0, "气息浮躁"], [8, "吐纳沉稳"], [15, "气贯周天"], [22, "返璞归真"]] }
+  WUYI: { name: "武艺", cls: "fill-wuyi", color: "#2d6a68", bands: [[-99, "剑断人退"], [1, "危如累卵"], [3, "三脚猫"], [8, "粗通剑理"], [15, "剑出惊风"], [22, "独步武林"]] },
+  XIAYI: { name: "侠义", cls: "fill-xiayi", color: "#b53328", bands: [[-99, "除名逐出"], [1, "口碑危殆"], [3, "独善其身"], [8, "古道热肠"], [15, "一诺千金"], [22, "侠之大者"]] },
+  YINQIAN: { name: "银钱", cls: "fill-yinqian", color: "#b8882e", bands: [[-99, "赊账扣剑"], [-1, "囊空告急"], [2, "勉强温饱"], [8, "盘缠充裕"], [15, "衣马轻肥"], [22, "富甲一方"]] },
+  NEIXI: { name: "内息", cls: "fill-neixi", color: "#326e50", bands: [[-99, "真气散尽"], [1, "经脉告急"], [3, "气息浮躁"], [8, "吐纳沉稳"], [15, "气贯周天"], [22, "返璞归真"]] }
 };
 
 const SCENE_THEMES = {
@@ -563,6 +637,30 @@ const TRAITS = [
 
 const ENDINGS = [
   {
+    id: "e_fail_neixi", seal: "封剑归乡", title: "黯然封剑", scene: "temple",
+    isFail: true, failKey: "NEIXI", failHeadline: "真气散尽经脉受损 · 黯然封剑归乡",
+    req: "NEIXI<=0",
+    roast: "逞强硬扛了几回高招，真气散尽经脉受损。大夫摇着头收起银针，劝你把青锋裹进油布束之高阁。出城门回头望一眼远山云雾，满腔剑意只剩一声长叹。"
+  },
+  {
+    id: "e_fail_wuyi", seal: "剑断退隐", title: "剑断人退", scene: "gorge",
+    isFail: true, failKey: "WUYI", failHeadline: "切磋失利剑断人退 · 提前退隐江湖",
+    req: "WUYI<=0",
+    roast: "锋芒未利便急着找高手亮剑，切磋失利连随身青铁剑都震成两截。满场叹息声里你拾起半截断刃包进青衫，从此老实回家种地，江湖再无你的名号。"
+  },
+  {
+    id: "e_fail_xiayi", seal: "除名逐出", title: "六派除名", scene: "inn",
+    isFail: true, failKey: "XIAYI", failHeadline: "名声扫地遭六大门派除名逐出",
+    req: "XIAYI<=0",
+    roast: "贪图蝇头小利频频背信失诺，六大门派联名贴出除名榜文。往后茶馆见你关门、镖局见你绕道，空有一身皮囊却再进不得半步江湖。"
+  },
+  {
+    id: "e_fail_yinqian", seal: "扣剑流落", title: "扣剑街头", scene: "teahouse",
+    isFail: true, failKey: "YINQIAN", failHeadline: "客栈赊账被扣佩剑 · 流落街头",
+    req: "YINQIAN<=-2",
+    roast: "囊空如洗还爱充阔老赊酒欠宿，醉仙楼掌柜拍着算盘当众扣下你的佩剑抵债。连剑都没了还闯什么江湖？只得蹲在城门外啃冷饼，越想越不服气！"
+  },
+  {
     id: "e_sword_top", seal: "剑压群雄", title: "天下第一剑", scene: "huashan",
     req: "(WUYI>=23 & NEIXI>=16 & FLG?['f_huashan_win']) | (WUYI>=26 & NEIXI>=17)",
     roast: "华山论剑那一记点到为止的收锋，被茶馆说书人吹了二十年。其实只有你自己知道，那天收剑慢半寸，纯粹是早上凉茶喝多了手抖。"
@@ -631,8 +729,8 @@ const EVENTS_A = [
   {
     id: "ev_o_huashan", ageRange: [15, 15], priority: 3, kind: "major", scene: "huashan",
     include: "FLG?['o_huashan']",
-    text: "师父把一柄磨得发亮的青铁剑塞进你怀里，指着山门外云海摆摆手：‘下山去吧，别在客栈赊账就行。’",
-    effect: { WUYI: 2, NEIXI: 1 }
+    text: "师父把一柄磨得发亮的青铁剑与一两碎银塞进你怀里，指着山门外云海摆摆手：‘下山去吧，别在客栈赊账就行。’",
+    effect: { WUYI: 2, NEIXI: 1, YINQIAN: 1 }
   },
   {
     id: "ev_o_escort", ageRange: [15, 15], priority: 3, kind: "major", scene: "gorge",
@@ -659,26 +757,43 @@ const EVENTS_A = [
     text: "秋雨砸得破庙瓦片叮当响。火堆边缩着个补丁摞补丁的瘦老丐，眼睛直勾勾盯着你烤热的最后一块粗面干粮。",
     choices: [
       {
-        label: "掰大半块干粮递过去", hint: "费些口粮",
-        outcomes: [{
-          weight: 1, reaction: "老丐接过啃了两口，咧开缺牙嘴嘿嘿一笑：‘小哥剑穗挂歪了，日后华山脚下见。’",
-          effect: { XIAYI: 3, NEIXI: -1 }, flagsSet: ["f_helped_beggar"],
-          nextEventId: "ev_b1_beggar_step", delayTurns: 10
-        }]
+        label: "掰大半块干粮递过去", hint: "内息≥4稳结善缘，气虚硬饿反伤身",
+        outcomes: [
+          {
+            weight: 1, condition: "NEIXI>=4",
+            reaction: "老丐接过啃了两口，咧开缺牙嘴嘿嘿一笑：‘小哥剑穗挂歪了，日后华山脚下见。’",
+            effect: { XIAYI: 4, NEIXI: -1 }, flagsSet: ["f_helped_beggar"],
+            nextEventId: "ev_b1_beggar_step", delayTurns: 10
+          },
+          {
+            weight: 1, condition: "NEIXI<4",
+            reaction: "你本就气息虚浮，让出干粮后饿着肚子冻了一夜，天亮时胸口发闷内息大亏，好在老丐记下了这份情。",
+            effect: { XIAYI: 3, NEIXI: -4 }, flagsSet: ["f_helped_beggar"],
+            nextEventId: "ev_b1_beggar_step", delayTurns: 10
+          }
+        ]
       },
       {
-        label: "添把干柴，自己啃完干粮", hint: "稳守体力",
+        label: "添把干柴，自己啃完干粮", hint: "稳守内息，略折侠名",
         outcomes: [{
           weight: 1, reaction: "老丐缩进草垛哼了声：‘火倒是旺，可惜填不饱肚皮。’说完翻身打起呼噜。",
-          effect: { NEIXI: 2 }
+          effect: { NEIXI: 2, XIAYI: -1 }
         }]
       },
       {
-        label: "掏二十文铜钱让他明早买粥", hint: "略耗银钱",
-        outcomes: [{
-          weight: 1, reaction: "老丐掂掂铜板冲你拱拱手：‘铜钱烫手，心意收下了，小娃儿走夜路留神屋檐。’",
-          effect: { XIAYI: 2, YINQIAN: -1, WUYI: 1 }
-        }]
+        label: "硬撑阔气赊二两银子请他喝汤", hint: "需银钱≥3，囊空强充恐陷赊账坑",
+        outcomes: [
+          {
+            weight: 1, condition: "YINQIAN>=3",
+            reaction: "老丐掂掂碎银冲你拱拱手：‘小娃儿敞亮！走夜路留神屋檐，送你一句换气口诀。’",
+            effect: { XIAYI: 3, YINQIAN: -1, WUYI: 2 }
+          },
+          {
+            weight: 1, condition: "YINQIAN<3",
+            reaction: "你兜里本就没几文钱，硬写欠条去庙口面摊赊酒汤，次日被摊主拦路追债，颜面盘缠双亏！",
+            effect: { XIAYI: 1, YINQIAN: -4 }
+          }
+        ]
       }
     ]
   },
@@ -689,25 +804,42 @@ const EVENTS_A = [
     text: "醉仙楼二楼闹哄哄。瘦书生拿折扇抵茶钱被伙计揪住袖口；斜对面两位斗笠客压低嗓音，正议论北道药材行市。",
     choices: [
       {
-        label: "丢半吊钱替书生结账", hint: "耗银结缘",
-        outcomes: [{
-          weight: 1, reaction: "书生整整青袍长揖到底：‘阁下高义！他日茶市相逢，必报此碗热茶之情。’",
-          effect: { XIAYI: 3, YINQIAN: -2 }, flagsSet: ["f_helped_painter"],
-          nextEventId: "ev_b2_painter_tip", delayTurns: 6
-        }]
+        label: "丢半吊钱替书生结账", hint: "需银钱≥2方稳妥，否则反欠客栈债",
+        outcomes: [
+          {
+            weight: 1, condition: "YINQIAN>=2",
+            reaction: "书生整整青袍长揖到底：‘阁下高义！他日茶市相逢，必报此碗热茶之情。’",
+            effect: { XIAYI: 4, YINQIAN: -2 }, flagsSet: ["f_helped_painter"],
+            nextEventId: "ev_b2_painter_tip", delayTurns: 6
+          },
+          {
+            weight: 1, condition: "YINQIAN<2",
+            reaction: "你兜里早已见底却拍桌子替人包账，伙计冷笑记进黑账，连带着你自己的房钱一块翻倍催讨！",
+            effect: { XIAYI: 2, YINQIAN: -4 }, flagsSet: ["f_helped_painter"],
+            nextEventId: "ev_b2_painter_tip", delayTurns: 6
+          }
+        ]
       },
       {
-        label: "假装擦剑，竖起耳朵听风声", hint: "巧记市价",
-        outcomes: [{
-          weight: 1, reaction: "你记住斗笠客漏嘴的渡口低价茶山，顺手赚了笔信息差，书生只得留折扇作押。",
-          effect: { YINQIAN: 3, XIAYI: -1 }
-        }]
+        label: "偷听风声趁机抢囤低价药草", hint: "高险贪财 · 缺盘缠眼力必遭连环反噬",
+        outcomes: [
+          {
+            weight: 1, condition: "YINQIAN>=6 | TLT?['t_tea_ear','t_penny_wise']",
+            reaction: "你耳力精准又压得住本钱，先一步吃进好货转手大赚一笔，只是江湖上暗笑你重利轻义。",
+            effect: { YINQIAN: 5, XIAYI: -2 }
+          },
+          {
+            weight: 1, condition: "YINQIAN<6 & TLT!['t_tea_ear','t_penny_wise']",
+            reaction: "贪心不足盲目跟风，竟被人拿霉烂陈草做局套牢，事后还因出卖消息被满楼侠客齐声唾弃！",
+            effect: { YINQIAN: -4, XIAYI: -5 }
+          }
+        ]
       },
       {
-        label: "请书生吃碗阳春面并借看折扇", hint: "风雅周全",
+        label: "请书生吃碗阳春面并借看折扇", hint: "风雅稳妥，不冒大险",
         outcomes: [{
           weight: 1, reaction: "书生感念你的体面，临走把扇面上一幅《墨竹寒潭图》题名赠了你。",
-          effect: { XIAYI: 2, NEIXI: 1, YINQIAN: -1 }
+          effect: { XIAYI: 2, NEIXI: 2, YINQIAN: -1 }
         }]
       }
     ]
@@ -719,26 +851,43 @@ const EVENTS_A = [
     text: "青城山雨后路滑，山崖竹丛里挂着只跌落的药篓，里头整整齐齐码着川贝与当归，山腰隐约传来少年焦急喊声。",
     choices: [
       {
-        label: "冒雨扛篓寻声送回药铺", hint: "耗些内息",
-        outcomes: [{
-          weight: 1, reaction: "小药童擦着雨水连磕俩响头：‘少侠救了掌柜半个月进项！有朝一日定煎好汤谢您！’",
-          effect: { XIAYI: 3, NEIXI: -1 }, flagsSet: ["f_returned_herb"],
-          nextEventId: "ev_b3_herb_repay", delayTurns: 7
-        }]
+        label: "冒雨扛篓寻声送回药铺", hint: "需内息≥6或吐纳绵长，气虚爬崖恐伤脉",
+        outcomes: [
+          {
+            weight: 1, condition: "NEIXI>=6 | TLT?['t_mountain_breath']",
+            reaction: "小药童擦着雨水连磕俩响头：‘少侠救了掌柜半个月进项！有朝一日定煎好汤谢您！’",
+            effect: { XIAYI: 4, NEIXI: -1 }, flagsSet: ["f_returned_herb"],
+            nextEventId: "ev_b3_herb_repay", delayTurns: 7
+          },
+          {
+            weight: 1, condition: "NEIXI<6 & TLT!['t_mountain_breath']",
+            reaction: "你底气不足硬扛重篓攀湿崖，半路踩滑滚落乱石堆，勉强送回药篓却震伤了心脉真气！",
+            effect: { XIAYI: 2, NEIXI: -5 }, flagsSet: ["f_returned_herb"],
+            nextEventId: "ev_b3_herb_repay", delayTurns: 7
+          }
+        ]
       },
       {
-        label: "留在山脚茶摊托老板转交", hint: "省力稳妥",
+        label: "留在山脚茶摊托老板转交", hint: "省力稳妥，绝不伤身",
         outcomes: [{
           weight: 1, reaction: "茶摊老板直夸你会来事，顺手舀了碗滚烫姜汤让你暖暖胃。",
-          effect: { XIAYI: 1, NEIXI: 1 }
+          effect: { XIAYI: 2, NEIXI: 1 }
         }]
       },
       {
-        label: "挑两株常见止乏草再原样挂高", hint: "折中自便",
-        outcomes: [{
-          weight: 1, reaction: "你拿草叶嚼着清口醒神，回头望一眼山腰，心里多少有点发虚。",
-          effect: { NEIXI: 2, XIAYI: -1 }
-        }]
+        label: "顺手截留名贵川贝拿去药市换银", hint: "背信贪财 · 极易当街败露名声扫地",
+        outcomes: [
+          {
+            weight: 1, condition: "TLT?['t_herb_nose'] & XIAYI>=8",
+            reaction: "你只挑两株无人认得的野贝脱手换了盘缠，可茶馆闲话还是把你的侠名拖低了一大截。",
+            effect: { YINQIAN: 3, XIAYI: -4 }
+          },
+          {
+            weight: 1, condition: "TLT!['t_herb_nose'] | XIAYI<8",
+            reaction: "刚在药市摆开布包就被药铺伙计当场认出失物！全街围观指骂你趁雨顺手牵羊，名声彻底扫地！",
+            effect: { XIAYI: -6, YINQIAN: -2 }
+          }
+        ]
       }
     ]
   },
@@ -749,32 +898,40 @@ const EVENTS_A = [
     text: "江南石阶渡口，一个使双短棍的壮汉抱拳拦路：‘听说兄台剑法俊俏，敢不敢拆三招？点到为止，输家请大伙吃馄饨！’",
     choices: [
       {
-        label: "拔剑应战，收锋点他腕骨", hint: "凭武艺见分晓",
+        label: "拔剑应战，立誓三招制敌", hint: "需武艺≥12或剑心/轻功，硬拼失手重罚",
         outcomes: [
           {
-            weight: 3, condition: "WUYI>=11 | TLT?['t_sword_heart'] | TLT?['t_light_step']",
-            reaction: "三招未满，你剑脊轻叩他手背，他哈哈大笑抛来两串铜钱：‘痛快！老板，加十碗鲜肉馄饨！’",
-            effect: { WUYI: 3, XIAYI: 2, YINQIAN: 1 }
+            weight: 1, condition: "WUYI>=12 | TLT?['t_sword_heart','t_light_step']",
+            reaction: "三招未满，你剑脊稳稳轻叩他手背，壮汉哈哈大笑抛来两串铜钱：‘痛快！老板，加十碗鲜肉馄饨！’满渡口齐声喝彩！",
+            effect: { WUYI: 5, XIAYI: 3, YINQIAN: 2 }
           },
           {
-            weight: 2,
-            reaction: "壮汉双棍势沉，你退了两步踩滑青苔，只得拱手认输，痛痛快快请渡口船夫吃了一顿热馄饨。",
-            effect: { WUYI: 2, YINQIAN: -2, XIAYI: 1 }
+            weight: 1, condition: "WUYI<12 & TLT!['t_sword_heart','t_light_step']",
+            reaction: "你武艺未精却硬接沉重双棍，两招便被震得虎口发麻、剑脊磕出大豁口！不仅请遍全渡口馄饨赔空钱袋，剑威内息更是大损！",
+            effect: { WUYI: -4, NEIXI: -3, YINQIAN: -3 }
           }
         ]
       },
       {
-        label: "笑称先吃馄饨再借筷子拆招", hint: "以巧破局",
-        outcomes: [{
-          weight: 1, reaction: "你在馄饨摊上用两根竹筷夹住他甩来的筷头，壮汉竖起大拇指直喊佩服，两人反成酒友。",
-          effect: { WUYI: 2, NEIXI: 1, XIAYI: 1 }, flagsSet: ["f_wine_fame"]
-        }]
+        label: "笑称先吃馄饨再借筷子拆招", hint: "以巧破险 · 内息≥8或武艺≥9得佳话",
+        outcomes: [
+          {
+            weight: 1, condition: "NEIXI>=8 | WUYI>=9",
+            reaction: "你在馄饨摊上用两根竹筷稳稳夹住他甩来的筷头，壮汉竖起大拇指直喊佩服，两人当场结成酒友。",
+            effect: { WUYI: 3, NEIXI: 2, XIAYI: 2 }, flagsSet: ["f_wine_fame"]
+          },
+          {
+            weight: 1, condition: "NEIXI<8 & WUYI<9",
+            reaction: "竹筷一碰便啪地折断，好在笑言解围没伤和气，自掏腰包请了一碗热汤馄饨。",
+            effect: { WUYI: 1, YINQIAN: -2, XIAYI: 1 }
+          }
+        ]
       },
       {
-        label: "抱拳谢绝，称赶船有要事", hint: "避其锋芒",
+        label: "抱拳谢绝，称赶船有要事", hint: "避其锋芒，保住元气",
         outcomes: [{
           weight: 1, reaction: "围观船夫哄笑几声散了，你也懒得置气，上船找了个靠窗座头闭目养神。",
-          effect: { NEIXI: 2 }
+          effect: { NEIXI: 2, XIAYI: -1 }
         }]
       }
     ]
@@ -786,36 +943,58 @@ const EVENTS_A = [
     text: "你受托护送一车皖南新茶过苍峡。山雾刚起，窄道前横着两根松木，坡上七八个粗布汉子抱臂打量车上镖旗。",
     choices: [
       {
-        label: "提两罐徽茶下马讲江湖规矩", hint: "凭礼数谈和",
-        outcomes: [{
-          weight: 1, reaction: "领头独眼汉揭盖闻了闻茶香，把松木一脚踢开：‘这位兄弟懂行，山高水长，日后雪天照应！’",
-          effect: { XIAYI: 3, YINQIAN: 2 }, flagsSet: ["f_gorge_tea"],
-          nextEventId: "ev_b4_gorge_pass", delayTurns: 6
-        }]
-      },
-      {
-        label: "横剑立在车辕前，邀头领切磋三招", hint: "以武立威",
+        label: "提两罐徽茶下马讲江湖规矩", hint: "需侠义≥8或八面玲珑，无名硬谈反被欺",
         outcomes: [
           {
-            weight: 3, condition: "WUYI>=13",
-            reaction: "你一记清风掠影挑飞头领草帽却未伤分毫，对方抱拳肃然放行，镖主加赏三两银子。",
-            effect: { WUYI: 3, YINQIAN: 3, NEIXI: -1 }
+            weight: 1, condition: "XIAYI>=8 | TLT?['t_smooth_tongue']",
+            reaction: "领头独眼汉认出你的侠名，揭盖闻茶香把松木一脚踢开：‘这位兄弟懂行，山高水长，日后雪天照应！’",
+            effect: { XIAYI: 4, YINQIAN: 3 }, flagsSet: ["f_gorge_tea"],
+            nextEventId: "ev_b4_gorge_pass", delayTurns: 6
           },
           {
-            weight: 2,
-            reaction: "一番周旋虽守住货车，骡马受惊滚落两箱碎茶，你自掏腰包补足差价才算交差。",
-            effect: { WUYI: 2, YINQIAN: -2, NEIXI: -1 }
+            weight: 1, condition: "XIAYI<8 & TLT!['t_smooth_tongue']",
+            reaction: "你素无侠名却空口套近乎，山汉嗤笑一声不仅顺走茶礼，还硬索了双倍过路买茶钱！",
+            effect: { YINQIAN: -4, XIAYI: -2 }
           }
         ]
       },
       {
-        label: "绕行二十里老林羊肠小道", hint: "耗力保货",
+        label: "横剑强闯，以一敌众震慑山匪", hint: "高险硬刚 · 需武艺≥15或青霜剑意，否则重挫",
+        outcomes: [
+          {
+            weight: 1, condition: "WUYI>=15 | FLG?['f_qingshuang']",
+            reaction: "你一记清风掠影连挑三顶草帽却未伤分毫，群汉肃然抱拳放行，镖主激动加赏重银！",
+            effect: { WUYI: 5, YINQIAN: 4, XIAYI: 2, NEIXI: -1 }
+          },
+          {
+            weight: 1, condition: "WUYI<15 & FLG!['f_qingshuang']",
+            reaction: "武艺未成便硬闯窄峡，被七八根长棍合围震飞佩剑，内息耗竭还赔光整车翻落的碎茶银！",
+            effect: { WUYI: -4, NEIXI: -5, YINQIAN: -4 }
+          }
+        ]
+      },
+      {
+        label: "绕行二十里老林羊肠小道", hint: "费力保货，稳健不翻车",
         outcomes: [{
           weight: 1, reaction: "天黑前总算把茶叶完好交进城门，镖主直夸你稳当，只是腿肚子酸了整整三天。",
           effect: { YINQIAN: 2, NEIXI: -2, XIAYI: 1 }
         }]
       }
     ]
+  },
+
+  // 硬门槛试炼 #1 (29岁): 寒江风雪夜渡
+  {
+    id: "ev_k1_frost_pass", ageRange: [29, 29], priority: 2, kind: "major", scene: "bamboo_pond",
+    include: "NEIXI>=8 | YINQIAN>=6",
+    text: "【风雪试炼·气稳渡江】腊月冻雨封江，摆渡老汉漫天要价。你凭借浑厚内息御寒或爽快付足渡资稳坐篷底，安然过江还受同船宿老指点两式剑诀！",
+    effect: { NEIXI: 2, WUYI: 2 }
+  },
+  {
+    id: "ev_k1_frost_fail", ageRange: [29, 29], priority: 2, kind: "major", isCrisis: true, scene: "temple",
+    include: "NEIXI<8 & YINQIAN<6",
+    text: "【风雪危局·寒气入脉】腊月冻雨封江，你内息虚浮又囊中羞涩，只能迎着冰风徒步绕行四十里寒滩，受冻过度经脉滞涩、盘缠耗空！",
+    effect: { NEIXI: -4, YINQIAN: -2 }
   },
 
   // 词条/盲盒专属早年奇遇 (priority 1)
@@ -974,25 +1153,42 @@ const EVENTS_B = [
     text: "洛阳雨后旧书市，老摊主急着收摊回乡。竹筐里压着半册缺角古琴谱和一柄刻着步距的铁尺，他开价不低，旁人都在观望。",
     choices: [
       {
-        label: "花银子买下缺角古琴谱", hint: "耗银结雅缘",
-        outcomes: [{
-          weight: 1, reaction: "老摊主眉开眼笑用油纸包好：‘识货！这谱子墨香还在，留着准能碰上懂琴的人。’",
-          effect: { YINQIAN: -2, NEIXI: 2 }, flagsSet: ["f_bought_zither"],
-          nextEventId: "ev_b5_bamboo_zither", delayTurns: 5
-        }]
+        label: "花银子买下缺角古琴谱", hint: "需银钱≥3，囊空硬买恐赊债失物",
+        outcomes: [
+          {
+            weight: 1, condition: "YINQIAN>=3",
+            reaction: "老摊主眉开眼笑用油纸包好：‘识货！这谱子墨香还在，留着准能碰上懂琴的人。’",
+            effect: { YINQIAN: -2, NEIXI: 3 }, flagsSet: ["f_bought_zither"],
+            nextEventId: "ev_b5_bamboo_zither", delayTurns: 5
+          },
+          {
+            weight: 1, condition: "YINQIAN<3",
+            reaction: "你银袋本就扁瘪还硬赊账买旧谱，走出街口就被摊主叫人追讨，连带盘缠全赔了进去！",
+            effect: { YINQIAN: -4, NEIXI: 1 }, flagsSet: ["f_bought_zither"],
+            nextEventId: "ev_b5_bamboo_zither", delayTurns: 5
+          }
+        ]
       },
       {
-        label: "买下铁尺，拿来校正剑步", hint: "实打实练功",
-        outcomes: [{
-          weight: 1, reaction: "你拿铁尺在院里画了三十个步点，反复踏练半月，出剑步距分毫不差。",
-          effect: { YINQIAN: -1, WUYI: 3 }
-        }]
+        label: "抢在豪客前强压价包圆孤本转卖", hint: "贪财哄抢 · 缺银缺德反买赝本大亏",
+        outcomes: [
+          {
+            weight: 1, condition: "YINQIAN>=9 & XIAYI>=10",
+            reaction: "你眼疾手快买断铁尺与真本转售给江南书肆，净赚一笔厚银，只是摊主直摇头。",
+            effect: { YINQIAN: 5, WUYI: 2, XIAYI: -2 }
+          },
+          {
+            weight: 1, condition: "YINQIAN<9 | XIAYI<10",
+            reaction: "你仗势压价哄抢却走了眼，抱回去竟是一捆水浸伪造废册，反被豪客当街揭短，银钱侠名双崩！",
+            effect: { YINQIAN: -5, XIAYI: -4 }
+          }
+        ]
       },
       {
-        label: "顺手替老摊主扛书箱送去渡口", hint: "不花钱结善缘",
+        label: "顺手替老摊主扛书箱送去渡口", hint: "不花钱结善缘，稳健周全",
         outcomes: [{
-          weight: 1, reaction: "老摊主过意不去，临上船塞给你两本江湖风物笔记，记满各州茶馆暗语。",
-          effect: { XIAYI: 2, YINQIAN: 1 }
+          weight: 1, reaction: "老摊主过意不去，临上船塞给你两本江湖风物笔记与步距铁尺，收获颇丰。",
+          effect: { XIAYI: 3, YINQIAN: 1, WUYI: 1 }
         }]
       }
     ]
@@ -1004,40 +1200,40 @@ const EVENTS_B = [
     text: "五年一度的华山论剑石坪上，松风卷起青衫。轮到你登台切磋，对面青衣道长守势如钟，拂尘轻摆，请你先递第一剑。",
     choices: [
       {
-        label: "以快打慢，剑尖停在道冠半寸", hint: "拼武艺与步法",
+        label: "以快打慢，抢攻道长中门", hint: "高手对决 · 需武艺≥17或秘传步法，弱闯震伤经脉",
         outcomes: [
           {
-            weight: 4, condition: "WUYI>=17 | FLG?['f_plum_step'] | FLG?['f_qingshuang']",
+            weight: 1, condition: "WUYI>=17 | FLG?['f_plum_step'] | FLG?['f_qingshuang']",
             reaction: "你借斜步掠过拂尘，青锋稳稳停在道长发冠半寸外。道长收尘抚须长笑：‘好一记点到为止，贫道佩服！’",
-            effect: { WUYI: 4, XIAYI: 2, NEIXI: 1 }, flagsSet: ["f_huashan_win"]
+            effect: { WUYI: 5, XIAYI: 3, NEIXI: 2 }, flagsSet: ["f_huashan_win"]
           },
           {
-            weight: 2,
-            reaction: "道长拂尘画圆卸开你三成劲道，二十回合后双方同时收招抱拳，石坪响起满堂喝彩。",
-            effect: { WUYI: 3, NEIXI: 1 }
+            weight: 1, condition: "WUYI<17 & FLG!['f_plum_step'] & FLG!['f_qingshuang']",
+            reaction: "你剑法火候未到却强攻绝顶高手，三十招后招式散乱，被拂尘柔和内劲震得连退七步、经脉逆涌剑气大溃！",
+            effect: { WUYI: -5, NEIXI: -5 }
           }
         ]
       },
       {
-        label: "稳守中宫，以内息拆解三十招", hint: "重内息浑厚",
+        label: "稳守中宫，以内息拆解三十招", hint: "需内息≥15方能抗衡，气短硬扛反损真气",
         outcomes: [
           {
-            weight: 4, condition: "NEIXI>=15",
-            reaction: "松风渐息，你一息未乱反逼得道长后退半步。道长拱手叹道：‘施主气机绵长，当居上席。’",
-            effect: { NEIXI: 3, WUYI: 3, XIAYI: 1 }, flagsSet: ["f_huashan_win"]
+            weight: 1, condition: "NEIXI>=15",
+            reaction: "松风渐息，你一息未乱反逼得道长后退半步。道长拱手叹道：‘施主气机绵长，当居上席！’",
+            effect: { NEIXI: 4, WUYI: 4, XIAYI: 2 }, flagsSet: ["f_huashan_win"]
           },
           {
-            weight: 2,
-            reaction: "激斗半盏茶功夫你略显气短，道长顺势收手邀你喝山泉茶，指点了两处换气关窍。",
-            effect: { NEIXI: 2, WUYI: 2 }
+            weight: 1, condition: "NEIXI<15",
+            reaction: "你内息浅薄却硬拼浑厚道家真气，半盏茶未满便气机涣散、脸色惨白退下石坪！",
+            effect: { NEIXI: -5, WUYI: -2 }
           }
         ]
       },
       {
-        label: "只拆三式剑意，余下坐谈剑理", hint: "重风骨气度",
+        label: "只拆三式剑意，余下坐谈剑理", hint: "识势进退，稳收风骨与心得",
         outcomes: [{
-          weight: 1, reaction: "两人席地松下以树枝画招，旁听剑客抄满三页笔记，众人都赞你们不争虚名。",
-          effect: { XIAYI: 3, NEIXI: 2 }
+          weight: 1, reaction: "两人席地松下以树枝画招，旁听剑客抄满三页笔记，众人都赞你深明进退之理。",
+          effect: { XIAYI: 3, NEIXI: 2, WUYI: 1 }
         }]
       }
     ]
@@ -1049,28 +1245,59 @@ const EVENTS_B = [
     text: "江南水榭武林大会，对手是个急于扬名的十九岁快剑少年。他连攻三路气势极猛，却脚下发飘，左肘露着老大破绽。",
     choices: [
       {
-        label: "收三成劲点他剑柄，顺手扶稳", hint: "留情显风度",
-        outcomes: [{
-          weight: 1, reaction: "少年落地站稳满脸通红，郑重向你抱拳弯腰：‘前辈留手之恩，晚辈铭记于心！’",
-          effect: { XIAYI: 3, WUYI: 2 }, flagsSet: ["f_spared_youth"],
-          nextEventId: "ev_b6_young_disciple", delayTurns: 5
-        }]
+        label: "收三成劲点他剑柄，顺手扶稳", hint: "需武艺≥13或侠义≥12，功浅强让反吃暗亏",
+        outcomes: [
+          {
+            weight: 1, condition: "WUYI>=13 | XIAYI>=12",
+            reaction: "少年落地站稳满脸通红，郑重向你抱拳弯腰：‘前辈留手之恩，晚辈铭记于心！’满堂皆赞宗师气度。",
+            effect: { XIAYI: 4, WUYI: 3 }, flagsSet: ["f_spared_youth"],
+            nextEventId: "ev_b6_young_disciple", delayTurns: 5
+          },
+          {
+            weight: 1, condition: "WUYI<13 & XIAYI<12",
+            reaction: "你自身功底不稳却硬学前辈收劲让招，反被少年快剑剑脊扫中肩窝震岔真气，狼狈收场！",
+            effect: { NEIXI: -4, WUYI: -3 }, flagsSet: ["f_spared_youth"],
+            nextEventId: "ev_b6_young_disciple", delayTurns: 5
+          }
+        ]
       },
       {
-        label: "利落挑飞木剑，立威震慑群雄", hint: "扬剑名立威",
-        outcomes: [{
-          weight: 1, reaction: "木剑旋转落进荷塘，全场静了一息才爆出喝彩；少年低头拾剑而去，略显落寞。",
-          effect: { WUYI: 4, XIAYI: -1 }
-        }]
+        label: "趁破绽重手击飞木剑立威", hint: "逞狠立威 · 武艺不足更遭六派齐嘘",
+        outcomes: [
+          {
+            weight: 1, condition: "WUYI>=18",
+            reaction: "木剑旋转落进荷塘，全场惊叹你剑劲老辣；只是台下不少掌门皱眉议论你失了长者风范。",
+            effect: { WUYI: 5, XIAYI: -4 }
+          },
+          {
+            weight: 1, condition: "WUYI<18",
+            reaction: "你出手太狠反失准头磕碎少年护腕，台下六大门派掌门齐齐起身斥责你以大欺小、武德全无！",
+            effect: { XIAYI: -6, WUYI: -2 }
+          }
+        ]
       },
       {
-        label: "边拆招边低声点拨他下盘步距", hint: "以老带新",
+        label: "边拆招边低声点拨他下盘步距", hint: "以老带新，安稳加分",
         outcomes: [{
           weight: 1, reaction: "少年越打眼睛越亮，十招后主动撤剑拜谢，台上盟主抚掌夸你有长者之风。",
-          effect: { XIAYI: 2, NEIXI: 2, WUYI: 1 }
+          effect: { XIAYI: 3, NEIXI: 2, WUYI: 2 }
         }]
       }
     ]
+  },
+
+  // 硬门槛试炼 #2 (45岁): 官道劲敌邀剑
+  {
+    id: "ev_k2_rival_pass", ageRange: [45, 45], priority: 2, kind: "major", scene: "gorge",
+    include: "WUYI>=15 | XIAYI>=15",
+    text: "【劲敌试剑·名动官道】塞外长枪客慕名拦道求拆十招。你剑势沉稳兼有厚重侠名，十招点到为止轻架枪锋，对方翻身下马拜服奉上厚礼！",
+    effect: { WUYI: 3, XIAYI: 2, YINQIAN: 2 }
+  },
+  {
+    id: "ev_k2_rival_fail", ageRange: [45, 45], priority: 2, kind: "major", isCrisis: true, scene: "gorge",
+    include: "WUYI<15 & XIAYI<15",
+    text: "【劲敌危局·招架失势】塞外长枪客慕名拦道试招，你武艺未臻纯熟又无侠名压阵，十招内步步受制，虎口震麻、青锋滑手飞出三丈，威名内息俱损！",
+    effect: { WUYI: -4, NEIXI: -3, XIAYI: -2 }
   },
 
   // 十字路口 #9 (47岁): 竹林对酌
@@ -1079,24 +1306,32 @@ const EVENTS_B = [
     text: "秋雨落进寒潭竹林，旧友拎着两坛十年女儿红请你做公证——两家茶号为十年前一批水渍契约闹僵，都只认你一句话。",
     choices: [
       {
-        label: "翻旧账核清损耗，各退三成握手言和", hint: "公道最费心",
+        label: "翻旧账核清损耗，各退三成握手言和", hint: "需侠义≥14压阵，名望不足反惹两头怨",
+        outcomes: [
+          {
+            weight: 1, condition: "XIAYI>=14",
+            reaction: "两位东家敬你半生清名，核完算盘齐齐服气，当场开坛连敬你三大碗谢酒并奉上公证礼金。",
+            effect: { XIAYI: 4, YINQIAN: 4 }, flagsSet: ["f_merchant_chief"]
+          },
+          {
+            weight: 1, condition: "XIAYI<14",
+            reaction: "你素日侠名不够服众，刚开口两边东家便掀桌指责你不懂商契，不仅白赔酒钱还落了一身埋怨！",
+            effect: { XIAYI: -4, YINQIAN: -4 }
+          }
+        ]
+      },
+      {
+        label: "暗收一方茶号重金，偏袒落判", hint: "贪财背信 · 暴得横财但侠义重崩",
         outcomes: [{
-          weight: 1, reaction: "两位东家核完算盘齐齐服气，当场把那坛老酒开了，连敬你三大碗谢酒。",
-          effect: { XIAYI: 3, YINQIAN: 3 }, flagsSet: ["f_merchant_chief"]
+          weight: 1, reaction: "沉甸甸银箱搬进屋，可三日后账房走漏风声，满江湖皆骂你见钱卖义，旧友当场割袍断交！",
+          effect: { YINQIAN: 5, XIAYI: -6 }
         }]
       },
       {
-        label: "劝他们把争执茶款捐修渡口石桥", hint: "化争为善",
-        outcomes: [{
-          weight: 1, reaction: "两人愣了愣竟拍腿叫绝，石桥落成那天，乡邻硬要在桥碑刻上你的剑号。",
-          effect: { XIAYI: 4, NEIXI: 1 }
-        }]
-      },
-      {
-        label: "只管烹茶听雨，笑称剑客不理商账", hint: "独善闲情",
+        label: "只管烹茶听雨，笑称剑客不理商账", hint: "独善闲情，稳养内息",
         outcomes: [{
           weight: 1, reaction: "旧友笑骂你滑头，倒也没勉强，两人淋着竹露对酌半日，聊起二十年前的蠢事。",
-          effect: { NEIXI: 3 }, flagsSet: ["f_bamboo_retire", "f_wine_fame"]
+          effect: { NEIXI: 3, XIAYI: 1 }, flagsSet: ["f_bamboo_retire", "f_wine_fame"]
         }]
       }
     ]
@@ -1108,25 +1343,49 @@ const EVENTS_B = [
     text: "鬓角已见霜白，剑穗换到第五条。华山请去做评剑长老，老家渡口空出一间临竹茶寮，旧友又捎信邀你同游塞北。",
     choices: [
       {
-        label: "盘下渡口茶寮，煮粗茶听来客侃剑", hint: "归隐烟火",
-        outcomes: [{
-          weight: 1, reaction: "木牌挂上‘青衫茶寮’四字，开张首日就有三桌毛头剑客抢着听你讲旧年趣事。",
-          effect: { NEIXI: 3, YINQIAN: 2 }, flagsSet: ["f_tea_stall"]
-        }]
+        label: "盘下渡口茶寮，煮粗茶听来客侃剑", hint: "需银钱≥4稳妥盘店，囊空反背租债",
+        outcomes: [
+          {
+            weight: 1, condition: "YINQIAN>=4",
+            reaction: "木牌挂上‘青衫茶寮’四字，开张首日就有三桌毛头剑客抢着听你讲旧年趣事，安稳惬意。",
+            effect: { NEIXI: 4, YINQIAN: 2 }, flagsSet: ["f_tea_stall"]
+          },
+          {
+            weight: 1, condition: "YINQIAN<4",
+            reaction: "盘缠拮据却硬签十年铺契，茶寮才开张便欠下茶商一屁股货款，焦头烂额！",
+            effect: { YINQIAN: -4, NEIXI: 1 }, flagsSet: ["f_tea_stall"]
+          }
+        ]
       },
       {
-        label: "赴华山坐镇授艺，带一批小剑童", hint: "薪火相传",
-        outcomes: [{
-          weight: 1, reaction: "满院娃娃齐刷刷喊师叔，你背着手装严肃，心里比当年赢了论剑还受用。",
-          effect: { WUYI: 2, XIAYI: 3 }, flagsSet: ["f_sect_elder"]
-        }]
+        label: "赴华山坐镇授艺，带一批小剑童", hint: "需武艺≥16且侠义≥14，名实不副反遭考倒",
+        outcomes: [
+          {
+            weight: 1, condition: "WUYI>=16 & XIAYI>=14",
+            reaction: "满院娃娃齐刷刷喊师叔，你背着手装严肃，心里比当年赢了论剑还受用。",
+            effect: { WUYI: 4, XIAYI: 4 }, flagsSet: ["f_sect_elder"]
+          },
+          {
+            weight: 1, condition: "WUYI<16 | XIAYI<14",
+            reaction: "功力与侠望未足却硬坐讲武高台，当场被外派名宿三招考倒，羞愧拂袖下山！",
+            effect: { WUYI: -4, XIAYI: -5 }
+          }
+        ]
       },
       {
-        label: "跨瘦马出关游塞北，把见闻写成书", hint: "自在远行",
-        outcomes: [{
-          weight: 1, reaction: "大漠孤烟里烤全羊配烈酒，回来时包袱里多了一厚摞说书稿子。",
-          effect: { NEIXI: 2, XIAYI: 2 }, flagsSet: ["f_north_wander", "f_storyteller"]
-        }]
+        label: "跨瘦马出关游塞北，把见闻写成书", hint: "需内息≥10耐风霜，体弱闯关大伤元气",
+        outcomes: [
+          {
+            weight: 1, condition: "NEIXI>=10",
+            reaction: "大漠孤烟里烤全羊配烈酒，回来时包袱里多了一厚摞说书稿子，畅快淋漓。",
+            effect: { NEIXI: 3, XIAYI: 3 }, flagsSet: ["f_north_wander", "f_storyteller"]
+          },
+          {
+            weight: 1, condition: "NEIXI<10",
+            reaction: "年迈气虚却硬顶关外朔风，行至半途受寒瘫倒驿馆，真气大损耗去大半盘缠！",
+            effect: { NEIXI: -5, YINQIAN: -2 }
+          }
+        ]
       }
     ]
   },
@@ -1338,7 +1597,7 @@ const JianghuEngine = (() => {
   }
 
   function defaultLegacy() {
-    return { runs: 0, bestScore: 0, lastTitle: "", unlockedEndings: {}, unlockedTraits: [], unlockedBoomerangs: [] };
+    return { runs: 0, failRuns: 0, bestScore: 0, lastTitle: "", unlockedEndings: {}, unlockedTraits: [], unlockedBoomerangs: [] };
   }
 
   function loadLegacy() {
@@ -1398,8 +1657,10 @@ const JianghuEngine = (() => {
       STAT_KEYS.forEach((k) => {
         if (typeof eff[k] === "number" && eff[k] !== 0) {
           const prev = state.stats[k];
-          const next = Math.max(0, prev + eff[k]);
+          const floor = k === "YINQIAN" ? -6 : -4;
+          const next = Math.max(floor, Math.min(35, prev + eff[k]));
           state.stats[k] = next;
+          if (state.peak && next > (state.peak[k] || 0)) state.peak[k] = next;
           deltas[k] = next - prev;
         }
       });
@@ -1413,12 +1674,43 @@ const JianghuEngine = (() => {
     return { deltas, addedFlags };
   }
 
+  function checkMidFail(state) {
+    const s = state.stats;
+    if (s.NEIXI <= 0) {
+      return { key: "NEIXI", endingId: "e_fail_neixi", headline: "真气散尽经脉受损 · 黯然封剑归乡", shortBtn: "⚠ 真气散尽 · 封剑结卷" };
+    }
+    if (s.WUYI <= 0) {
+      return { key: "WUYI", endingId: "e_fail_wuyi", headline: "切磋失利剑断人退 · 提前退隐江湖", shortBtn: "⚠ 切磋断剑 · 提前退隐" };
+    }
+    if (s.XIAYI <= 0) {
+      return { key: "XIAYI", endingId: "e_fail_xiayi", headline: "名声扫地遭六大门派除名逐出", shortBtn: "⚠ 六派除名 · 黯然离场" };
+    }
+    if (s.YINQIAN <= -2) {
+      return { key: "YINQIAN", endingId: "e_fail_yinqian", headline: "客栈赊账被扣佩剑 · 流落街头", shortBtn: "⚠ 赊账扣剑 · 流落街头" };
+    }
+    return null;
+  }
+
+  function recordAction(state, age, label, deltas) {
+    state.lastAction = { age, label, deltas: Object.assign({}, deltas || {}) };
+    let maxDrop = 0;
+    let dropKey = null;
+    STAT_KEYS.forEach((k) => {
+      const d = deltas && deltas[k] ? deltas[k] : 0;
+      if (d < maxDrop) { maxDrop = d; dropKey = k; }
+    });
+    if (dropKey && (!state.worstHit || maxDrop <= state.worstHit.drop)) {
+      state.worstHit = { age, label, statKey: dropKey, drop: maxDrop };
+    }
+  }
+
   function createRun(originId, pickedTraitIds) {
     const origin = ORIGIN_MAP[originId] || ORIGINS[0];
     const state = {
       originId: origin.id,
       originName: origin.name,
       stats: Object.assign({}, origin.stats),
+      peak: Object.assign({}, origin.stats),
       traits: pickedTraitIds.slice(),
       flags: [origin.flag],
       seen: [],
@@ -1432,6 +1724,9 @@ const JianghuEngine = (() => {
       age: AGES[0],
       logs: [],
       highlights: [],
+      lastAction: null,
+      worstHit: null,
+      midFail: null,
       ended: false,
       ending: null,
       score: 0
@@ -1441,6 +1736,12 @@ const JianghuEngine = (() => {
       const t = TRAIT_MAP[tid];
       if (t) applyEffect(state, t.effect, t.flagsSet);
     });
+    // 开局保底，避免词条叠加导致尚未入江湖即折损
+    state.stats.WUYI = Math.max(1, state.stats.WUYI);
+    state.stats.XIAYI = Math.max(1, state.stats.XIAYI);
+    state.stats.NEIXI = Math.max(1, state.stats.NEIXI);
+    state.stats.YINQIAN = Math.max(0, state.stats.YINQIAN);
+    state.peak = Object.assign({}, state.stats);
     return state;
   }
 
@@ -1470,7 +1771,12 @@ const JianghuEngine = (() => {
 
   function stepYear(state) {
     if (state.ended || state.pendingChoice) return null;
-    if (state.turnIdx >= AGES.length) return { type: "finished" };
+    const preFail = checkMidFail(state);
+    if (preFail) {
+      state.midFail = preFail;
+      return { type: "finished", midFail: preFail };
+    }
+    if (state.turnIdx >= AGES.length) return { type: "finished", midFail: null };
     const age = AGES[state.turnIdx];
     state.age = age;
 
@@ -1506,15 +1812,20 @@ const JianghuEngine = (() => {
       return { type: "choice", age, event: picked };
     }
     const { deltas } = applyEffect(state, picked.effect, picked.flagsSet);
+    const titleMatch = picked.text.match(/^【([^】]+)】/);
+    const evLabel = titleMatch ? titleMatch[1] : picked.text.slice(0, 12);
+    recordAction(state, age, evLabel, deltas);
     if (isBoomerang) {
       state.boomerangsTriggered.push(picked.id);
       state.highlights.push(age + "岁 · 因果回响：" + picked.text.slice(0, 26) + "…");
-    } else if (picked.kind === "major") {
+    } else if (picked.kind === "major" || picked.isCrisis) {
       state.highlights.push(age + "岁 · " + picked.text.slice(0, 28) + "…");
     }
-    state.logs.push({ age, id: picked.id, text: picked.text, deltas, isBoomerang, major: picked.kind === "major" });
-    state.turnIdx++;
-    return { type: "event", age, event: picked, deltas, isBoomerang, done: state.turnIdx >= AGES.length };
+    state.logs.push({ age, id: picked.id, text: picked.text, deltas, isBoomerang, major: picked.kind === "major", isCrisis: !!picked.isCrisis });
+    const midFail = checkMidFail(state);
+    state.midFail = midFail;
+    if (!midFail) state.turnIdx++;
+    return { type: "event", age, event: picked, deltas, isBoomerang, midFail, done: !!midFail || state.turnIdx >= AGES.length };
   }
 
   function resolveChoice(state, choiceIdx) {
@@ -1532,6 +1843,7 @@ const JianghuEngine = (() => {
       if (r <= 0) { outcome = pool[i]; break; }
     }
     const { deltas } = applyEffect(state, outcome.effect, outcome.flagsSet);
+    recordAction(state, pending.age, choice.label, deltas);
     let scheduled = null;
     if (outcome.nextEventId && EVENT_MAP[outcome.nextEventId]) {
       scheduled = outcome.nextEventId;
@@ -1540,8 +1852,10 @@ const JianghuEngine = (() => {
     state.highlights.push(pending.age + "岁 · " + choice.label + " — " + outcome.reaction.slice(0, 22) + "…");
     state.logs.push({ age: pending.age, id: ev.id, text: ev.text, choiceLabel: choice.label, reaction: outcome.reaction, deltas, major: true });
     state.pendingChoice = null;
-    state.turnIdx++;
-    return { age: pending.age, event: ev, choice, outcome, deltas, scheduledBoomerang: scheduled, done: state.turnIdx >= AGES.length };
+    const midFail = checkMidFail(state);
+    state.midFail = midFail;
+    if (!midFail) state.turnIdx++;
+    return { age: pending.age, event: ev, choice, outcome, deltas, scheduledBoomerang: scheduled, midFail, done: !!midFail || state.turnIdx >= AGES.length };
   }
 
   function endingAffinity(e, state, legacy) {
@@ -1566,22 +1880,98 @@ const JianghuEngine = (() => {
     return (map[e.id] || 0) + fresh;
   }
 
-  function finalizeRun(state, legacy) {
-    const matched = ENDINGS.filter((e) => e.id !== "e_plain_old" && evalCondition(e.req, state));
-    let ending = ENDINGS[ENDINGS.length - 1];
-    if (matched.length) {
-      ending = matched.reduce((best, cur) =>
-        endingAffinity(cur, state, legacy) > endingAffinity(best, state, legacy) ? cur : best
-      );
+  function buildDiagnostics(state, ending) {
+    const peak = state.peak || state.stats;
+    const targets = [
+      { id: "e_sword_top", title: "天下第一剑", reqs: [{ stat: "WUYI", need: 23 }, { stat: "NEIXI", need: 16 }] },
+      { id: "e_chivalrous_knight", title: "孤胆游侠", reqs: [{ stat: "XIAYI", need: 19 }, { stat: "WUYI", need: 14 }] },
+      { id: "e_rich_patron", title: "侠商大东家", reqs: [{ stat: "YINQIAN", need: 19 }, { stat: "XIAYI", need: 13 }] },
+      { id: "e_healer", title: "妙手仁医", reqs: [{ stat: "NEIXI", need: 17 }, { stat: "XIAYI", need: 16 }] }
+    ].filter((t) => t.id !== ending.id);
+    let closest = targets[0];
+    let bestGap = 999;
+    let bestStat = "WUYI";
+    targets.forEach((t) => {
+      let bottleneckGap = 0;
+      let bottleneckStat = t.reqs[0].stat;
+      t.reqs.forEach((r) => {
+        const g = Math.max(0, r.need - (peak[r.stat] || 0));
+        if (g >= bottleneckGap) { bottleneckGap = g; bottleneckStat = r.stat; }
+      });
+      if (bottleneckGap < bestGap) {
+        bestGap = bottleneckGap;
+        bestStat = bottleneckStat;
+        closest = t;
+      }
+    });
+    const fault = state.lastAction || state.worstHit || { age: state.age, label: "江湖失手" };
+    if (ending.isFail) {
+      const fk = ending.failKey || "NEIXI";
+      const fName = STAT_META[fk].name;
+      const fVal = state.stats[fk];
+      const lineLimit = fk === "YINQIAN" ? "≤-2" : "≤0";
+      const nearLead = bestGap === 0
+        ? `本已有望问鼎【${closest.title}】，却在 ${state.age} 岁中途折戟！`
+        : (bestGap <= 5
+          ? `就差 ${bestGap} 点${STAT_META[bestStat].name}便能登顶【${closest.title}】！`
+          : `才闯到 ${state.age} 岁便黯然退场，离【${closest.title}】还差 ${bestGap} 点${STAT_META[bestStat].name}！`);
+      return {
+        isFail: true,
+        headline: ending.failHeadline || ending.title,
+        mainTaunt: `${nearLead}刚才 ${fault.age}岁「${fault.label}」那一招算错了！`,
+        detail: `退场红线：${fName}跌至 ${fVal}（${lineLimit} 出局）｜致命错步：${fault.age}岁「${fault.label}」`,
+        gap: bestGap,
+        targetTitle: closest.title
+      };
     }
-    const statSum = STAT_KEYS.reduce((s, k) => s + (state.stats[k] || 0), 0);
-    const score = statSum + state.boomerangsTriggered.length * 4 + (state.boxOpened ? 3 : 0);
+    const lowIds = ["e_plain_old", "e_wander_poet", "e_tea_boss"];
+    if (lowIds.includes(ending.id)) {
+      const missStr = state.worstHit ? `${state.worstHit.age}岁「${state.worstHit.label}」` : "早年几回收剑留手";
+      const gapText = bestGap > 0
+        ? `就差 ${bestGap} 点${STAT_META[bestStat].name}便能问鼎【${closest.title}】！`
+        : `只差一场机缘便能名列【${closest.title}】！`;
+      return {
+        isFail: false,
+        headline: "差一步名列江湖绝顶",
+        mainTaunt: `${gapText}刚才${missStr}折了先机，真甘心只做【${ending.title}】？`,
+        detail: `平生巅峰：武艺 ${peak.WUYI} · 侠义 ${peak.XIAYI} · 银钱 ${peak.YINQIAN} · 内息 ${peak.NEIXI}`,
+        gap: bestGap,
+        targetTitle: closest.title
+      };
+    }
+    return {
+      isFail: false,
+      headline: "青锋留名 · 剑印传世",
+      mainTaunt: `六十载风霜稳步登顶，斩获【${ending.title}】朱砂剑印！可敢再入江湖，集齐全部 ${ENDINGS.length} 枚江湖剑印？`,
+      detail: `平生巅峰：武艺 ${peak.WUYI} · 侠义 ${peak.XIAYI} · 银钱 ${peak.YINQIAN} · 内息 ${peak.NEIXI}`,
+      gap: 0,
+      targetTitle: ending.title
+    };
+  }
+
+  function finalizeRun(state, legacy) {
+    const fail = state.midFail || checkMidFail(state);
+    let ending = ENDINGS[ENDINGS.length - 1];
+    if (fail) {
+      ending = ENDINGS.find((e) => e.id === fail.endingId) || ENDINGS[0];
+    } else {
+      const matched = ENDINGS.filter((e) => !e.isFail && e.id !== "e_plain_old" && evalCondition(e.req, state));
+      if (matched.length) {
+        ending = matched.reduce((best, cur) =>
+          endingAffinity(cur, state, legacy) > endingAffinity(best, state, legacy) ? cur : best
+        );
+      }
+    }
+    const statSum = STAT_KEYS.reduce((s, k) => s + Math.max(0, state.stats[k] || 0), 0);
+    const score = Math.max(6, statSum + state.boomerangsTriggered.length * 4 + (state.boxOpened ? 3 : 0));
+    const diagnostics = buildDiagnostics(state, ending);
     state.ended = true;
     state.ending = ending;
     state.score = score;
     state.scene = ending.scene || state.scene;
     if (legacy) {
       legacy.runs = (legacy.runs || 0) + 1;
+      if (ending.isFail) legacy.failRuns = (legacy.failRuns || 0) + 1;
       legacy.bestScore = Math.max(legacy.bestScore || 0, score);
       legacy.lastTitle = ending.title;
       const prev = legacy.unlockedEndings[ending.id] || { count: 0, bestScore: 0 };
@@ -1594,9 +1984,13 @@ const JianghuEngine = (() => {
       origin: ORIGIN_MAP[state.originId],
       traits: state.traits.map((id) => TRAIT_MAP[id]).filter(Boolean),
       stats: Object.assign({}, state.stats),
+      peak: Object.assign({}, state.peak || state.stats),
+      age: state.age,
       ending,
+      isFail: !!ending.isFail,
+      diagnostics,
       score,
-      highlights: state.highlights.slice(0, 6),
+      highlights: state.highlights.slice(-6),
       boomerangsTriggered: state.boomerangsTriggered.slice(),
       boxOpened: state.boxOpened
     };
@@ -1604,7 +1998,7 @@ const JianghuEngine = (() => {
 
   return {
     STAT_KEYS, ALL_EVENTS, EVENT_MAP, TRAIT_MAP, ORIGIN_MAP,
-    evalCondition, getStatBand, loadLegacy, saveLegacy, defaultLegacy,
+    evalCondition, getStatBand, checkMidFail, loadLegacy, saveLegacy, defaultLegacy,
     drawTraitPool, findConflict, createRun, openBrokenBox, stepYear, resolveChoice, finalizeRun
   };
 })();
@@ -1707,7 +2101,42 @@ const JianghuAudio = (() => {
     osc.start(now); osc.stop(now + 0.06);
   }
 
-  return { isMuted, toggleMute, playGuqin, playSword, playStamp, playClick };
+  function playWarning() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    [0, 0.14].forEach((offset, idx) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = idx === 0 ? "sawtooth" : "triangle";
+      osc.frequency.setValueAtTime(idx === 0 ? 128 : 94, now + offset);
+      osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 96 : 68, now + offset + 0.14);
+      g.gain.setValueAtTime(0.001, now + offset);
+      g.gain.linearRampToValueAtTime(idx === 0 ? 0.08 : 0.11, now + offset + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+      osc.connect(g); g.connect(ac.destination);
+      osc.start(now + offset); osc.stop(now + offset + 0.2);
+    });
+  }
+
+  function playCrash() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime;
+    [150, 96, 64].forEach((f, idx) => {
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = idx === 0 ? "sawtooth" : "triangle";
+      osc.frequency.setValueAtTime(f, now + idx * 0.08);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.7, now + idx * 0.08 + 0.32);
+      g.gain.setValueAtTime(0.14, now + idx * 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.36);
+      osc.connect(g); g.connect(ac.destination);
+      osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.38);
+    });
+  }
+
+  return { isMuted, toggleMute, playGuqin, playSword, playStamp, playClick, playWarning, playCrash };
 })();
 
 const JianghuBackdrop = (() => {
@@ -1851,7 +2280,8 @@ function renderShareCard(summary, legacy) {
   ctx.textAlign = "left"; ctx.fillStyle = "#1d2421"; ctx.font = "700 36px " + SERIF;
   ctx.fillText("江湖行状剑谱", 116, 92);
   ctx.fillStyle = "#53625b"; ctx.font = "500 19px " + SANS;
-  ctx.fillText("第 " + (legacy.runs || 1) + " 世 · 出身【" + summary.origin.name + "】 · 享年六十", 58, 134);
+  const ageText = summary.isFail ? ("止步 " + (summary.age || 30) + " 岁") : "享年六十";
+  ctx.fillText("第 " + (legacy.runs || 1) + " 世 · 出身【" + summary.origin.name + "】 · " + ageText, 58, 134);
 
   // 朱砂剑印 2x2
   ctx.save(); ctx.translate(596, 178); ctx.rotate(-0.08);
@@ -1888,7 +2318,7 @@ function renderShareCard(summary, legacy) {
     const band = JianghuEngine.getStatBand(k, val);
     ctx.fillStyle = "#1d2421"; ctx.font = "700 22px " + SERIF; ctx.fillText(m.name, 58, sy + 20);
     ctx.fillStyle = "rgba(36,74,66,0.14)"; ctx.fillRect(128, sy + 6, 390, 16);
-    ctx.fillStyle = m.color; ctx.fillRect(128, sy + 6, Math.min(390, Math.round((val / 30) * 390)), 16);
+    ctx.fillStyle = m.color; ctx.fillRect(128, sy + 6, Math.max(0, Math.min(390, Math.round((Math.max(0, val) / 30) * 390))), 16);
     ctx.fillStyle = "#1d2421"; ctx.font = "700 20px " + SANS;
     ctx.fillText(val + " · " + band, 534, sy + 21);
     sy += 44;
@@ -1971,15 +2401,20 @@ function renderShareCard(summary, legacy) {
   }
 
   function renderStats(stats, deltas) {
+    let warnHit = false;
     dom.statsGrid.innerHTML = JianghuEngine.STAT_KEYS.map((k) => {
       const m = STAT_META[k], v = stats[k] || 0;
-      const pct = Math.min(100, Math.round((v / 30) * 100));
+      const pct = Math.max(0, Math.min(100, Math.round((Math.max(0, v) / 30) * 100)));
       const d = deltas && deltas[k] ? deltas[k] : 0;
+      const isDanger = phase === "play" && (k === "YINQIAN" ? v <= 0 : v <= 2);
+      if (isDanger && d < 0) warnHit = true;
       const dHtml = d ? `<span class="stat-delta ${d > 0 ? "up" : "down"}">${d > 0 ? "+" + d : d}</span>` : "";
-      return `<div class="stat-cell">${dHtml}<div class="stat-head"><span class="stat-name">${m.name}</span><span class="stat-val">${v}</span></div>` +
+      const warnTag = isDanger ? `<span class="danger-badge">⚠危</span>` : "";
+      return `<div class="stat-cell${isDanger ? " danger" : ""}">${dHtml}<div class="stat-head"><span class="stat-name">${m.name}${warnTag}</span><span class="stat-val">${v}</span></div>` +
         `<div class="stat-bar"><div class="stat-fill ${m.cls}" style="width:${pct}%"></div></div>` +
         `<div class="stat-band">${JianghuEngine.getStatBand(k, v)}</div></div>`;
     }).join("");
+    if (warnHit) JianghuAudio.playWarning();
   }
 
   function previewTraitsStats() {
@@ -2029,13 +2464,17 @@ function renderShareCard(summary, legacy) {
       $("actStart").onclick = startJourney;
     } else if (phase === "play") {
       const waiting = run && run.pendingChoice;
-      const done = run && run.turnIdx >= AGES.length && !waiting;
-      const lbl = waiting ? "请于上方侠道抉择" : done ? "六十耳顺 · 钤印结卷" : "下一年（空格）";
-      dom.dock.innerHTML = `<button class="btn ${done ? "btn-primary" : "btn-jade"}" id="actStep" type="button" ${waiting || busyReveal ? "disabled" : ""}>${lbl}</button>`;
+      const midFail = run && run.midFail;
+      const done = run && (!!midFail || run.turnIdx >= AGES.length) && !waiting;
+      const lbl = waiting ? "请于上方侠道抉择" : midFail ? midFail.shortBtn : done ? "六十耳顺 · 钤印结卷" : "下一年（空格）";
+      const btnCls = midFail ? "btn btn-danger-step" : done ? "btn btn-primary" : "btn btn-jade";
+      dom.dock.innerHTML = `<button class="${btnCls}" id="actStep" type="button" ${waiting || busyReveal ? "disabled" : ""}>${lbl}</button>`;
       $("actStep").onclick = () => advanceStep();
     } else {
-      dom.dock.innerHTML = `<button class="btn btn-jade" id="actShare" type="button">生成剑谱图</button>` +
-        `<button class="btn btn-primary" id="actRestart" type="button">再入江湖</button>`;
+      dom.dock.innerHTML = `<button class="btn-revenge" id="actQuickRestart" type="button">🔥 不服！0.1秒重开下一世</button>` +
+        `<button class="btn btn-ghost" id="actRestart" type="button">换出身重选</button>` +
+        `<button class="btn btn-jade" id="actShare" type="button">生成剑谱图</button>`;
+      $("actQuickRestart").onclick = () => { JianghuAudio.playSword(); startJourney(); };
       $("actShare").onclick = openShare;
       $("actRestart").onclick = () => { JianghuAudio.playGuqin(0); renderSetup(); switchView("setup"); };
     }
@@ -2043,7 +2482,13 @@ function renderShareCard(summary, legacy) {
 
   function renderSetup() {
     const unlocked = Object.keys(legacy.unlockedEndings || {}).length;
+    const failNote = (legacy.failRuns || 0) > 0
+      ? `<div class="fail-counter-pill">已惨遭封剑/退场 ${legacy.failRuns} 世 · 我就不信登不了顶！</div>`
+      : "";
     dom.legacyStrip.innerHTML = `<span>历世 ${legacy.runs || 0} 遭 · 剑印 ${unlocked}/${ENDINGS.length}</span><span>最高剑评 ${legacy.bestScore || 0} 分</span>`;
+    let existingPill = dom.legacyStrip.parentElement.querySelector(".fail-counter-pill");
+    if (existingPill) existingPill.remove();
+    if (failNote) dom.legacyStrip.insertAdjacentHTML("afterend", failNote);
     const cur = JianghuEngine.ORIGIN_MAP[selectedOrigin];
     dom.originTip.textContent = "已选：" + cur.name;
     setScene(cur.scene);
@@ -2120,11 +2565,16 @@ function renderShareCard(summary, legacy) {
 
   function startJourney() {
     if (pickedTraits.length !== 3) return;
+    stopAuto();
+    busyReveal = false;
+    dom.modalShare.classList.add("hidden");
+    dom.modalCodex.classList.add("hidden");
     run = JianghuEngine.createRun(selectedOrigin, pickedTraits);
     dom.timeline.innerHTML = ""; dom.choiceBox.classList.add("hidden");
     dom.ageProgress.textContent = `${AGES[0]}岁 / 60岁`;
-    setScene(run.scene); renderStats(run.stats);
+    setScene(run.scene);
     switchView("play");
+    renderStats(run.stats);
     if (run.pendingBox) showBrokenBoxModal();
     else advanceStep();
   }
@@ -2173,14 +2623,19 @@ function renderShareCard(summary, legacy) {
       return;
     }
 
-    if (step.isBoomerang) JianghuAudio.playSword();
+    if (step.event.isCrisis || step.midFail) JianghuAudio.playWarning();
+    else if (step.isBoomerang) JianghuAudio.playSword();
     else JianghuAudio.playGuqin(run.turnIdx);
-    const tag = step.isBoomerang ? `<span class="ev-tag boom">因果回旋镖</span>` : step.event.kind === "major" ? `<span class="ev-tag">江湖要事</span>` : "";
-    const cls = step.isBoomerang ? "boomerang" : step.event.kind === "major" ? "major" : "";
+    const tag = step.event.isCrisis
+      ? `<span class="ev-tag crisis">⚠ 危局试炼</span>`
+      : step.isBoomerang
+        ? `<span class="ev-tag boom">因果回旋镖</span>`
+        : step.event.kind === "major" ? `<span class="ev-tag">江湖要事</span>` : "";
+    const cls = step.event.isCrisis ? "crisis" : step.isBoomerang ? "boomerang" : step.event.kind === "major" ? "major" : "";
     appendCard(`<div class="ev-meta"><span class="ev-age">${step.age}岁</span>${tag}</div>` +
       `<p class="ev-text">${esc(step.event.text)}</p><div class="ev-pills">${pillsHtml(step.deltas)}</div>`, cls);
     renderStats(run.stats, step.deltas);
-    if (step.done) stopAuto();
+    if (step.done || step.midFail) stopAuto();
     renderDock();
   }
 
@@ -2192,14 +2647,16 @@ function renderShareCard(summary, legacy) {
     JianghuAudio.playGuqin(run.turnIdx + 2);
     // 先出江湖人味回响，再延迟跳四维数值
     const card = appendCard(
-      `<div class="ev-meta"><span class="ev-age">${res.age}岁 · 抉择</span><span class="ev-tag">${esc(res.choice.label)}</span></div>` +
-      `<p class="ev-text">${esc(res.event.text)}</p><div class="ev-react">${esc(res.outcome.reaction)}</div><div class="ev-pills"></div>`, "major"
+      `<div class="ev-meta"><span class="ev-age">${res.age}岁 · 抉择</span><span class="ev-tag${res.midFail ? " crisis" : ""}">${esc(res.choice.label)}</span></div>` +
+      `<p class="ev-text">${esc(res.event.text)}</p><div class="ev-react">${esc(res.outcome.reaction)}</div><div class="ev-pills"></div>`,
+      res.midFail ? "crisis" : "major"
     );
     renderDock();
     setTimeout(() => {
       const box = card.querySelector(".ev-pills");
-      if (box) box.innerHTML = pillsHtml(res.deltas, res.scheduledBoomerang ? "余韵未了" : "");
+      if (box) box.innerHTML = pillsHtml(res.deltas, res.midFail ? "危局触底" : (res.scheduledBoomerang ? "余韵未了" : ""));
       renderStats(run.stats, res.deltas);
+      if (res.midFail) { stopAuto(); JianghuAudio.playWarning(); }
       dom.timeline.scrollTop = dom.timeline.scrollHeight;
       busyReveal = false;
       renderDock();
@@ -2209,14 +2666,28 @@ function renderShareCard(summary, legacy) {
   function finishJourney() {
     stopAuto();
     lastSummary = JianghuEngine.finalizeRun(run, legacy);
-    JianghuAudio.playStamp();
+    if (lastSummary.isFail) JianghuAudio.playCrash();
+    else JianghuAudio.playStamp();
     setScene(lastSummary.ending.scene);
     renderStats(lastSummary.stats);
     const seal = lastSummary.ending.seal.split("").map((ch) => `<span>${esc(ch)}</span>`).join("");
     const hls = lastSummary.highlights.map((h) => `<div class="hl-item">${esc(h)}</div>`).join("");
-    dom.endWrap.innerHTML = `<div class="seal-box">${seal}</div>` +
+    const d = lastSummary.diagnostics;
+    const crashBanner = lastSummary.isFail
+      ? `<div class="crash-banner">⚠ ${esc(d.headline)}</div>`
+      : "";
+    const failCountPill = (legacy.failRuns || 0) > 0
+      ? `<div class="fail-counter-pill">已惨遭封剑/退场 ${legacy.failRuns} 世 · 我就不信登不了顶！</div>`
+      : "";
+    const tauntHtml = d
+      ? `<div class="taunt-box"><div class="taunt-head"><span>${lastSummary.isFail ? "🔥 中途退场 · 剑坪毒舌裁定" : "❖ 江湖绝顶点评"}</span><span>${lastSummary.isFail ? `止步 ${lastSummary.age} 岁` : `第 ${legacy.runs} 世`}</span></div>` +
+        `<div class="taunt-main">${esc(d.mainTaunt)}</div><div class="taunt-sub">${esc(d.detail)}</div></div>`
+      : "";
+    dom.endWrap.className = "end-wrap" + (lastSummary.isFail ? " crash" : "");
+    dom.endWrap.innerHTML = crashBanner + `<div class="seal-box">${seal}</div>` +
       `<h2 class="end-title">${esc(lastSummary.ending.title)}</h2>` +
-      `<div class="end-score">出身【${esc(lastSummary.origin.name)}】 · 浮生剑评 ${lastSummary.score} 分 · 回旋镖 ${lastSummary.boomerangsTriggered.length} 桩</div>` +
+      `<div class="end-score">出身【${esc(lastSummary.origin.name)}】 · ${lastSummary.isFail ? `止步 ${lastSummary.age} 岁` : "享年 60 岁"} · 剑评 ${lastSummary.score} 分 · 回旋镖 ${lastSummary.boomerangsTriggered.length} 桩</div>` +
+      failCountPill + tauntHtml +
       `<div class="roast-card"><strong>【江湖评语】</strong>${esc(lastSummary.ending.roast)}</div>` +
       `<div class="hl-list"><div style="font-weight:700;color:var(--bamboo);margin-bottom:4px;">平生高光纪要</div>${hls}</div>`;
     switchView("end");
@@ -2226,7 +2697,7 @@ function renderShareCard(summary, legacy) {
     JianghuAudio.playClick();
     const uMap = legacy.unlockedEndings || {};
     dom.codexSummary.innerHTML = `<span>已收剑印 ${Object.keys(uMap).length}/${ENDINGS.length}</span>` +
-      `<span>历世 ${legacy.runs || 0} 遭 · 回旋镖 ${(legacy.unlockedBoomerangs || []).length}/6</span>`;
+      `<span>历世 ${legacy.runs || 0} 遭（退场 ${legacy.failRuns || 0} 世）· 回旋镖 ${(legacy.unlockedBoomerangs || []).length}/6</span>`;
     dom.codexGrid.innerHTML = ENDINGS.map((e) => {
       const rec = uMap[e.id];
       return `<div class="codex-item ${rec ? "" : "locked"}"><div class="origin-top"><span class="origin-name">${esc(e.title)}</span>` +

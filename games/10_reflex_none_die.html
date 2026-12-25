@@ -32,7 +32,8 @@ html, body {
   position: absolute; top: 0; left: 0; right: 0; padding: 11px 13px 6px;
   display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; z-index: 10;
 }
-.hud-left, .hud-right { display: flex; align-items: center; gap: 7px; pointer-events: auto; }
+.hud-left { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: auto; }
+.hud-right { display: flex; align-items: center; gap: 7px; pointer-events: auto; }
 .hud-center { text-align: center; pointer-events: none; flex: 1; }
 .hud-timer {
   font-size: 28px; font-weight: 900; letter-spacing: 0.4px; font-variant-numeric: tabular-nums;
@@ -49,6 +50,12 @@ html, body {
 .pill-btn:active { transform: scale(0.93); }
 .pill-btn:hover { background: rgba(45, 38, 82, 0.82); }
 .mode-chip { pointer-events: none; background: rgba(255, 195, 130, 0.22); border-color: rgba(255, 215, 150, 0.44); color: #ffe8ba; }
+.fail-badge {
+  pointer-events: none; height: 22px; padding: 0 9px; font-size: 10.5px; font-weight: 900;
+  background: linear-gradient(135deg, #c9184a, #ff3d5a); border-color: rgba(255, 218, 118, 0.78);
+  color: #fff6d4; box-shadow: 0 3px 12px rgba(255, 42, 84, 0.55);
+}
+.fail-badge.hidden { display: none; }
 .overlay {
   position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 18px 16px; backdrop-filter: blur(7px); transition: opacity 0.18s ease;
@@ -108,6 +115,28 @@ html, body {
   display: inline-block; font-size: 12px; font-weight: 800; color: #fff4f6;
   background: linear-gradient(90deg, #ff5d8f, #ff8f5e); padding: 4px 11px; border-radius: 999px;
 }
+.result-culprit.is-record {
+  background: linear-gradient(90deg, #f59f00, #ffd43b); color: #241300;
+  box-shadow: 0 0 18px rgba(255, 212, 59, 0.55); font-weight: 900;
+}
+.result-taunt {
+  margin-top: 8px; padding: 9px 11px; border-radius: 13px; line-height: 1.38; font-size: 13.5px; font-weight: 900;
+  background: rgba(255, 86, 128, 0.16); border: 1.5px solid rgba(255, 150, 178, 0.5); color: #fff1f5;
+}
+.result-taunt.taunt-close {
+  font-size: 15px; color: #fff5b8; border-color: #ffd166;
+  background: linear-gradient(135deg, rgba(224, 34, 72, 0.46), rgba(255, 134, 46, 0.34));
+  box-shadow: 0 0 20px rgba(255, 76, 102, 0.44); text-shadow: 0 1px 8px rgba(180, 16, 48, 0.8);
+}
+.result-taunt.taunt-record {
+  font-size: 15px; color: #fff8d1; border-color: #ffd43b;
+  background: linear-gradient(135deg, rgba(245, 159, 0, 0.42), rgba(255, 107, 107, 0.28));
+  box-shadow: 0 0 22px rgba(255, 212, 59, 0.45);
+}
+.result-taunt.taunt-early {
+  font-size: 14px; color: #ffe6b8; border-color: rgba(255, 172, 86, 0.72);
+  background: linear-gradient(135deg, rgba(255, 72, 118, 0.34), rgba(255, 152, 62, 0.26));
+}
 .result-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px; }
 .result-time { font-size: 37px; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff8e7; line-height: 1; }
 .result-rank { font-size: 14px; font-weight: 900; color: #ffd166; text-align: right; }
@@ -146,6 +175,7 @@ html, body {
   <div class="hud">
     <div class="hud-left">
       <span class="pill-btn mode-chip" id="hudModeChip">普通模式 · 2道</span>
+      <span class="pill-btn fail-badge hidden" id="hudFailBadge">🔥 第 1 次翻车</span>
     </div>
     <div class="hud-center">
       <div class="hud-timer" id="hudTimer">0.00s</div>
@@ -168,10 +198,11 @@ html, body {
       <b>障碍</b>：矮柱/宽障起跳跨越，看到 <b>↓ 走下过</b> 高空浮障请别跳！
     </div>
   </div>
-  <button class="quick-skip hidden" id="btnQuickSkip">⚡ 0.1s 秒速重开</button>
+  <button class="quick-skip hidden" id="btnQuickSkip">🔥 不服！0.1秒马上再跑</button>
   <div class="overlay hidden" id="resultOverlay">
     <div class="result-card">
       <div class="result-culprit" id="resCulprit">💥 第 1 道小人撞了！</div>
+      <div class="result-taunt" id="resTaunt"></div>
       <div class="result-head">
         <div class="result-time" id="resTime">0.00s</div>
         <div class="result-rank" id="resRank">单核 CPU 过热</div>
@@ -181,7 +212,7 @@ html, body {
         <div class="stat-cell"><div class="stat-val" id="resClose">0</div><div class="stat-lbl">惊险擦边</div></div>
         <div class="stat-cell"><div class="stat-val" id="resBest">0.00s</div><div class="stat-lbl">模式最佳</div></div>
       </div>
-      <button class="cta-primary" id="btnRestart">⚡ 0.1s 秒速重开</button>
+      <button class="cta-primary" id="btnRestart">🔥 不服！0.1秒马上再跑</button>
       <div class="result-actions">
         <button class="cta-secondary" id="btnShare">📸 晒图战绩卡</button>
         <button class="cta-secondary" id="btnSwitchMode">🎚 切换模式</button>
@@ -206,108 +237,42 @@ html, body {
 
   // 5 Makoto Shinkai twilight + cyber papercut lane ribbon palettes
   const LANE_THEMES = [
-    {
-      name: '薄荷青', key: 'A', num: '1',
-      top: '#c7f7eb', bot: '#7edbd0', floor: '#183f4a', rim: '#72ffe8',
-      scarf: '#5efce0', sil: '#102733', obs: '#1c4f5c', obsHi: '#9bfef0',
-      silBg: 'rgba(20, 74, 88, 0.19)', motif: 'torii', note: 523.25
-    },
-    {
-      name: '暖桃红', key: 'S', num: '2',
-      top: '#ffdce2', bot: '#f7a2b5', floor: '#4a1b30', rim: '#ff82a9',
-      scarf: '#ff6b9d', sil: '#2f1222', obs: '#63223b', obsHi: '#ffc2d6',
-      silBg: 'rgba(116, 36, 68, 0.18)', motif: 'city', note: 587.33
-    },
-    {
-      name: '琉璃金', key: 'D', num: '3',
-      top: '#fff2c9', bot: '#f4c76c', floor: '#4a3110', rim: '#ffca3a',
-      scarf: '#ffbe0b', sil: '#2f1f0c', obs: '#634115', obsHi: '#ffea99',
-      silBg: 'rgba(120, 78, 22, 0.18)', motif: 'poles', note: 659.25
-    },
-    {
-      name: '薰衣草紫', key: 'F', num: '4',
-      top: '#ebe0ff', bot: '#bfa0f8', floor: '#2d1c4f', rim: '#b388ff',
-      scarf: '#a970ff', sil: '#1f1338', obs: '#432973', obsHi: '#e2d1ff',
-      silBg: 'rgba(72, 42, 128, 0.19)', motif: 'wind', note: 783.99
-    },
-    {
-      name: '琥珀橙', key: 'G', num: '5',
-      top: '#ffe4c7', bot: '#f5a25d', floor: '#4d2612', rim: '#ff8c42',
-      scarf: '#ff7b29', sil: '#30170c', obs: '#683419', obsHi: '#ffd2a8',
-      silBg: 'rgba(122, 58, 22, 0.18)', motif: 'pines', note: 880.00
-    }
+    { name: '薄荷青', key: 'A', num: '1', top: '#c7f7eb', bot: '#7edbd0', floor: '#183f4a', rim: '#72ffe8', scarf: '#5efce0', sil: '#102733', obs: '#1c4f5c', obsHi: '#9bfef0', silBg: 'rgba(20, 74, 88, 0.19)', motif: 'torii', note: 523.25 },
+    { name: '暖桃红', key: 'S', num: '2', top: '#ffdce2', bot: '#f7a2b5', floor: '#4a1b30', rim: '#ff82a9', scarf: '#ff6b9d', sil: '#2f1222', obs: '#63223b', obsHi: '#ffc2d6', silBg: 'rgba(116, 36, 68, 0.18)', motif: 'city', note: 587.33 },
+    { name: '琉璃金', key: 'D', num: '3', top: '#fff2c9', bot: '#f4c76c', floor: '#4a3110', rim: '#ffca3a', scarf: '#ffbe0b', sil: '#2f1f0c', obs: '#634115', obsHi: '#ffea99', silBg: 'rgba(120, 78, 22, 0.18)', motif: 'poles', note: 659.25 },
+    { name: '薰衣草紫', key: 'F', num: '4', top: '#ebe0ff', bot: '#bfa0f8', floor: '#2d1c4f', rim: '#b388ff', scarf: '#a970ff', sil: '#1f1338', obs: '#432973', obsHi: '#e2d1ff', silBg: 'rgba(72, 42, 128, 0.19)', motif: 'wind', note: 783.99 },
+    { name: '琥珀橙', key: 'G', num: '5', top: '#ffe4c7', bot: '#f5a25d', floor: '#4d2612', rim: '#ff8c42', scarf: '#ff7b29', sil: '#30170c', obs: '#683419', obsHi: '#ffd2a8', silBg: 'rgba(122, 58, 22, 0.18)', motif: 'pines', note: 880.00 }
   ];
 
   const MODES = [
-    {
-      id: 'normal', name: '普通模式', lanes: 2, desc: '2道分身 · 上手即爽',
-      baseSpeed: 235, maxSpeed: 375, accel: 3.4,
-      beatStart: 0.90, beatMin: 0.48, beatDecay: 0.0082,
-      sameLaneGap: 0.86, crossLaneGap: 0.30, aerialChance: 0.18, wideChance: 0.22,
-      syncChance: 0.14, doubleHopChance: 0.14
-    },
-    {
-      id: 'nightmare', name: '噩梦模式', lanes: 3, desc: '3道分身 · 大脑开始打结',
-      baseSpeed: 248, maxSpeed: 405, accel: 3.9,
-      beatStart: 0.78, beatMin: 0.38, beatDecay: 0.0085,
-      sameLaneGap: 0.82, crossLaneGap: 0.26, aerialChance: 0.22, wideChance: 0.24,
-      syncChance: 0.18, doubleHopChance: 0.14
-    },
-    {
-      id: 'hell', name: '地狱模式', lanes: 4, desc: '4道分身 · 左右互搏极限',
-      baseSpeed: 258, maxSpeed: 425, accel: 4.3,
-      beatStart: 0.68, beatMin: 0.32, beatDecay: 0.0085,
-      sameLaneGap: 0.80, crossLaneGap: 0.24, aerialChance: 0.24, wideChance: 0.24,
-      syncChance: 0.20, doubleHopChance: 0.12
-    },
-    {
-      id: 'purgatory', name: '炼狱模式', lanes: 5, desc: '5道分身 · 抖音挑战修罗场',
-      baseSpeed: 266, maxSpeed: 445, accel: 4.6,
-      beatStart: 0.60, beatMin: 0.27, beatDecay: 0.0085,
-      sameLaneGap: 0.78, crossLaneGap: 0.22, aerialChance: 0.26, wideChance: 0.24,
-      syncChance: 0.22, doubleHopChance: 0.10
-    }
+    { id: 'normal', name: '普通模式', lanes: 2, desc: '2道分身 · 上手即爽', baseSpeed: 235, maxSpeed: 375, accel: 3.4, beatStart: 0.90, beatMin: 0.48, beatDecay: 0.0082, sameLaneGap: 0.86, crossLaneGap: 0.30, aerialChance: 0.18, wideChance: 0.22, syncChance: 0.14, doubleHopChance: 0.14 },
+    { id: 'nightmare', name: '噩梦模式', lanes: 3, desc: '3道分身 · 大脑开始打结', baseSpeed: 248, maxSpeed: 405, accel: 3.9, beatStart: 0.78, beatMin: 0.38, beatDecay: 0.0085, sameLaneGap: 0.82, crossLaneGap: 0.26, aerialChance: 0.22, wideChance: 0.24, syncChance: 0.18, doubleHopChance: 0.14 },
+    { id: 'hell', name: '地狱模式', lanes: 4, desc: '4道分身 · 左右互搏极限', baseSpeed: 258, maxSpeed: 425, accel: 4.3, beatStart: 0.68, beatMin: 0.32, beatDecay: 0.0085, sameLaneGap: 0.80, crossLaneGap: 0.24, aerialChance: 0.24, wideChance: 0.24, syncChance: 0.20, doubleHopChance: 0.12 },
+    { id: 'purgatory', name: '炼狱模式', lanes: 5, desc: '5道分身 · 抖音挑战修罗场', baseSpeed: 266, maxSpeed: 445, accel: 4.6, beatStart: 0.60, beatMin: 0.27, beatDecay: 0.0085, sameLaneGap: 0.78, crossLaneGap: 0.22, aerialChance: 0.26, wideChance: 0.24, syncChance: 0.22, doubleHopChance: 0.10 }
   ];
 
-  function getModeById(id) {
-    return MODES.find(function (m) { return m.id === id; }) || MODES[0];
-  }
+  function getModeById(id) { return MODES.find(function (m) { return m.id === id; }) || MODES[0]; }
 
   function computeLayout(laneCount) {
-    const skyMap = { 2: 174, 3: 118, 4: 98, 5: 88 };
-    const botPad = 36;
-    const skyH = skyMap[laneCount] || 96;
-    const playH = STAGE.H - skyH - botPad;
-    const laneH = playH / laneCount;
-    const sc = Math.min(1.16, Math.max(0.78, laneH / 148));
-    const visW = 22 * sc;
-    const visH = 38 * sc;
-    const jumpPeak = 76 * sc;
-    const tAir = 0.52;
-    const tUp = tAir * 0.5;
-    const gravity = (2 * jumpPeak) / (tUp * tUp);
-    const jumpVel = -gravity * tUp;
-    const floorThick = Math.max(11, Math.round(14 * sc));
-    const lanes = [];
+    const skyMap = { 2: 174, 3: 118, 4: 98, 5: 88 }, botPad = 36, skyH = skyMap[laneCount] || 96;
+    const playH = STAGE.H - skyH - botPad, laneH = playH / laneCount;
+    const sc = Math.min(1.16, Math.max(0.78, laneH / 148)), visW = 22 * sc, visH = 38 * sc;
+    const jumpPeak = 76 * sc, tAir = 0.52, tUp = tAir * 0.5;
+    const gravity = (2 * jumpPeak) / (tUp * tUp), jumpVel = -gravity * tUp;
+    const floorThick = Math.max(11, Math.round(14 * sc)), lanes = [];
     for (let i = 0; i < laneCount; i++) {
-      const topY = skyH + i * laneH;
-      const botY = topY + laneH;
+      const topY = skyH + i * laneH, botY = topY + laneH;
       lanes.push({ index: i, topY: topY, botY: botY, floorY: botY - floorThick, height: laneH });
     }
     return {
-      skyH: skyH, botPad: botPad, laneH: laneH, sc: sc,
-      visW: visW, visH: visH,
-      hitW: visW * STAGE.HITBOX_SCALE, hitH: visH * STAGE.HITBOX_SCALE,
-      hitBottomLift: visH * 0.10,
-      jumpPeak: jumpPeak, tAir: tAir, gravity: gravity, jumpVel: jumpVel,
-      floorThick: floorThick, lanes: lanes
+      skyH: skyH, botPad: botPad, laneH: laneH, sc: sc, visW: visW, visH: visH,
+      hitW: visW * STAGE.HITBOX_SCALE, hitH: visH * STAGE.HITBOX_SCALE, hitBottomLift: visH * 0.10,
+      jumpPeak: jumpPeak, tAir: tAir, gravity: gravity, jumpVel: jumpVel, floorThick: floorThick, lanes: lanes
     };
   }
 
   // Analytical speed v(t) and world distance S(t)
-  function speedAt(mode, t) {
-    return Math.min(mode.maxSpeed, mode.baseSpeed + mode.accel * Math.max(0, t));
-  }
+  function speedAt(mode, t) { return Math.min(mode.maxSpeed, mode.baseSpeed + mode.accel * Math.max(0, t)); }
 
   function distAt(mode, t) {
     const tt = Math.max(0, t);
@@ -325,6 +290,44 @@ html, body {
     if (sec < 26) return { title: '多线程分身大师', badge: '黄金高玩', quote: mode.name + '硬扛 ' + sec.toFixed(2) + 's！能过 20 秒的都是真多线程人类！' };
     if (score < 42) return { title: '人形八爪鱼宗师', badge: '钻石封神', quote: mode.name + '极限存活 ' + sec.toFixed(2) + 's！评论区晒图接战，不服来破！' };
     return { title: '修罗场时间领主', badge: '传世神话', quote: mode.name + '奇迹突破 ' + sec.toFixed(2) + 's！全道分身丝滑如弹琴，求破纪录！' };
+  }
+
+  function getCrashTaunt(laneNum, sec, prevBest, prevFails, newFails, obsType, brokeRecord) {
+    if (brokeRecord) {
+      return {
+        tone: 'record',
+        text: '🎉 纪录从 ' + prevBest.toFixed(2) + 's 狂飙到 ' + sec.toFixed(2) + 's！第 ' + laneNum + ' 道小人虽撞犹荣！',
+        bubble: prevFails >= 1 ? ('🏆 第' + (prevFails + 1) + '把雪耻破纪录！') : ('🏆 连破纪录！第' + laneNum + '道神了！')
+      };
+    }
+    if (prevBest > 0 && (prevBest - sec) < 1.5) {
+      const diff = Math.max(0.01, prevBest - sec).toFixed(2);
+      return {
+        tone: 'close',
+        text: '😤 就差 ' + diff + ' 秒破纪录！第 ' + laneNum + ' 道小人脚底打滑了！',
+        bubble: '😤 就差 ' + diff + 's 破纪录！脚底打滑！'
+      };
+    }
+    if (sec < 5) {
+      const sTxt = sec < 1.5 ? sec.toFixed(1) : Math.max(1, Math.round(sec));
+      return {
+        tone: 'early',
+        text: obsType === 'aerial'
+          ? ('🤣 开局 ' + sTxt + ' 秒就撞浮障？第 ' + laneNum + ' 道叫你别跳你偏跳！')
+          : ('🤣 开局 ' + sTxt + ' 秒就翻车？第 ' + laneNum + ' 道分身抗议你脑子没分过来！'),
+        bubble: '开局 ' + sTxt + 's 就翻车？脑子没分过来！'
+      };
+    }
+    if (obsType === 'aerial') {
+      return { tone: 'normal', text: '🤡 第 ' + laneNum + ' 道高空浮障明明写着别跳！手比脑子快一步！', bubble: '第 ' + laneNum + ' 道别跳啊！撞浮障啦！' };
+    }
+    if (newFails >= 3) {
+      return { tone: 'normal', text: '🔥 第 ' + newFails + ' 次翻车！第 ' + laneNum + ' 道小人抗议你手指打结了！', bubble: '第 ' + newFails + ' 次翻车！第 ' + laneNum + ' 道抗议！' };
+    }
+    if (prevBest === 0) {
+      return { tone: 'normal', text: '⚡ 首秀撑了 ' + sec.toFixed(2) + ' 秒！第 ' + laneNum + ' 道小人先倒一步，下把破它！', bubble: '第 ' + laneNum + ' 道小人撞翻啦！' };
+    }
+    return { tone: 'normal', text: '💥 第 ' + laneNum + ' 道小人脚滑翻车！距纪录还差 ' + (prevBest - sec).toFixed(2) + ' 秒！', bubble: '第 ' + laneNum + ' 道小人撞翻啦！' };
   }
 
   // Procedural Pentatonic Web Audio Synthesizer (Zero External Files)
@@ -433,26 +436,32 @@ html, body {
         st.start(t0); st.stop(t0 + 0.15);
       });
     },
-    playUi: function (freq) {
+    playRecord: function () {
       const ctx = this.ensure();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq || 660, now);
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (hz, i) {
+        const o = ctx.createOscillator(), g = ctx.createGain(), t0 = now + i * 0.055;
+        o.type = 'triangle'; o.frequency.setValueAtTime(hz, t0);
+        g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.14, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.24);
+        o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 0.25);
+      });
+    },
+    playUi: function (freq) {
+      const ctx = this.ensure(); if (!ctx) return;
+      const now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(freq || 660, now);
       osc.frequency.exponentialRampToValueAtTime((freq || 660) * 1.18, now + 0.06);
-      g.gain.setValueAtTime(0.09, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.connect(g); g.connect(ctx.destination);
-      osc.start(now); osc.stop(now + 0.085);
+      g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.085);
     }
   };
 
   root.ND_CORE = {
     STAGE: STAGE, LANE_THEMES: LANE_THEMES, MODES: MODES,
     getModeById: getModeById, computeLayout: computeLayout,
-    speedAt: speedAt, distAt: distAt, getRankInfo: getRankInfo, SoundFX: SoundFX
+    speedAt: speedAt, distAt: distAt, getRankInfo: getRankInfo, getCrashTaunt: getCrashTaunt, SoundFX: SoundFX
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -663,11 +672,17 @@ html, body {
       const spot = ctx.createRadialGradient(cx, cy, 34, cx, cy, 175);
       spot.addColorStop(0, 'rgba(255,210,120,0.04)'); spot.addColorStop(0.55, 'rgba(18,12,34,0.44)'); spot.addColorStop(1, 'rgba(12,10,26,0.72)');
       ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#ff5d8f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 30 + Math.sin(st.realTime * 14) * 4, 0, Math.PI * 2); ctx.stroke();
-      const bx = Math.min(W - 154, cx + 28), by = Math.max(lay.skyH + 10, Math.min(H - 80, cy - 34));
-      rRect(ctx, bx, by, 136, 28, 14); ctx.fillStyle = '#ff4d7d'; ctx.fill(); ctx.strokeStyle = '#ffe5a3'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#fffdf7'; ctx.font = '900 13px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('第 ' + (crash.laneIdx + 1) + ' 道小人撞了！', bx + 68, by + 14.5);
+      ctx.strokeStyle = crash.brokeRecord ? '#ffd43b' : '#ff5d8f'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, 30 + Math.sin(st.realTime * 14) * 4, 0, Math.PI * 2); ctx.stroke();
+      const msg = (crash.taunt && crash.taunt.bubble) || ('第 ' + (crash.laneIdx + 1) + ' 道小人撞了！');
+      ctx.font = '900 13px system-ui,sans-serif';
+      const bw = Math.min(W - 24, Math.max(152, Math.ceil(ctx.measureText(msg).width) + 26));
+      const bx = Math.max(12, Math.min(W - bw - 12, cx + 26)), by = Math.max(lay.skyH + 8, Math.min(H - 82, cy - 38));
+      rRect(ctx, bx, by, bw, 32, 16);
+      ctx.fillStyle = crash.brokeRecord ? '#f59f00' : (crash.taunt && crash.taunt.tone === 'close' ? '#d9264e' : '#ff3f73');
+      ctx.fill(); ctx.strokeStyle = '#ffe8a3'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = crash.brokeRecord ? '#1d1200' : '#fffdf7'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(msg, bx + bw * 0.5, by + 16.5);
     }
     ctx.restore();
   }
@@ -766,15 +781,17 @@ html, body {
   const R = root.ND_RENDER, SFX = C.SoundFX, $ = function (id) { return document.getElementById(id); };
   SFX.init();
   const canvas = $('gameCanvas'), ctx = canvas.getContext('2d');
-  const elTimer = $('hudTimer'), elSub = $('hudSub'), elModeChip = $('hudModeChip'), elMute = $('btnMute'), elPause = $('btnPause');
+  const elTimer = $('hudTimer'), elSub = $('hudSub'), elModeChip = $('hudModeChip'), elFailBadge = $('hudFailBadge'), elMute = $('btnMute'), elPause = $('btnPause');
   const elStartOv = $('startOverlay'), elResultOv = $('resultOverlay'), elSkip = $('btnQuickSkip'), elModeGrid = $('modeGrid'), elShareModal = $('shareModal');
-  let bestMap = {}, selectedModeId = 'normal';
+  let bestMap = {}, failMap = {}, selectedModeId = 'normal';
   try { bestMap = JSON.parse(localStorage.getItem('ndpro_best_v2') || '{}') || {}; } catch (e) {}
+  try { failMap = JSON.parse(localStorage.getItem('ndpro_fails_v1') || '{}') || {}; } catch (e) {}
   try { const sm = localStorage.getItem('ndpro_mode'); if (sm && C.MODES.some(function (m) { return m.id === sm; })) selectedModeId = sm; } catch (e) {}
   function saveBest(id, sec) {
     if (!bestMap[id] || sec > bestMap[id]) { bestMap[id] = Number(sec.toFixed(2)); try { localStorage.setItem('ndpro_best_v2', JSON.stringify(bestMap)); } catch (e) {} return true; }
     return false;
   }
+  function saveFails() { try { localStorage.setItem('ndpro_fails_v1', JSON.stringify(failMap)); } catch (e) {} }
   const st = {
     phase: 'menu', mode: C.getModeById(selectedModeId), layout: C.computeLayout(C.getModeById(selectedModeId).lanes),
     simTime: 0, realTime: 0, worldDist: 0, acc: 0, cleared: 0, closeCalls: 0, streak: 0, maxSpeed: 0,
@@ -793,7 +810,11 @@ html, body {
     }
   }
   function popup(x, y, text, color) { st.popups.push({ x: x, y: y, vy: -34, text: text, color: color, life: 0.65, maxLife: 0.65 }); }
-  function updateHud() { elTimer.textContent = st.simTime.toFixed(2) + 's'; elSub.textContent = '越障 ' + st.cleared + ' · 最佳 ' + (bestMap[st.mode.id] || 0).toFixed(2) + 's'; elMute.textContent = SFX.muted ? '🔇' : '🔊'; }
+  function updateHud() {
+    elTimer.textContent = st.simTime.toFixed(2) + 's'; elMute.textContent = SFX.muted ? '🔇' : '🔊';
+    elSub.textContent = '越障 ' + st.cleared + ' · 最佳 ' + (bestMap[st.mode.id] || 0).toFixed(2) + 's';
+    const fc = failMap[st.mode.id] || 0; elFailBadge.textContent = '🔥 第 ' + fc + ' 次翻车'; elFailBadge.classList.toggle('hidden', fc < 1);
+  }
   function updateScarf(r, lane, dt, spd) {
     const sc = st.layout.sc; r.scarf[0].x = STAGE.RUNNER_X + sc; r.scarf[0].y = lane.floorY + r.y - 28 * sc;
     for (let k = 1; k < r.scarf.length; k++) {
@@ -824,10 +845,15 @@ html, body {
   }
   function triggerJump(i) { if (st.phase === 'playing' && i >= 0 && i < st.runners.length) { st.runners[i].jumpBuf = STAGE.JUMP_BUF; st.tapFlash[i] = 1; SFX.ensure(); } }
   function crashLane(laneIdx, obsType) {
-    st.phase = 'crashing'; st.crashTimer = 0; st.crashInfo = { laneIdx: laneIdx, obsType: obsType, time: st.simTime };
+    const id = st.mode.id, sec = st.simTime, prevBest = bestMap[id] || 0, prevFails = failMap[id] || 0;
+    const brokeRecord = prevBest > 0 && sec > prevBest, isNew = saveBest(id, sec);
+    failMap[id] = brokeRecord ? 0 : prevFails + 1; saveFails();
+    const taunt = C.getCrashTaunt(laneIdx + 1, sec, prevBest, prevFails, failMap[id], obsType, brokeRecord);
+    st.phase = 'crashing'; st.crashTimer = 0;
+    st.crashInfo = { laneIdx: laneIdx, obsType: obsType, time: sec, prevBest: prevBest, prevFails: prevFails, newFails: failMap[id], isNew: isNew, brokeRecord: brokeRecord, taunt: taunt };
     const r = st.runners[laneIdx]; r.crashed = true; r.vy = -210 * st.layout.sc; r.onGround = false;
     dust(STAGE.RUNNER_X, st.layout.lanes[laneIdx].floorY + r.y - 12, '#ff6b9d', 16, 6.2);
-    SFX.playCrash(); if (navigator.vibrate) try { navigator.vibrate([25, 30, 40]); } catch (e) {} elSkip.classList.remove('hidden');
+    SFX.playCrash(); if (navigator.vibrate) try { navigator.vibrate([25, 30, 40]); } catch (e) {} elSkip.classList.remove('hidden'); updateHud();
   }
   function stepPhysics(dt) {
     st.simTime += dt; st.worldDist = C.distAt(st.mode, st.simTime);
@@ -880,17 +906,17 @@ html, body {
   }
   function showResult() {
     st.phase = 'gameover'; elSkip.classList.add('hidden');
-    const sec = st.simTime, isNew = saveBest(st.mode.id, sec), rank = C.getRankInfo(st.mode, sec);
-    $('resCulprit').textContent = '💥 第 ' + (st.crashInfo.laneIdx + 1) + ' 道小人撞了！' + (isNew ? ' · 新纪录!' : '');
+    const ci = st.crashInfo, sec = ci.time, rank = C.getRankInfo(st.mode, sec), elCulp = $('resCulprit'), elTaunt = $('resTaunt');
+    elCulp.textContent = ci.brokeRecord ? (ci.prevFails >= 1 ? '🏆 第 ' + (ci.prevFails + 1) + ' 把终于雪耻破纪录！' : '🏆 连续刷新个人纪录！') : ('💥 第 ' + (ci.laneIdx + 1) + ' 道小人撞了！' + (ci.newFails > 0 ? ' · 第 ' + ci.newFails + ' 次翻车' : ''));
+    elCulp.classList.toggle('is-record', ci.brokeRecord);
+    elTaunt.textContent = ci.taunt.text; elTaunt.className = 'result-taunt taunt-' + ci.taunt.tone;
     $('resTime').textContent = sec.toFixed(2) + 's'; $('resRank').textContent = rank.title;
     $('resCleared').textContent = st.cleared; $('resClose').textContent = st.closeCalls;
     $('resBest').textContent = (bestMap[st.mode.id] || sec).toFixed(2) + 's';
+    if (ci.brokeRecord) SFX.playRecord();
     elResultOv.classList.remove('hidden'); renderModeCards();
   }
-  function togglePause() {
-    if (st.phase === 'playing') { st.phase = 'paused'; elPause.textContent = '▶'; }
-    else if (st.phase === 'paused') { st.phase = 'playing'; elPause.textContent = '⏸'; }
-  }
+  function togglePause() { if (st.phase === 'playing') { st.phase = 'paused'; elPause.textContent = '▶'; } else if (st.phase === 'paused') { st.phase = 'playing'; elPause.textContent = '⏸'; } }
   canvas.addEventListener('pointerdown', function (e) {
     e.preventDefault();
     if (st.phase === 'paused') { togglePause(); return; }
@@ -913,10 +939,7 @@ html, body {
   $('btnSwitchMode').onclick = function () { SFX.playUi(520); resetRun(false); renderModeCards(); };
   elMute.onclick = function () { SFX.toggleMute(); updateHud(); }; elPause.onclick = togglePause;
   $('btnShare').onclick = function () {
-    st.shareUrl = R.generateShareCard({
-      modeName: st.mode.name, lanes: st.mode.lanes, time: st.simTime, cleared: st.cleared, closeCalls: st.closeCalls,
-      maxSpeed: st.maxSpeed, culpritLane: st.crashInfo.laneIdx + 1, culpritRatio: st.layout.lanes[st.crashInfo.laneIdx].floorY / STAGE.H, rank: C.getRankInfo(st.mode, st.simTime)
-    }, st.snapCanvas);
+    st.shareUrl = R.generateShareCard({ modeName: st.mode.name, lanes: st.mode.lanes, time: st.simTime, cleared: st.cleared, closeCalls: st.closeCalls, maxSpeed: st.maxSpeed, culpritLane: st.crashInfo.laneIdx + 1, culpritRatio: st.layout.lanes[st.crashInfo.laneIdx].floorY / STAGE.H, rank: C.getRankInfo(st.mode, st.simTime) }, st.snapCanvas);
     $('sharePreview').src = st.shareUrl; elShareModal.classList.remove('hidden');
   };
   $('btnDownloadShare').onclick = function () { if (!st.shareUrl) return; const a = document.createElement('a'); a.href = st.shareUrl; a.download = 'none-die-pro-' + st.mode.id + '-' + st.simTime.toFixed(2) + 's.png'; a.click(); };

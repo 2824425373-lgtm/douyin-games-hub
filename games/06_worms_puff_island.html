@@ -16,6 +16,8 @@
   --emerald-dk: #2a8a3e;
   --sky: #59b5f5;
   --coral: #ff5b69;
+  --crimson: #e62e45;
+  --crimson-dk: #9e1427;
   --mint: #4fd198;
   --gold: #ffd23f;
 }
@@ -36,11 +38,11 @@ html, body {
            max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
 }
 .hud-top {
-  display: flex; flex-direction: column; gap: 6px; align-items: center; width: 100%;
+  display: flex; flex-direction: column; gap: 5px; align-items: center; width: 100%;
 }
 .top-row {
   display: flex; align-items: center; justify-content: space-between;
-  width: 100%; max-width: 720px; gap: 6px;
+  width: 100%; max-width: 760px; gap: 6px; flex-wrap: wrap;
 }
 .pill {
   pointer-events: auto; background: var(--cream);
@@ -48,7 +50,7 @@ html, body {
   box-shadow: 0 3px 0 var(--cocoa); padding: 4px 10px;
   font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 6px;
 }
-.team-bars { display: flex; align-items: center; gap: 6px; flex: 1; max-width: 240px; }
+.team-bars { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 170px; max-width: 260px; }
 .hp-bar {
   flex: 1; height: 10px; background: #e8d8be; border: 2px solid var(--cocoa);
   border-radius: 99px; overflow: hidden;
@@ -58,13 +60,20 @@ html, body {
 .hp-fill.enemy { background: linear-gradient(90deg, #47d190, #7ae582); }
 .wind-box {
   background: var(--cream); border: 2.5px solid var(--cocoa); border-radius: 14px;
-  box-shadow: 0 3px 0 var(--cocoa); padding: 3px 10px;
-  display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800;
+  box-shadow: 0 3px 0 var(--cocoa); padding: 3px 9px;
+  display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800;
+  transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.wind-box.gust-alert {
+  background: #ffe3e6; border-color: var(--crimson); color: var(--crimson-dk);
+  box-shadow: 0 3px 0 var(--crimson-dk), 0 0 14px rgba(255, 46, 76, 0.55);
+  animation: gustPulse 0.72s ease-in-out infinite;
 }
 .wind-track {
-  position: relative; width: 88px; height: 10px; background: #e5eef5;
+  position: relative; width: 82px; height: 10px; background: #e5eef5;
   border: 2px solid var(--cocoa); border-radius: 99px; overflow: hidden;
 }
+.wind-box.gust-alert .wind-track { border-color: var(--crimson-dk); background: #ffd0d6; }
 .wind-center {
   position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
   background: var(--cocoa); transform: translateX(-50%); z-index: 2;
@@ -72,6 +81,23 @@ html, body {
 .wind-fill {
   position: absolute; top: 0; bottom: 0; border-radius: 99px;
   transition: left 0.35s ease, width 0.35s ease, background 0.35s ease;
+}
+.sub-row {
+  display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+}
+.tide-pill {
+  background: rgba(235, 249, 255, 0.94); border: 2px solid var(--cocoa);
+  border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 900;
+  box-shadow: 0 2px 0 var(--cocoa); color: #195e8a;
+}
+.tide-pill.warn {
+  background: #fff1b8; border-color: #c85616; color: #9c3d00;
+  animation: gustPulse 0.9s ease-in-out infinite;
+}
+.tide-pill.danger {
+  background: #ffdfe3; border-color: var(--crimson); color: var(--crimson-dk);
+  box-shadow: 0 2px 0 var(--crimson-dk);
+  animation: gustPulse 0.65s ease-in-out infinite;
 }
 .icon-group { display: flex; gap: 5px; }
 .icon-btn {
@@ -84,9 +110,12 @@ html, body {
 .icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--cocoa); }
 .icon-btn.active { background: var(--gold); }
 .turn-banner {
-  background: rgba(255, 248, 232, 0.92); border: 2px solid var(--cocoa);
+  background: rgba(255, 248, 232, 0.94); border: 2px solid var(--cocoa);
   border-radius: 99px; padding: 2px 12px; font-size: 12px; font-weight: 800;
-  box-shadow: 0 2px 0 var(--cocoa); transition: opacity 0.25s;
+  box-shadow: 0 2px 0 var(--cocoa); transition: background 0.2s, border-color 0.2s;
+}
+.turn-banner.urgent {
+  background: #ffe6e8; border-color: var(--crimson); color: var(--crimson-dk);
 }
 .hud-bottom {
   display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%;
@@ -133,39 +162,90 @@ html, body {
 }
 .weapon-trigger:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--orange-dk); }
 .overlay {
-  position: fixed; inset: 0; background: rgba(34, 48, 68, 0.56);
+  position: fixed; inset: 0; background: rgba(34, 48, 68, 0.58);
   backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
   padding: 16px; z-index: 20; pointer-events: auto;
 }
 .overlay.hidden { display: none; }
 .card {
-  width: 100%; max-width: 420px; background: var(--cream);
+  width: 100%; max-width: 430px; background: var(--cream);
   border: 3.5px solid var(--cocoa); border-radius: 26px;
   box-shadow: 0 8px 0 var(--cocoa); padding: 18px 16px; text-align: center;
+  animation: popIn 0.16s ease-out;
 }
-.card h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: 1px; color: var(--cocoa); }
+.card.lose-card {
+  border-color: var(--crimson-dk);
+  box-shadow: 0 8px 0 var(--crimson-dk), 0 0 26px rgba(255, 55, 75, 0.35);
+}
+.card h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; letter-spacing: 0.5px; color: var(--cocoa); }
+.card.lose-card h1 { color: var(--crimson-dk); }
 .card .sub { font-size: 12px; color: var(--cocoa-soft); font-weight: 700; margin-bottom: 12px; }
 .stage-grid {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
 }
 .stage-btn {
+  position: relative;
   background: var(--cream-2); border: 2.5px solid var(--cocoa); border-radius: 14px;
   box-shadow: 0 3px 0 var(--cocoa); padding: 8px 4px; cursor: pointer;
   font-size: 12px; font-weight: 800; color: var(--cocoa);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
 .stage-btn.sel { background: var(--gold); transform: translateY(-2px); }
+.fail-chip {
+  position: absolute; top: -7px; right: -5px;
+  background: var(--crimson); color: #fff; border: 2px solid var(--cocoa);
+  border-radius: 99px; font-size: 9px; font-weight: 900; padding: 1px 5px;
+  box-shadow: 0 2px 0 var(--cocoa);
+}
+.streak-badge {
+  display: inline-block; margin: 2px 0 8px; padding: 4px 12px;
+  border-radius: 99px; background: #ffe0e4; color: var(--crimson-dk);
+  border: 2px solid var(--crimson); font-size: 12px; font-weight: 900;
+}
+.streak-badge.win {
+  background: #e1fae6; color: var(--emerald-dk); border-color: var(--emerald-dk);
+}
+.taunt-box {
+  background: #fff0d9; border: 2.5px dashed var(--crimson);
+  border-radius: 16px; padding: 10px 12px; margin: 6px 0 10px;
+  font-size: 13.5px; line-height: 1.48; font-weight: 800; color: var(--cocoa);
+  text-align: left;
+}
 .cta-btn {
   width: 100%; height: 48px; border-radius: 18px; border: 3px solid var(--cocoa);
   background: var(--emerald); color: #fff; font-size: 17px; font-weight: 900;
-  box-shadow: 0 5px 0 var(--emerald-dk); cursor: pointer; letter-spacing: 1px;
+  box-shadow: 0 5px 0 var(--emerald-dk); cursor: pointer; letter-spacing: 0.8px;
 }
 .cta-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--emerald-dk); }
-.cta-row { display: flex; gap: 10px; margin-top: 12px; }
+.cta-row { display: flex; gap: 10px; margin-top: 10px; }
 .cta-btn.alt { background: var(--orange); box-shadow: 0 5px 0 var(--orange-dk); }
+.cta-btn.rage-btn {
+  height: 52px; font-size: 18px;
+  background: linear-gradient(180deg, #ff6b4a 0%, #e62e45 100%);
+  border-color: var(--cocoa); box-shadow: 0 5px 0 var(--crimson-dk);
+  animation: rageBounce 1.1s ease-in-out infinite;
+}
+.cta-btn.rage-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--crimson-dk); animation: none; }
 .stars { font-size: 32px; letter-spacing: 6px; margin: 6px 0; }
-.stat-line { font-size: 13px; font-weight: 800; color: var(--cocoa-soft); margin: 4px 0; }
+.stat-line { font-size: 12px; font-weight: 800; color: var(--cocoa-soft); margin: 4px 0; }
 @keyframes popIn { from { opacity: 0; transform: scale(0.92) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes gustPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+@keyframes rageBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.028); }
+}
+@media (max-width: 540px) {
+  .top-row { gap: 4px; }
+  .pill { padding: 3px 7px; font-size: 11px; gap: 4px; }
+  .team-bars { min-width: 140px; }
+  .wind-box { padding: 2px 7px; font-size: 11px; gap: 4px; }
+  .wind-track { width: 54px; height: 9px; }
+  .icon-btn { width: 30px; height: 30px; font-size: 13px; border-radius: 10px; }
+  .tide-pill, .turn-banner { font-size: 11px; padding: 2px 8px; }
+}
 
 </style>
 </head>
@@ -179,18 +259,21 @@ html, body {
         <div class="hp-bar"><div id="allyHp" class="hp-fill ally" style="width:100%"></div></div>
         <div class="hp-bar"><div id="enemyHp" class="hp-fill enemy" style="width:100%"></div></div>
       </div>
-      <div class="wind-box">
-        <span>🚩</span>
+      <div id="windBox" class="wind-box">
+        <span id="windIcon">🚩</span>
         <div class="wind-track"><div class="wind-center"></div><div id="windFill" class="wind-fill"></div></div>
         <span id="windTxt">无风</span>
       </div>
       <div class="icon-group">
         <button id="btnOverview" class="icon-btn" title="全景侦察">🔍</button>
         <button id="btnMute" class="icon-btn" title="静音">🔊</button>
-        <button id="btnRestart" class="icon-btn" title="重开">🔄</button>
+        <button id="btnRestart" class="icon-btn" title="0.1秒重开">🔄</button>
       </div>
     </div>
-    <div id="turnBanner" class="turn-banner">🏝️ 准备开炮！</div>
+    <div class="sub-row">
+      <div id="tidePill" class="tide-pill">R1 · 🌊4回合后涨潮</div>
+      <div id="turnBanner" class="turn-banner">🏝️ 准备开炮！</div>
+    </div>
   </div>
   <div class="hud-bottom">
     <div id="weaponWheel" class="weapon-wheel"></div>
@@ -208,19 +291,21 @@ html, body {
 <div id="menuOverlay" class="overlay">
   <div class="card">
     <h1>🏝️ 噗噗岛大炮战</h1>
-    <div class="sub">像素级地形破坏 · 动态风力 · 7把喜剧武器 · 智能含风AI</div>
+    <div class="sub">像素炸坑 · 阵风警报 · 第5回合狂潮 · 含风神狙AI · 连环TNT</div>
     <div id="stageGrid" class="stage-grid"></div>
     <button id="btnStart" class="cta-btn">🚀 立即开炮！</button>
   </div>
 </div>
 
 <div id="endOverlay" class="overlay hidden">
-  <div class="card">
+  <div id="endCard" class="card">
     <h1 id="endTitle">🎉 胜利！</h1>
+    <div id="endStreak" class="streak-badge" style="display:none"></div>
     <div id="endStars" class="stars">★★★</div>
+    <div id="endTaunt" class="taunt-box" style="display:none"></div>
     <div id="endStats" class="stat-line"></div>
     <div class="cta-row">
-      <button id="btnRetry" class="cta-btn alt">🔄 再打一局</button>
+      <button id="btnRetry" class="cta-btn alt">🔥 不服！0.1秒重新开炮</button>
       <button id="btnNext" class="cta-btn">➡ 下一岛屿</button>
     </div>
     <button id="btnMenu" class="cta-btn" style="margin-top:8px;background:#8d99ae;box-shadow:0 4px 0 #5c677d;height:40px;font-size:14px">🏝️ 返回选岛</button>
@@ -229,44 +314,47 @@ html, body {
 
 <script>
 // === levels_audio.js ===
-// World constants, 7 comedic weapons, 6 destructible islands, Web Audio SFX
+// World constants, 7 comedic weapons, 6 destructible islands (cliff traps + sniper AI + gale wind), Web Audio SFX
 const WORLD_W = 1280;
 const WORLD_H = 760;
 const WATER_BASE_Y = 708;
 const GRAVITY = 520;
+const TIDE_START_TURN = 5;
+const TIDE_RISE_STEP = 42;
+const TIDE_MIN_Y = 385;
 
 const WEAPONS = [
   {
     id: 'carrot', name: '萝卜火箭', icon: '🥕', ammo: -1,
-    windK: 1.0, bounce: 0, fuse: 0, radius: 44, dmg: 42, knock: 340,
-    maxSpeed: 820, color: '#ff7b29', desc: '经典吃风抛物线，触地直爆！'
+    windK: 1.05, bounce: 0, fuse: 0, radius: 46, dmg: 44, knock: 430,
+    maxSpeed: 820, color: '#ff7b29', desc: '经典吃风抛物线，强冲击炸人下海！'
   },
   {
     id: 'pepper', name: '定时甜椒雷', icon: '🫑', ammo: -1,
-    windK: 0.25, bounce: 0.62, fuse: 3.0, radius: 46, dmg: 48, knock: 370,
-    maxSpeed: 760, color: '#e63946', desc: '法线反弹滚进弹坑，3秒倒数轰炸！'
+    windK: 0.28, bounce: 0.64, fuse: 3.0, radius: 48, dmg: 50, knock: 475,
+    maxSpeed: 765, color: '#e63946', desc: '法线反弹滚进弹坑，3秒倒数掀翻悬崖！'
   },
   {
     id: 'popcorn', name: '爆米花子母', icon: '🍿', ammo: 3,
-    windK: 0.45, bounce: 0, fuse: 0, radius: 34, dmg: 26, knock: 250,
-    subCount: 5, subRadius: 23, subDmg: 18, maxSpeed: 790, color: '#ffd166',
-    desc: '炸开5颗热爆米花连环洗地！'
+    windK: 0.48, bounce: 0, fuse: 0, radius: 36, dmg: 28, knock: 340,
+    subCount: 5, subRadius: 25, subDmg: 20, subKnock: 315, maxSpeed: 795, color: '#ffd166',
+    desc: '炸开5颗热爆米花连环洗地炸塌落脚点！'
   },
   {
     id: 'banana', name: '疯狂香蕉串', icon: '🍌', ammo: 1,
-    windK: 0.2, bounce: 0.76, fuse: 2.8, radius: 42, dmg: 32, knock: 390,
-    subCount: 5, subRadius: 38, subDmg: 34, maxSpeed: 750, color: '#ffe135',
-    desc: '超高弹性核弹！分裂5根狂弹大蕉！'
+    windK: 0.22, bounce: 0.78, fuse: 2.8, radius: 44, dmg: 35, knock: 520,
+    subCount: 5, subRadius: 40, subDmg: 36, subKnock: 375, maxSpeed: 755, color: '#ffe135',
+    desc: '超高弹性核弹！分裂5根狂弹大蕉横扫全岛！'
   },
   {
     id: 'mole', name: '钻地鼹鼠弹', icon: '🐹', ammo: 2,
-    windK: 0.3, bounce: 0, fuse: 0, radius: 48, dmg: 46, knock: 360,
-    drillTime: 0.85, drillR: 11, maxSpeed: 760, color: '#8d6e63',
-    desc: '触地化身鼹鼠钻穿山体，洞底引爆！'
+    windK: 0.32, bounce: 0, fuse: 0, radius: 50, dmg: 48, knock: 460,
+    drillTime: 0.85, drillR: 12, maxSpeed: 760, color: '#8d6e63',
+    desc: '触地化身鼹鼠钻穿山体，洞底炸飞悬崖！'
   },
   {
     id: 'airstrike', name: '糖果空袭雨', icon: '🍬', ammo: 1,
-    windK: 0.12, bounce: 0, fuse: 0, radius: 32, dmg: 24, knock: 280,
+    windK: 0.14, bounce: 0, fuse: 0, radius: 34, dmg: 26, knock: 370,
     airstrike: true, dropCount: 5, maxSpeed: 0, color: '#ff66c4',
     desc: '点选目标X坐标，召唤飞艇降糖果轰炸！'
   },
@@ -274,13 +362,16 @@ const WEAPONS = [
     id: 'soda', name: '汽水推进跳', icon: '🥤', ammo: 2,
     windK: 0, bounce: 0, fuse: 0, radius: 0, dmg: 0, knock: 0,
     movement: true, maxSpeed: 640, color: '#3ec8ff',
-    desc: '拖拽方向喷射飞跃断崖，落地仍可开炮！'
+    desc: '拖拽方向喷射逃离崖边与涨潮，落地仍可开炮！'
   }
 ];
 
 const LEVELS = [
   {
-    id: 0, name: '翡翠双桥', icon: '🌿', windMax: 22, aiErr: 0.13,
+    id: 0, name: '翡翠双桥', icon: '🌿', windMax: 48, aiErr: 0.044,
+    allyHp: 88, enemyHp: 100,
+    aiWeapons: ['carrot', 'pepper'],
+    enemyAmmo: { carrot: -1, pepper: -1 },
     sky: ['#57b5f5', '#c9f0ff', '#ffe6b8'], hill: ['#7ec0cf', '#5d9fb8'],
     grass: '#7ed957', grassHi: '#b9f584', dirtTop: '#cc8c54', dirtBot: '#8b5431',
     rock: '#6c7a89', water: ['#2e9ce6', '#56c7fa'],
@@ -292,10 +383,13 @@ const LEVELS = [
     },
     holes: [{ x: 640, y: 635, rx: 175, ry: 120 }],
     bedrock: [{ x: 240, y: 615, w: 95, h: 24 }, { x: 945, y: 615, w: 95, h: 24 }],
-    tnts: [640], allyX: [220, 340], enemyX: [935, 1055]
+    tnts: [395, 590, 640, 690, 885], allyX: [220, 340], enemyX: [935, 1055]
   },
   {
-    id: 1, name: '甜品火山', icon: '🌋', windMax: 42, aiErr: 0.10,
+    id: 1, name: '甜品火山', icon: '🌋', windMax: 68, aiErr: 0.032,
+    allyHp: 85, enemyHp: 106,
+    aiWeapons: ['carrot', 'pepper', 'popcorn'],
+    enemyAmmo: { carrot: -1, pepper: -1, popcorn: 2 },
     sky: ['#ff9a76', '#ffd3b6', '#fff2cc'], hill: ['#d98c84', '#b86b77'],
     grass: '#ff85a2', grassHi: '#ffc2d1', dirtTop: '#d48c6a', dirtBot: '#7d4436',
     rock: '#5c4b51', water: ['#3598db', '#70c1ff'],
@@ -309,17 +403,20 @@ const LEVELS = [
     },
     holes: [{ x: 640, y: 580, rx: 68, ry: 52 }],
     bedrock: [{ x: 585, y: 455, w: 110, h: 22 }, { x: 170, y: 610, w: 80, h: 22 }],
-    tnts: [480, 800], allyX: [180, 310], enemyX: [950, 1085]
+    tnts: [395, 455, 640, 825, 885], allyX: [180, 310], enemyX: [950, 1085]
   },
   {
-    id: 2, name: '奶酪悬崖', icon: '🧀', windMax: 36, aiErr: 0.09,
+    id: 2, name: '奶酪悬崖', icon: '🧀', windMax: 76, aiErr: 0.025,
+    allyHp: 82, enemyHp: 112,
+    aiWeapons: ['carrot', 'pepper', 'popcorn'],
+    enemyAmmo: { carrot: -1, pepper: -1, popcorn: 3 },
     sky: ['#66c2ff', '#d6f5ff', '#fff4cc'], hill: ['#89b8d4', '#6999ba'],
     grass: '#ffd447', grassHi: '#fff199', dirtTop: '#f4b942', dirtBot: '#c9801d',
     rock: '#8f7d6a', water: ['#2b90d9', '#5ec2f2'],
     profile: (x) => {
-      if (x < 90 || x > 1190) return 820;
+      if (x < 105 || x > 1175) return 820;
       const c1 = 355 + 35 * Math.sin(x * 0.014);
-      const gap = 165 * Math.exp(-Math.pow((x - 640) / 85, 2));
+      const gap = 175 * Math.exp(-Math.pow((x - 640) / 88, 2));
       return c1 + gap;
     },
     holes: [
@@ -328,48 +425,57 @@ const LEVELS = [
       { x: 350, y: 615, rx: 64, ry: 42 }, { x: 925, y: 610, rx: 60, ry: 42 }
     ],
     bedrock: [{ x: 165, y: 590, w: 85, h: 20 }, { x: 1030, y: 590, w: 85, h: 20 }],
-    tnts: [460, 820], allyX: [200, 360], enemyX: [900, 1065]
+    tnts: [142, 430, 490, 790, 850, 1138], allyX: [200, 355], enemyX: [905, 1065]
   },
   {
-    id: 3, name: '蘑菇峡谷', icon: '🍄', windMax: 52, aiErr: 0.08,
+    id: 3, name: '蘑菇峡谷', icon: '🍄', windMax: 88, aiErr: 0.019,
+    allyHp: 80, enemyHp: 118,
+    aiWeapons: ['carrot', 'pepper', 'popcorn', 'banana'],
+    enemyAmmo: { carrot: -1, pepper: -1, popcorn: 3, banana: 1 },
     sky: ['#5fa8e8', '#b8e1ff', '#f5e6ff'], hill: ['#8a9fd4', '#6d7fb8'],
     grass: '#ff6b6b', grassHi: '#ffadad', dirtTop: '#e8c59e', dirtBot: '#a87c56',
     rock: '#636e72', water: ['#2980b9', '#54a0ff'],
     profile: (x) => {
-      const m1 = 345 + Math.pow((x - 255) / 145, 2) * 85;
-      const m2 = 300 + Math.pow((x - 640) / 135, 2) * 95;
-      const m3 = 340 + Math.pow((x - 1025) / 145, 2) * 85;
+      const m1 = 345 + Math.pow((x - 255) / 142, 2) * 88;
+      const m2 = 300 + Math.pow((x - 640) / 132, 2) * 96;
+      const m3 = 340 + Math.pow((x - 1025) / 142, 2) * 88;
       return Math.min(820, m1, m2, m3);
     },
     holes: [
-      { x: 448, y: 610, rx: 108, ry: 155 }, { x: 832, y: 610, rx: 108, ry: 155 },
-      { x: 145, y: 585, rx: 62, ry: 95 }, { x: 1135, y: 585, rx: 62, ry: 95 }
+      { x: 448, y: 610, rx: 112, ry: 158 }, { x: 832, y: 610, rx: 112, ry: 158 },
+      { x: 142, y: 585, rx: 64, ry: 98 }, { x: 1138, y: 585, rx: 64, ry: 98 }
     ],
     bedrock: [{ x: 595, y: 500, w: 90, h: 22 }],
-    tnts: [640, 290, 990], allyX: [215, 320], enemyX: [960, 1065]
+    tnts: [370, 582, 640, 698, 910], allyX: [215, 315], enemyX: [965, 1065]
   },
   {
-    id: 4, name: '积木堡垒', icon: '🏰', windMax: 65, aiErr: 0.065,
+    id: 4, name: '积木堡垒', icon: '🏰', windMax: 102, aiErr: 0.014,
+    allyHp: 78, enemyHp: 124,
+    aiWeapons: ['carrot', 'pepper', 'popcorn', 'banana'],
+    enemyAmmo: { carrot: -1, pepper: -1, popcorn: 3, banana: 2 },
     sky: ['#4fa3f7', '#bfe4ff', '#ffe8c2'], hill: ['#7eb5d6', '#5e92b5'],
     grass: '#5fd483', grassHi: '#a3f7bc', dirtTop: '#d99b66', dirtBot: '#8f5838',
     rock: '#5c6b7a', water: ['#2389da', '#5ac8fa'],
     profile: (x) => {
-      if (x < 95 || x > 1185) return 820;
+      if (x < 98 || x > 1182) return 820;
       if (x < 350) return x < 230 ? 440 : 385;
-      if (x < 510) return 520;
+      if (x < 510) return 525;
       if (x < 770) return 350 + (Math.floor(x / 55) % 2) * 28;
-      if (x < 930) return 510;
+      if (x < 930) return 518;
       return x < 1055 ? 380 : 435;
     },
-    holes: [{ x: 640, y: 560, rx: 72, ry: 55 }],
+    holes: [{ x: 640, y: 560, rx: 76, ry: 58 }],
     bedrock: [
       { x: 560, y: 460, w: 160, h: 22 },
       { x: 225, y: 565, w: 95, h: 22 }, { x: 960, y: 565, w: 95, h: 22 }
     ],
-    tnts: [445, 640, 845], allyX: [175, 290], enemyX: [640, 985, 1105]
+    tnts: [340, 425, 485, 570, 710, 800, 860, 936], allyX: [175, 285], enemyX: [640, 985, 1105]
   },
   {
-    id: 5, name: '浮空云岛', icon: '☁️', windMax: 80, aiErr: 0.055,
+    id: 5, name: '浮空云岛', icon: '☁️', windMax: 120, aiErr: 0.010,
+    allyHp: 75, enemyHp: 130,
+    aiWeapons: ['carrot', 'pepper', 'popcorn', 'banana'],
+    enemyAmmo: { carrot: -1, pepper: -1, popcorn: 4, banana: 2 },
     sky: ['#4594eb', '#a7dcff', '#fff0d6'], hill: ['#8ebde0', '#709fc7'],
     grass: '#70e07d', grassHi: '#bbf7a8', dirtTop: '#c48d62', dirtBot: '#7c5138',
     rock: '#63768d', water: ['#1f78c1', '#54b9ff'],
@@ -388,7 +494,7 @@ const LEVELS = [
       { x: 545, y: 440, w: 190, h: 22 },
       { x: 925, y: 525, w: 185, h: 22 }
     ],
-    tnts: [640, 365, 915], allyX: [185, 285, 575], enemyX: [705, 965, 1085]
+    tnts: [135, 358, 520, 640, 760, 912, 1142], allyX: [185, 285, 575], enemyX: [705, 965, 1085]
   }
 ];
 
@@ -445,8 +551,27 @@ const SFX = (() => {
     bounce: (n = 0) => { const k = Math.pow(1.08, Math.min(n, 6)); tone('sine', 300 * k, 170 * k, 0.055, 0.16); },
     drill: () => { tone('sawtooth', 120, 85, 0.06, 0.1); noise(900, 400, 0.06, 0.1); },
     explode: (p = 1) => {
-      tone('sine', 125, 24, 0.36 + p * 0.12, Math.min(0.4, 0.26 * p));
-      noise(1600, 120, 0.42 + p * 0.2, Math.min(0.42, 0.26 * p));
+      tone('sine', 125, 24, 0.36 + p * 0.12, Math.min(0.42, 0.26 * p));
+      noise(1600, 120, 0.42 + p * 0.2, Math.min(0.45, 0.26 * p));
+    },
+    chainBoom: (depth = 1) => {
+      const f = Math.max(68, 130 - depth * 16);
+      tone('sawtooth', f, 20, 0.48, 0.34);
+      noise(2000, 90, 0.56, 0.38, 1.4);
+    },
+    gust: () => {
+      noise(1800, 420, 0.48, 0.22, 3.2);
+      tone('sine', 520, 260, 0.36, 0.11);
+      tone('triangle', 740, 480, 0.22, 0.08, 0.12);
+    },
+    tideAlert: () => {
+      tone('sawtooth', 196, 146, 0.28, 0.15);
+      tone('sawtooth', 174, 130, 0.32, 0.16, 0.22);
+      noise(900, 240, 0.42, 0.18, 2.0);
+    },
+    quickRetry: () => {
+      tone('triangle', 440, 660, 0.09, 0.18);
+      tone('triangle', 660, 880, 0.12, 0.18, 0.06);
     },
     splash: () => { noise(1100, 360, 0.26, 0.22, 2.5); tone('sine', 420, 960, 0.11, 0.12, 0.08); tone('sine', 520, 1120, 0.1, 0.1, 0.16); },
     hurt: () => tone('triangle', 520, 240, 0.13, 0.16),
@@ -458,7 +583,7 @@ const SFX = (() => {
 
 
 // === terrain_physics.js ===
-// Offscreen destructible Canvas + Uint8Array collision mask + 16-pt normal + 14-pt capsule + Wind AI
+// Offscreen destructible Canvas + Uint8Array collision mask + 16-pt normal + 14-pt capsule + Ruthless Wind-Sniper AI
 const NORM16 = Array.from({ length: 16 }, (_, i) => {
   const a = (i / 16) * Math.PI * 2;
   return [Math.cos(a), Math.sin(a)];
@@ -738,6 +863,23 @@ class TerrainEngine {
     return -1;
   }
 
+  isNearCliff(x, y, waterY = WATER_BASE_Y) {
+    let worstDrop = 0, cliffDir = 0;
+    const probes = [24, 42];
+    for (const dir of [-1, 1]) {
+      for (const dist of probes) {
+        const px = x + dir * dist;
+        if (px < 26 || px > this.W - 26) {
+          return { near: true, dir, drop: 180 };
+        }
+        const gy = this.findGroundY(px, Math.max(20, y - 30));
+        const drop = (gy < 0 || gy >= waterY - 12) ? 160 : (gy - (y + 12));
+        if (drop > worstDrop) { worstDrop = drop; cliffDir = dir; }
+      }
+    }
+    return { near: worstDrop >= 62, dir: cliffDir, drop: worstDrop };
+  }
+
   collideCircle(cx, cy, r) {
     let hits = 0, nx = 0, ny = 0, hitBedrock = false;
     for (let i = 0; i < 16; i++) {
@@ -801,63 +943,182 @@ class TerrainEngine {
     return moved;
   }
 
-  computeAIShot(shooter, targets, friendlies, wind, waterY, errStd = 0.08) {
-    const alive = targets.filter(t => t.alive);
-    if (!alive.length) return { weaponId: 'carrot', angle: -Math.PI * 0.75, power: 0.6 };
-    alive.sort((a, b) => (a.hp + Math.abs(a.x - shooter.x) * 0.08) - (b.hp + Math.abs(b.x - shooter.x) * 0.08));
-    const goal = alive[0];
-    const dir = goal.x >= shooter.x ? 1 : -1;
-    const candidates = ['carrot', 'pepper'];
-    let best = { score: -1e9, weaponId: 'carrot', angle: dir > 0 ? -0.9 : -(Math.PI - 0.9), power: 0.68 };
-    for (const wid of candidates) {
-      const wp = WEAPONS.find(w => w.id === wid);
-      for (let deg = 18; deg <= 76; deg += 6) {
-        const rad = dir > 0 ? -deg * Math.PI / 180 : -(Math.PI - deg * Math.PI / 180);
-        for (let p = 0.38; p <= 0.96; p += 0.14) {
-          let x = shooter.x + Math.cos(rad) * 18, y = shooter.y - 6 + Math.sin(rad) * 18;
-          let vx = Math.cos(rad) * wp.maxSpeed * p, vy = Math.sin(rad) * wp.maxSpeed * p;
-          let hitX = x, hitY = y, t = 0;
-          const dt = 1 / 30;
-          for (let step = 0; step < 120; step++) {
-            vx += wind * wp.windK * dt;
-            vy += GRAVITY * dt;
-            x += vx * dt; y += vy * dt; t += dt;
-            if (x < -40 || x > this.W + 40 || y > waterY) { hitX = x; hitY = y; break; }
-            const col = this.collideCircle(x, y, 5);
-            if (col.hit) {
-              if (wp.bounce > 0 && t < wp.fuse) {
-                const bv = this.bounceVelocity(vx, vy, col.nx, col.ny, wp.bounce, 0.86);
-                vx = bv.vx; vy = bv.vy; x += col.nx * 5; y += col.ny * 5;
-              } else { hitX = x; hitY = y; break; }
-            }
-            if (wp.fuse > 0 && t >= wp.fuse) { hitX = x; hitY = y; break; }
-          }
-          const dGoal = Math.hypot(hitX - goal.x, hitY - goal.y);
-          let sc = 420 - dGoal * 1.4;
-          if (dGoal < wp.radius * 1.15) sc += 260;
-          for (const fr of friendlies) {
-            if (!fr.alive) continue;
-            const df = Math.hypot(hitX - fr.x, hitY - fr.y);
-            if (df < wp.radius * 1.45) sc -= (wp.radius * 1.5 - df) * 9;
-          }
-          if (sc > best.score) best = { score: sc, weaponId: wid, angle: rad, power: p };
+  _simShot(shooter, wp, rad, power, targets, friendlies, tnts, wind, waterY) {
+    let x = shooter.x + Math.cos(rad) * 18, y = shooter.y - 6 + Math.sin(rad) * 18;
+    let vx = Math.cos(rad) * wp.maxSpeed * power, vy = Math.sin(rad) * wp.maxSpeed * power;
+    let hitX = x, hitY = y, t = 0, bounced = false, drowned = false;
+    const dt = 1 / 40;
+    for (let step = 0; step < 200; step++) {
+      vx += wind * wp.windK * dt;
+      vy += GRAVITY * dt;
+      x += vx * dt; y += vy * dt; t += dt;
+      if (x < -40 || x > this.W + 40 || y > waterY) {
+        hitX = x; hitY = y; drowned = true; break;
+      }
+      if (wp.fuse === 0 && t > 0.16) {
+        let direct = false;
+        for (const tg of targets) {
+          if (Math.hypot(x - tg.x, y - tg.y) < 16) { direct = true; break; }
+        }
+        if (direct) { hitX = x; hitY = y; break; }
+      }
+      const col = this.collideCircle(x, y, 5);
+      if (col.hit) {
+        if (wp.bounce > 0 && t < wp.fuse) {
+          const bv = this.bounceVelocity(vx, vy, col.nx, col.ny, wp.bounce, 0.86);
+          vx = bv.vx; vy = bv.vy; x += col.nx * 5; y += col.ny * 5;
+          bounced = true;
+        } else { hitX = x; hitY = y; break; }
+      }
+      if (wp.fuse > 0 && t >= wp.fuse) { hitX = x; hitY = y; break; }
+    }
+    if (drowned) return { score: -900, hitX, hitY };
+
+    const blastR = wp.radius * 1.5;
+    let sc = -200;
+    let bestTargetDist = 1e9;
+
+    for (const tg of targets) {
+      const d = Math.hypot(hitX - tg.x, hitY - tg.y);
+      if (d < bestTargetDist) bestTargetDist = d;
+      if (d < blastR) {
+        const f = Math.max(0.2, 1 - d / blastR);
+        const estDmg = wp.dmg * f * (wp.id === 'banana' ? 1.7 : wp.id === 'popcorn' ? 1.45 : 1.0);
+        sc += 340 + estDmg * 4.5 + (100 - tg.hp) * 1.4;
+        if (estDmg >= tg.hp) sc += 260; // Finisher priority!
+        // Cliff-knockback kill incentive: blast on inland side of a cliff-edge target
+        const cliff = this.isNearCliff(tg.x, tg.y, waterY);
+        if (cliff.near) {
+          const pushMatchesCliff = (tg.x - hitX) * cliff.dir >= -12;
+          sc += pushMatchesCliff ? 240 : 120;
         }
       }
     }
+    sc += Math.max(-500, 360 - bestTargetDist * 1.8);
+
+    // Ruthless TNT chain-snipe incentive
+    for (const tb of tnts) {
+      if (!tb.alive) continue;
+      if (Math.hypot(hitX - tb.x, hitY - tb.y) < wp.radius + 40) {
+        let hitEnemyCount = 0, hurtFriend = false;
+        for (const tg of targets) {
+          if (Math.hypot(tb.x - tg.x, tb.y - tg.y) < 115) hitEnemyCount++;
+        }
+        for (const fr of friendlies) {
+          if (fr.alive && Math.hypot(tb.x - fr.x, tb.y - fr.y) < 120) hurtFriend = true;
+        }
+        if (hitEnemyCount > 0 && !hurtFriend) sc += 280 * hitEnemyCount;
+        if (hurtFriend) sc -= 600;
+      }
+    }
+
+    // Weapon tactical bonuses
+    if (wp.id === 'popcorn' && bestTargetDist < 62) sc += 105;
+    if (wp.id === 'banana' && bestTargetDist < 72) sc += 155;
+    if (wp.id === 'pepper' && bounced && bestTargetDist < 54) sc += 52;
+
+    // Strict friendly-fire & self-preservation penalty
+    const safeMult = wp.id === 'banana' ? 2.15 : wp.id === 'popcorn' ? 1.75 : 1.5;
+    for (const fr of friendlies) {
+      if (!fr.alive) continue;
+      const df = Math.hypot(hitX - fr.x, hitY - fr.y);
+      if (df < wp.radius * safeMult) sc -= (wp.radius * safeMult - df) * 14 + 220;
+    }
+    if (Math.hypot(hitX - shooter.x, hitY - shooter.y) < wp.radius * safeMult) sc -= 520;
+
+    return { score: sc, hitX, hitY, dist: bestTargetDist };
+  }
+
+  computeAIShot(shooter, targets, friendlies, wind, waterY, errStd = 0.03, opts = {}) {
+    const alive = targets.filter(t => t.alive);
+    if (!alive.length) return { weaponId: 'carrot', angle: -Math.PI * 0.75, power: 0.6 };
+    // Prioritize low-HP or cliff-perched player worms!
+    alive.sort((a, b) => {
+      const ca = this.isNearCliff(a.x, a.y, waterY).near ? -38 : 0;
+      const cb = this.isNearCliff(b.x, b.y, waterY).near ? -38 : 0;
+      return (a.hp + ca + Math.abs(a.x - shooter.x) * 0.06) - (b.hp + cb + Math.abs(b.x - shooter.x) * 0.06);
+    });
+    const goal = alive[0];
+    const dir = goal.x >= shooter.x ? 1 : -1;
+    const candidates = (opts.weapons && opts.weapons.length) ? opts.weapons : ['carrot', 'pepper'];
+    const tnts = opts.tnts || [];
+    const topCoarse = [];
+
+    // Stage 1: Wide coarse search across all permitted weapons & wind-compensated angles
+    for (const wid of candidates) {
+      const wp = WEAPONS.find(w => w.id === wid);
+      if (!wp || wp.airstrike || wp.movement) continue;
+      for (let deg = 12; deg <= 82; deg += 5) {
+        const rad = dir > 0 ? -deg * Math.PI / 180 : -(Math.PI - deg * Math.PI / 180);
+        for (let p = 0.28; p <= 0.98; p += 0.08) {
+          const ev = this._simShot(shooter, wp, rad, p, alive, friendlies, tnts, wind, waterY);
+          if (topCoarse.length < 4 || ev.score > topCoarse[topCoarse.length - 1].score) {
+            topCoarse.push({ score: ev.score, weaponId: wid, deg, power: p, rad });
+            topCoarse.sort((a, b) => b.score - a.score);
+            if (topCoarse.length > 4) topCoarse.pop();
+          }
+        }
+      }
+    }
+
+    let best = topCoarse[0] || { score: -1e9, weaponId: 'carrot', deg: 52, rad: dir > 0 ? -0.9 : -(Math.PI - 0.9), power: 0.68 };
+
+    // Stage 2: Fine ballistic sniper refinement around top 3 coarse solutions
+    for (let k = 0; k < Math.min(3, topCoarse.length); k++) {
+      const seed = topCoarse[k];
+      const wp = WEAPONS.find(w => w.id === seed.weaponId);
+      for (let dDeg = -4; dDeg <= 4; dDeg += 1) {
+        const deg = Math.max(8, Math.min(86, seed.deg + dDeg));
+        const rad = dir > 0 ? -deg * Math.PI / 180 : -(Math.PI - deg * Math.PI / 180);
+        for (let dp = -0.08; dp <= 0.081; dp += 0.02) {
+          const p = Math.max(0.26, Math.min(1.0, seed.power + dp));
+          const ev = this._simShot(shooter, wp, rad, p, alive, friendlies, tnts, wind, waterY);
+          if (ev.score > best.score) {
+            best = { score: ev.score, weaponId: seed.weaponId, deg, rad, power: p, hitX: ev.hitX, hitY: ev.hitY, dist: ev.dist };
+          }
+        }
+      }
+    }
+
     const jitter = () => (Math.random() + Math.random() - 1) * errStd;
     return {
       weaponId: best.weaponId,
-      angle: best.angle + jitter(),
-      power: Math.max(0.28, Math.min(1, best.power + jitter() * 0.6))
+      angle: best.rad + jitter(),
+      power: Math.max(0.28, Math.min(1, best.power + jitter() * 0.45))
     };
   }
 }
 
 
 // === game_loop.js ===
-// Core turn-based game loop, CCD projectile sim, particles, anti-thumb drag aiming & camera
+// Core turn-based game loop, CCD projectile sim, gust wind, Turn-5 tide, TNT chains, ruthless AI & rage-retry telemetry
 const ALLY_NAMES = ['麻薯团', '布丁酱', '小年糕'];
 const ENEMY_NAMES = ['抹茶怪', '芋泥球', '海苔仔'];
+
+const FailStore = (() => {
+  const KEY = 'puff_island_fails_v1';
+  let mem = {};
+  function load() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(KEY);
+        if (raw) mem = JSON.parse(raw) || {};
+      }
+    } catch (_) {}
+    return mem;
+  }
+  function save() {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(KEY, JSON.stringify(mem));
+    } catch (_) {}
+  }
+  return {
+    get: (idx) => { const d = load(); return Number(d[idx] || 0); },
+    inc: (idx) => { const d = load(); d[idx] = Number(d[idx] || 0) + 1; mem = d; save(); return d[idx]; },
+    reset: (idx) => { const d = load(); const prev = Number(d[idx] || 0); d[idx] = 0; mem = d; save(); return prev; },
+    getAll: () => ({ ...load() })
+  };
+})();
 
 class PuffGame {
   constructor() {
@@ -870,17 +1131,22 @@ class PuffGame {
     this.crates = [];
     this.projs = [];
     this.blimp = null;
-    this.particles = Array.from({ length: 320 }, () => ({ active: false }));
+    this.particles = Array.from({ length: 340 }, () => ({ active: false }));
     this.floatTexts = [];
     this.flags = [];
     this.wind = 0;
+    this.prevWind = 0;
+    this.windShift = 0;
+    this.isGust = false;
     this.waterY = WATER_BASE_Y;
+    this.tideLevel = 0;
+    this.tideWarning = false;
     this.turnNum = 1;
     this.teamTurn = 'ally';
     this.allyCursor = 0;
     this.enemyCursor = 0;
     this.activeWorm = null;
-    this.turnTimer = 25;
+    this.turnTimer = 20;
     this.phaseTimer = 0;
     this.hitstop = 0;
     this.slowMo = 0;
@@ -888,14 +1154,26 @@ class PuffGame {
     this.flashAlpha = 0;
     this.overviewMode = false;
     this.ammo = {};
+    this.enemyAmmo = {};
     this.selWeapon = 'carrot';
     this.prevWeapon = 'carrot';
+    this.aiWeapon = 'carrot';
     this.sodaUsed = false;
     this.aiPlan = null;
     this.time = 0;
     this.craters = 0;
     this.shots = 0;
     this.totalDmg = 0;
+    this.lastShotTeam = 'ally';
+    this.lastShotWeapon = 'carrot';
+    this.lastAllyDeathCause = null;
+    this.lastAllyDeathWeapon = null;
+    this.tideDeaths = 0;
+    this.selfHarms = 0;
+    this.cliffDrops = 0;
+    this.closestNearMiss = null;
+    this.defeatReport = null;
+    this.prevFailsOnWin = 0;
     this.drag = { active: false, sx: 0, sy: 0, cx: 0, cy: 0, angle: -0.7, power: 0, cancel: true, targetX: 640, lastStep: 0 };
     this.keys = { left: false, right: false };
     this.cam = { x: WORLD_W * 0.5, y: WORLD_H * 0.52, zoom: 1, tx: WORLD_W * 0.5, ty: WORLD_H * 0.52, tzoom: 1 };
@@ -904,11 +1182,15 @@ class PuffGame {
     this.onHUD = null;
   }
 
-  loadLevel(idx) {
+  getFails(idx = this.levelIdx) { return FailStore.get(idx); }
+
+  loadLevel(idx, opts = {}) {
     this.levelIdx = (idx + LEVELS.length) % LEVELS.length;
     this.level = LEVELS[this.levelIdx];
     this.terrain.build(this.level);
     this.waterY = WATER_BASE_Y;
+    this.tideLevel = 0;
+    this.tideWarning = false;
     this.turnNum = 1;
     this.teamTurn = 'ally';
     this.allyCursor = 0;
@@ -920,26 +1202,52 @@ class PuffGame {
     this.flags = [];
     this.particles.forEach(p => { p.active = false; });
     this.craters = 0; this.shots = 0; this.totalDmg = 0;
+    this.lastShotTeam = 'ally'; this.lastShotWeapon = 'carrot';
+    this.lastAllyDeathCause = null; this.lastAllyDeathWeapon = null;
+    this.tideDeaths = 0; this.selfHarms = 0; this.cliffDrops = 0;
+    this.closestNearMiss = null; this.defeatReport = null; this.prevFailsOnWin = 0;
+    this.hitstop = 0; this.slowMo = 0; this.trauma = 0; this.flashAlpha = 0;
+    this.drag.active = false;
     this.ammo = {};
     WEAPONS.forEach(w => { this.ammo[w.id] = w.ammo; });
+    this.enemyAmmo = { ...(this.level.enemyAmmo || { carrot: -1, pepper: -1 }) };
     this.selWeapon = 'carrot';
     this.prevWeapon = 'carrot';
+    this.aiWeapon = 'carrot';
+    this.sodaUsed = false;
+    this.aiPlan = null;
     this.overviewMode = false;
     this.worms = [];
     this.level.allyX.forEach((x, i) => this.worms.push(this._makeWorm('ally', i, x)));
     this.level.enemyX.forEach((x, i) => this.worms.push(this._makeWorm('enemy', i, x)));
     this.tnts = (this.level.tnts || []).map(x => {
       const gy = this._safeGround(x);
-      return { x, y: gy - 13, alive: true, pulse: Math.random() * 6 };
+      return { x, y: gy - 13, vx: 0, vy: 0, inAir: false, alive: true, pulse: Math.random() * 6 };
     });
-    this._rollWind();
+    this.prevWind = 0;
+    this._rollWind(true);
     this.activeWorm = this.worms.find(w => w.team === 'ally');
-    const e0 = this.worms.find(w => w.team === 'enemy');
-    this.cam.x = e0 ? e0.x : WORLD_W * 0.72;
-    this.cam.y = e0 ? e0.y - 30 : 400;
-    this.state = 'INTRO';
-    this.phaseTimer = 1.15;
+    if (opts.fast && this.activeWorm) {
+      this.cam.x = this.activeWorm.x + 30;
+      this.cam.y = this.activeWorm.y - 30;
+      this.state = 'AIM';
+      this.turnTimer = 20;
+      this.phaseTimer = 0;
+      const fails = FailStore.get(this.levelIdx);
+      SFX.quickRetry();
+      this.addFloat(this.activeWorm.x, this.activeWorm.y - 44, fails > 0 ? `🔥 不服！第${fails + 1}次复仇开炮！` : '🔥 秒速开炮！', '#ff5b69', 1.28);
+    } else {
+      const e0 = this.worms.find(w => w.team === 'enemy');
+      this.cam.x = e0 ? e0.x : WORLD_W * 0.72;
+      this.cam.y = e0 ? e0.y - 30 : 400;
+      this.state = 'INTRO';
+      this.phaseTimer = 0.95;
+    }
     this._emitHUD();
+  }
+
+  quickRestart() {
+    this.loadLevel(this.levelIdx, { fast: true });
   }
 
   _safeGround(x) {
@@ -956,18 +1264,45 @@ class PuffGame {
 
   _makeWorm(team, idx, x) {
     const gy = this._safeGround(x);
+    const maxHp = team === 'ally' ? (this.level.allyHp || 85) : (this.level.enemyHp || 105);
     return {
       id: `${team}_${idx}`, team, name: team === 'ally' ? ALLY_NAMES[idx % 3] : ENEMY_NAMES[idx % 3],
-      hat: idx % 3, x, y: gy - 13, vx: 0, vy: 0, hp: 100, maxHp: 100,
-      facing: team === 'ally' ? 1 : -1, inAir: false, alive: true,
-      exitMode: null, exitT: 0, expr: 'idle', exprT: 0,
-      squashX: 1, squashY: 1, blinkT: 1 + Math.random() * 3, aimAngle: team === 'ally' ? -0.75 : -(Math.PI - 0.75)
+      hat: idx % 3, x, y: gy - 13, vx: 0, vy: 0, hp: maxHp, maxHp,
+      facing: team === 'ally' ? 1 : -1, inAir: false, alive: true, slipT: 0,
+      exitMode: null, exitT: 0, deathCause: null, lastHitBy: null,
+      expr: 'idle', exprT: 0, squashX: 1, squashY: 1,
+      blinkT: 1 + Math.random() * 3, aimAngle: team === 'ally' ? -0.75 : -(Math.PI - 0.75)
     };
   }
 
-  _rollWind() {
+  _rollWind(isFirst = false) {
     const m = this.level.windMax;
-    this.wind = Math.round((Math.random() * 2 - 1) * m);
+    const prev = this.wind;
+    this.prevWind = prev;
+    let dir;
+    if (isFirst || prev === 0) {
+      dir = Math.random() > 0.5 ? 1 : -1;
+    } else {
+      // 68% chance of sudden dramatic wind reversal!
+      dir = Math.random() < 0.68 ? -Math.sign(prev) : Math.sign(prev);
+    }
+    const gustChance = isFirst ? 0.25 : Math.min(0.54, 0.34 + this.levelIdx * 0.04);
+    const triggerGust = Math.random() < gustChance;
+    let mag;
+    if (triggerGust) {
+      mag = Math.max(48, Math.round(m * (0.80 + Math.random() * 0.36)));
+    } else {
+      mag = Math.round(m * (0.30 + Math.random() * 0.44));
+    }
+    this.wind = dir * mag;
+    this.windShift = this.wind - prev;
+    this.isGust = Math.abs(this.wind) >= Math.max(46, Math.round(m * 0.72));
+    if (!isFirst && this.isGust) {
+      SFX.gust();
+      const arrow = this.wind > 0 ? '→' : '←';
+      const lvl = (Math.abs(this.wind) / 15).toFixed(1);
+      this.addFloat(this.cam.x, Math.max(150, this.cam.y - 75), `🌪️ 阵风警报！${arrow}${lvl}级狂风！`, '#ff3b4e', 1.32);
+    }
   }
 
   selectWeapon(id) {
@@ -980,20 +1315,43 @@ class PuffGame {
     return true;
   }
 
+  _advanceTideIfDue() {
+    if (this.turnNum === TIDE_START_TURN - 1) {
+      this.tideWarning = true;
+      SFX.tideAlert();
+      this.addFloat(this.cam.x, Math.min(this.waterY - 60, this.cam.y - 20), '⚠️ 下回合开始急剧涨潮！速抢高地！', '#ffd23f', 1.3);
+    } else if (this.turnNum >= TIDE_START_TURN) {
+      this.tideWarning = false;
+      this.waterY = Math.max(TIDE_MIN_Y, this.waterY - TIDE_RISE_STEP);
+      this.tideLevel++;
+      this.trauma = Math.min(1, this.trauma + 0.28);
+      SFX.tideAlert();
+      SFX.splash();
+      this.addFloat(this.cam.x, this.waterY - 46, `🌊 第${this.turnNum}回合急剧涨潮！低洼必淹！`, '#3ec8ff', 1.35);
+      // Immediately submerge worms caught in lowlands
+      for (const w of this.worms) {
+        if (w.alive && w.y > this.waterY - 4) this._retireWorm(w, 'water', 'tide');
+      }
+      for (const t of this.tnts) {
+        if (t.alive && t.y > this.waterY - 4) {
+          t.alive = false;
+          this._spawnSplash(t.x, this.waterY);
+        }
+      }
+    }
+  }
+
   _nextTurn(keepSameTeam = false) {
     if (this._checkEnd()) return;
     if (!keepSameTeam) {
       this.teamTurn = this.teamTurn === 'ally' ? 'enemy' : 'ally';
       if (this.teamTurn === 'ally') {
         this.turnNum++;
-        if (this.turnNum >= 8) {
-          this.waterY = Math.max(460, this.waterY - 24);
-          this.addFloat(this.cam.x, this.waterY - 40, '🌊 海水涨潮！', '#3ec8ff', 1.3);
-          SFX.splash();
-        }
+        this._advanceTideIfDue();
+        if (this._checkEnd()) return;
         if (this.turnNum % 3 === 0 && this.crates.length < 2) this._spawnCrate();
       }
-      this._rollWind();
+      this._rollWind(false);
       this.sodaUsed = false;
     }
     const pool = this.worms.filter(w => w.team === this.teamTurn && w.alive);
@@ -1002,20 +1360,23 @@ class PuffGame {
       this.activeWorm = pool[this.allyCursor % pool.length];
       this.allyCursor++;
       this.state = 'AIM';
-      this.turnTimer = 25;
+      this.turnTimer = 20;
       this.overviewMode = (this.selWeapon === 'airstrike');
     } else {
       this.activeWorm = pool[this.enemyCursor % pool.length];
       this.enemyCursor++;
       this.state = 'AI_THINK';
-      this.phaseTimer = 0.85;
+      this.phaseTimer = 0.82;
       this.overviewMode = false;
+      const allowed = (this.level.aiWeapons || ['carrot', 'pepper']).filter(id => this.enemyAmmo[id] !== 0);
       this.aiPlan = this.terrain.computeAIShot(
         this.activeWorm,
         this.worms.filter(w => w.team === 'ally'),
         this.worms.filter(w => w.team === 'enemy'),
-        this.wind, this.waterY, this.level.aiErr
+        this.wind, this.waterY, this.level.aiErr,
+        { weapons: allowed.length ? allowed : ['carrot'], tnts: this.tnts, levelIdx: this.levelIdx }
       );
+      this.aiWeapon = this.aiPlan.weaponId;
       this.activeWorm.facing = Math.cos(this.aiPlan.angle) >= 0 ? 1 : -1;
       this.activeWorm.aimAngle = this.aiPlan.angle;
     }
@@ -1024,18 +1385,23 @@ class PuffGame {
 
   _spawnCrate() {
     const cx = 240 + Math.random() * 800;
-    const isAmmo = Math.random() > 0.5;
+    const isAmmo = Math.random() > 0.45;
     this.crates.push({ x: cx, y: 40, vy: 58, grounded: false, kind: isAmmo ? 'ammo' : 'cake', alive: true });
     this.addFloat(cx, 110, isAmmo ? '📦 空投弹药箱！' : '🍰 空投回血蛋糕！', '#ffd23f', 1.15);
   }
 
-  fireCurrent(angle, power, targetX = 640) {
+  fireCurrent(angle, power, targetX = 640, overrideWeaponId = null) {
     const w = this.activeWorm;
     if (!w || !w.alive) return;
-    const wp = WEAPONS.find(x => x.id === this.selWeapon) || WEAPONS[0];
-    if (this.ammo[wp.id] === 0) return;
-    if (this.ammo[wp.id] > 0) this.ammo[wp.id]--;
-    this.shots++;
+    const isEnemy = w.team === 'enemy';
+    const wid = overrideWeaponId || (isEnemy ? this.aiWeapon : this.selWeapon);
+    const wp = WEAPONS.find(x => x.id === wid) || WEAPONS[0];
+    const ammoBag = isEnemy ? this.enemyAmmo : this.ammo;
+    if (ammoBag[wp.id] === 0) return;
+    if (ammoBag[wp.id] > 0) ammoBag[wp.id]--;
+    if (!isEnemy) this.shots++;
+    this.lastShotTeam = w.team;
+    this.lastShotWeapon = wp.id;
     this.overviewMode = false;
     w.aimAngle = angle;
     w.facing = Math.cos(angle) >= 0 ? 1 : -1;
@@ -1054,7 +1420,8 @@ class PuffGame {
       const fromLeft = targetX >= WORLD_W * 0.5 ? true : Math.random() > 0.4;
       this.blimp = {
         x: fromLeft ? -110 : WORLD_W + 110, y: 74,
-        vx: fromLeft ? 430 : -430, targetX, dropped: 0, dropSpacing: 38, dir: fromLeft ? 1 : -1
+        vx: fromLeft ? 430 : -430, targetX, dropped: 0, dropSpacing: 38, dir: fromLeft ? 1 : -1,
+        sourceTeam: w.team
       };
       this.state = 'FIRE'; this.phaseTimer = 0;
       this._emitHUD();
@@ -1067,63 +1434,99 @@ class PuffGame {
       windK: wp.windK, bounce: wp.bounce, fuse: wp.fuse, age: 0,
       radius: wp.radius, dmg: wp.dmg, knock: wp.knock,
       bounces: 0, drilling: false, drillLeft: wp.drillTime || 0,
-      sub: false, color: wp.color, r: 6, owner: w.id
+      sub: false, color: wp.color, r: 6, owner: w.id, sourceTeam: w.team
     });
     w.squashX = 1.22; w.squashY = 0.8;
-    if (this.ammo[wp.id] === 0) this.selWeapon = 'carrot';
+    if (!isEnemy && this.ammo[wp.id] === 0) this.selWeapon = 'carrot';
     this.state = 'FIRE'; this.phaseTimer = 0;
     this._emitHUD();
   }
 
-  detonate(x, y, radius, dmg, knock, weaponId = 'carrot', isSub = false) {
+  detonate(x, y, radius, dmg, knock, weaponId = 'carrot', isSub = false, sourceTeam = this.lastShotTeam, chainDepth = 0) {
     const res = this.terrain.carveCrater(x, y, radius, true);
     this.craters++;
-    const big = radius >= 42;
-    this.trauma = Math.min(1, this.trauma + (big ? 0.55 : 0.3));
-    if (big) { this.hitstop = 0.04; this.flashAlpha = 0.34; }
-    SFX.explode(radius / 38);
+    const big = radius >= 42 || chainDepth > 0;
+    this.trauma = Math.min(1, this.trauma + (chainDepth > 0 ? 0.65 : big ? 0.55 : 0.32));
+    if (big) { this.hitstop = Math.max(this.hitstop, chainDepth > 0 ? 0.055 : 0.04); this.flashAlpha = Math.max(this.flashAlpha, chainDepth > 0 ? 0.44 : 0.34); }
+    if (chainDepth > 0) SFX.chainBoom(chainDepth);
+    else SFX.explode(radius / 38);
     this._spawnExplosionVFX(x, y, radius);
-    // Chain TNT barrels
-    for (const t of this.tnts) {
-      if (t.alive && Math.hypot(t.x - x, t.y - y) < radius + 24) {
-        t.alive = false;
-        this.addFloat(t.x, t.y - 20, '💥 连锁引爆!', '#ff5b69', 1.25);
-        this.detonate(t.x, t.y, 56, 52, 430, 'tnt', true);
+
+    // Track player near-miss telemetry for spicy defeat roasts
+    if (sourceTeam === 'ally' && !isSub) {
+      for (const ew of this.worms) {
+        if (!ew.alive || ew.team !== 'enemy') continue;
+        const dm = Math.hypot(ew.x - x, ew.y - y);
+        if (dm < 140 && (!this.closestNearMiss || dm < this.closestNearMiss.dist)) {
+          this.closestNearMiss = { dist: Math.round(dm), targetName: ew.name, wind: this.wind, isGust: this.isGust };
+        }
       }
     }
-    // Damage & radial knockback on worms
-    const blastR = radius * 1.48;
+
+    // Chain TNT barrels with amplified blast & cascading knockback
+    const chainR = radius + 42;
+    for (const t of this.tnts) {
+      if (t.alive && Math.hypot(t.x - x, t.y - y) < chainR) {
+        t.alive = false;
+        const nextChain = chainDepth + 1;
+        const label = nextChain >= 3 ? `🌋 ${nextChain}连核爆塌方!!` : nextChain === 2 ? '🔥🔥 二连连锁爆破!' : '💥 连环炸药桶!';
+        this.addFloat(t.x, t.y - 22, label, '#ff4d5a', nextChain >= 2 ? 1.4 : 1.25);
+        this.detonate(t.x, t.y, 64, 58, 560, 'tnt', true, sourceTeam, nextChain);
+      }
+    }
+
+    // Damage & enhanced cliff-shearing radial knockback on worms
+    const blastR = radius * 1.54;
     for (const w of this.worms) {
       if (!w.alive) continue;
       const dx = w.x - x, dy = (w.y - 4) - y;
       const dist = Math.hypot(dx, dy);
       if (dist < blastR) {
-        const f = Math.max(0.2, 1 - dist / blastR);
+        const f = Math.max(0.22, 1 - dist / blastR);
         const deal = Math.max(4, Math.round(dmg * f));
         w.hp = Math.max(0, w.hp - deal);
-        this.totalDmg += deal;
-        const ang = Math.atan2(dy - 18, dx || (Math.random() - 0.5));
-        w.vx += Math.cos(ang) * knock * f;
-        w.vy += Math.sin(ang) * knock * f - 150 * f;
-        w.inAir = true; w.expr = 'hurt'; w.exprT = 1.4;
-        w.squashX = 1.3; w.squashY = 0.72;
-        this.addFloat(w.x, w.y - 26, `-${deal}`, w.team === 'enemy' ? '#ff5b69' : '#ff9800', deal >= 32 ? 1.3 : 1);
+        if (sourceTeam === 'ally' && w.team === 'enemy') this.totalDmg += deal;
+        if (sourceTeam === 'ally' && w.team === 'ally') this.selfHarms++;
+        w.lastHitBy = { team: sourceTeam, weapon: weaponId, time: this.time };
+
+        // Check if footing beneath worm was blown away or worm stands near cliff
+        const footingLost = !this.terrain.isSolid(w.x, w.y + 16);
+        const cliff = this.terrain.isNearCliff(w.x, w.y, this.waterY);
+        const shearMult = (footingLost ? 1.18 : 1.0) * (cliff.near ? 1.14 : 1.0);
+        const ang = Math.atan2(dy - 20, dx || (Math.random() - 0.5));
+        w.vx += Math.cos(ang) * knock * f * shearMult;
+        if (cliff.near && (w.x - x) * cliff.dir >= -14) {
+          w.vx += cliff.dir * 85 * f;
+        }
+        w.vy += Math.sin(ang) * knock * f * shearMult - (footingLost ? 195 : 160) * f;
+        w.inAir = true; w.slipT = Math.max(w.slipT || 0, 0.72);
+        w.expr = 'hurt'; w.exprT = 1.4;
+        w.squashX = 1.32; w.squashY = 0.7;
+        this.addFloat(w.x, w.y - 26, `-${deal}`, w.team === 'enemy' ? '#ff5b69' : '#ff9800', deal >= 34 ? 1.32 : 1.04);
         SFX.hurt();
-        if (w.hp <= 0) this._retireWorm(w, 'flag');
+        if (w.hp <= 0) {
+          const cause = (w.team === 'ally' && sourceTeam === 'ally')
+            ? 'self_blast'
+            : (weaponId === 'tnt' ? 'tnt_chain' : 'enemy_weapon');
+          this._retireWorm(w, 'flag', cause);
+        }
       }
     }
+
     // Cluster / Banana splits
     if (!isSub && (weaponId === 'popcorn' || weaponId === 'banana')) {
       const wp = WEAPONS.find(k => k.id === weaponId);
+      const subKnock = wp.subKnock || 310;
       for (let i = 0; i < wp.subCount; i++) {
         const spread = -Math.PI * 0.5 + (i - 2) * 0.34 + (Math.random() - 0.5) * 0.14;
-        const spd = (weaponId === 'banana' ? 320 : 260) + Math.random() * 140;
+        const spd = (weaponId === 'banana' ? 325 : 265) + Math.random() * 140;
         this.projs.push({
           weaponId, x, y: y - 8, vx: Math.cos(spread) * spd, vy: Math.sin(spread) * spd - 60,
           windK: 0.15, bounce: weaponId === 'banana' ? 0.78 : 0.35,
           fuse: weaponId === 'banana' ? 1.35 + i * 0.14 : 0, age: 0,
-          radius: wp.subRadius, dmg: wp.subDmg, knock: 260,
-          bounces: 0, drilling: false, drillLeft: 0, sub: true, color: wp.color, r: 5, owner: null
+          radius: wp.subRadius, dmg: wp.subDmg, knock: subKnock,
+          bounces: 0, drilling: false, drillLeft: 0, sub: true, color: wp.color, r: 5,
+          owner: null, sourceTeam
         });
       }
       if (weaponId === 'banana') this.slowMo = 0.45;
@@ -1131,14 +1534,22 @@ class PuffGame {
     return res;
   }
 
-  _retireWorm(w, mode) {
+  _retireWorm(w, mode, cause = null) {
     if (!w.alive) return;
     w.alive = false; w.hp = 0; w.exitMode = mode; w.exitT = 0;
+    w.deathCause = cause;
+    if (w.team === 'ally') {
+      this.lastAllyDeathCause = cause || (mode === 'water' ? 'enemy_water' : 'enemy_weapon');
+      this.lastAllyDeathWeapon = w.lastHitBy?.weapon || this.lastShotWeapon;
+      if (cause === 'tide') this.tideDeaths++;
+      if (cause === 'enemy_water' || cause === 'tnt_chain') this.cliffDrops++;
+    }
     if (mode === 'water') {
-      w.vx = (Math.random() > 0.5 ? 1 : -1) * 32; w.vy = 0;
+      w.vx = (Math.random() > 0.5 ? 1 : -1) * 34; w.vy = 0;
       SFX.splash();
       this._spawnSplash(w.x, this.waterY);
-      this.addFloat(w.x, this.waterY - 34, '🦆 游泳圈漂走啦!', '#3ec8ff', 1.2);
+      const msg = cause === 'tide' ? '🌊 涨潮淹成小黄鸭!' : cause === 'self_fall' ? '🦆 自炸脚底掉海啦!' : '🦆 震落海中漂走啦!';
+      this.addFloat(w.x, this.waterY - 34, msg, '#3ec8ff', 1.24);
     } else {
       this.flags.push({ x: w.x, y: w.y + 8, team: w.team });
       SFX.retreat();
@@ -1149,12 +1560,89 @@ class PuffGame {
     this._emitHUD();
   }
 
+  buildDefeatReport(fails) {
+    const enemies = this.worms.filter(w => w.team === 'enemy' && w.alive);
+    enemies.sort((a, b) => a.hp - b.hp);
+    const lowest = enemies[0] || { name: '抹茶怪', hp: 1, maxHp: 100, x: 640, y: 400 };
+    const remHpTotal = enemies.reduce((s, w) => s + w.hp, 0);
+    const nearCliff = this.terrain.isNearCliff(lowest.x, lowest.y, this.waterY).near;
+    const windLvl = (Math.abs(this.wind) / 15).toFixed(1);
+    const windStr = this.wind === 0 ? '无风' : `${this.wind > 0 ? '→' : '←'}${windLvl}级`;
+    const tideRise = Math.max(0, WATER_BASE_Y - this.waterY);
+
+    let streakBadge;
+    if (fails <= 1) streakBadge = `🔥 本岛已翻船 ${fails} 次 · 刚才绝对是手滑，再轰它！`;
+    else if (fails <= 3) streakBadge = `🔥 本岛已翻船 ${fails} 次 · 我就不信炸不飞它！`;
+    else if (fails <= 6) streakBadge = `💢 本岛已翻船 ${fails} 次 · ${lowest.name}已在崖边笑出猪叫！`;
+    else streakBadge = `🌋 本岛已翻船 ${fails} 次 · 血海深仇！不拆平此岛绝不罢休！`;
+
+    let headline = '🦆 全员游泳圈返航~';
+    let taunt = '';
+    if (enemies.length === 1 && lowest.hp <= 15) {
+      headline = `😱 敌虫仅剩 ${lowest.hp} 血！差一点炸下海！`;
+      taunt = nearCliff
+        ? `气死人！敌方最后一只「${lowest.name}」仅剩 ${lowest.hp} 滴血还在崖边晃悠！刚才${Math.abs(this.wind) >= 40 ? '逆风多压 5°' : '多拉 3% 力度'}就直接炸下海喂鱼了！`
+        : `血压飙升！敌方最后一只「${lowest.name}」只剩 ${lowest.hp} 滴血苟活！差一颗爆米花屑就反杀成功了！`;
+    } else if (lowest.hp <= 15) {
+      headline = `😤 差一丝血没补刀！「${lowest.name}」仅剩 ${lowest.hp} 血！`;
+      taunt = `「${lowest.name}」残血 ${lowest.hp} 滴还在那挤眉弄眼！下局先收了它的人头再拆悬崖！`;
+    } else if (this.lastAllyDeathCause === 'self_fall') {
+      headline = '🤡 自己把脚下炸穿掉海里笑死！';
+      taunt = `脚底地板全炸没了直接丝滑入水变小黄鸭！敌方「${lowest.name}」（剩 ${lowest.hp} 血）笑得帽子都歪了！`;
+    } else if (this.lastAllyDeathCause === 'self_blast') {
+      headline = this.isGust ? '🌪️ 狂风把炮弹吹回来糊脸自炸！' : '💥 自己一炮把自己送走了！';
+      taunt = this.isGust
+        ? `${windStr}阵风把你的炮弹直接吹回脑门！大风回合千万别瞎抬高角盲射！`
+        : `贴墙开炮炸到自家脑门原地升天！对面「${lowest.name}」连炮都没开就笑赢了！`;
+    } else if (this.lastAllyDeathCause === 'tide' || this.tideDeaths > 0) {
+      headline = '🌊 被急剧涨潮淹成小黄鸭了！';
+      taunt = `第 ${this.turnNum} 回合海面暴涨 +${tideRise}px 把低洼全吞了！第 5 回合起涨潮不讲武德，开局就得抢高地速杀！`;
+    } else if (this.lastAllyDeathCause === 'tnt_chain') {
+      headline = '💥 连环炸药桶直接把你炸成烟花！';
+      taunt = `紧挨 TNT 还不挪步，对面一发神狙引爆连锁塌方把你震进海里！下局先手打爆对面的桶！`;
+    } else if (this.lastAllyDeathCause === 'enemy_water') {
+      headline = '🦆 站崖边被一炮震落海里漂走了！';
+      taunt = `开完炮不趁 2 秒撤退往里走两步，直接被「${lowest.name}」含风神狙轰下悬崖喂鱼！`;
+    } else if (this.lastAllyDeathWeapon === 'banana' || this.lastAllyDeathWeapon === 'popcorn') {
+      const wName = this.lastAllyDeathWeapon === 'banana' ? '疯狂香蕉串' : '爆米花子母弹';
+      headline = `🍌 被对面 ${wName} 洗地教做人！`;
+      taunt = `高阶岛 AI 直接掏出${wName}含风神狙！敌方「${lowest.name}」还剩 ${lowest.hp} 血，下局用空袭和香蕉串炸回面子！`;
+    } else {
+      headline = `😤 翻船了！敌虫「${lowest.name}」剩 ${lowest.hp} 血嘲讽中！`;
+      taunt = Math.abs(this.wind) >= 42
+        ? `刚才 ${windStr} 强风把你的落点全吹歪了！敌方总血量仅剩 ${remHpTotal}，看准风向仪再压低一点角就能翻盘！`
+        : `敌方「${lowest.name}」仅剩 ${lowest.hp} 血${nearCliff ? '且正站在悬崖边' : ''}！瞄准它脚下或旁边 TNT 一发就能送它变小黄鸭！`;
+    }
+
+    return {
+      fails,
+      headline,
+      streakBadge,
+      taunt,
+      lowestEnemyHp: lowest.hp,
+      lowestEnemyName: lowest.name,
+      remEnemyCount: enemies.length,
+      remHpTotal,
+      detail: `💀 残敌最低 ${lowest.hp} 血(共${enemies.length}只) · 🌊 涨潮 +${tideRise}px · 🚩 风力 ${windStr}`
+    };
+  }
+
   _checkEnd() {
+    if (this.state === 'WIN' || this.state === 'LOSE') return true;
     const a = this.worms.filter(w => w.team === 'ally' && w.alive).length;
     const e = this.worms.filter(w => w.team === 'enemy' && w.alive).length;
     if (e === 0 || a === 0) {
-      this.state = e === 0 ? 'WIN' : 'LOSE';
-      e === 0 ? SFX.win() : SFX.lose();
+      if (e === 0) {
+        this.state = 'WIN';
+        this.prevFailsOnWin = FailStore.reset(this.levelIdx);
+        this.defeatReport = null;
+        SFX.win();
+      } else {
+        this.state = 'LOSE';
+        const fails = FailStore.inc(this.levelIdx);
+        this.defeatReport = this.buildDefeatReport(fails);
+        SFX.lose();
+      }
       this._emitHUD();
       return true;
     }
@@ -1171,6 +1659,7 @@ class PuffGame {
     if (this.slowMo > 0) this.slowMo = Math.max(0, this.slowMo - dt);
 
     this._updateParticles(simDt);
+    this._updateTnts(simDt);
     this._updateWorms(simDt);
     this._updateCrates(simDt);
     this._updateBlimp(simDt);
@@ -1178,20 +1667,19 @@ class PuffGame {
 
     if (this.state === 'INTRO') {
       this.phaseTimer -= dt;
-      if (this.phaseTimer <= 0) { this.state = 'AIM'; this.turnTimer = 25; this._emitHUD(); }
+      if (this.phaseTimer <= 0) { this.state = 'AIM'; this.turnTimer = 20; this._emitHUD(); }
     } else if (this.state === 'AIM') {
       const w = this.activeWorm;
       if (w && w.alive && !w.inAir) {
-        if (this.keys.left) this.terrain.moveWorm(w, -1, 130 * simDt);
-        if (this.keys.right) this.terrain.moveWorm(w, 1, 130 * simDt);
+        if (this.keys.left) this.terrain.moveWorm(w, -1, 132 * simDt);
+        if (this.keys.right) this.terrain.moveWorm(w, 1, 132 * simDt);
       }
       this.turnTimer -= dt;
       if (this.turnTimer <= 0) this._nextTurn(false);
     } else if (this.state === 'AI_THINK') {
       this.phaseTimer -= dt;
       if (this.phaseTimer <= 0 && this.aiPlan) {
-        this.selWeapon = this.aiPlan.weaponId;
-        this.fireCurrent(this.aiPlan.angle, this.aiPlan.power);
+        this.fireCurrent(this.aiPlan.angle, this.aiPlan.power, 640, this.aiPlan.weaponId);
       }
     } else if (this.state === 'FIRE') {
       this.phaseTimer += simDt;
@@ -1203,7 +1691,8 @@ class PuffGame {
       }
     } else if (this.state === 'SETTLE') {
       this.phaseTimer += simDt;
-      const moving = this.worms.some(w => w.alive && (w.inAir || Math.hypot(w.vx, w.vy) > 16));
+      const moving = this.worms.some(w => w.alive && (w.inAir || Math.hypot(w.vx, w.vy) > 16))
+        || this.tnts.some(t => t.alive && t.inAir);
       if ((!moving && this.phaseTimer > 0.45) || this.phaseTimer > 2.8) {
         if (this._checkEnd()) return;
         if (this.sodaUsed && this.teamTurn === 'ally' && this.activeWorm && this.activeWorm.alive) {
@@ -1217,13 +1706,46 @@ class PuffGame {
     } else if (this.state === 'RETREAT') {
       const w = this.activeWorm;
       if (w && w.alive && !w.inAir) {
-        if (this.keys.left) this.terrain.moveWorm(w, -1, 140 * simDt);
-        if (this.keys.right) this.terrain.moveWorm(w, 1, 140 * simDt);
+        if (this.keys.left) this.terrain.moveWorm(w, -1, 145 * simDt);
+        if (this.keys.right) this.terrain.moveWorm(w, 1, 145 * simDt);
       }
       this.phaseTimer -= dt;
       if (this.phaseTimer <= 0) this._nextTurn(false);
     }
     this._updateCamera(dt);
+  }
+
+  _updateTnts(dt) {
+    for (const t of this.tnts) {
+      if (!t.alive) continue;
+      const supported = this.terrain.isSolid(t.x, t.y + 14)
+        || this.terrain.isSolid(t.x - 7, t.y + 14)
+        || this.terrain.isSolid(t.x + 7, t.y + 14);
+      if (!supported) {
+        t.inAir = true;
+        t.vy += GRAVITY * dt;
+        const ny = t.y + t.vy * dt;
+        if (ny >= this.waterY - 2) {
+          t.alive = false; t.inAir = false;
+          SFX.splash(); this._spawnSplash(t.x, this.waterY);
+          this.addFloat(t.x, this.waterY - 26, '💦 炸药桶落水哑火', '#9ee6ff', 1.0);
+          continue;
+        }
+        if (this.terrain.isSolid(t.x, ny + 13)) {
+          if (t.vy > 180) {
+            t.alive = false; t.inAir = false;
+            this.addFloat(t.x, ny - 20, '💥 坠崖自爆!', '#ff4d5a', 1.25);
+            this.detonate(t.x, ny, 64, 58, 560, 'tnt', true, this.lastShotTeam, 1);
+            continue;
+          }
+          t.vy = 0; t.inAir = false;
+        } else {
+          t.y = ny;
+        }
+      } else {
+        t.vy = 0; t.inAir = false;
+      }
+    }
   }
 
   _updateProjs(dt) {
@@ -1237,13 +1759,13 @@ class PuffGame {
       if (p.drilling) {
         p.drillLeft -= dt;
         const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
-        const res = this.terrain.tunnelSeg(p.x, p.y, nx, ny, 11);
+        const res = this.terrain.tunnelSeg(p.x, p.y, nx, ny, 12);
         p.x = res.x; p.y = res.y;
         if (Math.random() < 0.45) SFX.drill();
         this._spawnPuff(p.x, p.y, this.level.dirtTop, 2);
         const hitW = this.worms.find(w => w.alive && Math.hypot(w.x - p.x, w.y - p.y) < 16);
         if (p.drillLeft <= 0 || res.stoppedByBedrock || hitW) {
-          this.detonate(p.x, p.y, p.radius, p.dmg, p.knock, p.weaponId, p.sub);
+          this.detonate(p.x, p.y, p.radius, p.dmg, p.knock, p.weaponId, p.sub, p.sourceTeam);
           this.projs.splice(i, 1);
         }
         continue;
@@ -1257,9 +1779,11 @@ class PuffGame {
       for (let s = 0; s < subN; s++) {
         p.x += p.vx * sdt; p.y += p.vy * sdt;
         if (p.fuse > 0 && p.age >= p.fuse) { exploded = true; break; }
-        // Direct worm hit check (skip shooter for first 0.14s)
+        // Direct worm or TNT hit check (skip shooter for first 0.16s)
         const hitW = this.worms.find(w => w.alive && (p.age > 0.16 || w.id !== p.owner) && Math.hypot(w.x - p.x, w.y - p.y) < 15);
         if (hitW && p.fuse === 0) { exploded = true; break; }
+        const hitT = this.tnts.find(t => t.alive && Math.hypot(t.x - p.x, t.y - p.y) < 16);
+        if (hitT && p.fuse === 0) { exploded = true; break; }
         const col = this.terrain.collideCircle(p.x, p.y, p.r);
         if (col.hit) {
           if (p.weaponId === 'mole' && !col.hitBedrock) {
@@ -1278,7 +1802,7 @@ class PuffGame {
       }
       if (Math.random() < 0.65) this._spawnPuff(p.x, p.y, p.weaponId === 'carrot' ? '#fff7e6' : p.color, 1);
       if (exploded) {
-        this.detonate(p.x, p.y, p.radius, p.dmg, p.knock, p.weaponId, p.sub);
+        this.detonate(p.x, p.y, p.radius, p.dmg, p.knock, p.weaponId, p.sub, p.sourceTeam);
         this.projs.splice(i, 1);
       }
     }
@@ -1292,8 +1816,9 @@ class PuffGame {
       b.dropped++;
       this.projs.push({
         weaponId: 'airstrike', x: b.x, y: b.y + 22, vx: b.dir * 85, vy: 40,
-        windK: 0.12, bounce: 0, fuse: 0, age: 0, radius: 32, dmg: 24, knock: 280,
-        bounces: 0, drilling: false, drillLeft: 0, sub: true, color: '#ff66c4', r: 6, owner: null
+        windK: 0.14, bounce: 0, fuse: 0, age: 0, radius: 34, dmg: 26, knock: 370,
+        bounces: 0, drilling: false, drillLeft: 0, sub: true, color: '#ff66c4', r: 6,
+        owner: null, sourceTeam: b.sourceTeam || 'ally'
       });
     }
     if ((b.dir > 0 && b.x > WORLD_W + 140) || (b.dir < 0 && b.x < -140)) this.blimp = null;
@@ -1303,6 +1828,7 @@ class PuffGame {
     for (const w of this.worms) {
       w.squashX += (1 - w.squashX) * Math.min(1, dt * 10);
       w.squashY += (1 - w.squashY) * Math.min(1, dt * 10);
+      if (w.slipT > 0) w.slipT = Math.max(0, w.slipT - dt);
       if (!w.alive) {
         w.exitT += dt;
         if (w.exitMode === 'flag') { w.y -= 55 * dt; w.x += Math.sin(w.exitT * 4) * 28 * dt; }
@@ -1311,8 +1837,10 @@ class PuffGame {
       }
       if (w.exprT > 0) { w.exprT -= dt; if (w.exprT <= 0) w.expr = 'idle'; }
       else {
-        const danger = this.projs.some(p => Math.hypot(p.x - w.x, p.y - w.y) < 110);
-        w.expr = danger ? 'panicked' : (this.activeWorm === w && this.drag.active ? 'aim' : 'idle');
+        const dangerProj = this.projs.some(p => Math.hypot(p.x - w.x, p.y - w.y) < 120);
+        const nearCliff = this.terrain.isNearCliff(w.x, w.y, this.waterY).near;
+        const nearTnt = this.tnts.some(t => t.alive && Math.hypot(t.x - w.x, t.y - w.y) < 68);
+        w.expr = dangerProj ? 'panicked' : (this.activeWorm === w && this.drag.active ? 'aim' : (nearCliff && nearTnt ? 'panicked' : 'idle'));
       }
       if (w.inAir || !this.terrain.wormBlocked(w.x, w.y + 2)) {
         w.inAir = true;
@@ -1323,12 +1851,18 @@ class PuffGame {
         const sx = (w.vx * dt) / n, sy = (w.vy * dt) / n;
         for (let s = 0; s < n; s++) {
           if (!this.terrain.wormBlocked(w.x + sx, w.y)) w.x += sx;
-          else w.vx = -w.vx * 0.22;
+          else w.vx = -w.vx * 0.28;
           if (!this.terrain.wormBlocked(w.x, w.y + sy)) w.y += sy;
           else {
             if (sy > 0) {
               if (w.vy > 210) { w.squashX = 1.28; w.squashY = 0.74; }
-              w.vx *= 0.42; w.vy = 0; w.inAir = false; break;
+              // Blasted worms skid slightly on impact so cliff edges are truly deadly
+              if (w.slipT > 0 && Math.abs(w.vx) > 65) {
+                w.vx *= 0.68;
+              } else {
+                w.vx *= 0.42;
+              }
+              w.vy = 0; w.inAir = false; break;
             } else { w.vy = 0; }
           }
         }
@@ -1338,9 +1872,27 @@ class PuffGame {
             if (!this.terrain.wormBlocked(w.x, w.y - up)) { w.y -= up; break; }
           }
         }
-        w.vx *= 0.78; w.vy = 0;
+        // Knockback cliff-skid when blasted near an edge
+        if (w.slipT > 0 && Math.abs(w.vx) > 22) {
+          this.terrain.moveWorm(w, w.vx >= 0 ? 1 : -1, Math.abs(w.vx) * dt);
+          w.vx *= 0.86;
+        } else {
+          w.vx *= 0.78;
+        }
+        w.vy = 0;
       }
-      if (w.y > this.waterY - 4 || w.x < -30 || w.x > WORLD_W + 30) this._retireWorm(w, 'water');
+      if (w.y > this.waterY - 4 || w.x < -30 || w.x > WORLD_W + 30) {
+        let cause = 'enemy_water';
+        const recentHit = w.lastHitBy && (this.time - w.lastHitBy.time) < 4.5 ? w.lastHitBy : null;
+        if (recentHit) {
+          if (recentHit.weapon === 'tnt') cause = 'tnt_chain';
+          else if (recentHit.team === 'ally' && w.team === 'ally') cause = 'self_fall';
+          else cause = 'enemy_water';
+        } else if (w.team === 'ally' && (this.state === 'AIM' || this.state === 'RETREAT' || this.lastShotTeam === 'ally')) {
+          cause = 'self_fall';
+        }
+        this._retireWorm(w, 'water', cause);
+      }
     }
   }
 
@@ -1355,10 +1907,12 @@ class PuffGame {
       const picker = this.worms.find(w => w.alive && Math.hypot(w.x - c.x, w.y - c.y) < 26);
       if (picker) {
         if (c.kind === 'cake') {
-          picker.hp = Math.min(picker.maxHp, picker.hp + 30);
-          this.addFloat(picker.x, picker.y - 26, '+30 HP 🍰', '#4cc964', 1.2);
+          picker.hp = Math.min(picker.maxHp, picker.hp + 25);
+          this.addFloat(picker.x, picker.y - 26, '+25 HP 🍰', '#4cc964', 1.2);
         } else {
-          this.ammo.popcorn++; this.ammo.mole++;
+          const bag = picker.team === 'enemy' ? this.enemyAmmo : this.ammo;
+          bag.popcorn = (bag.popcorn || 0) + 1;
+          if (picker.team === 'ally') bag.mole = (bag.mole || 0) + 1;
           this.addFloat(picker.x, picker.y - 26, '+弹药补给 📦', '#ffd23f', 1.2);
         }
         SFX.win(); this.crates.splice(i, 1); this._emitHUD();
@@ -1375,7 +1929,7 @@ class PuffGame {
       tz = fitAll * 0.98;
     } else if (this.state === 'INTRO') {
       const e = this.worms.find(w => w.team === 'enemy' && w.alive);
-      if (this.phaseTimer > 0.55 && e) { tx = e.x; ty = e.y - 20; }
+      if (this.phaseTimer > 0.45 && e) { tx = e.x; ty = e.y - 20; }
       else if (this.activeWorm) { tx = this.activeWorm.x; ty = this.activeWorm.y - 20; }
     } else if (this.projs.length) {
       const p = this.projs[0];
@@ -1399,12 +1953,12 @@ class PuffGame {
   }
 
   _spawnExplosionVFX(x, y, r) {
-    this._addParticle({ x, y, vx: 0, vy: 0, r: 8, maxR: r * 1.5, life: 0.34, maxLife: 0.34, kind: 'ring', color: '#ffd23f' });
-    this._addParticle({ x, y, vx: 0, vy: 0, r: 5, maxR: r * 1.9, life: 0.45, maxLife: 0.45, kind: 'ring', color: '#ffffff' });
-    for (let i = 0; i < 20; i++) {
-      const a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * (r * 5.2);
+    this._addParticle({ x, y, vx: 0, vy: 0, r: 8, maxR: r * 1.55, life: 0.34, maxLife: 0.34, kind: 'ring', color: '#ffd23f' });
+    this._addParticle({ x, y, vx: 0, vy: 0, r: 5, maxR: r * 1.95, life: 0.45, maxLife: 0.45, kind: 'ring', color: '#ffffff' });
+    for (let i = 0; i < 22; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 75 + Math.random() * (r * 5.4);
       this._addParticle({
-        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90,
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 95,
         r: 4 + Math.random() * 6, life: 0.5 + Math.random() * 0.4, maxLife: 0.9,
         kind: i % 3 === 0 ? 'smoke' : 'dirt',
         color: i % 3 === 0 ? '#fff5e4' : (i % 2 === 0 ? this.level.dirtTop : this.level.grass)
@@ -1444,7 +1998,7 @@ class PuffGame {
     }
   }
   addFloat(x, y, text, color, scale = 1) {
-    this.floatTexts.push({ x, y, text, color, scale, life: 1.15, maxLife: 1.15 });
+    this.floatTexts.push({ x, y, text, color, scale, life: 1.25, maxLife: 1.25 });
   }
   hopActive() {
     const w = this.activeWorm;
@@ -1458,7 +2012,7 @@ class PuffGame {
 
 
 // === game_render.js ===
-// Storybook Toycraft Canvas 2D renderer, comedic exits, HUD & full-screen anti-thumb controls
+// Storybook Toycraft Canvas 2D renderer, gust/tide warnings, cliff cues, comedic exits & rage-retry HUD
 function renderGame(ctx, g) {
   const vw = g.viewW, vh = g.viewH, lv = g.level;
   // 1. Sky gradient + warm sun + drifting clouds + parallax hills
@@ -1471,9 +2025,10 @@ function renderGame(ctx, g) {
   sg.addColorStop(0, 'rgba(255,252,224,0.95)'); sg.addColorStop(0.4, 'rgba(255,232,160,0.45)'); sg.addColorStop(1, 'rgba(255,232,160,0)');
   ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX, sunY, 92, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  ctx.fillStyle = g.isGust ? 'rgba(255,244,238,0.82)' : 'rgba(255,255,255,0.72)';
   for (let i = 0; i < 5; i++) {
-    const cx = ((i * 290 + g.time * (8 + g.wind * 0.42)) % (vw + 220) + (vw + 220)) % (vw + 220) - 110;
+    const cloudSpd = g.isGust ? (12 + g.wind * 0.85) : (8 + g.wind * 0.45);
+    const cx = ((i * 290 + g.time * cloudSpd) % (vw + 220) + (vw + 220)) % (vw + 220) - 110;
     const cy = 58 + (i % 3) * 44;
     ctx.beginPath();
     ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 8, 28, 0, Math.PI * 2); ctx.arc(cx + 46, cy, 22, 0, Math.PI * 2);
@@ -1489,12 +2044,16 @@ function renderGame(ctx, g) {
     }
     ctx.lineTo(vw, vh); ctx.closePath(); ctx.fill();
   }
-  // Ambient wind-blown dandelion/petal streaks
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2;
-  for (let i = 0; i < 14; i++) {
-    const wx = ((i * 137 + g.time * (g.wind * 2.2 + 12)) % (vw + 60) + (vw + 60)) % (vw + 60) - 30;
-    const wy = ((i * 89 + g.time * 22 + Math.sin(g.time * 2 + i) * 18) % vh + vh) % vh;
-    ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - g.wind * 0.22 - 3, wy - 2); ctx.stroke();
+  // Ambient wind-blown dandelion/petal streaks (intensified during Gust Alert!)
+  const streakN = g.isGust ? 34 : 15;
+  ctx.strokeStyle = g.isGust ? 'rgba(255,235,215,0.78)' : 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = g.isGust ? 2.6 : 2;
+  for (let i = 0; i < streakN; i++) {
+    const mult = g.isGust ? 3.8 : 2.2;
+    const wx = ((i * 137 + g.time * (g.wind * mult + 14)) % (vw + 80) + (vw + 80)) % (vw + 80) - 40;
+    const wy = ((i * 89 + g.time * (g.isGust ? 34 : 22) + Math.sin(g.time * 2.5 + i) * 18) % vh + vh) % vh;
+    const tail = g.wind * (g.isGust ? 0.36 : 0.22) + (g.wind >= 0 ? 4 : -4);
+    ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx - tail, wy - (g.isGust ? 3 : 2)); ctx.stroke();
   }
 
   // 2. World camera transform with trauma-squared shake
@@ -1509,6 +2068,23 @@ function renderGame(ctx, g) {
   if (g.terrain.canvas) ctx.drawImage(g.terrain.canvas, 0, 0);
   if (g.terrain.bCanvas) ctx.drawImage(g.terrain.bCanvas, 0, 0);
 
+  // Next-turn rising tide forecast line from Turn 4+
+  if (g.state !== 'MENU' && g.turnNum >= TIDE_START_TURN - 1 && g.waterY > TIDE_MIN_Y) {
+    const nextWaterY = Math.max(TIDE_MIN_Y, g.waterY - TIDE_RISE_STEP);
+    const pulse = 0.55 + 0.35 * Math.sin(g.time * 6);
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 91, 105, ${pulse})`;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.moveTo(20, nextWaterY); ctx.lineTo(WORLD_W - 20, nextWaterY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(51, 32, 24, 0.78)';
+    ctx.beginPath(); ctx.roundRect(g.cam.x - 66, nextWaterY - 22, 132, 18, 9); ctx.fill();
+    ctx.font = '800 11px "PingFang SC",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd23f'; ctx.fillText('▲ 下回合急剧涨潮线', g.cam.x, nextWaterY - 9);
+    ctx.restore();
+  }
+
   // Planted tiny surrender flag markers
   for (const fl of g.flags) {
     ctx.strokeStyle = '#3d261a'; ctx.lineWidth = 2.5;
@@ -1517,18 +2093,28 @@ function renderGame(ctx, g) {
     ctx.moveTo(fl.x, fl.y - 22); ctx.lineTo(fl.x + 14, fl.y - 17); ctx.lineTo(fl.x, fl.y - 12); ctx.closePath();
     ctx.fill(); ctx.stroke();
   }
-  // TNT Barrels
+
+  // TNT Barrels with proximity danger halo
   for (const t of g.tnts) {
     if (!t.alive) continue;
+    const wormNear = g.worms.some(w => w.alive && Math.hypot(w.x - t.x, w.y - t.y) < 82);
     ctx.save(); ctx.translate(t.x, t.y);
+    if (wormNear) {
+      const a = 0.35 + 0.35 * Math.sin(g.time * 10 + t.pulse);
+      ctx.strokeStyle = `rgba(255, 77, 90, ${a})`;
+      ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.fillStyle = '#ff4d4d'; ctx.strokeStyle = '#332018'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.roundRect(-11, -13, 22, 26, 5); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ffd23f'; ctx.fillRect(-10, -4, 20, 8);
     ctx.fillStyle = '#332018'; ctx.font = '900 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TNT', 0, 3);
-    const sp = 3 + Math.sin(g.time * 14 + t.pulse) * 1.5;
-    ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(0, -17, sp, 0, Math.PI * 2); ctx.fill();
+    const sp = 3.2 + Math.sin(g.time * 16 + t.pulse) * 1.8;
+    ctx.fillStyle = wormNear ? '#ff5b69' : '#fff3b0'; ctx.beginPath(); ctx.arc(0, -17, sp, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
+
   // Supply Crates
   for (const c of g.crates) {
     ctx.save(); ctx.translate(c.x, c.y);
@@ -1543,6 +2129,7 @@ function renderGame(ctx, g) {
     ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.kind === 'cake' ? '🍰' : '📦', 0, 5);
     ctx.restore();
   }
+
   // Candy Blimp
   if (g.blimp) {
     const b = g.blimp;
@@ -1591,6 +2178,15 @@ function renderGame(ctx, g) {
   }
   ctx.restore();
 
+  // Screen-space Gust Alert subtle pulsing edge glow
+  if (g.isGust && g.state !== 'MENU' && g.state !== 'WIN' && g.state !== 'LOSE') {
+    const ga = 0.08 + 0.06 * Math.sin(g.time * 7);
+    const gv = ctx.createRadialGradient(vw / 2, vh / 2, vw * 0.34, vw / 2, vh / 2, vw * 0.72);
+    gv.addColorStop(0, 'rgba(255,60,70,0)');
+    gv.addColorStop(1, `rgba(255,68,82,${ga})`);
+    ctx.fillStyle = gv; ctx.fillRect(0, 0, vw, vh);
+  }
+
   // Screen-space touch drag ring & cancel hint (anti-thumb feedback)
   if (g.state === 'AIM' && g.drag.active && g.selWeapon !== 'airstrike') {
     const d = g.drag;
@@ -1636,12 +2232,10 @@ function drawWorm(ctx, w, g) {
     ctx.strokeStyle = '#3d261a'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-16, -34); ctx.lineTo(-4, -10); ctx.moveTo(16, -34); ctx.lineTo(4, -10); ctx.stroke();
     ctx.fillStyle = '#ffe082'; ctx.beginPath(); ctx.arc(0, -34, 20, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // White surrender flag
     ctx.beginPath(); ctx.moveTo(11, 2); ctx.lineTo(14, -22); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.fillRect(14, -22, 16, 11); ctx.strokeRect(14, -22, 16, 11);
   }
   if (!w.alive && w.exitMode === 'water') {
-    // Yellow duck swim ring
     ctx.fillStyle = '#ffd93d'; ctx.strokeStyle = '#332018'; ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.ellipse(0, 5, 19, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(16, -3, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1659,7 +2253,6 @@ function drawWorm(ctx, w, g) {
   else { bg.addColorStop(0, '#a8f0c6'); bg.addColorStop(1, '#3bc47d'); }
   ctx.fillStyle = bg; ctx.strokeStyle = '#332018'; ctx.lineWidth = 2.8;
   ctx.beginPath(); ctx.ellipse(0, -1, 13.5, 12.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  // Jelly highlight crescent
   ctx.fillStyle = 'rgba(255,255,255,0.45)';
   ctx.beginPath(); ctx.ellipse(-5, -7, 4.5, 2.4, -0.5, 0, Math.PI * 2); ctx.fill();
   // Cute hat
@@ -1686,23 +2279,50 @@ function drawWorm(ctx, w, g) {
     ctx.fillStyle = 'rgba(255,110,130,0.45)'; ctx.beginPath(); ctx.arc(0, 1, 2.5, 0, Math.PI * 2); ctx.arc(11, 1, 2.5, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
-  // Aiming barrel on active worm
+
+  // Aiming barrel + AI sniper laser glint
   if (w.alive && g.activeWorm === w && (g.state === 'AIM' || g.state === 'AI_THINK')) {
     const ang = g.drag.active ? g.drag.angle : w.aimAngle;
     ctx.save(); ctx.rotate(ang);
     ctx.fillStyle = '#5c4b51'; ctx.strokeStyle = '#332018'; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.roundRect(6, -4.5, 19, 9, 4); ctx.fill(); ctx.stroke();
+    if (g.state === 'AI_THINK') {
+      const glint = 0.45 + 0.55 * Math.sin(g.time * 22);
+      ctx.strokeStyle = `rgba(255, 65, 80, ${glint})`; ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(86, 0); ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.restore();
   }
-  // Overhead HP pill & active marker
+
+  // Overhead HP pill, exact HP numeral on low HP, cliff danger cue & AI weapon telegraph
   if (w.alive) {
-    ctx.fillStyle = '#332018'; ctx.fillRect(-16, -32, 32, 6);
+    ctx.fillStyle = '#332018'; ctx.fillRect(-17, -33, 34, 7);
     ctx.fillStyle = w.team === 'ally' ? '#ff6a78' : '#47d190';
-    ctx.fillRect(-15, -31, Math.max(0, 30 * (w.hp / w.maxHp)), 4);
+    ctx.fillRect(-16, -32, Math.max(0, 32 * (w.hp / w.maxHp)), 5);
+    if (w.hp <= 25 || g.activeWorm === w) {
+      ctx.font = '900 10px "PingFang SC",sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#332018';
+      ctx.strokeText(String(w.hp), 0, -35);
+      ctx.fillStyle = w.hp <= 15 ? '#ffd23f' : '#fff8e8';
+      ctx.fillText(String(w.hp), 0, -35);
+    }
     if (g.activeWorm === w) {
       const bob = Math.sin(g.time * 8) * 3;
-      ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#332018'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, -37 + bob); ctx.lineTo(-6, -46 + bob); ctx.lineTo(6, -46 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (g.state === 'AI_THINK') {
+        const awp = WEAPONS.find(x => x.id === g.aiWeapon) || WEAPONS[0];
+        ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(awp.icon, 0, -49 + bob);
+      } else {
+        ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#332018'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, -46 + bob); ctx.lineTo(-6, -55 + bob); ctx.lineTo(6, -55 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      if (w.team === 'ally' && !w.inAir && g.terrain.isNearCliff(w.x, w.y, g.waterY).near) {
+        ctx.font = '900 10px "PingFang SC",sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 3; ctx.strokeStyle = '#332018';
+        ctx.strokeText('⚠️崖边危险', 0, 26); ctx.fillStyle = '#ffd23f'; ctx.fillText('⚠️崖边危险', 0, 26);
+      }
     }
   }
   ctx.restore();
@@ -1725,13 +2345,15 @@ function drawAimGuide(ctx, g) {
   if (wp.movement) vy -= 90;
   for (let i = 1; i <= 10; i++) {
     for (let s = 0; s < 3; s++) { vx += g.wind * wp.windK * 0.014; vy += GRAVITY * 0.014; x += vx * 0.014; y += vy * 0.014; }
-    ctx.fillStyle = `rgba(255,250,235,${1 - i * 0.08})`; ctx.strokeStyle = '#332018'; ctx.lineWidth = 1.8;
+    const gustTint = g.isGust && wp.windK >= 0.3 && i >= 5;
+    ctx.fillStyle = gustTint ? `rgba(255,95,95,${1 - i * 0.06})` : `rgba(255,250,235,${1 - i * 0.08})`;
+    ctx.strokeStyle = '#332018'; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, 6 - i * 0.35), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
-  ctx.fillStyle = '#fff8e8'; ctx.strokeStyle = '#332018'; ctx.lineWidth = 3;
+  ctx.fillStyle = g.isGust ? '#ffcf56' : '#fff8e8'; ctx.strokeStyle = '#332018'; ctx.lineWidth = 3;
   ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
   const txt = `${Math.round(d.power * 100)}%`;
-  ctx.strokeText(txt, w.x, w.y - 52); ctx.fillText(txt, w.x, w.y - 52);
+  ctx.strokeText(txt, w.x, w.y - 62); ctx.fillText(txt, w.x, w.y - 62);
 }
 
 function drawProjectile(ctx, p, t) {
@@ -1767,7 +2389,7 @@ function drawProjectile(ctx, p, t) {
 }
 
 function drawPortraitRadar(ctx, g, vw) {
-  const rw = Math.min(200, vw - 130), rh = 20, rx = (vw - rw) * 0.5, ry = 88;
+  const rw = Math.min(200, vw - 120), rh = 20, rx = (vw - rw) * 0.5, ry = 112;
   ctx.save();
   ctx.fillStyle = 'rgba(255,248,232,0.82)'; ctx.strokeStyle = '#3d261a'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 10); ctx.fill(); ctx.stroke();
@@ -1785,18 +2407,23 @@ function initApp() {
   const game = new PuffGame();
   const $ = (id) => document.getElementById(id);
 
-  // Build 6-stage grid & 7-weapon wheel
+  // Build 6-stage grid with persistent fail-streak badges
   const sGrid = $('stageGrid');
-  LEVELS.forEach((lv, i) => {
-    const b = document.createElement('button');
-    b.className = 'stage-btn' + (i === 0 ? ' sel' : '');
-    b.innerHTML = `<span style="font-size:20px">${lv.icon}</span><span>${i + 1}.${lv.name}</span>`;
-    b.onclick = () => {
-      game.levelIdx = i;
-      sGrid.querySelectorAll('.stage-btn').forEach((el, k) => el.classList.toggle('sel', k === i));
-    };
-    sGrid.appendChild(b);
-  });
+  function renderStageGrid() {
+    sGrid.innerHTML = '';
+    LEVELS.forEach((lv, i) => {
+      const fails = FailStore.get(i);
+      const b = document.createElement('button');
+      b.className = 'stage-btn' + (i === game.levelIdx ? ' sel' : '');
+      b.innerHTML = `${fails > 0 ? `<span class="fail-chip">翻船×${fails}</span>` : ''}<span style="font-size:20px">${lv.icon}</span><span>${i + 1}.${lv.name}</span>`;
+      b.onclick = () => {
+        game.levelIdx = i;
+        sGrid.querySelectorAll('.stage-btn').forEach((el, k) => el.classList.toggle('sel', k === i));
+      };
+      sGrid.appendChild(b);
+    });
+  }
+  renderStageGrid();
 
   const wheel = $('weaponWheel');
   WEAPONS.forEach(wp => {
@@ -1808,17 +2435,45 @@ function initApp() {
   });
 
   function syncHUD(g) {
-    const aHp = g.worms.filter(w => w.team === 'ally').reduce((s, w) => s + w.hp, 0);
-    const aMax = Math.max(1, g.worms.filter(w => w.team === 'ally').length * 100);
-    const eHp = g.worms.filter(w => w.team === 'enemy').reduce((s, w) => s + w.hp, 0);
-    const eMax = Math.max(1, g.worms.filter(w => w.team === 'enemy').length * 100);
+    const allies = g.worms.filter(w => w.team === 'ally');
+    const enemies = g.worms.filter(w => w.team === 'enemy');
+    const aHp = allies.reduce((s, w) => s + w.hp, 0);
+    const aMax = Math.max(1, allies.reduce((s, w) => s + w.maxHp, 0));
+    const eHp = enemies.reduce((s, w) => s + w.hp, 0);
+    const eMax = Math.max(1, enemies.reduce((s, w) => s + w.maxHp, 0));
     $('allyHp').style.width = `${(aHp / aMax) * 100}%`;
     $('enemyHp').style.width = `${(eHp / eMax) * 100}%`;
+    const fails = g.getFails(g.levelIdx);
     $('stageTag').textContent = `${g.level.icon} ${g.level.name}`;
-    const wf = $('windFill'), pct = Math.min(50, (Math.abs(g.wind) / 85) * 50);
+
+    // Wind gauge + Gust Alert pulsing red indicator
+    const wBox = $('windBox'), wf = $('windFill');
+    const pct = Math.min(50, (Math.abs(g.wind) / 115) * 50);
     wf.style.width = `${pct}%`; wf.style.left = g.wind >= 0 ? '50%' : `${50 - pct}%`;
-    wf.style.background = g.wind >= 0 ? '#ff8a3d' : '#3ec8ff';
-    $('windTxt').textContent = `${g.wind === 0 ? '无风' : (g.wind > 0 ? '→' : '←') + (Math.abs(g.wind) / 15).toFixed(1) + '级'}`;
+    wf.style.background = g.isGust ? '#ff2e4c' : (g.wind >= 0 ? '#ff8a3d' : '#3ec8ff');
+    wBox.classList.toggle('gust-alert', g.isGust);
+    $('windIcon').textContent = g.isGust ? '🌪️' : '🚩';
+    const wLvl = (Math.abs(g.wind) / 15).toFixed(1);
+    $('windTxt').textContent = g.wind === 0
+      ? '无风'
+      : `${g.isGust ? '狂风' : ''}${g.wind > 0 ? '→' : '←'}${wLvl}级`;
+
+    // Tide countdown / Surge alert pill (+ fail-streak reminder)
+    const tideEl = $('tidePill');
+    const rise = Math.max(0, WATER_BASE_Y - g.waterY);
+    const leftT = TIDE_START_TURN - g.turnNum;
+    const failNote = fails > 0 ? ` · 翻×${fails}` : '';
+    tideEl.classList.remove('warn', 'danger');
+    if (leftT > 1) {
+      tideEl.textContent = `R${g.turnNum} · 🌊${leftT}回合后涨潮${failNote}`;
+    } else if (leftT === 1) {
+      tideEl.classList.add('warn');
+      tideEl.textContent = `R${g.turnNum} · ⚠️下回合涨潮!${failNote}`;
+    } else {
+      tideEl.classList.add('danger');
+      tideEl.textContent = `R${g.turnNum} · 🌊狂潮+${rise}px!${failNote}`;
+    }
+
     const wp = WEAPONS.find(x => x.id === g.selWeapon) || WEAPONS[0];
     $('weaponBtn').innerHTML = `<span>${wp.icon} ${wp.name}</span><span>${g.ammo[wp.id] < 0 ? '∞' : '×' + g.ammo[wp.id]} ▾</span>`;
     wheel.querySelectorAll('.w-card').forEach(el => {
@@ -1828,25 +2483,66 @@ function initApp() {
       el.querySelector('.w-ammo').textContent = am < 0 ? '∞' : am;
     });
     $('btnOverview').classList.toggle('active', g.overviewMode);
+
+    const aiWp = WEAPONS.find(x => x.id === g.aiWeapon) || WEAPONS[0];
+    const gustNote = g.isGust ? '🌪️狂风慎盲射! ' : '';
     const mapMsg = {
-      INTRO: `🏝️ 第 ${g.levelIdx + 1} 关 · ${g.level.name}`,
-      AIM: wp.airstrike ? '🍬 点按或拖选地图位置召唤糖果空袭！' : `🎯 ${g.activeWorm?.name || ''} 回合 · 拖拽任意处蓄力发射 (${Math.ceil(g.turnTimer)}s)`,
-      RETREAT: `🏃 撤退找掩体！(${Math.ceil(g.phaseTimer)}s)`,
-      AI_THINK: `🤖 ${g.activeWorm?.name || '对手'} 正在测风瞄准...`,
-      FIRE: '💥 炮弹飞行中！', SETTLE: '✨ 结算伤害...'
+      INTRO: `🏝️ 第 ${g.levelIdx + 1} 关 · ${g.level.name}${fails > 0 ? `（复仇第 ${fails + 1} 战！）` : ''}`,
+      AIM: wp.airstrike ? '🍬 点按或拖选地图位置召唤糖果空袭！' : `${gustNote}🎯 ${g.activeWorm?.name || ''} · 拖拽蓄力 (${Math.ceil(g.turnTimer)}s)`,
+      RETREAT: `🏃 快离崖边找掩体！(${Math.ceil(g.phaseTimer)}s)`,
+      AI_THINK: `🎯 ${g.activeWorm?.name || '对手'} 掏出 ${aiWp.icon}${aiWp.name} 含风神狙锁定...`,
+      FIRE: '💥 炮弹飞行中！', SETTLE: '✨ 结算伤害与落水...'
     };
-    $('turnBanner').textContent = mapMsg[g.state] || '';
+    const banner = $('turnBanner');
+    banner.textContent = mapMsg[g.state] || '';
+    banner.classList.toggle('urgent', (g.state === 'AIM' && g.turnTimer <= 5) || g.state === 'AI_THINK' || g.isGust);
+
     const endOv = $('endOverlay');
     if (g.state === 'WIN' || g.state === 'LOSE') {
       endOv.classList.remove('hidden');
       const win = g.state === 'WIN';
-      const aliveA = g.worms.filter(w => w.team === 'ally' && w.alive).length;
-      const stars = win ? (aliveA >= g.level.allyX.length && g.turnNum <= 6 ? 3 : aliveA >= 1 ? 2 : 1) : 0;
-      $('endTitle').textContent = win ? '🎉 噗噗岛大获全胜！' : '🦆 全员游泳圈返航~';
-      $('endStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-      $('endStats').textContent = `弹坑 ${g.craters} 个 · 发射 ${g.shots} 炮 · 总伤害 ${g.totalDmg} · 第 ${g.turnNum} 回合`;
-      $('btnNext').style.display = win && g.levelIdx < LEVELS.length - 1 ? 'block' : 'none';
-    } else endOv.classList.add('hidden');
+      const card = $('endCard');
+      card.classList.toggle('lose-card', !win);
+      const streakEl = $('endStreak');
+      const tauntEl = $('endTaunt');
+      const starsEl = $('endStars');
+      const retryBtn = $('btnRetry');
+
+      if (win) {
+        const aliveA = allies.filter(w => w.alive).length;
+        const stars = aliveA >= g.level.allyX.length && g.turnNum <= 5 ? 3 : aliveA >= 1 ? 2 : 1;
+        $('endTitle').textContent = '🎉 噗噗岛大获全胜！';
+        starsEl.style.display = 'block';
+        starsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+        if (g.prevFailsOnWin > 0) {
+          streakEl.style.display = 'inline-block';
+          streakEl.className = 'streak-badge win';
+          streakEl.textContent = `🏆 复仇雪耻！终结 ${g.prevFailsOnWin} 连败！`;
+        } else {
+          streakEl.style.display = 'none';
+        }
+        tauntEl.style.display = 'none';
+        $('endStats').textContent = `弹坑 ${g.craters} 个 · 发射 ${g.shots} 炮 · 伤害 ${g.totalDmg} · 第 ${g.turnNum} 回合`;
+        retryBtn.className = 'cta-btn alt';
+        retryBtn.textContent = '🔄 再打一局';
+        $('btnNext').style.display = g.levelIdx < LEVELS.length - 1 ? 'block' : 'none';
+      } else {
+        const rep = g.defeatReport || g.buildDefeatReport(g.getFails(g.levelIdx));
+        $('endTitle').textContent = rep.headline;
+        starsEl.style.display = 'none';
+        streakEl.style.display = 'inline-block';
+        streakEl.className = 'streak-badge';
+        streakEl.textContent = rep.streakBadge;
+        tauntEl.style.display = 'block';
+        tauntEl.textContent = rep.taunt;
+        $('endStats').textContent = `${rep.detail} · 弹坑 ${g.craters} 个`;
+        retryBtn.className = 'cta-btn rage-btn';
+        retryBtn.textContent = '🔥 不服！0.1秒重新开炮';
+        $('btnNext').style.display = 'none';
+      }
+    } else {
+      endOv.classList.add('hidden');
+    }
   }
   game.onHUD = syncHUD;
 
@@ -1897,7 +2593,7 @@ function initApp() {
   };
   cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 
-  // Hold move buttons + HUD triggers + keyboard
+  // Hold move buttons + HUD triggers + instant 0.1s retry
   const bindHold = (id, key) => {
     const b = $(id);
     const on = (e) => { e.preventDefault(); SFX.unlock(); game.keys[key] = true; b.classList.add('pressed'); };
@@ -1910,13 +2606,16 @@ function initApp() {
   $('weaponBtn').onclick = () => { SFX.unlock(); wheel.classList.toggle('open'); };
   $('btnOverview').onclick = () => { game.overviewMode = !game.overviewMode; syncHUD(game); };
   $('btnMute').onclick = () => { $('btnMute').textContent = SFX.toggleMute() ? '🔇' : '🔊'; };
-  $('btnRestart').onclick = () => game.loadLevel(game.levelIdx);
+  $('btnRestart').onclick = () => { SFX.unlock(); game.quickRestart(); };
   $('btnStart').onclick = () => { SFX.unlock(); $('menuOverlay').classList.add('hidden'); game.loadLevel(game.levelIdx); };
-  $('btnRetry').onclick = () => game.loadLevel(game.levelIdx);
-  $('btnNext').onclick = () => game.loadLevel(game.levelIdx + 1);
-  $('btnMenu').onclick = () => { $('endOverlay').classList.add('hidden'); $('menuOverlay').classList.remove('hidden'); game.state = 'MENU'; };
+  $('btnRetry').onclick = () => { SFX.unlock(); game.quickRestart(); };
+  $('btnNext').onclick = () => { SFX.unlock(); game.loadLevel(game.levelIdx + 1); };
+  $('btnMenu').onclick = () => { $('endOverlay').classList.add('hidden'); renderStageGrid(); $('menuOverlay').classList.remove('hidden'); game.state = 'MENU'; };
 
   window.addEventListener('keydown', (e) => {
+    if (game.state === 'LOSE' && (e.key === ' ' || e.key === 'Enter' || e.key === 'r' || e.key === 'R')) {
+      e.preventDefault(); SFX.unlock(); game.quickRestart(); return;
+    }
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') game.keys.left = true;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') game.keys.right = true;
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') game.hopActive();

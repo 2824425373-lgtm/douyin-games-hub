@@ -309,6 +309,10 @@ html, body {
   pointer-events: none;
 }
 
+.overlay.instant-hide {
+  transition: none !important;
+}
+
 .panel-card {
   width: 100%;
   max-width: 332px;
@@ -415,6 +419,63 @@ html, body {
 
 .btn-primary:active {
   transform: scale(0.97);
+}
+
+.btn-primary.btn-retry {
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff1e56 0%, #ff5722 52%, #ffb300 100%);
+  box-shadow: 0 8px 26px rgba(255, 42, 109, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: retryPulse 1.15s ease-in-out infinite;
+}
+
+@keyframes retryPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(255, 42, 109, 0.55); }
+  50% { transform: scale(1.028); box-shadow: 0 10px 32px rgba(255, 110, 48, 0.8); }
+}
+
+.streak-pill {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #fff2b2;
+  background: linear-gradient(90deg, rgba(255, 30, 86, 0.88), rgba(255, 108, 28, 0.85));
+  border: 1px solid rgba(255, 210, 120, 0.65);
+  box-shadow: 0 4px 16px rgba(255, 42, 109, 0.45);
+}
+
+.streak-pill.revenge {
+  color: #081224;
+  background: linear-gradient(90deg, #ffd166, #00f5d4);
+  border-color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 245, 212, 0.45);
+}
+
+.streak-pill.hidden {
+  display: none;
+}
+
+.taunt-box {
+  background: rgba(8, 22, 46, 0.82);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 12px;
+  padding: 9px 11px;
+  margin: 8px 0 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.48;
+  color: #c8f5ff;
+  text-align: left;
+}
+
+.taunt-box.fail-taunt {
+  background: rgba(58, 9, 28, 0.86);
+  border-color: rgba(255, 77, 125, 0.72);
+  color: #ffdce6;
+  box-shadow: inset 0 0 16px rgba(255, 42, 109, 0.22);
 }
 
 .btn-secondary {
@@ -563,17 +624,17 @@ html, body {
         </div>
       </div>
 
-      <div class="drag-hint" id="drag-hint">← 左右滑动集火红门翻蓝 · 破障升级武器 →</div>
+      <div class="drag-hint" id="drag-hint">← 左右疾闪锯片雷带 · 死盯高风险红门射穿翻蓝 →</div>
     </div>
 
     <div class="overlay" id="title-overlay">
       <div class="panel-card">
-        <span class="eyebrow">CYBER GATE SHOOTER · 60FPS</span>
+        <span class="eyebrow">HARDCORE GATE SHOOTER · 60FPS</span>
         <h1 class="game-title">霓虹防线<br/>火线增员</h1>
-        <p class="game-sub">单指横扫赛博夜桥 · 射穿红门翻蓝暴涨百人军团</p>
+        <p class="game-sub">错一步腰斩 · 慢半拍团灭 · 射穿绝命红门极限翻盘</p>
         <div class="tips-grid">
-          <div class="tip-box"><b>红门射穿翻蓝</b>持续开火能把减员红门打成增员蓝门！</div>
-          <div class="tip-box"><b>破障 6 阶进化</b>打爆能量油桶与武器箱，解锁加特林与泰坦机甲！</div>
+          <div class="tip-box"><b>生死红蓝抉择</b>避开☠锁死陷阱！全力集火打穿 -10→×2 红门！</div>
+          <div class="tip-box"><b>致命障碍压迫</b>躲开激光锯片与红雷带，优先点爆红盾自爆重甲！</div>
         </div>
         <div class="stage-select">
           <button class="stage-tab active" data-stage="0">第 1 战区</button>
@@ -596,13 +657,14 @@ html, body {
 
     <div class="overlay hidden" id="result-overlay">
       <div class="panel-card">
+        <div class="streak-pill hidden" id="res-streak">🔥 第 1 次翻车 · 越输越上头</div>
         <div class="rank-badge" id="res-rank">S</div>
         <h2 class="rank-title" id="res-title">防线突破！</h2>
-        <p class="rank-note" id="res-note">火力拉满，桥面片甲不留。</p>
+        <p class="taunt-box" id="res-taunt">火力拉满，桥面片甲不留。</p>
         <div class="stats-grid">
           <div class="stat-cell"><span>本局得分</span><strong id="res-score">0</strong></div>
           <div class="stat-cell"><span>峰值兵力</span><strong id="res-squad">0</strong></div>
-          <div class="stat-cell"><span>翻蓝门数</span><strong id="res-flips">0</strong></div>
+          <div class="stat-cell"><span id="res-stat3-label">翻蓝门数</span><strong id="res-flips">0</strong></div>
           <div class="stat-cell"><span>终局武器</span><strong id="res-weapon">W0</strong></div>
         </div>
         <button class="btn-primary" id="btn-next">下一战区</button>
@@ -620,125 +682,251 @@ html, body {
   </div>
 </div>
 <script>
-/* === 霓虹防线：火线增员 | 音频合成器 + 6阶武器表 + 关卡平衡数据 === */
+/* === 霓虹防线：火线增员 | 音频合成器 + 6阶武器表 + 硬核生死平衡数据 === */
 
 const WEAPONS = [
-  { id: 0, code: 'W0', name: '光子手枪',     interval: 0.28, shots: 1, spread: 0.02, dmg: 11, pierce: 1, speed: 64, color: '#ffe169', glow: 'gold',   width: 3.4, rocket: false },
-  { id: 1, code: 'W1', name: '双持电浆微冲', interval: 0.13, shots: 2, spread: 0.06, dmg: 10, pierce: 1, speed: 68, color: '#38f9ff', glow: 'cyan',   width: 3.8, rocket: false },
-  { id: 2, code: 'W2', name: '离子折射霰弹', interval: 0.32, shots: 5, spread: 0.22, dmg: 12, pierce: 1, speed: 62, color: '#ff9f43', glow: 'orange', width: 4.5, rocket: false },
-  { id: 3, code: 'W3', name: '脉冲转轮机炮', interval: 0.075, shots: 2, spread: 0.08, dmg: 11, pierce: 1, speed: 72, color: '#ffd166', glow: 'gold',   width: 4.2, rocket: false },
-  { id: 4, code: 'W4', name: '穿透轨道粒子炮', interval: 0.19, shots: 1, spread: 0.00, dmg: 44, pierce: 4, speed: 84, color: '#00f5d4', glow: 'cyan',   width: 6.4, rocket: false },
-  { id: 5, code: 'W5', name: '泰坦光翼机甲', interval: 0.10, shots: 2, spread: 0.07, dmg: 15, pierce: 2, speed: 78, color: '#7cfbff', glow: 'cyan',   width: 5.0, rocket: true  }
+  { id: 0, code: 'W0', name: '光子手枪',       interval: 0.24,  shots: 1, spread: 0.02, dmg: 12,   pierce: 1, speed: 64, color: '#ffe169', glow: 'gold',   width: 3.4, rocket: false },
+  { id: 1, code: 'W1', name: '双持电浆微冲',   interval: 0.14,  shots: 2, spread: 0.06, dmg: 6.5,  pierce: 1, speed: 68, color: '#38f9ff', glow: 'cyan',   width: 3.8, rocket: false },
+  { id: 2, code: 'W2', name: '离子折射霰弹',   interval: 0.28,  shots: 5, spread: 0.22, dmg: 7.5,  pierce: 1, speed: 62, color: '#ff9f43', glow: 'orange', width: 4.5, rocket: false },
+  { id: 3, code: 'W3', name: '脉冲转轮机炮',   interval: 0.085, shots: 2, spread: 0.08, dmg: 8.0,  pierce: 1, speed: 72, color: '#ffd166', glow: 'gold',   width: 4.2, rocket: false },
+  { id: 4, code: 'W4', name: '穿透轨道粒子炮', interval: 0.18,  shots: 1, spread: 0.00, dmg: 44.0, pierce: 4, speed: 84, color: '#00f5d4', glow: 'cyan',   width: 6.4, rocket: false },
+  { id: 5, code: 'W5', name: '泰坦光翼机甲',   interval: 0.10,  shots: 2, spread: 0.07, dmg: 15.5, pierce: 2, speed: 78, color: '#7cfbff', glow: 'cyan',   width: 5.0, rocket: true  }
 ];
 
 function getWeaponDps(tier) {
   const w = WEAPONS[Math.max(0, Math.min(WEAPONS.length - 1, tier))];
-  const base = (w.shots * w.dmg) / w.interval;
-  return w.rocket ? base + 125 / 0.42 : base;
+  return (w.shots * w.dmg) / w.interval;
+}
+
+function getSquadDps(squad, tier, fr = 1.0, dmgMult = 1.0) {
+  if (squad <= 0) return 0;
+  const idx = Math.max(0, Math.min(WEAPONS.length - 1, tier));
+  const w = WEAPONS[idx];
+  const base = ((w.shots * w.dmg) / w.interval) * Math.pow(squad, 0.72) * fr * dmgMult;
+  const titanBonus = w.rocket ? ((2 * 135) / 0.42) * dmgMult : 0;
+  return base + titanBonus;
 }
 
 const STAGES = [
   {
     id: 1,
     code: 'SECTOR 01',
-    name: '霓虹高架 · 前哨破晓',
-    speed: 9.8,
-    startSquad: 4,
-    bossName: '巡逻核心 · 零式哨兵',
-    bossHp: 4600,
-    bossDist: 295,
+    name: '霓虹高架 · 绝境前哨',
+    speed: 10.2,
+    startSquad: 6,
+    bossName: '高压屠夫 · 零式哨兵',
+    bossHp: 31500,
+    bossDist: 315,
+    bossPushSpeed: 0.95,
     waves: [
-      { d: 1, type: 'gates', left: { kind: 'troops', value: -5, max: 14, stepHp: 22 }, right: { kind: 'troops', value: 4, max: 14, stepHp: 24 } },
-      { d: 24, type: 'props', items: [
-        { lane: -0.62, kind: 'barrel', hp: 110, reward: 'troops', amount: 4 },
-        { lane: 0.0,   kind: 'crate',  hp: 210, reward: 'weapon', amount: 1 },
-        { lane: 0.62,  kind: 'barrel', hp: 110, reward: 'troops', amount: 4 }
+      // 0s: 开局生死启蒙门（集火打穿左红门翻蓝，直接决定 4 秒后扛不扛得住重甲潮）
+      { d: 1, type: 'gates',
+        left:  { kind: 'troops', value: -6, max: 7, stepHp: 22 },
+        right: { kind: 'troops', value: 3,  max: 5, stepHp: 55 }
+      },
+      // 2.2s: 首波补给（抢中路武器箱升 W1）
+      { d: 22, type: 'props', items: [
+        { lane: -0.64, kind: 'barrel', hp: 220, reward: 'troops', amount: 3 },
+        { lane: 0.0,   kind: 'crate',  hp: 440, reward: 'weapon', amount: 1 },
+        { lane: 0.64,  kind: 'barrel', hp: 220, reward: 'troops', amount: 3 }
       ]},
-      { d: 76, type: 'swarm', lane: 0.0, count: 14, hp: 28, spread: 0.72 },
-      { d: 102, type: 'gates', left: { kind: 'fireRate', value: -15, max: 40, stepHp: 24 }, right: { kind: 'troops', value: 7, max: 20, stepHp: 30 } },
-      { d: 128, type: 'prism_props', prismLane: 0.0, items: [
-        { lane: -0.64, kind: 'barrel', hp: 240, reward: 'troops', amount: 6 },
-        { lane: 0.64,  kind: 'crate',  hp: 460, reward: 'weapon', amount: 1 }
+      // 4.0s: 早期扑面凶猛怪潮 + 2 只红盾重甲自爆冲锋体！
+      { d: 41, type: 'swarm', lane: 0.0, count: 12, hp: 42, spread: 0.68, chargers: 2 },
+      // 6.6s: 首次致命赛道障碍——横扫旋转霓虹激光锯片！
+      { d: 67, type: 'hazard', items: [
+        { kind: 'saw', lane: -0.28, radius: 0.25, moveAmp: 0.36, moveFreq: 1.9, phase: 0 }
       ]},
-      { d: 152, type: 'swarm', lane: -0.35, count: 20, hp: 36, spread: 0.56 },
-      { d: 178, type: 'gates', left: { kind: 'mul', value: 0.5, max: 2, stepHp: 180 }, right: { kind: 'troops', value: 12, max: 28, stepHp: 40 } },
-      { d: 205, type: 'props', items: [
-        { lane: -0.62, kind: 'apc',    hp: 1150, reward: 'weapon_plus', amount: 12 },
-        { lane: 0.0,   kind: 'barrel', hp: 320,  reward: 'troops', amount: 6 },
-        { lane: 0.62,  kind: 'crate',  hp: 650,  reward: 'weapon', amount: 1 }
+      // 9.1s: 生死抉择 1——左死锁绝杀门 -10 vs 右高风险射速红门 -20→+25%
+      { d: 93, type: 'gates',
+        left:  { kind: 'troops',   value: -10, max: -10, stepHp: 9999, locked: true },
+        right: { kind: 'fireRate', value: -20, max: 25,  stepHp: 110 }
+      },
+      // 11.8s: 红色横扫地雷带封锁左侧（必须迅速拉向右侧缺口闪避）
+      { d: 120, type: 'hazard', items: [
+        { kind: 'mine', xMin: -0.96, xMax: 0.24, moveAmp: 0.22, moveFreq: 1.5, phase: 0.5 }
       ]},
-      { d: 230, type: 'swarm', lane: 0.25, count: 26, hp: 46, spread: 0.68 },
-      { d: 258, type: 'gates', left: { kind: 'damage', value: -15, max: 45, stepHp: 46 }, right: { kind: 'troops', value: -8, max: 26, stepHp: 38 } }
+      // 14.0s: 弹幕分裂棱镜 + W2 霰弹武器箱
+      { d: 143, type: 'prism_props', prismLane: 0.0, items: [
+        { lane: -0.62, kind: 'crate',  hp: 1520, reward: 'weapon', amount: 1 },
+        { lane: 0.62,  kind: 'barrel', hp: 720,  reward: 'troops', amount: 4 }
+      ]},
+      // 16.7s: 中段凶猛怪潮 + 3 只红盾重甲自爆冲锋体
+      { d: 170, type: 'swarm', lane: -0.22, count: 18, hp: 62, spread: 0.72, chargers: 3 },
+      // 19.4s: 标志性生死抉择 2——左死锁 ÷2 陷阱门 vs 右全力集火射穿翻蓝 -10→×2 高风险红门！
+      { d: 198, type: 'gates',
+        left:  { kind: 'mul',    value: 0.5, max: 0.5, stepHp: 9999, locked: true },
+        right: { kind: 'troops', value: -10, max: 2,   stepHp: 215, flipToMul: 2 }
+      },
+      // 22.1s: 双锯片极限闪避走廊
+      { d: 225, type: 'hazard', items: [
+        { kind: 'saw', lane: -0.45, radius: 0.26, moveAmp: 0.28, moveFreq: 2.1, phase: 0 },
+        { kind: 'saw', lane: 0.45,  radius: 0.26, moveAmp: 0.28, moveFreq: 2.1, phase: 3.14, dz: 10.5 }
+      ]},
+      // 24.8s: 装甲空投车（抢打升 W3 脉冲转轮机炮 + 增员）
+      { d: 253, type: 'props', items: [
+        { lane: -0.58, kind: 'apc',    hp: 4500, reward: 'weapon_plus', amount: 5 },
+        { lane: 0.60,  kind: 'barrel', hp: 1450, reward: 'troops', amount: 4 }
+      ]},
+      // 27.2s: 终局前夕自爆重甲冲锋猛潮
+      { d: 277, type: 'swarm', lane: 0.18, count: 22, hp: 90, spread: 0.74, chargers: 4 },
+      // 29.1s: 终极考前门——左死锁 -14 绝杀陷阱 vs 右高风险火力门 -15→+25%
+      { d: 297, type: 'gates',
+        left:  { kind: 'troops', value: -14, max: -14, stepHp: 9999, locked: true },
+        right: { kind: 'damage', value: -15, max: 25,  stepHp: 460 }
+      }
     ]
   },
   {
     id: 2,
     code: 'SECTOR 02',
-    name: '雨夜跨海 · 脉冲封锁',
-    speed: 10.6,
-    startSquad: 5,
+    name: '雨夜跨海 · 脉冲绞肉机',
+    speed: 11.0,
+    startSquad: 7,
     bossName: '高压裁决 · 双刃堡垒',
-    bossHp: 8800,
-    bossDist: 335,
+    bossHp: 61500,
+    bossDist: 365,
+    bossPushSpeed: 1.05,
     waves: [
-      { d: 1, type: 'gates', left: { kind: 'troops', value: -7, max: 18, stepHp: 26 }, right: { kind: 'troops', value: 5, max: 16, stepHp: 28 } },
-      { d: 26, type: 'props', items: [
-        { lane: -0.64, kind: 'crate',  hp: 260, reward: 'weapon', amount: 1 },
-        { lane: 0.0,   kind: 'barrel', hp: 160, reward: 'troops', amount: 5 },
-        { lane: 0.64,  kind: 'barrel', hp: 160, reward: 'troops', amount: 5 }
+      { d: 1, type: 'gates',
+        left:  { kind: 'troops', value: -7, max: 8, stepHp: 24 },
+        right: { kind: 'troops', value: 3,  max: 5, stepHp: 60 }
+      },
+      { d: 22, type: 'props', items: [
+        { lane: -0.62, kind: 'crate',  hp: 490, reward: 'weapon', amount: 1 },
+        { lane: 0.0,   kind: 'barrel', hp: 250, reward: 'troops', amount: 3 },
+        { lane: 0.62,  kind: 'barrel', hp: 250, reward: 'troops', amount: 3 }
       ]},
-      { d: 80, type: 'swarm', lane: 0.15, count: 20, hp: 38, spread: 0.72 },
-      { d: 108, type: 'gates', left: { kind: 'troops', value: -10, max: 26, stepHp: 34 }, right: { kind: 'fireRate', value: 20, max: 45, stepHp: 38 } },
-      { d: 136, type: 'prism_props', prismLane: 0.0, items: [
-        { lane: -0.64, kind: 'crate',  hp: 620, reward: 'weapon', amount: 1 },
-        { lane: 0.64,  kind: 'barrel', hp: 320, reward: 'troops', amount: 7 }
+      // 开局 3.8 秒：早期凶猛怪潮 + 2 只重甲自爆体
+      { d: 42, type: 'swarm', lane: 0.12, count: 14, hp: 48, spread: 0.72, chargers: 2 },
+      // 交错旋转激光锯片
+      { d: 68, type: 'hazard', items: [
+        { kind: 'saw', lane: 0.25, radius: 0.26, moveAmp: 0.42, moveFreq: 2.1, phase: 0.6 }
       ]},
-      { d: 164, type: 'swarm', lane: -0.25, count: 28, hp: 50, spread: 0.68 },
-      { d: 194, type: 'gates', left: { kind: 'mul', value: 0.5, max: 2, stepHp: 280 }, right: { kind: 'damage', value: 25, max: 55, stepHp: 56 } },
-      { d: 224, type: 'props', items: [
-        { lane: -0.62, kind: 'barrel', hp: 420,  reward: 'troops', amount: 7 },
-        { lane: 0.0,   kind: 'apc',    hp: 1950, reward: 'weapon_plus', amount: 16 },
-        { lane: 0.62,  kind: 'crate',  hp: 950,  reward: 'weapon', amount: 1 }
+      // 生死门 1：左高风险射穿门 -10→+8 vs 右死锁绝杀门 -12
+      { d: 96, type: 'gates',
+        left:  { kind: 'troops', value: -10, max: 8,   stepHp: 74 },
+        right: { kind: 'troops', value: -12, max: -12, stepHp: 9999, locked: true }
+      },
+      // 红色横扫地雷带封锁右中道
+      { d: 122, type: 'hazard', items: [
+        { kind: 'mine', xMin: -0.22, xMax: 0.96, moveAmp: 0.25, moveFreq: 1.8, phase: 0 }
       ]},
-      { d: 256, type: 'swarm', lane: 0.0, count: 34, hp: 62, spread: 0.76 },
-      { d: 288, type: 'gates', left: { kind: 'troops', value: -14, max: 36, stepHp: 46 }, right: { kind: 'mul', value: 1, max: 2, stepHp: 360 } }
+      // 弹幕分裂 + W2 霰弹武器箱
+      { d: 148, type: 'prism_props', prismLane: 0.0, items: [
+        { lane: -0.64, kind: 'crate',  hp: 1900, reward: 'weapon', amount: 1 },
+        { lane: 0.64,  kind: 'barrel', hp: 920,  reward: 'troops', amount: 4 }
+      ]},
+      // 中段高速冲锋潮 + 3 只重甲自爆体
+      { d: 174, type: 'swarm', lane: -0.2, count: 20, hp: 74, spread: 0.72, chargers: 3 },
+      // 生死门 2：左死锁 ÷2 陷阱 vs 右高风险 -12→×2 翻蓝门！
+      { d: 202, type: 'gates',
+        left:  { kind: 'mul',    value: 0.5, max: 0.5, stepHp: 9999, locked: true },
+        right: { kind: 'troops', value: -12, max: 2,   stepHp: 215, flipToMul: 2 }
+      },
+      // 雷带 + 锯片极限组合
+      { d: 228, type: 'hazard', items: [
+        { kind: 'mine', xMin: -0.96, xMax: 0.16, moveAmp: 0.16, moveFreq: 1.7, phase: 0 },
+        { kind: 'saw',  lane: 0.35, radius: 0.26, moveAmp: 0.34, moveFreq: 2.3, phase: 1.4, dz: 11.0 }
+      ]},
+      // 关键武器阶跃：装甲车升 W3 脉冲转轮机炮 + 增员
+      { d: 256, type: 'props', items: [
+        { lane: -0.58, kind: 'apc',    hp: 5100, reward: 'weapon_plus', amount: 5 },
+        { lane: 0.60,  kind: 'barrel', hp: 1850, reward: 'troops', amount: 4 }
+      ]},
+      // 终局前高压自爆重甲猛潮
+      { d: 284, type: 'swarm', lane: 0.0, count: 26, hp: 115, spread: 0.76, chargers: 4 },
+      // 生死门 3：左高风险射速红门 -25→+35% vs 右死锁 ÷2 陷阱
+      { d: 310, type: 'gates',
+        left:  { kind: 'fireRate', value: -25, max: 35,  stepHp: 520 },
+        right: { kind: 'mul',      value: 0.5, max: 0.5, stepHp: 9999, locked: true }
+      },
+      // 压轴 W4 穿透轨道粒子炮武器箱（必须在 Boss 前全力轰开！）
+      { d: 332, type: 'props', items: [
+        { lane: 0.0, kind: 'crate', hp: 6400, reward: 'weapon', amount: 1 }
+      ]},
+      // 终极火力考前门
+      { d: 350, type: 'gates',
+        left:  { kind: 'troops', value: -14, max: -14, stepHp: 9999, locked: true },
+        right: { kind: 'damage', value: -15, max: 30,  stepHp: 820 }
+      }
     ]
   },
   {
     id: 3,
     code: 'SECTOR 03',
-    name: '零号主脑 · 终极突围',
-    speed: 11.2,
-    startSquad: 6,
+    name: '零号主脑 · 地狱突围',
+    speed: 11.6,
+    startSquad: 8,
     bossName: '主脑泰坦 · 零号协议',
-    bossHp: 14800,
-    bossDist: 375,
+    bossHp: 82000,
+    bossDist: 410,
+    bossPushSpeed: 1.12,
     waves: [
-      { d: 1, type: 'gates', left: { kind: 'troops', value: -8, max: 20, stepHp: 28 }, right: { kind: 'troops', value: 6, max: 18, stepHp: 30 } },
-      { d: 28, type: 'props', items: [
-        { lane: -0.62, kind: 'barrel', hp: 200, reward: 'troops', amount: 6 },
-        { lane: 0.0,   kind: 'crate',  hp: 340, reward: 'weapon', amount: 1 },
-        { lane: 0.62,  kind: 'barrel', hp: 200, reward: 'troops', amount: 6 }
+      { d: 1, type: 'gates',
+        left:  { kind: 'troops', value: -8, max: 9, stepHp: 26 },
+        right: { kind: 'troops', value: 4,  max: 6, stepHp: 62 }
+      },
+      { d: 23, type: 'props', items: [
+        { lane: -0.62, kind: 'barrel', hp: 280, reward: 'troops', amount: 3 },
+        { lane: 0.0,   kind: 'crate',  hp: 540, reward: 'weapon', amount: 1 },
+        { lane: 0.62,  kind: 'barrel', hp: 280, reward: 'troops', amount: 3 }
       ]},
-      { d: 84, type: 'swarm', lane: -0.2, count: 24, hp: 46, spread: 0.72 },
-      { d: 114, type: 'gates', left: { kind: 'fireRate', value: -20, max: 50, stepHp: 38 }, right: { kind: 'troops', value: 12, max: 28, stepHp: 42 } },
-      { d: 144, type: 'prism_props', prismLane: 0.0, items: [
-        { lane: -0.64, kind: 'crate',  hp: 760, reward: 'weapon', amount: 1 },
-        { lane: 0.64,  kind: 'apc',    hp: 1550, reward: 'weapon_plus', amount: 14 }
+      // 开局 3.7 秒：凶猛先锋怪潮 + 3 只红盾重甲自爆体
+      { d: 43, type: 'swarm', lane: -0.15, count: 16, hp: 54, spread: 0.72, chargers: 3 },
+      // 双激光锯片交错杀阵
+      { d: 70, type: 'hazard', items: [
+        { kind: 'saw', lane: -0.38, radius: 0.26, moveAmp: 0.34, moveFreq: 2.2, phase: 0 },
+        { kind: 'saw', lane: 0.38,  radius: 0.26, moveAmp: 0.34, moveFreq: 2.2, phase: 3.14, dz: 10.0 }
       ]},
-      { d: 176, type: 'swarm', lane: 0.2, count: 34, hp: 58, spread: 0.74 },
-      { d: 208, type: 'gates', left: { kind: 'mul', value: 0.5, max: 2, stepHp: 340 }, right: { kind: 'troops', value: 16, max: 34, stepHp: 52 } },
-      { d: 242, type: 'props', items: [
-        { lane: -0.62, kind: 'apc',    hp: 2650, reward: 'weapon_plus', amount: 18 },
-        { lane: 0.0,   kind: 'barrel', hp: 540,  reward: 'troops', amount: 8 },
-        { lane: 0.62,  kind: 'crate',  hp: 1250, reward: 'weapon', amount: 1 }
+      // 生死门 1：左高风险射速红门 -25→+35% vs 右死锁 -14 绝杀陷阱
+      { d: 100, type: 'gates',
+        left:  { kind: 'fireRate', value: -25, max: 35,  stepHp: 130 },
+        right: { kind: 'troops',   value: -14, max: -14, stepHp: 9999, locked: true }
+      },
+      // 弹幕分裂 + W2 霰弹武器箱 + 增员油桶
+      { d: 128, type: 'prism_props', prismLane: 0.0, items: [
+        { lane: -0.62, kind: 'crate',  hp: 1900, reward: 'weapon', amount: 1 },
+        { lane: 0.62,  kind: 'barrel', hp: 960,  reward: 'troops', amount: 5 }
       ]},
-      { d: 278, type: 'swarm', lane: 0.0, count: 40, hp: 72, spread: 0.78 },
-      { d: 312, type: 'gates', left: { kind: 'damage', value: -15, max: 55, stepHp: 64 }, right: { kind: 'mul', value: 1, max: 2, stepHp: 440 } },
-      { d: 340, type: 'props', items: [
-        { lane: -0.62, kind: 'barrel', hp: 620, reward: 'troops', amount: 10 },
-        { lane: 0.0,   kind: 'crate',  hp: 1600, reward: 'weapon', amount: 1 },
-        { lane: 0.62,  kind: 'barrel', hp: 620, reward: 'troops', amount: 10 }
+      // 红色横扫地雷带封锁左中道
+      { d: 156, type: 'hazard', items: [
+        { kind: 'mine', xMin: -0.96, xMax: 0.24, moveAmp: 0.26, moveFreq: 1.9, phase: 0.3 }
+      ]},
+      // 中段重甲自爆冲锋潮（4 只重甲自爆！）
+      { d: 182, type: 'swarm', lane: 0.2, count: 22, hp: 100, spread: 0.74, chargers: 4 },
+      // 生死门 2：左死锁 ÷2 绝杀陷阱 vs 右高风险 -12→×2 翻蓝门！
+      { d: 212, type: 'gates',
+        left:  { kind: 'mul',    value: 0.5, max: 0.5, stepHp: 9999, locked: true },
+        right: { kind: 'troops', value: -12, max: 2,   stepHp: 245, flipToMul: 2 }
+      },
+      // 地狱地雷带 + 中央游走锯片
+      { d: 240, type: 'hazard', items: [
+        { kind: 'mine', xMin: -0.18, xMax: 0.96, moveAmp: 0.22, moveFreq: 2.0, phase: 0.4 },
+        { kind: 'saw',  lane: 0.0,   radius: 0.28, moveAmp: 0.52, moveFreq: 2.4, phase: 1.5, dz: 12.0 }
+      ]},
+      // 装甲车升 W3 脉冲转轮机炮 + 增员
+      { d: 270, type: 'props', items: [
+        { lane: -0.58, kind: 'apc',    hp: 5400, reward: 'weapon_plus', amount: 5 },
+        { lane: 0.60,  kind: 'barrel', hp: 2100, reward: 'troops', amount: 4 }
+      ]},
+      // 终局前重甲冲锋狂潮（5 只重甲自爆！）
+      { d: 298, type: 'swarm', lane: 0.0, count: 30, hp: 145, spread: 0.78, chargers: 5 },
+      // 抢打 W4 穿透轨道粒子炮武器箱
+      { d: 324, type: 'props', items: [
+        { lane: 0.56, kind: 'crate', hp: 6800, reward: 'weapon', amount: 1 }
+      ]},
+      // 生死门 3：左高风险火力红门 -20→+35% vs 右死锁 ÷2 陷阱
+      { d: 348, type: 'gates',
+        left:  { kind: 'damage', value: -20, max: 35,  stepHp: 920 },
+        right: { kind: 'mul',    value: 0.5, max: 0.5, stepHp: 9999, locked: true }
+      },
+      // 压轴终极泰坦空投舱：轰开解锁 W5 泰坦光翼机甲！
+      { d: 372, type: 'props', items: [
+        { lane: 0.0, kind: 'apc', hp: 10800, reward: 'weapon_plus', amount: 4 }
+      ]},
+      // Boss 前最后一道横扫激光锯片
+      { d: 394, type: 'hazard', items: [
+        { kind: 'saw', lane: -0.35, radius: 0.28, moveAmp: 0.48, moveFreq: 2.5, phase: 0.8 }
       ]}
     ]
   }
@@ -754,64 +942,182 @@ function getStageConfig(stageIdx) {
     id: stageIdx + 1,
     code: 'OVERDRIVE ' + (stageIdx + 1),
     name: '无尽超载协议 · 第 ' + (stageIdx + 1) + ' 区',
-    speed: Math.min(13.2, base.speed + extra * 0.35),
+    speed: Math.min(13.4, base.speed + extra * 0.35),
     bossName: '终焉主脑 MK-' + (stageIdx + 1),
     bossHp: Math.round(base.bossHp * scale),
     waves: base.waves.map(w => {
-      if (w.type === 'swarm') return { ...w, hp: Math.round(w.hp * scale), count: Math.min(48, w.count + extra * 4) };
-      if (w.items) return { ...w, items: w.items.map(it => ({ ...it, hp: Math.round(it.hp * scale) })) };
+      if (w.type === 'swarm') return { ...w, hp: Math.round(w.hp * scale), count: Math.min(46, w.count + extra * 4) };
+      if (w.items && w.type !== 'hazard') return { ...w, items: w.items.map(it => ({ ...it, hp: Math.round(it.hp * scale) })) };
       return w;
     })
   };
 }
 
-/* 静态可解性平衡校验（供 build.mjs 离线构建期调用，断言零数学死局） */
-function simulateStageBalance(stage) {
+/* 静态可解性 + 乱走必败双轨平衡仿真（供 build.mjs 离线构建期严格断言） */
+function runStageSim(stage, mode = 'optimal') {
   let squad = stage.startSquad;
   let wTier = 0, fr = 1.0, dmgMult = 1.0;
-  for (const w of stage.waves) {
-    const teamDps = getWeaponDps(wTier) * Math.pow(squad, 0.72) * fr * dmgMult;
+  let deadAtWave = -1;
+  let gatesFlipped = 0;
+
+  const evalGate = (g, dps, shootSec) => {
+    let val = g.value;
+    let kind = g.kind;
+    let flipped = false;
+    if (!g.locked && shootSec > 0) {
+      let pool = dps * shootSec;
+      const isMul = kind === 'mul';
+      for (let guard = 0; guard < 120; guard++) {
+        if (!g.flipToMul && val >= g.max) break;
+        if (g.flipToMul && flipped) break;
+        const cost = (val < (isMul ? 1.5 : 0) ? g.stepHp * 0.85 : g.stepHp * (1 + Math.max(0, val) * 0.04));
+        if (pool < cost) break;
+        pool -= cost;
+        const prev = val;
+        if (isMul) {
+          val = prev < 1 ? 1 : prev < 2 ? 2 : Math.min(g.max, prev + 1);
+        } else {
+          val += (kind === 'fireRate' || kind === 'damage') ? 5 : 1;
+        }
+        const crossed = isMul ? (prev < 1.5 && val >= 1.5) : (prev < 0 && val >= 0);
+        if (crossed && !flipped) {
+          flipped = true;
+          if (g.flipToMul) {
+            kind = 'mul';
+            val = g.flipToMul;
+            break;
+          } else if (!isMul) {
+            val = Math.max(val, kind === 'troops' ? 2 : 10);
+          }
+        }
+      }
+    }
+    let nextS = squad, nextFr = fr, nextDmg = dmgMult;
+    if (kind === 'troops') nextS = Math.max(0, Math.round(squad + val));
+    else if (kind === 'mul') nextS = val < 1 ? Math.max(0, Math.floor(squad * 0.5)) : Math.min(999, Math.floor(squad * val));
+    else if (kind === 'fireRate') nextFr = Math.max(0.55, Math.min(3.2, fr + val / 100));
+    else if (kind === 'damage') nextDmg = Math.max(0.6, Math.min(4.5, dmgMult + val / 100));
+    return { s: nextS, fr: nextFr, dmgMult: nextDmg, flipped };
+  };
+
+  for (let wi = 0; wi < stage.waves.length; wi++) {
+    if (squad <= 0) { deadAtWave = wi; break; }
+    const w = stage.waves[wi];
+    const teamDps = getSquadDps(squad, wTier, fr, dmgMult);
+
     if (w.type === 'gates') {
-      const evalGate = (g) => {
-        const chargeWindow = teamDps * 2.2;
-        const gains = Math.min(g.max - g.value, Math.floor(chargeWindow / Math.max(12, g.stepHp)));
-        const val = g.value < 0 && g.value + gains >= 0 ? Math.max(2, g.value + gains) : g.value + gains;
-        if (g.kind === 'troops') return { s: Math.max(1, squad + val), fr, dmgMult };
-        if (g.kind === 'mul') return { s: Math.max(1, Math.floor(squad * (val >= 1.5 ? 2 : 1))), fr, dmgMult };
-        if (g.kind === 'fireRate') return { s: squad, fr: Math.min(3.2, fr + val / 100), dmgMult };
-        return { s: squad, fr, dmgMult: dmgMult + Math.max(0, val / 100) };
-      };
-      const L = evalGate(w.left), R = evalGate(w.right);
-      const scoreL = Math.pow(L.s, 0.72) * L.fr * L.dmgMult;
-      const scoreR = Math.pow(R.s, 0.72) * R.fr * R.dmgMult;
-      const best = scoreL >= scoreR ? L : R;
-      squad = best.s; fr = best.fr; dmgMult = best.dmgMult;
-    } else if (w.items) {
-      for (const it of w.items) {
-        if (teamDps * 2.8 >= it.hp) {
+      const shootWindow = mode === 'optimal' ? 2.15 : mode === 'oneMistake' ? 2.1 : 0.45;
+      const L = evalGate(w.left, teamDps, shootWindow);
+      const R = evalGate(w.right, teamDps, shootWindow);
+      const scoreL = L.s <= 0 ? -999 : getSquadDps(L.s, wTier, L.fr, L.dmgMult);
+      const scoreR = R.s <= 0 ? -999 : getSquadDps(R.s, wTier, R.fr, R.dmgMult);
+      let pick;
+      if (mode === 'sloppy') {
+        // 乱走玩家约一半概率选错门/贪打没射穿吃负门
+        pick = (wi % 2 === 1) ? (scoreL <= scoreR ? L : R) : (scoreL >= scoreR ? L : R);
+      } else {
+        pick = scoreL >= scoreR ? L : R;
+      }
+      squad = pick.s; fr = pick.fr; dmgMult = pick.dmgMult;
+      if (pick.flipped) gatesFlipped++;
+    } else if (w.type === 'props' || w.type === 'prism_props') {
+      const prismBoost = w.type === 'prism_props' ? 1.38 : 1.0;
+      const windowSec = mode === 'optimal' ? 2.45 : mode === 'oneMistake' ? 2.25 : 0.85;
+      let budget = teamDps * windowSec * prismBoost;
+      // 优先抢武器箱/装甲车，其次油桶
+      const sorted = [...w.items].sort((a, b) => {
+        const prio = (r) => r === 'weapon_plus' ? 3 : r === 'weapon' ? 2 : 1;
+        return prio(b.reward) - prio(a.reward);
+      });
+      for (const it of sorted) {
+        if (mode === 'sloppy' && (it.reward === 'weapon' || it.reward === 'weapon_plus') && wi >= 4) {
+          // 乱走漏掉关键中后期武器箱
+          continue;
+        }
+        if (mode === 'oneMistake' && wi === stage.waves.length - 2 && (it.reward === 'weapon_plus' || it.reward === 'weapon')) {
+          continue;
+        }
+        if (budget >= it.hp) {
+          budget -= it.hp;
           if (it.reward === 'weapon') wTier = Math.min(5, wTier + 1);
           else if (it.reward === 'weapon_plus') { wTier = Math.min(5, wTier + 1); squad += it.amount; }
           else if (it.reward === 'troops') squad += it.amount;
         }
       }
+    } else if (w.type === 'swarm') {
+      const chargers = w.chargers || 0;
+      const regulars = Math.max(0, w.count - chargers);
+      const totalHp = regulars * w.hp + chargers * Math.round(w.hp * 2.8);
+      const clearPower = teamDps * (mode === 'sloppy' ? 1.45 : 2.35);
+      if (clearPower < totalHp) {
+        const leakRatio = Math.min(1, (totalHp - clearPower) / Math.max(1, totalHp));
+        const chargerLeaks = Math.ceil(chargers * leakRatio);
+        const regLeaks = Math.ceil(regulars * leakRatio * 0.45);
+        const loss = chargerLeaks * (3 + Math.min(2, stage.id - 1)) + regLeaks;
+        squad = Math.max(0, squad - loss);
+      }
+    } else if (w.type === 'hazard') {
+      if (mode === 'sloppy') {
+        // 乱走玩家吃掉激光锯片/地雷带，直接削掉 32% 兵力（至少 3 人）
+        const loss = Math.max(3, Math.ceil(squad * 0.32));
+        squad = Math.max(0, squad - loss);
+      } else if (mode === 'oneMistake' && wi === 9) {
+        // 轻度失误：在双障碍走廊手抖撞了一次锯片（削掉 35% 兵力）
+        const loss = Math.max(3, Math.ceil(squad * 0.35));
+        squad = Math.max(0, squad - loss);
+      }
     }
+    if (squad <= 0) { deadAtWave = wi; break; }
   }
-  const finalDps = getWeaponDps(wTier) * Math.pow(squad, 0.72) * fr * dmgMult;
-  const bossKillWindow = 10.5;
-  const optimalPower = finalDps * bossKillWindow;
+
+  const finalDps = getSquadDps(squad, wTier, fr, dmgMult);
+  // 真实 Boss 战压线前有效输出窗口约 9.5 秒（含拉队躲激光损耗）
+  const bossKillWindow = mode === 'sloppy' ? 7.5 : 9.5;
+  const power = finalDps * bossKillWindow;
+  const ratio = +(power / stage.bossHp).toFixed(2);
   return {
     stageId: stage.id,
+    mode,
     squad,
     weaponTier: wTier,
+    fr: +fr.toFixed(2),
+    dmgMult: +dmgMult.toFixed(2),
+    gatesFlipped,
+    deadAtWave,
     finalDps: Math.round(finalDps),
-    optimalPower: Math.round(optimalPower),
+    optimalPower: Math.round(power),
     bossHp: stage.bossHp,
-    ratio: +(optimalPower / stage.bossHp).toFixed(2),
-    pass: optimalPower >= stage.bossHp * 1.28
+    ratio,
+    bossRemainPct: squad <= 0 ? 100 : Math.max(0, Math.round((1 - Math.min(1, ratio)) * 100)),
+    pass: squad > 0 && ratio >= 1.20
   };
 }
 
-/* === Web Audio 赛博枪火与打击感合成器（压限器 + 节流防糊音 + 半音递增） === */
+function simulateStageBalance(stage) {
+  const optimal = runStageSim(stage, 'optimal');
+  const sloppy = runStageSim(stage, 'sloppy');
+  const oneMistake = runStageSim(stage, 'oneMistake');
+  return {
+    ...optimal,
+    pass: optimal.squad > 0 && optimal.ratio >= 1.20 && optimal.ratio <= 2.40,
+    sloppy: {
+      squad: sloppy.squad,
+      weaponTier: sloppy.weaponTier,
+      deadAtWave: sloppy.deadAtWave,
+      ratio: sloppy.ratio,
+      bossRemainPct: sloppy.bossRemainPct,
+      failsAsExpected: sloppy.squad <= 0 || sloppy.ratio < 0.92
+    },
+    oneMistake: {
+      squad: oneMistake.squad,
+      weaponTier: oneMistake.weaponTier,
+      ratio: oneMistake.ratio,
+      bossRemainPct: oneMistake.bossRemainPct
+    }
+  };
+}
+
+/* === Web Audio 赛博枪火与硬核打击感合成器（压限器 + 节流防糊音 + 半音递增） === */
 class GateAudio {
   constructor() {
     this.ctx = null;
@@ -820,6 +1126,7 @@ class GateAudio {
     this.muted = false;
     this.lastShotAt = 0;
     this.lastTickAt = 0;
+    this.lastRicochetAt = 0;
   }
 
   unlock() {
@@ -917,6 +1224,45 @@ class GateAudio {
     this.tone(f, f * 1.16, 0.06, 0.12, 'triangle');
   }
 
+  playRicochet() {
+    if (!this.ctx || this.muted) return;
+    const now = performance.now();
+    if (now - this.lastRicochetAt < 75) return;
+    this.lastRicochetAt = now;
+    this.tone(2400 + Math.random() * 600, 920, 0.055, 0.09, 'sine');
+    this.noise(3800, 1800, 0.035, 0.08, 'bandpass');
+  }
+
+  playHazardHit(kind) {
+    if (!this.ctx || this.muted) return;
+    if (kind === 'saw') {
+      this.tone(420, 110, 0.22, 0.28, 'sawtooth');
+      this.noise(2800, 420, 0.19, 0.34, 'bandpass');
+    } else {
+      this.noise(950, 75, 0.28, 0.48, 'lowpass');
+      this.tone(130, 32, 0.26, 0.34, 'sawtooth');
+    }
+  }
+
+  playChargerBoom() {
+    if (!this.ctx || this.muted) return;
+    this.noise(1100, 70, 0.26, 0.46, 'lowpass');
+    this.tone(155, 36, 0.24, 0.32, 'sawtooth');
+    this.tone(280, 90, 0.16, 0.18, 'square', 0.02);
+  }
+
+  playBossLaser() {
+    if (!this.ctx || this.muted) return;
+    this.tone(860, 140, 0.36, 0.26, 'sawtooth');
+    this.noise(2200, 340, 0.32, 0.38, 'bandpass');
+  }
+
+  playQuickRetry() {
+    if (!this.ctx || this.muted) return;
+    this.tone(360, 720, 0.07, 0.15, 'triangle');
+    this.tone(720, 1080, 0.08, 0.13, 'sine', 0.04);
+  }
+
   playGateFlip() {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, f * 1.04, 0.14, 0.15, 'triangle', i * 0.038));
     this.noise(3600, 1100, 0.16, 0.11, 'bandpass');
@@ -927,7 +1273,8 @@ class GateAudio {
       this.tone(587.3, 880, 0.12, 0.16, 'triangle');
       this.tone(880, 1174.6, 0.14, 0.13, 'sine', 0.045);
     } else {
-      this.tone(220, 96, 0.18, 0.22, 'sawtooth');
+      this.tone(210, 72, 0.24, 0.28, 'sawtooth');
+      this.noise(880, 180, 0.18, 0.22, 'lowpass');
     }
   }
 
@@ -944,8 +1291,8 @@ class GateAudio {
   }
 
   playBossWarn() {
-    this.tone(150, 110, 0.26, 0.22, 'sawtooth');
-    this.tone(150, 110, 0.26, 0.22, 'sawtooth', 0.3);
+    this.tone(150, 110, 0.26, 0.24, 'sawtooth');
+    this.tone(150, 110, 0.26, 0.24, 'sawtooth', 0.28);
   }
 
   playVictory() {
@@ -954,12 +1301,12 @@ class GateAudio {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { WEAPONS, STAGES, getWeaponDps, getStageConfig, simulateStageBalance };
+  module.exports = { WEAPONS, STAGES, getWeaponDps, getSquadDps, getStageConfig, runStageSim, simulateStageBalance };
 }
 
 </script>
 <script>
-/* === 霓虹防线：火线增员 | 2.5D 透视渲染引擎（离屏预烘 + 零 shadowBlur + 晒图卡） === */
+/* === 霓虹防线：火线增员 | 2.5D 透视渲染引擎（激光锯片 + 红色雷带 + 红盾重甲自爆怪 + 锁定陷阱门） === */
 
 const CAM_25D = {
   horizonY: 0.21,
@@ -1007,9 +1354,9 @@ class CyberRenderer {
   initSprites() {
     const glowDefs = {
       cyan:    ['rgba(170,255,255,0.95)', 'rgba(0,240,255,0.45)',  'rgba(0,180,255,0)'],
-      magenta: ['rgba(255,190,220,0.95)', 'rgba(255,42,109,0.48)', 'rgba(255,0,90,0)'],
+      magenta: ['rgba(255,190,220,0.95)', 'rgba(255,42,109,0.52)', 'rgba(255,0,90,0)'],
       gold:    ['rgba(255,252,210,0.96)', 'rgba(255,209,102,0.5)', 'rgba(255,150,20,0)'],
-      orange:  ['rgba(255,235,190,0.95)', 'rgba(255,135,55,0.5)',  'rgba(255,70,10,0)'],
+      orange:  ['rgba(255,235,190,0.95)', 'rgba(255,135,55,0.52)', 'rgba(255,70,10,0)'],
       white:   ['rgba(255,255,255,0.98)', 'rgba(180,235,255,0.4)', 'rgba(255,255,255,0)']
     };
     for (const [k, cols] of Object.entries(glowDefs)) {
@@ -1026,21 +1373,20 @@ class CyberRenderer {
     this.sprites.trooper = this.bakeTrooper('#2de2ff', '#eaf8ff', '#00f5d4');
     this.sprites.trooperGold = this.bakeTrooper('#ffd166', '#fff8d6', '#ff9f43');
     this.sprites.titan = this.bakeTitan();
-    this.sprites.enemyLight = this.bakeEnemy('#ff2a6d', '#24142d', false);
-    this.sprites.enemyHeavy = this.bakeEnemy('#ff5484', '#311432', true);
+    this.sprites.enemyLight = this.bakeEnemy('#ff2a6d', '#24142d', false, false);
+    this.sprites.enemyHeavy = this.bakeEnemy('#ff5484', '#311432', true, false);
+    this.sprites.enemyCharger = this.bakeEnemy('#ff2a55', '#3d0e22', true, true);
   }
 
   bakeTrooper(accent, plate, visor) {
     const c = this.makeCanvas(64, 72);
     const g = c.getContext('2d');
     g.lineJoin = 'round';
-    // Legs
     g.fillStyle = '#182542';
     g.strokeStyle = '#050b18';
     g.lineWidth = 2.2;
     g.fillRect(21, 46, 8, 19); g.strokeRect(21, 46, 8, 19);
     g.fillRect(35, 46, 8, 19); g.strokeRect(35, 46, 8, 19);
-    // Torso armor
     const bodyG = g.createLinearGradient(16, 22, 48, 50);
     bodyG.addColorStop(0, plate);
     bodyG.addColorStop(0.55, '#8bb8db');
@@ -1049,19 +1395,15 @@ class CyberRenderer {
     g.beginPath();
     g.roundRect(17, 24, 30, 26, 7);
     g.fill(); g.stroke();
-    // Shoulder pads
     g.fillStyle = accent;
     g.beginPath(); g.roundRect(12, 24, 9, 13, 4); g.fill(); g.stroke();
     g.beginPath(); g.roundRect(43, 24, 9, 13, 4); g.fill(); g.stroke();
-    // Energy pack & spine stripe
     g.fillStyle = visor;
     g.fillRect(29, 29, 6, 15);
-    // Helmet
     g.fillStyle = plate;
     g.beginPath(); g.arc(32, 16, 11, 0, Math.PI * 2); g.fill(); g.stroke();
     g.fillStyle = visor;
     g.beginPath(); g.roundRect(23, 12, 18, 6, 3); g.fill();
-    // Side Rifle
     g.fillStyle = '#1e2c48';
     g.fillRect(46, 12, 6, 22); g.strokeRect(46, 12, 6, 22);
     g.fillStyle = accent;
@@ -1073,24 +1415,19 @@ class CyberRenderer {
     const c = this.makeCanvas(112, 112);
     const g = c.getContext('2d');
     g.strokeStyle = '#040a18'; g.lineWidth = 2.6;
-    // Plasma Wings
     g.fillStyle = 'rgba(0,245,212,0.85)';
     g.beginPath(); g.moveTo(26, 44); g.lineTo(4, 18); g.lineTo(14, 58); g.closePath(); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(86, 44); g.lineTo(108, 18); g.lineTo(98, 58); g.closePath(); g.fill(); g.stroke();
-    // Legs
     g.fillStyle = '#25395e';
     g.fillRect(34, 70, 15, 32); g.strokeRect(34, 70, 15, 32);
     g.fillRect(63, 70, 15, 32); g.strokeRect(63, 70, 15, 32);
-    // Hull
     const hull = g.createLinearGradient(26, 26, 86, 76);
     hull.addColorStop(0, '#f4fdff'); hull.addColorStop(0.5, '#66e4ff'); hull.addColorStop(1, '#1d3766');
     g.fillStyle = hull;
     g.beginPath(); g.roundRect(28, 30, 56, 44, 11); g.fill(); g.stroke();
-    // Twin Shoulder Rocket Pods
     g.fillStyle = '#ffd166';
     g.fillRect(16, 22, 14, 22); g.strokeRect(16, 22, 14, 22);
     g.fillRect(82, 22, 14, 22); g.strokeRect(82, 22, 14, 22);
-    // Core & Head
     g.fillStyle = '#00f5d4';
     g.beginPath(); g.arc(56, 52, 9, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#e7fbff';
@@ -1100,28 +1437,37 @@ class CyberRenderer {
     return c;
   }
 
-  bakeEnemy(neon, body, heavy) {
-    const c = this.makeCanvas(64, 68);
+  bakeEnemy(neon, body, heavy, charger) {
+    const c = this.makeCanvas(72, 74);
     const g = c.getContext('2d');
-    g.strokeStyle = '#090312'; g.lineWidth = 2.2;
-    const w = heavy ? 36 : 26;
-    const x0 = 32 - w / 2;
-    // Legs
+    g.strokeStyle = '#090312'; g.lineWidth = 2.4;
+    const cx = 36;
+    const w = charger ? 44 : heavy ? 36 : 26;
+    const x0 = cx - w / 2;
     g.fillStyle = '#1a1126';
-    g.fillRect(22, 46, 7, 16); g.strokeRect(22, 46, 7, 16);
-    g.fillRect(35, 46, 7, 16); g.strokeRect(35, 46, 7, 16);
-    // Torso
+    g.fillRect(cx - 12, 48, 8, 18); g.strokeRect(cx - 12, 48, 8, 18);
+    g.fillRect(cx + 4, 48, 8, 18); g.strokeRect(cx + 4, 48, 8, 18);
+    if (charger) {
+      g.fillStyle = '#ff2a55';
+      g.beginPath(); g.moveTo(x0 + 4, 24); g.lineTo(x0 - 9, 14); g.lineTo(x0 - 4, 38); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(x0 + w - 4, 24); g.lineTo(x0 + w + 9, 14); g.lineTo(x0 + w + 4, 38); g.closePath(); g.fill(); g.stroke();
+    }
     g.fillStyle = body;
-    g.beginPath(); g.roundRect(x0, 22, w, 27, 7); g.fill(); g.stroke();
-    // Armor neon vents
-    g.fillStyle = neon;
-    g.fillRect(x0 + 4, 27, w - 8, 5);
-    g.fillRect(28, 35, 8, 10);
-    // Head / Visor
+    g.beginPath(); g.roundRect(x0, 22, w, 29, 7); g.fill(); g.stroke();
+    if (charger) {
+      g.fillStyle = '#ff9f43';
+      g.beginPath(); g.arc(cx, 36, 9, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#fff3b0';
+      g.beginPath(); g.arc(cx, 36, 4.5, 0, Math.PI * 2); g.fill();
+    } else {
+      g.fillStyle = neon;
+      g.fillRect(x0 + 4, 27, w - 8, 5);
+      g.fillRect(cx - 4, 35, 8, 10);
+    }
     g.fillStyle = '#2d1a3d';
-    g.beginPath(); g.arc(32, 16, heavy ? 12 : 9.5, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = heavy ? '#ffb703' : '#ff4d8d';
-    g.beginPath(); g.roundRect(23, 13, 18, 5.5, 3); g.fill();
+    g.beginPath(); g.arc(cx, 16, charger ? 13 : heavy ? 12 : 9.5, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = charger ? '#ffea70' : heavy ? '#ffb703' : '#ff4d8d';
+    g.beginPath(); g.roundRect(cx - 9, 13, 18, 5.5, 3); g.fill();
     return c;
   }
 
@@ -1143,7 +1489,6 @@ class CyberRenderer {
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const hy = H * CAM_25D.horizonY;
 
-    // 1. Cyber Night Sky
     const sky = g.createLinearGradient(0, 0, 0, hy + 24);
     sky.addColorStop(0, '#040714');
     sky.addColorStop(0.55, '#111033');
@@ -1152,7 +1497,6 @@ class CyberRenderer {
     g.fillStyle = sky;
     g.fillRect(0, 0, W, H);
 
-    // Horizon Glow
     const hGlow = g.createRadialGradient(W * 0.5, hy, 8, W * 0.5, hy, W * 0.72);
     hGlow.addColorStop(0, 'rgba(0, 240, 255, 0.28)');
     hGlow.addColorStop(0.45, 'rgba(255, 42, 109, 0.16)');
@@ -1160,7 +1504,6 @@ class CyberRenderer {
     g.fillStyle = hGlow;
     g.fillRect(0, 0, W, hy + 90);
 
-    // 2. Cyber Skyline Silhouettes & Windows
     const towers = [
       [0.02, 0.11, 0.14], [0.11, 0.10, 0.20], [0.20, 0.09, 0.12],
       [0.31, 0.08, 0.16], [0.62, 0.09, 0.17], [0.72, 0.11, 0.22],
@@ -1182,27 +1525,23 @@ class CyberRenderer {
       }
     }
 
-    // 3. Water / Abyss below horizon
     const abyss = g.createLinearGradient(0, hy, 0, H);
     abyss.addColorStop(0, '#0b1430');
     abyss.addColorStop(1, '#040712');
     g.fillStyle = abyss;
     g.fillRect(0, hy, W, H - hy);
 
-    // 4. Perspective Wet Asphalt Bridge
     const farL = project25D(-1.04, 46, 0, W, H);
     const farR = project25D(1.04, 46, 0, W, H);
     const nearL = project25D(-1.04, -2.2, 0, W, H);
     const nearR = project25D(1.04, -2.2, 0, W, H);
 
-    // Outer Bridge Deck Shoulders
     g.fillStyle = '#0c1326';
     g.beginPath();
     g.moveTo(farL.sx - 6, farL.groundY); g.lineTo(farR.sx + 6, farR.groundY);
     g.lineTo(nearR.sx + 28, H); g.lineTo(nearL.sx - 28, H);
     g.closePath(); g.fill();
 
-    // Wet Asphalt Surface
     const roadG = g.createLinearGradient(0, hy, 0, H);
     roadG.addColorStop(0, '#131d38');
     roadG.addColorStop(0.45, '#19233d');
@@ -1213,7 +1552,6 @@ class CyberRenderer {
     g.lineTo(nearR.sx, nearR.groundY); g.lineTo(nearL.sx, nearL.groundY);
     g.closePath(); g.fill();
 
-    // Wet Rail Specular Reflections on asphalt edges
     const drawStrip = (xA, xB, color) => {
       const fA = project25D(xA, 46, 0, W, H), fB = project25D(xB, 46, 0, W, H);
       const nA = project25D(xA, -2.2, 0, W, H), nB = project25D(xB, -2.2, 0, W, H);
@@ -1226,7 +1564,6 @@ class CyberRenderer {
     drawStrip(-1.0, -0.78, 'rgba(0, 240, 255, 0.09)');
     drawStrip(0.78, 1.0, 'rgba(255, 42, 109, 0.08)');
 
-    // Glowing Side Rails
     g.lineWidth = 3;
     g.strokeStyle = '#00f0ff';
     g.beginPath(); g.moveTo(farL.sx, farL.groundY); g.lineTo(nearL.sx, nearL.groundY); g.stroke();
@@ -1258,7 +1595,6 @@ class CyberRenderer {
     this.drawBossBeams(ctx, st, W, H);
     this.drawShockwaves(ctx, st, W, H);
 
-    // Collect & Z-sort visible entities (far -> near)
     const q = this.drawQueue;
     q.length = 0;
     for (let i = 0; i < st.gates.length; i++) if (!st.gates[i].used) q.push({ wz: st.gates[i].wz, t: 0, o: st.gates[i] });
@@ -1268,17 +1604,23 @@ class CyberRenderer {
     for (let i = 0; i < st.soldiers.length; i++) q.push({ wz: st.soldiers[i].z, t: 4, o: st.soldiers[i] });
     if (st.hasTitan && st.squadCount > 0) q.push({ wz: 1.5, t: 5, o: st });
     for (let i = 0; i < st.orbs.length; i++) q.push({ wz: st.orbs[i].wz, t: 6, o: st.orbs[i] });
+    if (st.hazards) {
+      for (let i = 0; i < st.hazards.length; i++) {
+        if (st.hazards[i].wz > -2.2 && st.hazards[i].wz < 46) q.push({ wz: st.hazards[i].wz, t: 7, o: st.hazards[i] });
+      }
+    }
     q.sort((a, b) => b.wz - a.wz);
 
     for (let i = 0; i < q.length; i++) {
       const it = q[i];
       if (it.t === 0) this.drawGate(ctx, it.o, st, W, H);
       else if (it.t === 1) this.drawProp(ctx, it.o, st, W, H);
-      else if (it.t === 2) this.drawEnemy(ctx, it.o, W, H);
+      else if (it.t === 2) this.drawEnemy(ctx, it.o, st, W, H);
       else if (it.t === 3) this.drawBoss(ctx, it.o, st, W, H);
       else if (it.t === 4) this.drawSoldier(ctx, it.o, st, W, H);
       else if (it.t === 5) this.drawTitan(ctx, st, W, H);
-      else this.drawOrb(ctx, it.o, W, H);
+      else if (it.t === 6) this.drawOrb(ctx, it.o, W, H);
+      else this.drawHazard(ctx, it.o, st, W, H);
     }
 
     this.drawBullets(ctx, st, W, H);
@@ -1287,7 +1629,6 @@ class CyberRenderer {
     this.drawPopups(ctx, st);
     ctx.restore();
 
-    // Screen overlays (Flash / Damage Edge / Overdrive Pulse)
     if (st.flashAlpha > 0.01) {
       ctx.fillStyle = st.flashColor;
       ctx.globalAlpha = st.flashAlpha;
@@ -1296,8 +1637,10 @@ class CyberRenderer {
     }
     if (st.redEdgeAlpha > 0.01) {
       ctx.strokeStyle = 'rgba(255,42,109,' + st.redEdgeAlpha.toFixed(2) + ')';
-      ctx.lineWidth = 14;
+      ctx.lineWidth = 18;
       ctx.strokeRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,20,70,' + (st.redEdgeAlpha * 0.22).toFixed(2) + ')';
+      ctx.fillRect(0, 0, W, H);
     } else if (st.overdriveTimer > 0) {
       const a = 0.25 + Math.sin(st.time * 18) * 0.12;
       ctx.strokeStyle = 'rgba(255,209,102,' + a.toFixed(2) + ')';
@@ -1319,12 +1662,10 @@ class CyberRenderer {
       const pL2 = project25D(-0.33, z + 1.5, 0, W, H);
       const pR2 = project25D(0.33, z + 1.5, 0, W, H);
 
-      // Expansion joint
       ctx.strokeStyle = 'rgba(130, 210, 255, 0.11)';
       ctx.lineWidth = Math.max(1, 2.2 * pL.s);
       ctx.beginPath(); ctx.moveTo(pL.sx, pL.groundY); ctx.lineTo(pR.sx, pR.groundY); ctx.stroke();
 
-      // Dashed lane dividers
       ctx.strokeStyle = 'rgba(0, 240, 255, 0.34)';
       ctx.lineWidth = Math.max(1, 2.8 * pL.s);
       ctx.beginPath();
@@ -1332,7 +1673,6 @@ class CyberRenderer {
       ctx.moveTo(pR1.sx, pR1.groundY); ctx.lineTo(pR2.sx, pR2.groundY);
       ctx.stroke();
 
-      // Roadside Neon Light Pylons every other joint
       if (k % 2 === 0) {
         const postH = 44 * pL.s;
         ctx.strokeStyle = 'rgba(0, 240, 255, 0.6)';
@@ -1346,7 +1686,6 @@ class CyberRenderer {
         }
       }
     }
-    // Neon rain streaks
     ctx.strokeStyle = 'rgba(130, 235, 255, 0.14)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1363,31 +1702,48 @@ class CyberRenderer {
   drawBossBeams(ctx, st, W, H) {
     const b = st.boss;
     if (!b || b.dead) return;
+    const warnList = b.warnLanes && b.warnLanes.length ? b.warnLanes : (b.warnTimer > 0 ? [b.warnLane] : []);
     if (b.warnTimer > 0) {
-      const x1 = b.warnLane - 0.34, x2 = b.warnLane + 0.34;
-      const f1 = project25D(x1, b.wz, 0, W, H), f2 = project25D(x2, b.wz, 0, W, H);
-      const n1 = project25D(x1, -1, 0, W, H), n2 = project25D(x2, -1, 0, W, H);
-      const pulse = 0.2 + Math.abs(Math.sin(st.time * 18)) * 0.28;
-      ctx.fillStyle = 'rgba(255, 42, 109,' + pulse.toFixed(2) + ')';
-      ctx.beginPath();
-      ctx.moveTo(f1.sx, f1.groundY); ctx.lineTo(f2.sx, f2.groundY);
-      ctx.lineTo(n2.sx, n2.groundY); ctx.lineTo(n1.sx, n1.groundY);
-      ctx.closePath(); ctx.fill();
+      const pulse = 0.24 + Math.abs(Math.sin(st.time * 22)) * 0.34;
+      for (const lane of warnList) {
+        const x1 = lane - 0.34, x2 = lane + 0.34;
+        const f1 = project25D(x1, b.wz, 0, W, H), f2 = project25D(x2, b.wz, 0, W, H);
+        const n1 = project25D(x1, -1.2, 0, W, H), n2 = project25D(x2, -1.2, 0, W, H);
+        ctx.fillStyle = 'rgba(255, 32, 92,' + pulse.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.moveTo(f1.sx, f1.groundY); ctx.lineTo(f2.sx, f2.groundY);
+        ctx.lineTo(n2.sx, n2.groundY); ctx.lineTo(n1.sx, n1.groundY);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 220, 120, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(f1.sx, f1.groundY); ctx.lineTo(n1.sx, n1.groundY);
+        ctx.moveTo(f2.sx, f2.groundY); ctx.lineTo(n2.sx, n2.groundY);
+        ctx.stroke();
+        const midP = project25D(lane, 4.8, 0.12, W, H);
+        ctx.textAlign = 'center';
+        ctx.font = '900 13px "PingFang SC",sans-serif';
+        ctx.fillStyle = '#fff1a8';
+        ctx.fillText('⚠ 躲激光!', midP.sx, midP.groundY);
+      }
     }
+    const fireList = b.fireLanes && b.fireLanes.length ? b.fireLanes : (b.fireTimer > 0 ? [b.fireLane] : []);
     if (b.fireTimer > 0) {
-      const x1 = b.fireLane - 0.30, x2 = b.fireLane + 0.30;
-      const f1 = project25D(x1, b.wz, 0.8, W, H), f2 = project25D(x2, b.wz, 0.8, W, H);
-      const n1 = project25D(x1, -1, 0.2, W, H), n2 = project25D(x2, -1, 0.2, W, H);
-      ctx.fillStyle = 'rgba(255, 65, 130, 0.72)';
-      ctx.beginPath();
-      ctx.moveTo(f1.sx, f1.sy); ctx.lineTo(f2.sx, f2.sy);
-      ctx.lineTo(n2.sx, n2.sy); ctx.lineTo(n1.sx, n1.sy);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(255, 240, 250, 0.85)';
-      ctx.beginPath();
-      ctx.moveTo((f1.sx + f2.sx) * 0.5 - 4, f1.sy); ctx.lineTo((f1.sx + f2.sx) * 0.5 + 4, f1.sy);
-      ctx.lineTo((n1.sx + n2.sx) * 0.5 + 10, n1.sy); ctx.lineTo((n1.sx + n2.sx) * 0.5 - 10, n1.sy);
-      ctx.closePath(); ctx.fill();
+      for (const lane of fireList) {
+        const x1 = lane - 0.32, x2 = lane + 0.32;
+        const f1 = project25D(x1, b.wz, 0.8, W, H), f2 = project25D(x2, b.wz, 0.8, W, H);
+        const n1 = project25D(x1, -1.2, 0.2, W, H), n2 = project25D(x2, -1.2, 0.2, W, H);
+        ctx.fillStyle = 'rgba(255, 42, 109, 0.82)';
+        ctx.beginPath();
+        ctx.moveTo(f1.sx, f1.sy); ctx.lineTo(f2.sx, f2.sy);
+        ctx.lineTo(n2.sx, n2.sy); ctx.lineTo(n1.sx, n1.sy);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 245, 252, 0.92)';
+        ctx.beginPath();
+        ctx.moveTo((f1.sx + f2.sx) * 0.5 - 5, f1.sy); ctx.lineTo((f1.sx + f2.sx) * 0.5 + 5, f1.sy);
+        ctx.lineTo((n1.sx + n2.sx) * 0.5 + 14, n1.sy); ctx.lineTo((n1.sx + n2.sx) * 0.5 - 14, n1.sy);
+        ctx.closePath(); ctx.fill();
+      }
     }
   }
 
@@ -1407,57 +1763,167 @@ class CyberRenderer {
     }
   }
 
+  drawHazard(ctx, h, st, W, H) {
+    if (h.kind === 'saw') {
+      if (h.moveAmp > 0.02) {
+        const minX = clamp(h.baseX - h.moveAmp, -0.92, 0.92);
+        const maxX = clamp(h.baseX + h.moveAmp, -0.92, 0.92);
+        const p1 = project25D(minX, h.wz, 0, W, H);
+        const p2 = project25D(maxX, h.wz, 0, W, H);
+        ctx.strokeStyle = 'rgba(255, 42, 109, 0.55)';
+        ctx.lineWidth = Math.max(2, 6 * p1.s);
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.groundY); ctx.lineTo(p2.sx, p2.groundY); ctx.stroke();
+      }
+      const p = project25D(h.wx, h.wz, 0.24, W, H);
+      const rad = Math.max(12, h.radius * W * 0.46 * p.s);
+      ctx.fillStyle = 'rgba(255, 25, 85, 0.34)';
+      ctx.beginPath(); ctx.ellipse(p.sx, p.groundY, rad * 1.15, rad * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+      this.drawGlow(ctx, 'magenta', p.sx, p.sy, rad * 1.45, 0.62);
+
+      ctx.save();
+      ctx.translate(p.sx, p.sy);
+      ctx.rotate(h.rot);
+      const teeth = 10;
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const a = (i * Math.PI) / teeth;
+        const r = i % 2 === 0 ? rad : rad * 0.68;
+        const tx = Math.cos(a) * r, ty = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(tx, ty);
+        else ctx.lineTo(tx, ty);
+      }
+      ctx.closePath();
+      ctx.fillStyle = h.flashTimer > 0 ? '#ffffff' : '#2a0d1d';
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.8, 3.2 * p.s);
+      ctx.strokeStyle = '#ff2a6d';
+      ctx.stroke();
+
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.44, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff5470'; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff0b3'; ctx.fill();
+      ctx.restore();
+
+      if (p.s > 0.32) {
+        ctx.textAlign = 'center';
+        ctx.font = '900 ' + Math.max(9, Math.round(11 * p.s)) + 'px "PingFang SC",sans-serif';
+        ctx.fillStyle = '#ff9bb8';
+        ctx.fillText('⚡激光锯·快躲', p.sx, p.sy - rad - 6 * p.s);
+      }
+    } else {
+      const pL = project25D(h.xMin, h.wz, 0, W, H);
+      const pR = project25D(h.xMax, h.wz, 0, W, H);
+      const pL2 = project25D(h.xMin, h.wz + 1.4, 0, W, H);
+      const pR2 = project25D(h.xMax, h.wz + 1.4, 0, W, H);
+      const blink = 0.55 + Math.abs(Math.sin(st.time * 16)) * 0.45;
+
+      ctx.fillStyle = 'rgba(255, 24, 80,' + (0.28 * blink).toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.moveTo(pL2.sx, pL2.groundY); ctx.lineTo(pR2.sx, pR2.groundY);
+      ctx.lineTo(pR.sx, pR.groundY); ctx.lineTo(pL.sx, pL.groundY);
+      ctx.closePath(); ctx.fill();
+
+      const beamY = pL.groundY - 14 * pL.s;
+      ctx.strokeStyle = 'rgba(255, 42, 109,' + blink.toFixed(2) + ')';
+      ctx.lineWidth = Math.max(2, 3.6 * pL.s);
+      ctx.beginPath(); ctx.moveTo(pL.sx, beamY); ctx.lineTo(pR.sx, beamY); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 225, 190, 0.85)';
+      ctx.lineWidth = Math.max(1, 1.5 * pL.s);
+      ctx.beginPath(); ctx.moveTo(pL.sx, beamY); ctx.lineTo(pR.sx, beamY); ctx.stroke();
+
+      const nodes = 4;
+      for (let i = 0; i < nodes; i++) {
+        const t = i / (nodes - 1);
+        const mx = h.xMin + (h.xMax - h.xMin) * t;
+        const pm = project25D(mx, h.wz + 0.5, 0.08, W, H);
+        const r = Math.max(4, 10 * pm.s);
+        ctx.fillStyle = '#250c19';
+        ctx.strokeStyle = '#ff2a6d';
+        ctx.lineWidth = Math.max(1.2, 2 * pm.s);
+        ctx.beginPath(); ctx.ellipse(pm.sx, pm.groundY, r * 1.15, r * 0.58, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = blink > 0.78 ? '#fff2b2' : '#ff2a6d';
+        ctx.beginPath(); ctx.arc(pm.sx, pm.groundY - r * 0.35, r * 0.42, 0, Math.PI * 2); ctx.fill();
+        if (pm.s > 0.32) this.drawGlow(ctx, 'magenta', pm.sx, pm.groundY - r * 0.35, r * 1.8, 0.55 * blink);
+      }
+
+      if (pL.s > 0.3) {
+        const midX = (pL.sx + pR.sx) * 0.5;
+        ctx.textAlign = 'center';
+        ctx.font = '900 ' + Math.max(9, Math.round(12 * pL.s)) + 'px "PingFang SC",sans-serif';
+        ctx.fillStyle = '#ffd0df';
+        ctx.fillText('💣 高爆雷带 · 走缺口', midX, beamY - 10 * pL.s);
+      }
+    }
+  }
+
   drawGate(ctx, g, st, W, H) {
     const pL = project25D(g.xMin, g.wz, 0, W, H);
     const pR = project25D(g.xMax, g.wz, 0, W, H);
     const w = pR.sx - pL.sx;
-    const h = 86 * pL.s * g.punchScale;
+    const h = 88 * pL.s * g.punchScale;
     const x = pL.sx, y = pL.groundY - h;
     const isPrism = g.kind === 'bulletMul';
     const isGood = isPrism || (g.kind === 'mul' ? g.value >= 1.5 : g.value >= 0);
 
     const fillCol = g.flashTimer > 0 ? 'rgba(255,255,255,0.68)'
+      : g.locked ? 'rgba(120, 12, 38, 0.62)'
       : isPrism ? 'rgba(255, 209, 102, 0.34)'
-      : isGood ? 'rgba(0, 240, 255, 0.34)' : 'rgba(255, 42, 109, 0.40)';
-    const edgeCol = isPrism ? '#ffd166' : isGood ? '#00f5d4' : '#ff2a6d';
+      : isGood ? (g.flipToMul ? 'rgba(255, 209, 102, 0.40)' : 'rgba(0, 240, 255, 0.34)')
+      : 'rgba(255, 42, 109, 0.44)';
+    const edgeCol = g.locked ? '#ff1744'
+      : isPrism ? '#ffd166'
+      : isGood ? (g.flipToMul ? '#ffd166' : '#00f5d4')
+      : '#ff2a6d';
 
-    // Holographic field
     ctx.fillStyle = fillCol;
     ctx.fillRect(x, y, w, h);
 
-    // Scanline stripes
-    ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    const scanY = y + ((st.time * 90 * pL.s) % Math.max(8, h));
-    ctx.fillRect(x, scanY, w, Math.max(2, 4 * pL.s));
+    if (g.locked) {
+      ctx.strokeStyle = 'rgba(255, 42, 109, 0.42)';
+      ctx.lineWidth = Math.max(1.5, 3 * pL.s);
+      ctx.beginPath();
+      ctx.moveTo(x + 3, y + 3); ctx.lineTo(x + w - 3, y + h - 3);
+      ctx.moveTo(x + w - 3, y + 3); ctx.lineTo(x + 3, y + h - 3);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      const scanY = y + ((st.time * 90 * pL.s) % Math.max(8, h));
+      ctx.fillRect(x, scanY, w, Math.max(2, 4 * pL.s));
+    }
 
-    // Metallic Side Pylons & Top Frame
     const pw = Math.max(3, 6 * pL.s);
-    ctx.fillStyle = '#0e1933';
+    ctx.fillStyle = g.locked ? '#280814' : '#0e1933';
     ctx.fillRect(x - pw * 0.4, y - 3, pw, h + 3);
     ctx.fillRect(x + w - pw * 0.6, y - 3, pw, h + 3);
     ctx.fillStyle = edgeCol;
     ctx.fillRect(x, y, w, Math.max(3, 5 * pL.s));
     ctx.fillRect(x, y + h - Math.max(2, 3 * pL.s), w, Math.max(2, 3 * pL.s));
 
-    // Charge strip on shootable red gates
-    if (!isPrism && !isGood && g.hpPerStep > 0) {
+    if (!isPrism && !isGood && !g.locked && g.hpPerStep > 0) {
       const pct = Math.min(1, g.chargeHp / (g.hpPerStep * 0.85));
-      ctx.fillStyle = '#00f5d4';
-      ctx.fillRect(x + 2, y + h - Math.max(4, 6 * pL.s), (w - 4) * pct, Math.max(2, 3.5 * pL.s));
+      ctx.fillStyle = g.flipToMul ? '#ffd166' : '#00f5d4';
+      ctx.fillRect(x + 2, y + h - Math.max(4, 6.5 * pL.s), (w - 4) * pct, Math.max(2, 4 * pL.s));
     }
 
-    // Labels
     const cx = x + w * 0.5;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const subSize = Math.max(8, Math.round(11 * pL.s));
     const mainSize = Math.max(12, Math.round(25 * pL.s * g.punchScale));
-    const tag = g.kind === 'troops' ? (isGood ? '增员门' : '射穿翻蓝')
-      : g.kind === 'mul' ? '倍率门'
-      : g.kind === 'fireRate' ? '射速门'
-      : g.kind === 'damage' ? '火力门' : '弹幕分裂';
+
+    let tag = '';
+    if (g.locked) tag = '☠ 锁死陷阱';
+    else if (g.flipToMul && !g.flipped) tag = '⚡射穿变 ×' + g.flipToMul + '!';
+    else if (g.flipToMul && g.flipped) tag = '翻蓝暴涨！';
+    else if (g.kind === 'troops') tag = isGood ? '增员门' : '集火翻蓝';
+    else if (g.kind === 'mul') tag = '倍率门';
+    else if (g.kind === 'fireRate') tag = isGood ? '射速门' : '射穿加射速';
+    else if (g.kind === 'damage') tag = isGood ? '火力门' : '射穿加火力';
+    else tag = '弹幕分裂';
+
     ctx.font = '800 ' + subSize + 'px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.fillStyle = '#eaf8ff';
+    ctx.fillStyle = g.locked ? '#ff9db8' : (g.flipToMul && !g.flipped) ? '#ffe680' : '#eaf8ff';
     ctx.fillText(tag, cx, y + h * 0.24);
 
     let valTxt = '';
@@ -1468,9 +1934,9 @@ class CyberRenderer {
 
     ctx.font = '900 ' + mainSize + 'px "PingFang SC","Microsoft YaHei",sans-serif';
     ctx.lineWidth = Math.max(2, 4 * pL.s);
-    ctx.strokeStyle = 'rgba(4, 10, 24, 0.85)';
+    ctx.strokeStyle = 'rgba(4, 10, 24, 0.9)';
     ctx.strokeText(valTxt, cx, y + h * 0.62);
-    ctx.fillStyle = g.flashTimer > 0 ? '#ffffff' : isPrism ? '#fff2b2' : isGood ? '#c2fffa' : '#ffd0df';
+    ctx.fillStyle = g.flashTimer > 0 ? '#ffffff' : isPrism ? '#fff2b2' : isGood ? (g.flipToMul ? '#fff3b0' : '#c2fffa') : '#ffd0df';
     ctx.fillText(valTxt, cx, y + h * 0.62);
   }
 
@@ -1482,13 +1948,11 @@ class CyberRenderer {
     const bh = (isApc ? 58 : isCrate ? 56 : 54) * sc;
     const x = p.sx - bw * 0.5, y = p.groundY - bh;
 
-    // Ground Contact Shadow
     ctx.fillStyle = 'rgba(3, 8, 20, 0.55)';
     ctx.beginPath();
     ctx.ellipse(p.sx, p.groundY + 2 * sc, bw * 0.55, bh * 0.18, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Body
     ctx.fillStyle = pr.flashTimer > 0 ? '#ffffff' : isApc ? '#222b47' : isCrate ? '#1a2f52' : '#5c1428';
     ctx.strokeStyle = isApc ? '#ffd166' : isCrate ? '#00f0ff' : '#ff4d6d';
     ctx.lineWidth = Math.max(1.5, 2.6 * sc);
@@ -1496,11 +1960,9 @@ class CyberRenderer {
     ctx.roundRect(x, y, bw, bh, Math.max(4, (isCrate ? 8 : 12) * sc));
     ctx.fill(); ctx.stroke();
 
-    // Accent detail
     ctx.fillStyle = isApc ? '#ff9f43' : isCrate ? '#00f5d4' : '#ff2a6d';
     ctx.fillRect(x + bw * 0.12, y + bh * 0.18, bw * 0.76, bh * 0.14);
 
-    // Damage cracks
     const dmgPct = 1 - pr.hp / pr.maxHp;
     if (dmgPct > 0.25) {
       ctx.strokeStyle = '#fff3b0';
@@ -1512,7 +1974,6 @@ class CyberRenderer {
       ctx.stroke();
     }
 
-    // Hovering Weapon Beacon on Crate / APC
     if (isCrate || isApc) {
       const bob = Math.sin(st.time * 6 + pr.wx * 5) * 5 * sc;
       const by = y - 14 * sc + bob;
@@ -1525,7 +1986,6 @@ class CyberRenderer {
       this.drawGlow(ctx, 'magenta', p.sx, y + bh * 0.25, 16 * sc, 0.45);
     }
 
-    // HP Text
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '900 ' + Math.max(10, Math.round(16 * sc)) + 'px "PingFang SC",sans-serif';
@@ -1533,21 +1993,39 @@ class CyberRenderer {
     ctx.fillText(Math.ceil(pr.hp), p.sx, y + bh * 0.64);
   }
 
-  drawEnemy(ctx, e, W, H) {
+  drawEnemy(ctx, e, st, W, H) {
     const p = project25D(e.wx, e.wz, Math.abs(Math.sin(e.bobPhase)) * 0.09, W, H);
-    const sz = (e.heavy ? 50 : 38) * p.s;
-    ctx.fillStyle = 'rgba(4, 6, 18, 0.48)';
+    const sz = (e.charger ? 62 : e.heavy ? 50 : 38) * p.s;
+    ctx.fillStyle = e.charger ? 'rgba(255, 28, 88, 0.36)' : 'rgba(4, 6, 18, 0.48)';
     ctx.beginPath();
-    ctx.ellipse(p.sx, p.groundY, sz * 0.34, sz * 0.13, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.sx, p.groundY, sz * 0.42, sz * 0.15, 0, 0, Math.PI * 2);
     ctx.fill();
-    const img = e.heavy ? this.sprites.enemyHeavy : this.sprites.enemyLight;
-    ctx.drawImage(img, p.sx - sz * 0.5, p.sy - sz * 0.92, sz, sz * 1.06);
+
+    const img = e.charger ? this.sprites.enemyCharger : e.heavy ? this.sprites.enemyHeavy : this.sprites.enemyLight;
+    ctx.drawImage(img, p.sx - sz * 0.5, p.sy - sz * 0.92, sz, sz * 1.04);
+
+    if (e.charger) {
+      const pulse = 0.6 + Math.sin(st.time * 18 + e.bobPhase) * 0.3;
+      this.drawGlow(ctx, 'orange', p.sx, p.sy - sz * 0.46, sz * 0.56, 0.45 * pulse);
+      ctx.strokeStyle = 'rgba(255, 58, 118,' + (0.75 * pulse).toFixed(2) + ')';
+      ctx.lineWidth = Math.max(2, 3.2 * p.s);
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy - sz * 0.44, sz * 0.52, Math.PI * 0.12, Math.PI * 0.88);
+      ctx.stroke();
+      if (p.s > 0.36) {
+        ctx.textAlign = 'center';
+        ctx.font = '900 ' + Math.max(8, Math.round(10 * p.s)) + 'px "PingFang SC",sans-serif';
+        ctx.fillStyle = '#ffe17d';
+        ctx.fillText('⚠自爆重甲', p.sx, p.sy - sz - 10 * p.s);
+      }
+    }
+
     if (e.flashTimer > 0) this.drawGlow(ctx, 'white', p.sx, p.sy - sz * 0.5, sz * 0.42, 0.72);
-    if (e.hp < e.maxHp) {
-      const bw = sz * 0.75, bh = Math.max(2.5, 4 * p.s);
-      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+    if (e.hp < e.maxHp || e.charger) {
+      const bw = sz * 0.82, bh = Math.max(3, 4.5 * p.s);
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
       ctx.fillRect(p.sx - bw * 0.5, p.sy - sz - 5 * p.s, bw, bh);
-      ctx.fillStyle = '#ff2a6d';
+      ctx.fillStyle = e.charger ? '#ff9f43' : '#ff2a6d';
       ctx.fillRect(p.sx - bw * 0.5, p.sy - sz - 5 * p.s, bw * Math.max(0, e.hp / e.maxHp), bh);
     }
   }
@@ -1556,35 +2034,31 @@ class CyberRenderer {
     const hover = 0.22 + Math.sin(st.time * 3.8) * 0.08;
     const p = project25D(b.wx, b.wz, hover, W, H);
     const s = p.s;
-    const w = 152 * s, h = 128 * s;
+    const w = 156 * s, h = 132 * s;
     const x = p.sx - w * 0.5, y = p.sy - h * 0.85;
 
-    ctx.fillStyle = 'rgba(5, 4, 18, 0.6)';
-    ctx.beginPath(); ctx.ellipse(p.sx, p.groundY, w * 0.52, h * 0.16, 0, 0, Math.PI * 2); ctx.fill();
-    this.drawGlow(ctx, 'magenta', p.sx, y + h * 0.5, w * 0.75, 0.45);
+    ctx.fillStyle = b.enraged ? 'rgba(180, 12, 55, 0.5)' : 'rgba(5, 4, 18, 0.6)';
+    ctx.beginPath(); ctx.ellipse(p.sx, p.groundY, w * 0.55, h * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+    this.drawGlow(ctx, b.enraged ? 'orange' : 'magenta', p.sx, y + h * 0.5, w * 0.85, b.enraged ? 0.65 : 0.48);
 
-    // Wings & Cannon Pods
-    ctx.fillStyle = b.flashTimer > 0 ? '#ffffff' : '#261436';
-    ctx.strokeStyle = '#ff2a6d';
-    ctx.lineWidth = Math.max(2, 3.2 * s);
+    ctx.fillStyle = b.flashTimer > 0 ? '#ffffff' : b.enraged ? '#3c1026' : '#261436';
+    ctx.strokeStyle = b.enraged ? '#ff9f43' : '#ff2a6d';
+    ctx.lineWidth = Math.max(2, 3.4 * s);
     ctx.beginPath();
     ctx.roundRect(x - 16 * s, y + 18 * s, 26 * s, 62 * s, 7 * s);
     ctx.roundRect(x + w - 10 * s, y + 18 * s, 26 * s, 62 * s, 7 * s);
     ctx.fill(); ctx.stroke();
 
-    // Main Chassis
     ctx.fillStyle = b.flashTimer > 0 ? '#ffffff' : '#181e3b';
-    ctx.strokeStyle = b.warnTimer > 0 ? '#ffd166' : '#00f0ff';
+    ctx.strokeStyle = b.warnTimer > 0 ? '#ffd166' : b.enraged ? '#ff2a6d' : '#00f0ff';
     ctx.beginPath(); ctx.roundRect(x, y, w, h * 0.84, 16 * s); ctx.fill(); ctx.stroke();
 
-    // Glowing Reactor Core
-    const coreR = (18 + Math.sin(st.time * 10) * 2.5) * s;
-    this.drawGlow(ctx, b.warnTimer > 0 ? 'gold' : 'magenta', p.sx, y + h * 0.44, coreR * 2.1, 0.85);
+    const coreR = (18 + Math.sin(st.time * 12) * 3) * s;
+    this.drawGlow(ctx, b.warnTimer > 0 ? 'gold' : 'magenta', p.sx, y + h * 0.44, coreR * 2.3, 0.9);
     ctx.fillStyle = b.warnTimer > 0 ? '#fff3b0' : '#ff4d8d';
     ctx.beginPath(); ctx.arc(p.sx, y + h * 0.44, coreR, 0, Math.PI * 2); ctx.fill();
 
-    // Visor
-    ctx.fillStyle = '#00f0ff';
+    ctx.fillStyle = b.enraged ? '#ffd166' : '#00f0ff';
     ctx.fillRect(p.sx - 34 * s, y + 16 * s, 68 * s, 9 * s);
   }
 
@@ -1646,11 +2120,12 @@ class CyberRenderer {
     const p = project25D(st.squadX, 0.2, 0.95, W, H);
     const txt = String(st.squadCount);
     const bw = Math.max(48, 22 + txt.length * 13), bh = 26;
-    ctx.fillStyle = st.overdriveTimer > 0 ? 'rgba(60, 40, 5, 0.88)' : 'rgba(6, 18, 42, 0.84)';
-    ctx.strokeStyle = st.overdriveTimer > 0 ? '#ffd166' : '#00f5d4';
-    ctx.lineWidth = 2;
+    const danger = st.squadCount <= 5;
+    ctx.fillStyle = danger ? 'rgba(90, 10, 32, 0.92)' : st.overdriveTimer > 0 ? 'rgba(60, 40, 5, 0.88)' : 'rgba(6, 18, 42, 0.84)';
+    ctx.strokeStyle = danger ? '#ff2a6d' : st.overdriveTimer > 0 ? '#ffd166' : '#00f5d4';
+    ctx.lineWidth = danger ? 2.6 : 2;
     ctx.beginPath(); ctx.roundRect(p.sx - bw * 0.5, p.sy - bh * 0.5, bw, bh, 13); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = st.overdriveTimer > 0 ? '#fff1a8' : '#ffffff';
+    ctx.fillStyle = danger ? '#ffd0df' : st.overdriveTimer > 0 ? '#fff1a8' : '#ffffff';
     ctx.font = '900 15px "PingFang SC",sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, p.sx, p.sy + 0.5);
@@ -1687,8 +2162,8 @@ class CyberRenderer {
       const a = Math.min(1, (pop.life / pop.maxLife) * 1.6);
       ctx.globalAlpha = a;
       ctx.font = '900 ' + Math.round(15 * pop.scale) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
-      ctx.strokeStyle = 'rgba(4,10,24,0.9)';
-      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(4,10,24,0.92)';
+      ctx.lineWidth = 3.6;
       ctx.strokeText(pop.text, pop.x, pop.y);
       ctx.fillStyle = pop.color;
       ctx.fillText(pop.text, pop.x, pop.y);
@@ -1700,47 +2175,50 @@ class CyberRenderer {
     const c = this.makeCanvas(540, 960);
     const g = c.getContext('2d');
     const bg = g.createLinearGradient(0, 0, 0, 960);
-    bg.addColorStop(0, '#070b1e'); bg.addColorStop(0.5, '#13163b'); bg.addColorStop(1, '#050814');
+    bg.addColorStop(0, '#070b1e'); bg.addColorStop(0.5, sum.win ? '#13163b' : '#2b0b22'); bg.addColorStop(1, '#050814');
     g.fillStyle = bg; g.fillRect(0, 0, 540, 960);
-    g.strokeStyle = '#00f0ff'; g.lineWidth = 4; g.strokeRect(22, 22, 496, 916);
+    g.strokeStyle = sum.win ? '#00f0ff' : '#ff2a6d'; g.lineWidth = 4; g.strokeRect(22, 22, 496, 916);
     g.textAlign = 'center';
-    g.fillStyle = '#00f0ff'; g.font = '800 20px "PingFang SC",sans-serif';
-    g.fillText('NEON FRONTLINE · 战报档案', 270, 82);
+    g.fillStyle = sum.win ? '#00f0ff' : '#ff6b98'; g.font = '800 20px "PingFang SC",sans-serif';
+    g.fillText(!sum.win && sum.loseStreak ? '🔥 第 ' + sum.loseStreak + ' 次翻车 · 不服再战' : 'NEON FRONTLINE · 战报档案', 270, 82);
     g.fillStyle = '#ffffff'; g.font = '900 46px "PingFang SC",sans-serif';
     g.fillText('霓虹防线：火线增员', 270, 146);
     g.fillStyle = '#9ac6e8'; g.font = '700 22px "PingFang SC",sans-serif';
     g.fillText(sum.stageName, 270, 192);
     g.fillStyle = sum.win ? '#ffd166' : '#ff2a6d';
-    g.beginPath(); g.roundRect(195, 240, 150, 150, 32); g.fill();
+    g.beginPath(); g.roundRect(195, 232, 150, 146, 32); g.fill();
     g.fillStyle = sum.win ? '#081022' : '#ffffff';
     g.font = '900 68px "PingFang SC",sans-serif';
-    g.fillText(sum.rank, 270, 338);
-    g.fillStyle = '#ffffff'; g.font = '900 34px "PingFang SC",sans-serif';
-    g.fillText(sum.rankTitle, 270, 446);
+    g.fillText(sum.rank, 270, 328);
+    g.fillStyle = '#ffffff'; g.font = '900 32px "PingFang SC",sans-serif';
+    g.fillText(sum.rankTitle, 270, 434);
+    const thirdRow = !sum.win && sum.bossRemainPct > 0
+      ? ['Boss 仅剩残血', sum.bossRemainPct + '%（差一点就过！）']
+      : ['红门射穿翻蓝', sum.gatesFlipped + ' 座'];
     const rows = [
       ['最终战绩总分', sum.score.toLocaleString()],
       ['巅峰军团人数', sum.peakSquad + ' 人'],
-      ['红门射穿翻蓝', sum.gatesFlipped + ' 座'],
-      ['击碎障碍 / 终极武器', sum.propsBroken + ' 个 · ' + sum.weaponName]
+      thirdRow,
+      ['终局武装阶位', sum.weaponName]
     ];
     rows.forEach(([k, v], i) => {
-      const y = 510 + i * 84;
-      g.fillStyle = 'rgba(0,240,255,0.1)';
+      const y = 496 + i * 84;
+      g.fillStyle = sum.win ? 'rgba(0,240,255,0.1)' : 'rgba(255,42,109,0.14)';
       g.beginPath(); g.roundRect(54, y, 432, 66, 14); g.fill();
       g.textAlign = 'left'; g.fillStyle = '#9bb5d6'; g.font = '700 18px "PingFang SC",sans-serif';
       g.fillText(k, 78, y + 40);
-      g.textAlign = 'right'; g.fillStyle = '#ffffff'; g.font = '900 24px "PingFang SC",sans-serif';
+      g.textAlign = 'right'; g.fillStyle = '#ffffff'; g.font = '900 23px "PingFang SC",sans-serif';
       g.fillText(v, 462, y + 41);
     });
-    g.textAlign = 'center'; g.fillStyle = '#00f5d4'; g.font = '800 20px "PingFang SC",sans-serif';
-    g.fillText('长按保存战绩卡 · 挑战你的火线极限', 270, 892);
+    g.textAlign = 'center'; g.fillStyle = sum.win ? '#00f5d4' : '#ffd166'; g.font = '800 20px "PingFang SC",sans-serif';
+    g.fillText('长按保存战绩卡 · 来挑战你能挺过第几关', 270, 892);
     return c.toDataURL('image/png');
   }
 }
 
 </script>
 <script>
-/* === 霓虹防线：火线增员 | 核心仿真引擎（黄金螺旋阵型 + 红门翻蓝 + 顿帧慢动作） === */
+/* === 霓虹防线：火线增员 | 硬核核心仿真引擎（障碍闪避 + 重甲自爆 + 生死红门 + 0.1秒秒重开） === */
 
 const GOLDEN_ANGLE = 2.399963229728653;
 const MAX_VIS_SOLDIERS = 92;
@@ -1776,10 +2254,13 @@ class GateShooterEngine {
   }
 
   loadStore() {
+    const def = { bestScore: 0, maxStage: 1, muted: false, loseStreak: 0, totalFails: 0, stageFails: {} };
     try {
       const raw = localStorage.getItem('neon_frontline_v1');
-      return raw ? JSON.parse(raw) : { bestScore: 0, maxStage: 1, muted: false };
-    } catch { return { bestScore: 0, maxStage: 1, muted: false }; }
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      return { ...def, ...parsed, stageFails: parsed.stageFails || {} };
+    } catch { return def; }
   }
 
   saveStore() {
@@ -1792,16 +2273,18 @@ class GateShooterEngine {
       waveIdx: 0, hitStop: 0, timeScale: 1, slowMoTimer: 0,
       shake: 0, camRoll: 0, flashAlpha: 0, flashColor: '#ffffff', redEdgeAlpha: 0,
       squadX: 0, squadTargetX: 0, squadBankAngle: 0,
-      squadCount: 4, peakSquad: 4, soldiers: [],
+      squadCount: 6, peakSquad: 6, soldiers: [],
       weaponTier: 0, hasTitan: false, fireRateMult: 1, dmgMult: 1,
       fireAcc: 0, rocketAcc: 0, overdrive: 0, overdriveTimer: 0,
       tickCombo: 0, tickDecay: 0, score: 0, gatesFlipped: 0, propsBroken: 0,
+      chargersKilled: 0, hazardsHit: 0, redGatesEaten: 0, missedWeapons: 0,
+      deathCause: 'swarm', deathDetail: '',
       celebrateTimer: 0, boss: null,
-      gates: [], props: [], enemies: [], orbs: [], shockwaves: [],
+      gates: [], props: [], hazards: [], enemies: [], orbs: [], shockwaves: [],
       bullets: Array.from({ length: MAX_BULLETS }, () => ({ active: false })),
       shells: Array.from({ length: 120 }, () => ({ active: false })),
-      sparks: Array.from({ length: 220 }, () => ({ active: false })),
-      popups: Array.from({ length: 48 }, () => ({ active: false })),
+      sparks: Array.from({ length: 240 }, () => ({ active: false })),
+      popups: Array.from({ length: 56 }, () => ({ active: false })),
       bCur: 0, shCur: 0, spCur: 0, popCur: 0
     };
   }
@@ -1826,7 +2309,7 @@ class GateShooterEngine {
       if (ev.pointerId !== this.dragId || this.mode !== 'playing') return;
       const rect = c.getBoundingClientRect();
       const deltaNorm = (ev.clientX - this.dragStartClientX) / Math.max(1, rect.width);
-      this.state.squadTargetX = clamp(this.dragStartTargetX + deltaNorm * 2.7, -0.82, 0.82);
+      this.state.squadTargetX = clamp(this.dragStartTargetX + deltaNorm * 2.75, -0.84, 0.84);
     });
     const endDrag = (ev) => { if (ev.pointerId === this.dragId) this.dragId = null; };
     c.addEventListener('pointerup', endDrag);
@@ -1837,10 +2320,17 @@ class GateShooterEngine {
       if (ev.code === 'ArrowRight' || ev.code === 'KeyD') this.keys.right = true;
       if (ev.code === 'KeyM') this.toggleMute();
       if (ev.code === 'KeyP' && (this.mode === 'playing' || this.mode === 'paused')) this.togglePause();
-      if (ev.code === 'Space') {
-        ev.preventDefault();
-        if (this.mode === 'title') this.startStage(this.selectedStage);
-        else if (this.mode === 'result') this.startStage(this.lastSummary && this.lastSummary.win ? this.state.stageIdx + 1 : this.state.stageIdx);
+      if (ev.code === 'Space' || ev.code === 'Enter') {
+        if (this.mode === 'title') {
+          ev.preventDefault();
+          this.audio.unlock();
+          this.startStage(this.selectedStage, false);
+        } else if (this.mode === 'result') {
+          ev.preventDefault();
+          this.audio.unlock();
+          const isWin = this.lastSummary && this.lastSummary.win;
+          this.startStage(isWin ? this.state.stageIdx + 1 : this.state.stageIdx, !isWin);
+        }
       }
     });
     window.addEventListener('keyup', (ev) => {
@@ -1855,15 +2345,15 @@ class GateShooterEngine {
         this.syncTitleUI();
       });
     });
-    $('btn-start').addEventListener('click', () => { this.audio.unlock(); this.startStage(this.selectedStage); });
+    $('btn-start').addEventListener('click', () => { this.audio.unlock(); this.startStage(this.selectedStage, false); });
     $('btn-mute').addEventListener('click', () => this.toggleMute());
     $('btn-pause').addEventListener('click', () => this.togglePause());
     $('btn-resume').addEventListener('click', () => this.togglePause());
     $('btn-quit').addEventListener('click', () => this.showTitle());
     $('btn-next').addEventListener('click', () => {
       this.audio.unlock();
-      const nextIdx = this.lastSummary && this.lastSummary.win ? this.state.stageIdx + 1 : this.state.stageIdx;
-      this.startStage(nextIdx);
+      const isWin = this.lastSummary && this.lastSummary.win;
+      this.startStage(isWin ? this.state.stageIdx + 1 : this.state.stageIdx, !isWin);
     });
     $('btn-poster').addEventListener('click', () => this.openPoster());
     $('btn-poster-close').addEventListener('click', () => $('poster-modal').classList.add('hidden'));
@@ -1907,10 +2397,11 @@ class GateShooterEngine {
       b.classList.toggle('active', Number(b.dataset.stage) === this.selectedStage);
     });
     $('btn-mute').textContent = this.storage.muted ? '🔇' : '🔊';
-    $('best-score-line').textContent = '历史最高分：' + this.storage.bestScore.toLocaleString();
+    const streakTxt = this.storage.loseStreak > 0 ? ' · 🔥 当前连败 ' + this.storage.loseStreak + ' 次' : '';
+    $('best-score-line').textContent = '历史最高分：' + this.storage.bestScore.toLocaleString() + streakTxt;
   }
 
-  startStage(stageIdx) {
+  startStage(stageIdx, isQuickRetry = false) {
     const st = this.createEmptyState();
     st.stageIdx = stageIdx;
     st.stage = getStageConfig(stageIdx);
@@ -1919,18 +2410,27 @@ class GateShooterEngine {
     this.state = st;
     this.syncSoldiers(true);
     this.mode = 'playing';
+    this.lastTs = performance.now();
     if (st.stage.waves.length > 0 && st.stage.waves[0].d <= 2) {
       this.spawnWave(st.stage.waves[0]);
       st.waveIdx = 1;
-      for (const g of st.gates) g.wz = 25;
-      for (const p of st.props) p.wz = 25;
+      for (const g of st.gates) g.wz = 26;
+      for (const p of st.props) p.wz = 26;
+    }
+    const resOv = $('result-overlay');
+    if (isQuickRetry) {
+      resOv.classList.add('instant-hide');
+      this.audio.playQuickRetry();
+    } else {
+      resOv.classList.remove('instant-hide');
     }
     $('title-overlay').classList.add('hidden');
     $('pause-overlay').classList.add('hidden');
-    $('result-overlay').classList.add('hidden');
+    resOv.classList.add('hidden');
     $('poster-modal').classList.add('hidden');
     $('boss-hud').classList.remove('show');
-    $('drag-hint').classList.remove('fade');
+    if (isQuickRetry) $('drag-hint').classList.add('fade');
+    else $('drag-hint').classList.remove('fade');
     this.updateHUD();
   }
 
@@ -1955,10 +2455,10 @@ class GateShooterEngine {
     const spacing = N < 30 ? 0.145 : Math.max(0.088, 0.145 - (N - 30) * 0.0008);
     const c = spacing * 0.65;
     const rawR = c * Math.sqrt(N);
-    const maxHalfW = 0.46;
+    const maxHalfW = 0.44;
     const kx = Math.min(1, maxHalfW / Math.max(rawR, 0.01));
     const kd = Math.min(1.65, 1 / kx);
-    const follow = 1 - Math.exp(-11 * dt);
+    const follow = 1 - Math.exp(-12 * dt);
     for (let i = 0; i < N; i++) {
       const s = arr[i];
       const r = c * Math.sqrt(i);
@@ -1972,16 +2472,20 @@ class GateShooterEngine {
     }
   }
 
-  addSquad(delta, fx = true) {
+  addSquad(delta, fx = true, cause = null, detail = '') {
     const st = this.state;
     const prev = st.squadCount;
+    if (delta < 0 && cause) {
+      st.deathCause = cause;
+      st.deathDetail = detail || st.deathDetail;
+    }
     st.squadCount = clamp(Math.round(st.squadCount + delta), 0, 999);
     if (st.squadCount > st.peakSquad) st.peakSquad = st.squadCount;
     this.syncSoldiers(false);
     if (fx && st.squadCount !== prev) {
       const p = project25D(st.squadX, 0.4, 0.8, this.renderer.W, this.renderer.H);
       const diff = st.squadCount - prev;
-      this.spawnPopup(p.sx, p.sy - 26, (diff > 0 ? '+' : '') + diff + ' 兵力', diff > 0 ? '#7effec' : '#ff5c8a', diff > 0 ? 1.15 : 1.05);
+      this.spawnPopup(p.sx, p.sy - 26, (diff > 0 ? '+' : '') + diff + ' 兵力', diff > 0 ? '#7effec' : '#ff5c8a', diff > 0 ? 1.15 : 1.12);
     }
     if (st.squadCount <= 0) this.finishRun(false);
   }
@@ -1992,25 +2496,22 @@ class GateShooterEngine {
     st.overdrive = Math.min(100, st.overdrive + amount);
     if (st.overdrive >= 100) {
       st.overdrive = 100;
-      st.overdriveTimer = 3.2;
+      st.overdriveTimer = 3.0;
       this.audio.playOverdrive();
       st.flashAlpha = 0.28; st.flashColor = '#ffd166'; st.shake = Math.max(st.shake, 6);
-      this.spawnPopup(this.renderer.W * 0.5, this.renderer.H * 0.42, '⚡ 极速超载 · 火力翻倍！', '#ffe680', 1.35);
+      this.spawnPopup(this.renderer.W * 0.5, this.renderer.H * 0.42, '⚡ 极速超载 · 火力狂飙！', '#ffe680', 1.35);
     }
   }
 
   spawnWave(w) {
     const st = this.state;
     const z0 = 43.5;
-    // Mild DDA: help struggling squads slightly
-    const expDps = getWeaponDps(Math.min(4, Math.floor(st.waveIdx / 2))) * Math.pow(Math.max(4, 5 + st.waveIdx * 5), 0.72);
-    const curDps = getWeaponDps(st.weaponTier) * Math.pow(Math.max(1, st.squadCount), 0.72) * st.fireRateMult * st.dmgMult;
-    const hpMult = curDps / Math.max(1, expDps) < 0.65 ? 0.78 : curDps / Math.max(1, expDps) > 1.5 ? 1.12 : 1.0;
 
     if (w.type === 'gates') {
       const mk = (cfg, xMin, xMax) => ({
         xMin, xMax, cx: (xMin + xMax) * 0.5, wz: z0, kind: cfg.kind,
-        value: cfg.value, maxValue: cfg.max, chargeHp: 0, hpPerStep: cfg.stepHp * hpMult,
+        value: cfg.value, maxValue: cfg.max, chargeHp: 0, hpPerStep: cfg.stepHp,
+        locked: !!cfg.locked, flipToMul: cfg.flipToMul || 0,
         flipped: false, flashTimer: 0, punchScale: 1, used: false
       });
       st.gates.push(mk(w.left, -0.96, -0.02), mk(w.right, 0.02, 0.96));
@@ -2019,25 +2520,49 @@ class GateShooterEngine {
         st.gates.push({
           xMin: w.prismLane - 0.30, xMax: w.prismLane + 0.30, cx: w.prismLane, wz: z0 - 2.2,
           kind: 'bulletMul', value: 2, maxValue: 2, chargeHp: 0, hpPerStep: 9999,
-          flipped: true, flashTimer: 0, punchScale: 1, used: false
+          locked: false, flipToMul: 0, flipped: true, flashTimer: 0, punchScale: 1, used: false
         });
       }
       for (const it of w.items) {
-        const hp = Math.max(45, Math.round(it.hp * hpMult));
+        const hp = Math.max(50, Math.round(it.hp));
         st.props.push({
           wx: it.lane, wz: z0, kind: it.kind, hp, maxHp: hp,
           reward: it.reward, amount: it.amount, flashTimer: 0, punchScale: 1, dead: false
         });
       }
     } else if (w.type === 'swarm') {
+      const chargers = Math.min(w.count, w.chargers || 0);
+      const chargerSpacing = chargers > 0 ? Math.max(1, Math.floor(w.count / chargers)) : 999;
+      let spawnedChargers = 0;
       for (let i = 0; i < w.count; i++) {
-        const heavy = i % 6 === 0 && st.stageIdx > 0;
-        const hp = Math.round(w.hp * hpMult * (heavy ? 1.9 : 1));
+        const isCharger = spawnedChargers < chargers && (i % chargerSpacing === 1 || (chargers >= w.count - i));
+        if (isCharger) spawnedChargers++;
+        const heavy = isCharger || (i % 5 === 0 && st.stageIdx > 0);
+        const hp = Math.round(w.hp * (isCharger ? 2.8 : heavy ? 1.65 : 1));
         st.enemies.push({
-          wx: clamp(w.lane + (Math.random() - 0.5) * w.spread * 2, -0.88, 0.88),
-          wz: z0 + (i / w.count) * 7.5,
-          hp, maxHp: hp, heavy, flashTimer: 0, bobPhase: Math.random() * 6.28, dead: false
+          wx: clamp(w.lane + (Math.random() - 0.5) * w.spread * 2, -0.86, 0.86),
+          wz: z0 + (i / Math.max(1, w.count)) * 7.2,
+          hp, maxHp: hp, heavy, charger: isCharger,
+          flashTimer: 0, bobPhase: Math.random() * 6.28, dead: false
         });
+      }
+    } else if (w.type === 'hazard') {
+      for (const it of w.items) {
+        if (it.kind === 'saw') {
+          st.hazards.push({
+            kind: 'saw', baseX: it.lane, wx: it.lane, wz: z0 + (it.dz || 0),
+            radius: it.radius || 0.25, moveAmp: it.moveAmp || 0,
+            moveFreq: it.moveFreq || 1.9, phase: it.phase || 0,
+            rot: 0, triggered: false, flashTimer: 0
+          });
+        } else {
+          st.hazards.push({
+            kind: 'mine', baseMin: it.xMin, baseMax: it.xMax,
+            xMin: it.xMin, xMax: it.xMax, wz: z0 + (it.dz || 0),
+            moveAmp: it.moveAmp || 0, moveFreq: it.moveFreq || 1.6,
+            phase: it.phase || 0, triggered: false, flashTimer: 0
+          });
+        }
       }
     }
   }
@@ -2046,13 +2571,16 @@ class GateShooterEngine {
     const st = this.state;
     st.boss = {
       name: st.stage.bossName, wx: 0, wz: 42, hp: st.stage.bossHp, maxHp: st.stage.bossHp,
-      flashTimer: 0, warnLane: 0, warnTimer: 0, fireLane: 0, fireTimer: 0,
-      atkCd: 2.2, swarmCd: 4.0, dead: false, deathTimer: 0, boomTick: 0
+      pushSpeed: st.stage.bossPushSpeed || 1.0,
+      flashTimer: 0, warnLane: 0, warnLanes: [], warnTimer: 0,
+      fireLane: 0, fireLanes: [], fireTimer: 0,
+      atkCd: 1.85, atkCount: 0, swarmCd: 3.8, pushTick: 0, enraged: false,
+      dead: false, deathTimer: 0, boomTick: 0
     };
     this.audio.playBossWarn();
     $('boss-name').textContent = '⚠ ' + st.boss.name;
     $('boss-hud').classList.add('show');
-    this.spawnPopup(this.renderer.W * 0.5, this.renderer.H * 0.36, '⚠ 首领降临 · 全军集火！', '#ff5c8a', 1.35);
+    this.spawnPopup(this.renderer.W * 0.5, this.renderer.H * 0.36, '⚠ 首领压境 · 躲激光全军集火！', '#ff5c8a', 1.32);
   }
 
   spawnBullet(wx, wz, vx, vz, dmg, pierce, w, isRocket, superBolt, splitUsed = false) {
@@ -2095,19 +2623,19 @@ class GateShooterEngine {
     const pop = st.popups[st.popCur];
     st.popCur = (st.popCur + 1) % st.popups.length;
     pop.active = true; pop.x = x; pop.y = y; pop.text = text;
-    pop.color = color; pop.scale = scale; pop.life = 0.95; pop.maxLife = 0.95;
+    pop.color = color; pop.scale = scale; pop.life = 0.98; pop.maxLife = 0.98;
   }
 
   fireWeapons(dt) {
     const st = this.state;
     if (st.squadCount <= 0 || st.celebrateTimer > 0) return;
     const w = WEAPONS[st.weaponTier];
-    const odMult = st.overdriveTimer > 0 ? 1.6 : 1.0;
+    const odMult = st.overdriveTimer > 0 ? 1.5 : 1.0;
     const effectiveSquad = Math.pow(st.squadCount, 0.72);
     const rawBps = (w.shots / w.interval) * effectiveSquad * st.fireRateMult * odMult;
     const cappedBps = Math.min(rawBps, 70);
     const mergeMult = rawBps / Math.max(1, cappedBps);
-    const dmgPerBullet = w.dmg * st.dmgMult * mergeMult * (st.overdriveTimer > 0 ? 1.25 : 1);
+    const dmgPerBullet = w.dmg * st.dmgMult * mergeMult * (st.overdriveTimer > 0 ? 1.2 : 1);
     const superBolt = mergeMult >= 1.55 || st.overdriveTimer > 0;
 
     st.fireAcc += dt * (cappedBps / w.shots);
@@ -2134,21 +2662,41 @@ class GateShooterEngine {
       st.rocketAcc += dt;
       if (st.rocketAcc >= 0.42) {
         st.rocketAcc -= 0.42;
-        const rDmg = 130 * st.dmgMult * (st.overdriveTimer > 0 ? 1.3 : 1);
+        const rDmg = 135 * st.dmgMult * (st.overdriveTimer > 0 ? 1.25 : 1);
         this.spawnBullet(st.squadX - 0.14, 1.8, 0, 56, rDmg, 1, WEAPONS[2], true, true);
         this.spawnBullet(st.squadX + 0.14, 1.8, 0, 56, rDmg, 1, WEAPONS[2], true, true);
       }
     }
   }
 
+  formatGateLabel(g) {
+    if (g.kind === 'troops') return (g.value >= 0 ? '+' : '') + Math.round(g.value) + ' 兵力';
+    if (g.kind === 'mul') return g.value < 1 ? '÷2 腰斩' : '×' + Math.round(g.value);
+    if (g.kind === 'fireRate') return '射速 ' + (g.value >= 0 ? '+' : '') + Math.round(g.value) + '%';
+    if (g.kind === 'damage') return '火力 ' + (g.value >= 0 ? '+' : '') + Math.round(g.value) + '%';
+    return '陷阱门';
+  }
+
   hitGate(g, dmg) {
-    if (g.used || g.kind === 'bulletMul' || g.value >= g.maxValue) return;
+    if (g.used || g.kind === 'bulletMul') return;
+    if (g.locked) {
+      g.flashTimer = 0.04;
+      this.audio.playRicochet();
+      return;
+    }
+    if (!g.flipToMul && g.value >= g.maxValue) return;
+    if (g.flipToMul && g.flipped) return;
+
     const st = this.state;
     g.chargeHp += dmg; g.flashTimer = 0.055; g.punchScale = 1.11;
     const isMul = g.kind === 'mul';
-    const cost = (g.value < (isMul ? 1.5 : 0) ? g.hpPerStep * 0.85 : g.hpPerStep * (1 + Math.max(0, g.value) * 0.04));
     let stepped = false;
-    while (g.chargeHp >= cost && g.value < g.maxValue) {
+
+    for (let guard = 0; guard < 24; guard++) {
+      if (!g.flipToMul && g.value >= g.maxValue) break;
+      if (g.flipToMul && g.flipped) break;
+      const cost = (g.value < (isMul ? 1.5 : 0) ? g.hpPerStep * 0.85 : g.hpPerStep * (1 + Math.max(0, g.value) * 0.04));
+      if (g.chargeHp < cost) break;
       g.chargeHp -= cost;
       const prev = g.value;
       if (isMul) g.value = prev < 1 ? 1 : prev < 2 ? 2 : Math.min(g.maxValue, prev + 1);
@@ -2157,15 +2705,23 @@ class GateShooterEngine {
       const crossed = isMul ? (prev < 1.5 && g.value >= 1.5) : (prev < 0 && g.value >= 0);
       if (crossed && !g.flipped) {
         g.flipped = true;
-        if (!isMul) g.value = Math.max(g.value, g.kind === 'troops' ? 2 : 10);
-        st.gatesFlipped++; st.score += 180;
-        st.hitStop = 0.036; st.shake = Math.max(st.shake, 5.2);
-        st.shockwaves.push({ wx: g.cx, wz: g.wz, r: 0.1, maxR: 1.0, color: '#00f5d4', alpha: 0.95 });
-        this.spawnSparks(g.cx, g.wz, '#00f5d4', 18, 0.6);
+        if (g.flipToMul) {
+          g.kind = 'mul';
+          g.value = g.flipToMul;
+          g.maxValue = g.flipToMul;
+        } else if (!isMul) {
+          g.value = Math.max(g.value, g.kind === 'troops' ? 2 : 10);
+        }
+        st.gatesFlipped++; st.score += g.flipToMul ? 320 : 180;
+        st.hitStop = g.flipToMul ? 0.045 : 0.036;
+        st.shake = Math.max(st.shake, g.flipToMul ? 7.2 : 5.2);
+        st.shockwaves.push({ wx: g.cx, wz: g.wz, r: 0.1, maxR: 1.15, color: g.flipToMul ? '#ffd166' : '#00f5d4', alpha: 0.95 });
+        this.spawnSparks(g.cx, g.wz, g.flipToMul ? '#ffd166' : '#00f5d4', 22, 0.6);
         this.audio.playGateFlip();
-        this.gainOverdrive(26);
+        this.gainOverdrive(g.flipToMul ? 32 : 24);
         const p = project25D(g.cx, g.wz, 0.9, this.renderer.W, this.renderer.H);
-        this.spawnPopup(p.sx, p.sy, '红门翻蓝！', '#6efff2', 1.28);
+        this.spawnPopup(p.sx, p.sy, g.flipToMul ? '⚡ 射穿翻蓝 ×' + g.flipToMul + '！' : '红门翻蓝！', g.flipToMul ? '#ffe680' : '#6efff2', 1.32);
+        if (g.flipToMul) break;
       }
     }
     if (stepped) {
@@ -2182,16 +2738,16 @@ class GateShooterEngine {
     this.audio.playBreak(isUpgrade);
     st.hitStop = pr.kind === 'apc' ? 0.045 : 0.03;
     st.shake = Math.max(st.shake, pr.kind === 'apc' ? 8.5 : 5.2);
-    this.gainOverdrive(pr.kind === 'apc' ? 34 : 20);
+    this.gainOverdrive(pr.kind === 'apc' ? 32 : 18);
     const col = pr.kind === 'barrel' ? '#ff9f43' : pr.kind === 'apc' ? '#ffd166' : '#00f5d4';
     st.shockwaves.push({ wx: pr.wx, wz: pr.wz, r: 0.12, maxR: pr.kind === 'barrel' ? 1.25 : 0.95, color: col, alpha: 0.95 });
     this.spawnSparks(pr.wx, pr.wz, col, pr.kind === 'apc' ? 22 : 14, 0.5);
 
     if (pr.kind === 'barrel') {
-      // EMP Chain Explosion AOE
       for (const e of st.enemies) {
         if (!e.dead && Math.abs(e.wx - pr.wx) < 0.72 && Math.abs(e.wz - pr.wz) < 6.0) {
-          e.dead = true; st.score += 30; this.spawnSparks(e.wx, e.wz, '#ff5c8a', 6);
+          e.hp -= 120;
+          if (e.hp <= 0) { e.dead = true; st.score += 30; this.spawnSparks(e.wx, e.wz, '#ff5c8a', 6); }
         }
       }
       this.addSquad(pr.amount, true);
@@ -2207,22 +2763,32 @@ class GateShooterEngine {
     g.used = true;
     if (g.kind === 'bulletMul') return;
     const good = g.kind === 'mul' ? g.value >= 1.5 : g.value >= 0;
+    const label = this.formatGateLabel(g);
     this.audio.playGatePass(good);
-    if (!good) { st.shake = Math.max(st.shake, 9); st.redEdgeAlpha = 0.65; }
-    else { st.shake = Math.max(st.shake, 3.5); st.score += 120; }
+    if (!good) {
+      st.redGatesEaten++;
+      st.shake = Math.max(st.shake, 11.5);
+      st.redEdgeAlpha = 0.82;
+    } else {
+      st.shake = Math.max(st.shake, 3.5);
+      st.score += 120;
+    }
     const p = project25D(st.squadX, 0.4, 1.0, this.renderer.W, this.renderer.H);
-    if (g.kind === 'troops') this.addSquad(g.value, true);
-    else if (g.kind === 'mul') {
-      const target = g.value < 1 ? Math.max(1, Math.floor(st.squadCount * 0.5)) : Math.min(999, Math.floor(st.squadCount * g.value));
-      this.addSquad(target - st.squadCount, true);
+    if (g.kind === 'troops') {
+      this.addSquad(g.value, true, good ? null : 'red_gate', label);
+    } else if (g.kind === 'mul') {
+      const target = g.value < 1
+        ? (st.squadCount <= 1 ? 0 : Math.floor(st.squadCount * 0.5))
+        : Math.min(999, Math.floor(st.squadCount * g.value));
+      this.addSquad(target - st.squadCount, true, good ? null : 'red_gate', label);
     } else if (g.kind === 'fireRate') {
       const next = st.fireRateMult + g.value / 100;
       if (next > 3.2) { st.dmgMult += (next - 3.2) * 0.4; st.fireRateMult = 3.2; }
-      else st.fireRateMult = clamp(next, 0.6, 3.2);
-      this.spawnPopup(p.sx, p.sy, '射速 ' + (g.value >= 0 ? '+' : '') + Math.round(g.value) + '%', good ? '#7effec' : '#ff5c8a', 1.15);
+      else st.fireRateMult = clamp(next, 0.55, 3.2);
+      this.spawnPopup(p.sx, p.sy, '射速 ' + (g.value >= 0 ? '+' : '') + Math.round(g.value) + '%', good ? '#7effec' : '#ff5c8a', 1.18);
     } else if (g.kind === 'damage') {
-      st.dmgMult = clamp(st.dmgMult + g.value / 100, 0.65, 4.5);
-      this.spawnPopup(p.sx, p.sy, '火力 ' + (g.value >= 0 ? '+' : '') + Math.round(g.value) + '%', good ? '#ffd166' : '#ff5c8a', 1.15);
+      st.dmgMult = clamp(st.dmgMult + g.value / 100, 0.6, 4.5);
+      this.spawnPopup(p.sx, p.sy, '火力 ' + (g.value >= 0 ? '+' : '') + Math.round(g.value) + '%', good ? '#ffd166' : '#ff5c8a', 1.18);
     }
   }
 
@@ -2232,7 +2798,7 @@ class GateShooterEngine {
     st.time += realDt;
     st.shake = Math.max(0, st.shake - realDt * 25);
     st.flashAlpha = Math.max(0, st.flashAlpha - realDt * 1.9);
-    st.redEdgeAlpha = Math.max(0, st.redEdgeAlpha - realDt * 2.4);
+    st.redEdgeAlpha = Math.max(0, st.redEdgeAlpha - realDt * 2.1);
     if (st.tickDecay > 0) { st.tickDecay -= realDt; if (st.tickDecay <= 0) st.tickCombo = 0; }
 
     this.stepParticles(realDt);
@@ -2245,21 +2811,19 @@ class GateShooterEngine {
 
     if (st.overdriveTimer > 0) {
       st.overdriveTimer = Math.max(0, st.overdriveTimer - dt);
-      st.overdrive = (st.overdriveTimer / 3.2) * 100;
+      st.overdrive = (st.overdriveTimer / 3.0) * 100;
     }
 
-    // Steering (Keyboard + Relative Drag Exponential Damping)
-    if (this.keys.left) st.squadTargetX = clamp(st.squadTargetX - dt * 1.75, -0.82, 0.82);
-    if (this.keys.right) st.squadTargetX = clamp(st.squadTargetX + dt * 1.75, -0.82, 0.82);
+    if (this.keys.left) st.squadTargetX = clamp(st.squadTargetX - dt * 1.9, -0.84, 0.84);
+    if (this.keys.right) st.squadTargetX = clamp(st.squadTargetX + dt * 1.9, -0.84, 0.84);
     const prevX = st.squadX;
-    st.squadX += (st.squadTargetX - st.squadX) * (1 - Math.exp(-20 * realDt));
+    st.squadX += (st.squadTargetX - st.squadX) * (1 - Math.exp(-22 * realDt));
     const vx = (st.squadX - prevX) / Math.max(realDt, 0.001);
     st.squadBankAngle += (clamp(vx * 0.09, -0.24, 0.24) - st.squadBankAngle) * (1 - Math.exp(-14 * realDt));
     st.camRoll += (clamp(-vx * 0.014, -0.042, 0.042) - st.camRoll) * (1 - Math.exp(-10 * realDt));
     this.updateFormation(dt);
 
-    // Forward Scroll & Wave Spawning
-    const bossLocked = st.boss && st.boss.wz <= 15.8;
+    const bossLocked = st.boss && st.boss.wz <= 18.0;
     const speed = bossLocked ? st.stage.speed * 0.35 : st.stage.speed;
     st.scrollZ += speed * dt;
     if (!st.boss) {
@@ -2279,16 +2843,67 @@ class GateShooterEngine {
 
   stepEntities(dt, spd) {
     const st = this.state;
+    // 1. Gates
     for (const g of st.gates) {
       if (g.used) continue;
       g.wz -= spd * dt;
       if (g.flashTimer > 0) g.flashTimer -= dt;
       g.punchScale += (1 - g.punchScale) * Math.min(1, dt * 16);
-      if (g.wz <= 0.7 && g.wz >= -1.2) {
-        if (st.squadX >= g.xMin - 0.14 && st.squadX <= g.xMax + 0.14) this.applyGateEffect(g);
+      if (g.wz <= 0.75 && g.wz >= -1.2) {
+        if (st.squadX >= g.xMin - 0.12 && st.squadX <= g.xMax + 0.12) this.applyGateEffect(g);
       }
       if (g.wz < -2.2) g.used = true;
     }
+
+    // 2. Indestructible Lethal Track Hazards (Saw Blades & Sweeping Mine Strips)
+    for (const h of st.hazards) {
+      if (h.wz < -2.5) continue;
+      h.wz -= spd * dt;
+      if (h.flashTimer > 0) h.flashTimer -= dt;
+      if (h.kind === 'saw') {
+        h.rot += dt * 14.5;
+        h.wx = clamp(h.baseX + Math.sin(st.time * h.moveFreq + h.phase) * h.moveAmp, -0.82, 0.82);
+        if (!h.triggered && h.wz <= 1.15 && h.wz >= -0.95) {
+          if (Math.abs(st.squadX - h.wx) < h.radius + 0.17) {
+            h.triggered = true;
+            st.hazardsHit++;
+            const loss = Math.min(st.squadCount, Math.max(3, Math.ceil(st.squadCount * 0.32)));
+            st.shake = Math.max(st.shake, 13.5);
+            st.redEdgeAlpha = 0.9;
+            st.hitStop = 0.044;
+            this.audio.playHazardHit('saw');
+            this.spawnSparks(st.squadX, 0.6, '#ff4d6d', 24, 0.55);
+            this.spawnSparks(h.wx, 0.6, '#ffd166', 14, 0.45);
+            st.shockwaves.push({ wx: h.wx, wz: 0.5, r: 0.1, maxR: 1.1, color: '#ff2a6d', alpha: 0.95 });
+            const p = project25D(st.squadX, 0.4, 1.05, this.renderer.W, this.renderer.H);
+            this.spawnPopup(p.sx, p.sy - 28, '锯片腰斩 -' + loss + ' 兵力!', '#ff4d8d', 1.32);
+            this.addSquad(-loss, false, 'saw', '旋转激光锯片');
+          }
+        }
+      } else {
+        const shift = Math.sin(st.time * h.moveFreq + h.phase) * h.moveAmp;
+        h.xMin = clamp(h.baseMin + shift, -0.98, 0.48);
+        h.xMax = clamp(h.baseMax + shift, -0.48, 0.98);
+        if (!h.triggered && h.wz <= 1.05 && h.wz >= -0.85) {
+          if (st.squadX >= h.xMin - 0.11 && st.squadX <= h.xMax + 0.11) {
+            h.triggered = true;
+            st.hazardsHit++;
+            const loss = Math.min(st.squadCount, Math.max(3, Math.ceil(st.squadCount * 0.30)));
+            st.shake = Math.max(st.shake, 14);
+            st.redEdgeAlpha = 0.92;
+            st.hitStop = 0.048;
+            this.audio.playHazardHit('mine');
+            this.spawnSparks(st.squadX, 0.5, '#ff9f43', 26, 0.5);
+            st.shockwaves.push({ wx: st.squadX, wz: 0.5, r: 0.12, maxR: 1.3, color: '#ff4d6d', alpha: 0.98 });
+            const p = project25D(st.squadX, 0.4, 1.05, this.renderer.W, this.renderer.H);
+            this.spawnPopup(p.sx, p.sy - 28, '触雷重创 -' + loss + ' 兵力!', '#ff5c8a', 1.32);
+            this.addSquad(-loss, false, 'mine', '红色横扫地雷带');
+          }
+        }
+      }
+    }
+
+    // 3. Destructible Supply Props
     for (const pr of st.props) {
       if (pr.dead) continue;
       pr.wz -= spd * dt;
@@ -2296,33 +2911,53 @@ class GateShooterEngine {
       pr.punchScale += (1 - pr.punchScale) * Math.min(1, dt * 16);
       if (pr.wz <= 1.0) {
         pr.dead = true;
+        if (pr.reward === 'weapon' || pr.reward === 'weapon_plus') st.missedWeapons++;
         if (Math.abs(st.squadX - pr.wx) < (pr.kind === 'apc' ? 0.48 : 0.34)) {
-          st.shake = Math.max(st.shake, 9); st.redEdgeAlpha = 0.65;
+          st.shake = Math.max(st.shake, 9.5); st.redEdgeAlpha = 0.72;
           this.audio.playGatePass(false);
-          this.addSquad(-Math.max(2, Math.ceil(st.squadCount * 0.22)), true);
+          this.addSquad(-Math.max(3, Math.ceil(st.squadCount * 0.25)), true, 'prop_crash', '未击碎装甲路障');
         }
       }
     }
+
+    // 4. Aggressive Enemy Swarms & Heavy Shielded Self-Destruct Chargers
     for (const e of st.enemies) {
       if (e.dead) continue;
-      e.wz -= (spd + 2.6) * dt;
-      e.wx += clamp(st.squadX - e.wx, -0.5, 0.5) * dt * 0.65;
-      e.bobPhase += dt * 10;
+      e.wz -= (spd + (e.charger ? 4.4 : 2.8)) * dt;
+      e.wx += clamp(st.squadX - e.wx, -0.65, 0.65) * dt * (e.charger ? 0.92 : 0.68);
+      e.bobPhase += dt * (e.charger ? 12.5 : 10);
       if (e.flashTimer > 0) e.flashTimer -= dt;
-      if (e.wz <= 0.8) {
+      if (e.wz <= 0.92) {
         e.dead = true;
-        if (Math.abs(st.squadX - e.wx) < 0.55) {
-          st.redEdgeAlpha = 0.45; st.shake = Math.max(st.shake, 4.5);
-          this.addSquad(e.heavy ? -2 : -1, false);
+        if (Math.abs(st.squadX - e.wx) < (e.charger ? 0.56 : 0.50)) {
+          if (e.charger) {
+            const baseEat = 3 + Math.min(2, st.stageIdx);
+            const dmgLoss = Math.min(st.squadCount, Math.max(baseEat, Math.ceil(st.squadCount * 0.16)));
+            st.redEdgeAlpha = 0.88;
+            st.shake = Math.max(st.shake, 11.5);
+            st.hitStop = 0.032;
+            this.audio.playChargerBoom();
+            this.spawnSparks(e.wx, 0.55, '#ff2a6d', 22, 0.55);
+            this.spawnSparks(e.wx, 0.55, '#ff9f43', 12, 0.45);
+            st.shockwaves.push({ wx: e.wx, wz: 0.55, r: 0.12, maxR: 1.15, color: '#ff2a6d', alpha: 0.96 });
+            const p = project25D(st.squadX, 0.4, 1.0, this.renderer.W, this.renderer.H);
+            this.spawnPopup(p.sx, p.sy - 26, '重甲自爆 -' + dmgLoss + ' 兵力!', '#ff4d8d', 1.28);
+            this.addSquad(-dmgLoss, false, 'heavy_charger', '红盾重甲冲锋体');
+          } else {
+            st.redEdgeAlpha = Math.max(st.redEdgeAlpha, 0.48);
+            st.shake = Math.max(st.shake, 4.8);
+            this.addSquad(e.heavy ? -2 : -1, false, 'swarm', '凶猛怪潮');
+          }
         }
       }
     }
-    // Flying Upgrade Orbs
+
+    // 5. Flying Upgrade Orbs
     for (let i = st.orbs.length - 1; i >= 0; i--) {
       const o = st.orbs[i];
-      o.t += dt * 2.4;
-      o.wx += (st.squadX - o.wx) * Math.min(1, dt * 7);
-      o.wz += (0.2 - o.wz) * Math.min(1, dt * 7);
+      o.t += dt * 2.5;
+      o.wx += (st.squadX - o.wx) * Math.min(1, dt * 7.5);
+      o.wz += (0.2 - o.wz) * Math.min(1, dt * 7.5);
       o.wy = Math.sin(Math.min(1, o.t) * Math.PI) * 1.4;
       if (o.t >= 1) {
         st.orbs.splice(i, 1);
@@ -2333,8 +2968,8 @@ class GateShooterEngine {
           st.flashAlpha = 0.24; st.flashColor = '#00f5d4';
           this.spawnPopup(p.sx, p.sy - 14, '武装升级：' + WEAPONS[st.weaponTier].name, '#80ffea', 1.25);
         } else {
-          st.dmgMult += 0.25;
-          this.spawnPopup(p.sx, p.sy - 14, '满阶强化 · 火力 +25%', '#ffd166', 1.18);
+          st.dmgMult += 0.22;
+          this.spawnPopup(p.sx, p.sy - 14, '满阶强化 · 火力 +22%', '#ffd166', 1.18);
         }
         if (o.reward === 'weapon_plus') this.addSquad(o.amount, true);
       }
@@ -2349,8 +2984,19 @@ class GateShooterEngine {
       b.wx += b.vx * dt; b.wz += b.vz * dt;
       if (b.wz > 45 || Math.abs(b.wx) > 1.3) { b.active = false; continue; }
 
-      // Hit Props
       let hit = false;
+      for (let j = 0; j < st.hazards.length; j++) {
+        const h = st.hazards[j];
+        if (h.kind !== 'saw' || h.wz < -1 || h.wz > 44) continue;
+        if (Math.abs(b.wz - h.wz) < 1.0 && Math.abs(b.wx - h.wx) < h.radius * 0.92) {
+          h.flashTimer = 0.035;
+          this.audio.playRicochet();
+          this.spawnSparks(b.wx, h.wz, '#ffd166', 2, 0.32);
+          b.active = false; hit = true; break;
+        }
+      }
+      if (hit) continue;
+
       for (let j = 0; j < st.props.length; j++) {
         const pr = st.props[j];
         if (pr.dead) continue;
@@ -2364,26 +3010,33 @@ class GateShooterEngine {
       }
       if (hit) continue;
 
-      // Hit Enemies
       for (let j = 0; j < st.enemies.length; j++) {
         const e = st.enemies[j];
         if (e.dead) continue;
-        if (Math.abs(b.wz - e.wz) < 1.35 && Math.abs(b.wx - e.wx) < 0.22) {
+        const hitW = e.charger ? 0.28 : 0.22;
+        if (Math.abs(b.wz - e.wz) < 1.35 && Math.abs(b.wx - e.wx) < hitW) {
           e.hp -= b.dmg; e.flashTimer = 0.05;
           if (b.isRocket) {
             for (const e2 of st.enemies) if (!e2.dead && Math.abs(e2.wz - e.wz) < 3.5 && Math.abs(e2.wx - e.wx) < 0.5) e2.hp -= b.dmg * 0.65;
             this.spawnSparks(e.wx, e.wz, '#ff9f43', 10);
           }
           if (e.hp <= 0) {
-            e.dead = true; st.score += e.heavy ? 60 : 25;
-            this.spawnSparks(e.wx, e.wz, '#ff4d8d', 7);
+            e.dead = true;
+            if (e.charger) {
+              st.chargersKilled++;
+              st.score += 110;
+              this.gainOverdrive(9);
+              this.spawnSparks(e.wx, e.wz, '#ff9f43', 14);
+            } else {
+              st.score += e.heavy ? 60 : 25;
+              this.spawnSparks(e.wx, e.wz, '#ff4d8d', 7);
+            }
           }
           b.pierce--; if (b.pierce <= 0) { b.active = false; hit = true; break; }
         }
       }
       if (hit) continue;
 
-      // Hit Gates (Flip Red -> Blue OR Split via Prism Gate!)
       for (let j = 0; j < st.gates.length; j++) {
         const g = st.gates[j];
         if (g.used) continue;
@@ -2398,22 +3051,21 @@ class GateShooterEngine {
             }
           } else {
             this.hitGate(g, b.dmg);
-            this.spawnSparks(b.wx, b.wz, g.value >= 0 ? '#00f5d4' : '#ff4d8d', 2);
+            this.spawnSparks(b.wx, b.wz, g.locked ? '#ffd166' : (g.kind === 'mul' ? g.value >= 1.5 : g.value >= 0) ? '#00f5d4' : '#ff4d8d', 2);
             b.active = false; hit = true; break;
           }
         }
       }
       if (hit) continue;
 
-      // Hit Boss
       const boss = st.boss;
-      if (boss && !boss.dead && Math.abs(b.wz - boss.wz) < 2.2 && Math.abs(b.wx - boss.wx) < 0.65) {
+      if (boss && !boss.dead && Math.abs(b.wz - boss.wz) < 2.2 && Math.abs(b.wx - boss.wx) < 0.66) {
         boss.hp -= b.dmg; boss.flashTimer = 0.045;
         this.spawnSparks(b.wx, boss.wz, b.isRocket ? '#ffd166' : '#00f5d4', b.isRocket ? 10 : 3, 0.7);
         b.active = false;
         if (boss.hp <= 0) {
           boss.hp = 0; boss.dead = true; boss.deathTimer = 1.45;
-          st.slowMoTimer = 0.88; st.celebrateTimer = 1.5; st.score += 1200 + st.squadCount * 15;
+          st.slowMoTimer = 0.88; st.celebrateTimer = 1.5; st.score += 1500 + st.squadCount * 20;
           st.flashAlpha = 0.52; st.flashColor = '#ffffff'; st.shake = 14;
           this.audio.playVictory();
         }
@@ -2437,18 +3089,58 @@ class GateShooterEngine {
       if (b.deathTimer <= 0) this.finishRun(true);
       return;
     }
-    if (b.wz > 15.5) b.wz = Math.max(15.5, b.wz - 11.5 * dt);
-    b.wx = Math.sin(st.time * 0.9) * 0.42;
+
+    if (b.wz > 17.5) {
+      b.wz = Math.max(17.5, b.wz - 12.5 * dt);
+    } else {
+      b.wz = Math.max(2.9, b.wz - b.pushSpeed * (b.enraged ? 1.18 : 1.0) * dt);
+    }
+    b.wx = Math.sin(st.time * (b.enraged ? 1.25 : 0.95)) * 0.42;
+
+    if (!b.enraged && b.hp <= b.maxHp * 0.5) {
+      b.enraged = true;
+      st.shake = Math.max(st.shake, 8);
+      this.audio.playBossWarn();
+      this.spawnPopup(this.renderer.W * 0.5, this.renderer.H * 0.34, '⚠ 首领狂暴 · 激光扫射加速！', '#ff5c8a', 1.32);
+    }
+
+    if (b.wz <= 3.15) {
+      b.pushTick -= dt;
+      if (b.pushTick <= 0) {
+        b.pushTick = 0.78;
+        const crushLoss = Math.min(st.squadCount, Math.max(5, Math.ceil(st.squadCount * 0.42)));
+        st.shake = Math.max(st.shake, 14);
+        st.redEdgeAlpha = 0.95;
+        this.audio.playChargerBoom();
+        st.shockwaves.push({ wx: b.wx, wz: 2.2, r: 0.15, maxR: 1.4, color: '#ff2a6d', alpha: 0.98 });
+        const p = project25D(st.squadX, 0.4, 1.0, this.renderer.W, this.renderer.H);
+        this.spawnPopup(p.sx, p.sy - 26, '首领压线碾压 -' + crushLoss + '!', '#ff4d8d', 1.3);
+        this.addSquad(-crushLoss, false, 'boss_push', '首领推进压线碾压');
+        if (this.mode !== 'playing') return;
+      }
+    }
 
     if (b.warnTimer > 0) {
       b.warnTimer -= dt;
       if (b.warnTimer <= 0) {
-        b.fireTimer = 0.55; b.fireLane = b.warnLane;
-        st.shake = Math.max(st.shake, 8);
-        this.audio.playBreak(false);
-        if (Math.abs(st.squadX - b.fireLane) < 0.44) {
-          st.redEdgeAlpha = 0.7;
-          this.addSquad(-Math.max(3, Math.ceil(st.squadCount * 0.25)), true);
+        b.fireTimer = 0.58;
+        b.fireLanes = b.warnLanes.slice();
+        b.fireLane = b.fireLanes[0] || 0;
+        st.shake = Math.max(st.shake, 11);
+        this.audio.playBossLaser();
+        let hitBeam = false;
+        for (const lane of b.fireLanes) {
+          if (Math.abs(st.squadX - lane) < 0.38) { hitBeam = true; break; }
+        }
+        if (hitBeam) {
+          const laserLoss = Math.min(st.squadCount, Math.max(4, Math.ceil(st.squadCount * 0.35)));
+          st.redEdgeAlpha = 0.92;
+          st.hitStop = 0.04;
+          this.spawnSparks(st.squadX, 0.5, '#ff4d8d', 24, 0.55);
+          const p = project25D(st.squadX, 0.4, 1.0, this.renderer.W, this.renderer.H);
+          this.spawnPopup(p.sx, p.sy - 28, '激光蒸发 -' + laserLoss + ' 兵力!', '#ff4d8d', 1.32);
+          this.addSquad(-laserLoss, false, 'boss_laser', 'Boss 红色扫射激光');
+          if (this.mode !== 'playing') return;
         }
       }
     } else if (b.fireTimer > 0) {
@@ -2456,19 +3148,29 @@ class GateShooterEngine {
     } else {
       b.atkCd -= dt;
       if (b.atkCd <= 0) {
-        b.warnLane = clamp(st.squadX, -0.58, 0.58);
-        b.warnTimer = 1.15;
-        b.atkCd = 2.6;
+        b.atkCount++;
+        if (b.enraged && b.atkCount % 2 === 0) {
+          b.warnLanes = Math.abs(st.squadX) > 0.15 ? [-0.56, 0.56] : [-0.62, 0.02];
+        } else {
+          b.warnLanes = [clamp(st.squadX, -0.58, 0.58)];
+        }
+        b.warnLane = b.warnLanes[0];
+        b.warnTimer = b.enraged ? 0.80 : 0.96;
+        b.atkCd = b.enraged ? 1.80 : 2.20;
       }
     }
+
     b.swarmCd -= dt;
     if (b.swarmCd <= 0) {
-      b.swarmCd = 4.6;
-      for (let i = 0; i < 6; i++) {
+      b.swarmCd = 4.2;
+      for (let i = 0; i < 5; i++) {
+        const isCharger = i === 2 || (b.enraged && i === 0);
+        const baseHp = 58 + st.stageIdx * 34;
+        const hp = isCharger ? Math.round(baseHp * 2.5) : baseHp;
         st.enemies.push({
-          wx: clamp(b.wx + (i - 2.5) * 0.24, -0.82, 0.82), wz: b.wz - 1.2,
-          hp: 40 + st.stageIdx * 20, maxHp: 40 + st.stageIdx * 20,
-          heavy: false, flashTimer: 0, bobPhase: i, dead: false
+          wx: clamp(b.wx + (i - 2) * 0.28, -0.82, 0.82), wz: Math.max(4.5, b.wz - 1.2),
+          hp, maxHp: hp, heavy: isCharger, charger: isCharger,
+          flashTimer: 0, bobPhase: i, dead: false
         });
       }
     }
@@ -2490,7 +3192,7 @@ class GateShooterEngine {
     for (const pop of st.popups) {
       if (!pop.active) continue;
       pop.life -= dt; if (pop.life <= 0) { pop.active = false; continue; }
-      pop.y -= 36 * dt;
+      pop.y -= 38 * dt;
     }
     for (let i = st.shockwaves.length - 1; i >= 0; i--) {
       const sw = st.shockwaves[i];
@@ -2511,9 +3213,46 @@ class GateShooterEngine {
     $('hud-wname').textContent = w.name;
     $('hud-od-tag').textContent = st.overdriveTimer > 0 ? '⚡ 超载爆发' : '超载 ' + Math.floor(st.overdrive) + '%';
     if (st.boss) {
-      $('boss-fill').style.width = clamp((st.boss.hp / st.boss.maxHp) * 100, 0, 100) + '%';
-      $('boss-hp-txt').textContent = Math.ceil(st.boss.hp) + ' / ' + st.boss.maxHp;
+      const pct = clamp((st.boss.hp / st.boss.maxHp) * 100, 0, 100);
+      $('boss-fill').style.width = pct + '%';
+      const warnTxt = st.boss.wz <= 6.5 ? ' · 压线警告!' : st.boss.enraged ? ' · 狂暴' : '';
+      $('boss-name').textContent = '⚠ ' + st.boss.name + warnTxt;
+      $('boss-hp-txt').textContent = Math.ceil(st.boss.hp) + ' (' + Math.ceil(pct) + '%)';
     }
+  }
+
+  buildFailTaunt(st, bossRemainPct) {
+    if (st.boss && !st.boss.dead) {
+      if (bossRemainPct <= 12) {
+        return 'Boss 仅剩 ' + bossRemainPct + '% 血量！就差两梭子子弹！刚才那个红门射穿就赢了！';
+      }
+      if (bossRemainPct <= 25) {
+        return 'Boss 只剩 ' + bossRemainPct + '% 残血！差最后一口气把它轰碎！刚才少撞一次锯片或补一阶武器必过！';
+      }
+      if (st.deathCause === 'boss_laser') {
+        return '被 Boss 激光正面蒸发 35% 兵力！Boss 仅剩 ' + bossRemainPct + '% 血量——早半秒拉队躲红光就赢了！';
+      }
+      if (st.deathCause === 'boss_push') {
+        return 'Boss 顶着 ' + bossRemainPct + '% 血量硬推压线把你碾平了！前面漏掉的武器箱和红门，全在这儿还债了！';
+      }
+      return 'Boss 仅剩 ' + bossRemainPct + '% 血量把防线吞没！前段务必射穿翻蓝门并抢爆武器箱！';
+    }
+    if (st.deathCause === 'saw') {
+      return '硬吃旋转激光锯片直接团灭！手抖那一秒太要命了——锯片打不碎，必须左右极限闪避！';
+    }
+    if (st.deathCause === 'mine') {
+      return '一头扎进红色地雷带原地蒸发！手抖那一秒太要命了——看清缺口拉队绕过去！';
+    }
+    if (st.deathCause === 'red_gate') {
+      return '硬吃红门【' + (st.deathDetail || '减员陷阱') + '】直接被腰斩团灭！贪那 0.3 秒没射穿太要命了！';
+    }
+    if (st.deathCause === 'heavy_charger') {
+      return '被红盾重甲自爆体正面撞穿军团！一口吞掉整排士兵——下把见它冒头立刻移枪点爆！';
+    }
+    if (st.deathCause === 'prop_crash') {
+      return '迎头撞死在没打爆的路障上！火力没抢够就别硬扛，左右拉队避开它！';
+    }
+    return '防线被扑面怪潮生吞活剥！开局前 4 秒就得射穿红门升武器，少慢半拍直接翻车！';
   }
 
   finishRun(win) {
@@ -2522,26 +3261,93 @@ class GateShooterEngine {
     const st = this.state;
     const score = Math.round(st.score);
     if (score > this.storage.bestScore) this.storage.bestScore = score;
-    if (win) this.storage.maxStage = Math.max(this.storage.maxStage, st.stageIdx + 2);
+
+    let streakNow = 0;
+    let endedStreak = 0;
+    if (win) {
+      endedStreak = this.storage.loseStreak || 0;
+      this.storage.loseStreak = 0;
+      this.storage.maxStage = Math.max(this.storage.maxStage, st.stageIdx + 2);
+    } else {
+      this.storage.loseStreak = (this.storage.loseStreak || 0) + 1;
+      this.storage.totalFails = (this.storage.totalFails || 0) + 1;
+      this.storage.stageFails[st.stageIdx] = (this.storage.stageFails[st.stageIdx] || 0) + 1;
+      streakNow = this.storage.loseStreak;
+    }
     this.saveStore();
 
-    const rank = !win ? 'D' : st.peakSquad >= 45 && st.gatesFlipped >= 2 ? 'SSS' : st.peakSquad >= 28 ? 'S' : st.peakSquad >= 16 ? 'A' : 'B';
-    const titles = { SSS: '霓虹战神 · 满编碾压', S: '铁血统帅 · 势不可挡', A: '火线尖兵 · 突出重围', B: '夜桥特工 · 险胜过关', D: '防线失守 · 重整军团' };
+    const bossRemainPct = (st.boss && !st.boss.dead) ? Math.max(1, Math.ceil((st.boss.hp / st.boss.maxHp) * 100)) : 0;
+    const progressPct = Math.min(100, Math.round((st.dist / Math.max(1, st.stage.bossDist)) * 100));
+    const rank = !win ? 'D' : st.peakSquad >= 45 && st.gatesFlipped >= 3 && st.hazardsHit === 0 ? 'SSS' : st.peakSquad >= 34 ? 'S' : st.peakSquad >= 20 ? 'A' : 'B';
+    const titles = {
+      SSS: '绝境战神 · 零伤通关',
+      S: '铁血统帅 · 刀尖破局',
+      A: '火线尖兵 · 极限突围',
+      B: '残血险胜 · 惊魂过关',
+      D: bossRemainPct > 0 && bossRemainPct <= 20 ? '就差一点！！饮恨 Boss 战' : '防线被撕碎 · 当场翻车'
+    };
+
+    const tauntText = win
+      ? (endedStreak > 0
+        ? '漂亮！连败 ' + endedStreak + ' 把后终于把首领轰成渣！敢不敢接着挑战下一区？'
+        : '刀尖走位拉满，首领已彻底蒸发！准备好迎接更凶狠的下一防线了吗？')
+      : this.buildFailTaunt(st, bossRemainPct);
+
     this.lastSummary = {
       win, rank, rankTitle: titles[rank], score, stageName: st.stage.name,
       peakSquad: st.peakSquad, gatesFlipped: st.gatesFlipped,
-      propsBroken: st.propsBroken, weaponName: WEAPONS[st.weaponTier].name
+      propsBroken: st.propsBroken, weaponName: WEAPONS[st.weaponTier].name,
+      loseStreak: streakNow, endedStreak, bossRemainPct, progressPct, tauntText
     };
+
+    const resOv = $('result-overlay');
+    resOv.classList.remove('instant-hide');
     const badge = $('res-rank');
     badge.textContent = rank; badge.classList.toggle('fail', !win);
+
+    const streakEl = $('res-streak');
+    if (!win) {
+      streakEl.classList.remove('hidden', 'revenge');
+      streakEl.textContent = streakNow >= 4
+        ? '🔥 第 ' + streakNow + ' 次翻车 · 我就不信过不去！'
+        : streakNow >= 2
+          ? '🔥 第 ' + streakNow + ' 次翻车 · 越输越上头'
+          : '🔥 第 1 次翻车 · 差一口气！';
+    } else if (endedStreak > 0) {
+      streakEl.classList.remove('hidden');
+      streakEl.classList.add('revenge');
+      streakEl.textContent = '🏆 复仇成功！终结 ' + endedStreak + ' 连败！';
+    } else {
+      streakEl.classList.add('hidden');
+      streakEl.classList.remove('revenge');
+    }
+
     $('res-title').textContent = titles[rank];
-    $('res-note').textContent = win ? '首领已粉碎，是否继续向下一区推进？' : '提示：多集火打穿红门翻蓝、抢打补给舱升阶武器！';
+    const tauntEl = $('res-taunt');
+    tauntEl.textContent = tauntText;
+    tauntEl.classList.toggle('fail-taunt', !win);
+
     $('res-score').textContent = score.toLocaleString();
     $('res-squad').textContent = st.peakSquad + ' 人';
-    $('res-flips').textContent = st.gatesFlipped + ' 座';
+    if (!win && bossRemainPct > 0) {
+      $('res-stat3-label').textContent = 'Boss 仅剩血量';
+      $('res-flips').textContent = bossRemainPct + '%';
+      $('res-flips').style.color = '#ff5c8a';
+    } else if (!win) {
+      $('res-stat3-label').textContent = '推进进度';
+      $('res-flips').textContent = progressPct + '%';
+      $('res-flips').style.color = '#ffd166';
+    } else {
+      $('res-stat3-label').textContent = '翻蓝门数';
+      $('res-flips').textContent = st.gatesFlipped + ' 座';
+      $('res-flips').style.color = '#7effec';
+    }
     $('res-weapon').textContent = WEAPONS[st.weaponTier].name;
-    $('btn-next').textContent = win ? '挺进下一防线 →' : '立即重战本关';
-    $('result-overlay').classList.remove('hidden');
+
+    const nextBtn = $('btn-next');
+    nextBtn.classList.toggle('btn-retry', !win);
+    nextBtn.textContent = win ? '挺进下一防线 →' : '🔥 不服！0.1秒再来（空格）';
+    resOv.classList.remove('hidden');
   }
 
   openPoster() {

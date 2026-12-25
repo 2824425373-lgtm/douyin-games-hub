@@ -9,21 +9,23 @@ html,body{width:100%;height:100%;overflow:hidden;background:#12151c;font-family:
 body{display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9));max-width:520px;background:#181d27;overflow:hidden;box-shadow:0 0 42px rgba(0,0,0,.78),0 0 0 2px #362e2a}
 #gameCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:ew-resize}
-.hud-top,.hud-bot,.ov{position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .2s}
+.hud-top,.hud-bot,.ov{position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .1s}
 .hud-top.show,.hud-bot.show,.ov.show{opacity:1}
 .hud-top{top:0;padding:10px 12px 0;display:flex;flex-direction:column;gap:6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pill{background:rgba(18,24,35,.84);border:2px solid #495a73;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800;letter-spacing:.4px;text-shadow:0 1px 2px #000}
 .pill.amber{border-color:#e59b2c;color:#ffd873}
+.pill.crimson{display:none;border-color:#ff4530;background:rgba(128,18,18,.92);color:#ffd8c4}
 .btn-ico{pointer-events:auto;width:32px;height:32px;border-radius:8px;border:2px solid #52647d;background:rgba(18,24,35,.88);color:#fff;font-size:15px;cursor:pointer}
 .prog{height:7px;background:rgba(14,18,26,.85);border:1.5px solid #4a5568;border-radius:5px;overflow:hidden}
 #progFill{height:100%;width:0;background:linear-gradient(90deg,#f59e2d,#ffe066);transition:width .1s}
-.boss-bar{display:none;background:rgba(28,14,16,.9);border:2px solid #e8482c;border-radius:8px;padding:5px 8px}
+.boss-bar{display:none;background:rgba(28,14,16,.92);border:2px solid #e8482c;border-radius:8px;padding:5px 8px}
 .boss-bar.show{display:block}
 .boss-head{display:flex;justify-content:space-between;font-size:12px;font-weight:900;color:#ff9370;margin-bottom:4px}
+#bossPct{color:#ffe052}
 .boss-track{height:9px;background:#1a0d10;border-radius:4px;overflow:hidden}
 #bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff3b26,#ff9f2e)}
-#bossWarn{position:absolute;top:27%;left:14px;right:14px;text-align:center;padding:10px;background:rgba(176,32,20,.92);border:2.5px solid #ffd257;border-radius:10px;font-size:17px;font-weight:900;letter-spacing:1.5px;opacity:0;transform:scale(.92);transition:all .2s;pointer-events:none}
+#bossWarn{position:absolute;top:27%;left:14px;right:14px;text-align:center;padding:10px;background:rgba(176,32,20,.94);border:2.5px solid #ffd257;border-radius:10px;font-size:16px;font-weight:900;letter-spacing:1.2px;opacity:0;transform:scale(.92);transition:all .16s;pointer-events:none}
 #bossWarn.show{opacity:1;transform:scale(1)}
 .hud-bot{bottom:12px;padding:0 14px;display:flex;flex-direction:column;align-items:center;gap:6px}
 #btnUlt{pointer-events:auto;position:relative;width:100%;max-width:290px;height:44px;border-radius:10px;border:2.5px solid #6b7688;background:rgba(20,25,34,.9);color:#d7dde6;font-size:14px;font-weight:900;overflow:hidden;cursor:pointer;letter-spacing:.6px}
@@ -32,20 +34,27 @@ body{display:flex;align-items:center;justify-content:center}
 #btnUlt.ready{border-color:#ffe066;color:#fff;box-shadow:0 0 18px rgba(245,166,35,.75);animation:pulse 1s infinite alternate}
 #btnUlt.ready #ultFill{opacity:.95}
 .hint{font-size:11px;color:rgba(244,234,218,.74);text-shadow:0 1px 2px #000}
-.ov{inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(14,17,24,.64);pointer-events:none}
+.ov{inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,14,20,.72);pointer-events:none}
 .ov.show{pointer-events:auto}
-.card{width:100%;max-width:330px;background:linear-gradient(180deg,rgba(32,38,49,.96),rgba(20,24,33,.97));border:3px solid #d9822b;border-radius:14px;padding:20px 18px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.72)}
-.badge{display:inline-block;padding:3px 10px;border-radius:6px;background:#b84321;border:1.5px solid #ffb347;font-size:11px;font-weight:900;letter-spacing:1px;margin-bottom:8px}
-.card h1{font-size:26px;font-weight:900;color:#ffe28a;text-shadow:0 3px 0 #4f1d10;margin-bottom:6px;letter-spacing:1px}
-.card h2{font-size:22px;font-weight:900;color:#ffe28a;margin-bottom:8px}
-.desc{font-size:13px;line-height:1.55;color:#d6dce6;margin-bottom:14px}
-.zones{display:flex;gap:6px;margin-bottom:14px}
+.card{width:100%;max-width:338px;background:linear-gradient(180deg,rgba(32,38,49,.97),rgba(18,22,30,.98));border:3px solid #d9822b;border-radius:14px;padding:18px 16px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.78)}
+.card.danger{border-color:#ff3d2e;background:linear-gradient(180deg,rgba(46,20,22,.97),rgba(20,14,18,.98));box-shadow:0 0 32px rgba(255,48,32,.36),0 14px 36px rgba(0,0,0,.85)}
+.badge{display:inline-block;padding:3px 10px;border-radius:6px;background:#b84321;border:1.5px solid #ffb347;font-size:11px;font-weight:900;letter-spacing:.8px;margin-bottom:8px}
+.badge.rage{background:#9c1818;border-color:#ff6b57;color:#ffe4a8}
+.card h1{font-size:25px;font-weight:900;color:#ffe28a;text-shadow:0 3px 0 #4f1d10;margin-bottom:6px;letter-spacing:1px}
+.card h2{font-size:21px;font-weight:900;color:#ffe28a;margin-bottom:8px}
+.card.danger h2{color:#ff6e54;text-shadow:0 2px 0 #260808}
+.desc{font-size:13px;line-height:1.5;color:#d6dce6;margin-bottom:12px}
+.cause-box{background:rgba(148,22,22,.34);border:2px solid #ff5138;border-radius:10px;padding:10px 11px;margin:6px 0 9px;font-size:14px;font-weight:900;line-height:1.45;color:#fff0d4;text-shadow:0 1px 2px #000}
+.hint-box{background:rgba(16,20,28,.75);border:1.5px solid #594436;border-radius:8px;padding:7px 9px;margin-bottom:10px;font-size:11.5px;line-height:1.4;color:#ffd88c;text-align:left}
+.over-meta{font-size:11.5px;color:#b8c2d1;margin-bottom:12px}
+.zones{display:flex;gap:6px;margin-bottom:12px}
 .zbtn{flex:1;padding:7px 4px;border-radius:8px;border:2px solid #48586f;background:#1e2633;color:#bfd0e6;font-size:12px;font-weight:800;cursor:pointer}
 .zbtn.active{border-color:#f5a623;background:#3c2d1f;color:#ffe07d}
-.cta{width:100%;padding:13px 16px;border-radius:10px;border:2.5px solid #ffe48f;background:linear-gradient(180deg,#f0932b,#c44a1b);color:#fff;font-size:17px;font-weight:900;letter-spacing:1.5px;cursor:pointer;box-shadow:0 4px 0 #6b220c}
+.cta{width:100%;padding:13px 14px;border-radius:10px;border:2.5px solid #ffe48f;background:linear-gradient(180deg,#f0932b,#c44a1b);color:#fff;font-size:16px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #6b220c}
 .cta:active{transform:translateY(2px);box-shadow:0 2px 0 #6b220c}
+.cta.rage{background:linear-gradient(180deg,#ff4d2e,#b81814);border-color:#ffe066;box-shadow:0 4px 0 #590a08,0 0 18px rgba(255,72,42,.55);animation:pulse .78s infinite alternate}
 .cta.sub{margin-top:9px;background:linear-gradient(180deg,#3d6fa3,#254569);border-color:#84c3ff;box-shadow:0 4px 0 #14263b;font-size:14px;padding:10px}
-.tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px;text-align:left}
+.tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:11px 0 2px;text-align:left}
 .tip{background:rgba(15,19,28,.75);border:1.5px solid #39465a;border-radius:7px;padding:6px 8px;font-size:11px;color:#cfd9e6;line-height:1.35}
 .tip b{color:#ffcb57}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.03)}}</style>
@@ -62,22 +71,25 @@ body{display:flex;align-items:center;justify-content:center}
       </div>
     </div>
     <div class="prog"><div id="progFill"></div></div>
-    <div class="row"><div id="hudWeapon" class="pill amber">T1 战术手枪 · 单发点射</div></div>
+    <div class="row">
+      <div id="hudWeapon" class="pill amber">T1 战术手枪 · 单发点射</div>
+      <div id="hudStreak" class="pill crimson">连败×1</div>
+    </div>
     <div id="bossBar" class="boss-bar">
-      <div class="boss-head"><span id="bossName">铁甲巨兽</span><span>装甲耐久</span></div>
+      <div class="boss-head"><span id="bossName">铁甲巨兽</span><span id="bossPct">剩余 100%</span></div>
       <div class="boss-track"><div id="bossFill"></div></div>
     </div>
   </div>
-  <div id="bossWarn">⚠ 铁甲巨兽进场 · 躲避红色预警道!</div>
+  <div id="bossWarn">⚠ 铁甲巨兽进场 · 中招重创35%兵力！</div>
   <div id="hudBottom" class="hud-bot">
-    <button id="btnUlt"><div id="ultFill"></div><span id="ultTxt">炮艇怒气 25%</span></button>
-    <div class="hint">单指左右滑移 · A/D移动 · 空格呼唤空中炮艇</div>
+    <button id="btnUlt"><div id="ultFill"></div><span id="ultTxt">炮艇怒气 15%</span></button>
+    <div class="hint">单指左右拉扯 · A/D移动 · 空格炮艇 / 0.1秒重开</div>
   </div>
   <div id="ovTitle" class="ov show">
     <div class="card">
-      <div class="badge">黄昏铁桥 · 硬核突围</div>
+      <div class="badge">黄昏铁桥 · 硬核绝境突围</div>
       <h1>铁桥突围：绝境枪手</h1>
-      <p class="desc">红门硬打就能破零翻蓝增员！打爆油桶连环清场，轰开补给箱一路进化 6 阶重火器，碾碎三大战区铁甲巨兽。</p>
+      <p class="desc">红门没射穿硬撞直接腰斩！黄黑滚筒铁网打不爆必须绕，机械猎犬与铁盾自爆车贴脸冲锋——极限拉扯，干碎铁甲巨兽！</p>
       <div class="zones">
         <button class="zbtn active" data-zone="0">01 跨江桥</button>
         <button class="zbtn" data-zone="1">02 炼油桥</button>
@@ -85,10 +97,10 @@ body{display:flex;align-items:center;justify-content:center}
       </div>
       <button id="btnStart" class="cta">立刻冲锋开火</button>
       <div class="tip-grid">
-        <div class="tip"><b>红门翻蓝</b><br>持续集火把负门射穿翻绿/翻倍</div>
-        <div class="tip"><b>6阶重火器</b><br>手枪→霰弹→双冲→榴弹→重机→火箭</div>
-        <div class="tip"><b>修桥+油桶</b><br>连爆清兵，右侧修桥白捡大军</div>
-        <div class="tip"><b>炮艇洗地</b><br>满怒气一键空中炮艇全桥扫射</div>
+        <div class="tip"><b>生死双门</b><br>死磕红门翻蓝，严防 ÷2 削半铁闸</div>
+        <div class="tip"><b>黄黑致命障</b><br>锯齿滚筒/铁刺网打不爆，撞到削30%</div>
+        <div class="tip"><b>重装怪潮</b><br>猎犬与自爆车高速冲阵，务必点爆</div>
+        <div class="tip"><b>炮艇救命</b><br>躲Boss红道攒怒，半血狂暴一发洗地</div>
       </div>
     </div>
   </div>
@@ -110,11 +122,13 @@ body{display:flex;align-items:center;justify-content:center}
     </div>
   </div>
   <div id="ovOver" class="ov">
-    <div class="card">
-      <div class="badge">小队失守</div>
-      <h2>火力中断 · 暂退桥头</h2>
-      <p id="overStats" class="desc"></p>
-      <button id="btnRetry" class="cta">立刻重整旗鼓</button>
+    <div class="card danger">
+      <div id="overBadge" class="badge rage">第 1 次阵亡 · 不服就干</div>
+      <h2 id="overTitle">就差一点！</h2>
+      <div id="overCause" class="cause-box">铁甲 Boss 仅剩 7% 血！就差最后一轮炮艇！</div>
+      <div id="overHint" class="hint-box">提示：红门射穿翻蓝、躲开黄黑警示滚筒与 ÷2 削半死门！</div>
+      <div id="overStats" class="over-meta"></div>
+      <button id="btnRetry" class="cta rage">🔥 不服！0.1秒杀回去（空格）</button>
     </div>
   </div>
 </div>
@@ -171,49 +185,52 @@ body{display:flex;align-items:center;justify-content:center}
     {
       id: 3, name: '燃烧榴弹炮', short: '燃榴弹', tag: '范围灼烧',
       interval: 0.32, shots: 1, dmg: 42, spread: 0.04, speed: 46,
-      pierce: 1, splash: 0.44, burnDps: 34, burnDur: 2.8, color: '#ff5d2a', core: '#ffe27a', w: 6.4
+      pierce: 1, splash: 0.44, burnDps: 30, burnDur: 2.6, color: '#ff5d2a', core: '#ffe27a', w: 6.4
     },
     {
       id: 4, name: '穿甲重机枪', short: '穿甲机枪', tag: '四重贯穿',
-      interval: 0.10, shots: 2, dmg: 10.4, spread: 0.04, speed: 76,
+      interval: 0.10, shots: 2, dmg: 10.2, spread: 0.04, speed: 76,
       pierce: 4, splash: 0, burnDps: 0, color: '#6ee2ff', core: '#ffffff', w: 4.4
     },
     {
       id: 5, name: '毁灭火箭阵列', short: '火箭阵列', tag: '三联爆破',
-      interval: 0.30, shots: 3, dmg: 26, spread: 0.14, speed: 52,
-      pierce: 1, splash: 0.56, burnDps: 18, burnDur: 1.6, color: '#ff7024', core: '#fff6b8', w: 6.8
+      interval: 0.30, shots: 3, dmg: 25, spread: 0.14, speed: 52,
+      pierce: 1, splash: 0.56, burnDps: 16, burnDur: 1.6, color: '#ff7024', core: '#fff6b8', w: 6.8
     }
   ];
 
   IB.ZONES = [
     {
-      id: 0, name: '废铁跨江桥', code: '战区 01', length: 245, speed: 7.4,
-      startTroops: 7, minWeapon: 0,
+      id: 0, name: '废铁跨江桥', code: '战区 01', length: 270, speed: 7.6,
+      startTroops: 6, minWeapon: 0,
       boss: {
-        type: 0, name: '装甲推土车·铁铲暴君', hp: 22000,
-        atkCd: 3.2, atkWarn: 1.15, atkDmg: 9, color: '#a84a2a', accent: '#f5a623'
+        type: 0, name: '装甲推土车·铁铲暴君', hp: 31500,
+        atkCd: 1.45, atkWarn: 0.85, atkPct: 0.38, minDmg: 6,
+        color: '#a84a2a', accent: '#f5a623'
       },
       sky: ['#1b2840', '#4f3548', '#c85e32', '#f3b05a'],
       sun: '#ffd480', fog: 'rgba(229,129,68,0.28)',
       asphalt: '#272d38', girder: '#4a3630', silhouette: 'suspension'
     },
     {
-      id: 1, name: '炼油厂高架桥', code: '战区 02', length: 270, speed: 7.9,
-      startTroops: 11, minWeapon: 1,
+      id: 1, name: '炼油厂高架桥', code: '战区 02', length: 292, speed: 8.1,
+      startTroops: 8, minWeapon: 1,
       boss: {
-        type: 1, name: '喷火重卡·焦油恶煞', hp: 44000,
-        atkCd: 2.9, atkWarn: 1.1, atkDmg: 13, color: '#8f2d24', accent: '#ff7b29'
+        type: 1, name: '喷火重卡·焦油恶煞', hp: 36000,
+        atkCd: 1.38, atkWarn: 0.82, atkPct: 0.38, minDmg: 7,
+        color: '#8f2d24', accent: '#ff7b29'
       },
       sky: ['#181f33', '#5c2c35', '#cf4f28', '#f29544'],
       sun: '#ffaf52', fog: 'rgba(218,92,48,0.30)',
       asphalt: '#232730', girder: '#3f2e2b', silhouette: 'refinery'
     },
     {
-      id: 2, name: '终极钢铁要塞', code: '战区 03', length: 295, speed: 8.3,
-      startTroops: 15, minWeapon: 2,
+      id: 2, name: '终极钢铁要塞', code: '战区 03', length: 308, speed: 8.5,
+      startTroops: 10, minWeapon: 2,
       boss: {
-        type: 2, name: '双炮步行机甲·铁堡终结者', hp: 68000,
-        atkCd: 2.65, atkWarn: 1.05, atkDmg: 17, color: '#394c66', accent: '#ff5c33'
+        type: 2, name: '双炮步行机甲·铁堡终结者', hp: 80000,
+        atkCd: 1.28, atkWarn: 0.78, atkPct: 0.38, minDmg: 8,
+        color: '#394c66', accent: '#ff5c33'
       },
       sky: ['#101829', '#382a45', '#9e3e2f', '#e58842'],
       sun: '#ff9642', fog: 'rgba(182,76,46,0.32)',
@@ -221,10 +238,11 @@ body{display:flex;align-items:center;justify-content:center}
     }
   ];
 
+  // eType: 0=raider, 1=shield, 2=heavy, 3=mechanical hound (fast chase), 4=armored bomb cart (high HP suicide ram)
   IB.buildZoneEvents = function (zoneIdx, loopCount) {
     const zCfg = IB.ZONES[zoneIdx % IB.ZONES.length];
     const scale = 1 + (loopCount || 0) * 0.55;
-    const zMod = 1 + zoneIdx * 0.45;
+    const zMod = 1 + zoneIdx * 0.52;
     const events = [];
     const total = zCfg.length;
 
@@ -234,54 +252,102 @@ body{display:flex;align-items:center;justify-content:center}
       }
     };
 
-    // Opening 3 seconds hook: red gate (-8) + chain fuel barrels + supply crate
-    pushRow(10, [
-      { kind: 'gate', lane: 0, gateType: 'troops', val: -(7 + zoneIdx * 2), flipTo: 10 + zoneIdx * 3, maxVal: 26 + zoneIdx * 6, stepHp: Math.round(18 * zMod * scale) },
-      { kind: 'gate', lane: 1, gateType: 'troops', val: 5 + zoneIdx * 2, flipTo: 5, maxVal: 18 + zoneIdx * 4, stepHp: Math.round(24 * zMod * scale) }
+    // 1. Opening life-or-death gate (arrives ~dist 48): Left red (-10/-12/-14 -> +8/+10/+12) vs Right ÷2 halving trap!
+    pushRow(2, [
+      { kind: 'gate', lane: 0, gateType: 'troops', val: -(10 + zoneIdx * 2), flipTo: 6 + zoneIdx * 2, maxVal: 10 + zoneIdx * 2, stepHp: Math.round(13 * zMod * scale) },
+      { kind: 'gate', lane: 1, gateType: 'div', val: 2, flipTo: 2, maxVal: 2, stepHp: 99999 }
     ]);
-    pushRow(30, [
-      { kind: 'barrel', wx: -0.45, hp: Math.round(115 * zMod * scale), reward: 'troops', val: 4 },
-      { kind: 'barrel', wx: 0.0, hp: Math.round(115 * zMod * scale), reward: 'rage', val: 14 },
-      { kind: 'barrel', wx: 0.45, hp: Math.round(115 * zMod * scale), reward: 'troops', val: 4 },
-      { kind: 'horde', wx: -0.15, count: 6 + zoneIdx * 2, eType: 0, hp: Math.round(42 * zMod * scale) }
+
+    // 2. Center spinning saw roller + barrel (arrives ~dist 66) & early mechanical hound rush arriving right after Gate 1 (~dist 60)
+    pushRow(20, [
+      { kind: 'hazard', hType: 'saw', wx: 0.0, hw: 0.28 },
+      { kind: 'barrel', wx: 0.48, hp: Math.round(90 * zMod * scale), reward: 'troops', val: 3 }
     ]);
-    pushRow(54, [
-      { kind: 'crate', wx: -0.48, hp: Math.round(240 * zMod * scale), reward: 'weapon' },
-      { kind: 'horde', wx: 0.35, count: 8 + zoneIdx * 3, eType: 0, hp: Math.round(48 * zMod * scale) },
-      { kind: 'barrel', wx: 0.35, hp: Math.round(130 * zMod * scale), reward: 'rage', val: 15 }
+    pushRow(32, [
+      { kind: 'horde', wx: -0.44, count: 5 + zoneIdx * 2, eType: 3, hp: Math.round(32 * zMod * scale) }
     ]);
-    pushRow(82, [
-      { kind: 'gate', lane: 0, gateType: 'mul', val: -6 - zoneIdx * 2, flipTo: 2, maxVal: 3, stepHp: Math.round(40 * zMod * scale) },
-      { kind: 'gate', lane: 1, gateType: 'fireRate', val: -15, flipTo: 25, maxVal: 50, stepHp: Math.round(28 * zMod * scale) }
+
+    // 3. First weapon crate pinched by barbed wire spikes & charging hounds
+    pushRow(46, [
+      { kind: 'crate', wx: -0.48, hp: Math.round(230 * zMod * scale), reward: 'weapon' },
+      { kind: 'hazard', hType: 'wire', wx: 0.42, hw: 0.30 },
+      { kind: 'barrel', wx: 0.08, hp: Math.round(110 * zMod * scale), reward: 'rage', val: 12 }
     ]);
-    pushRow(108, [
-      { kind: 'bridge', wx: 0.68, segs: 5, segHp: Math.round(105 * zMod * scale), bonusTroops: 18 + zoneIdx * 5 },
-      { kind: 'horde', wx: -0.35, count: 10 + zoneIdx * 3, eType: 1, hp: Math.round(85 * zMod * scale) },
-      { kind: 'barrel', wx: -0.35, hp: Math.round(170 * zMod * scale), reward: 'rage', val: 16 }
+    pushRow(58, [
+      { kind: 'horde', wx: 0.14, count: 5 + zoneIdx * 2, eType: 3, hp: Math.round(38 * zMod * scale) }
     ]);
-    pushRow(136, [
-      { kind: 'gate', lane: 0, gateType: 'split', val: 2, flipTo: 2, maxVal: 2, stepHp: 9999 },
-      { kind: 'crate', wx: 0.48, hp: Math.round(420 * zMod * scale), reward: 'weapon' },
-      { kind: 'horde', wx: 0.0, count: 11 + zoneIdx * 4, eType: 1, hp: Math.round(98 * zMod * scale) }
+
+    // 4. High-risk double red dilemma: Left mul (-9 -> ×2) vs Right fireRate (-18 -> +22%)
+    pushRow(72, [
+      { kind: 'gate', lane: 0, gateType: 'mul', val: -(9 + zoneIdx * 2), flipTo: 2, maxVal: 2, stepHp: Math.round(32 * zMod * scale) },
+      { kind: 'gate', lane: 1, gateType: 'fireRate', val: -18, flipTo: 22, maxVal: 35, stepHp: Math.round(26 * zMod * scale) }
     ]);
+
+    // 5. Armored shield bomb cart debut + patrol saw + side bridge greed trap
+    pushRow(96, [
+      { kind: 'hazard', hType: 'saw', wx: -0.48, hw: 0.27, moveAmp: zoneIdx > 0 ? 0.24 : 0, moveSpd: 1.9, movePhase: 0.4 },
+      { kind: 'bridge', wx: 0.68, segs: 5, segHp: Math.round(100 * zMod * scale), bonusTroops: 6 + zoneIdx * 2 }
+    ]);
+    pushRow(102, [
+      { kind: 'horde', wx: 0.04, count: 1 + (zoneIdx >= 2 ? 1 : 0), eType: 4, hp: Math.round(290 * zMod * scale) }
+    ]);
+
+    // 6. Barbed wire slalom + second weapon crate + hound rush
+    pushRow(118, [
+      { kind: 'hazard', hType: 'wire', wx: -0.46, hw: 0.30 },
+      { kind: 'crate', wx: 0.48, hp: Math.round(430 * zMod * scale), reward: 'weapon' },
+      { kind: 'barrel', wx: 0.04, hp: Math.round(150 * zMod * scale), reward: 'rage', val: 12 }
+    ]);
+    pushRow(128, [
+      { kind: 'horde', wx: 0.04, count: 6 + zoneIdx * 2, eType: 3, hp: Math.round(48 * zMod * scale) }
+    ]);
+
+    // 7. Flipped lethal dilemma: Left ÷2 halving trap vs Right deep red (-12 -> +10)
+    pushRow(142, [
+      { kind: 'gate', lane: 0, gateType: 'div', val: 2, flipTo: 2, maxVal: 2, stepHp: 99999 },
+      { kind: 'gate', lane: 1, gateType: 'troops', val: -(12 + zoneIdx * 3), flipTo: 7 + zoneIdx * 2, maxVal: 12 + zoneIdx * 2, stepHp: Math.round(38 * zMod * scale) }
+    ]);
+
+    // 8. Twin-flank saw/wire corridor + charging bomb cart & hound pack down center needle
     pushRow(166, [
-      { kind: 'gate', lane: 0, gateType: 'troops', val: -(14 + zoneIdx * 4), flipTo: 18 + zoneIdx * 5, maxVal: 42 + zoneIdx * 8, stepHp: Math.round(42 * zMod * scale) },
-      { kind: 'gate', lane: 1, gateType: 'dmg', val: -15, flipTo: 30, maxVal: 60, stepHp: Math.round(38 * zMod * scale) }
+      { kind: 'hazard', hType: 'saw', wx: -0.56, hw: 0.26 },
+      { kind: 'hazard', hType: 'wire', wx: 0.56, hw: 0.27 }
     ]);
-    pushRow(194, [
-      { kind: 'barrel', wx: -0.52, hp: Math.round(230 * zMod * scale), reward: 'rage', val: 16 },
-      { kind: 'barrel', wx: 0.0, hp: Math.round(230 * zMod * scale), reward: 'troops', val: 8 },
-      { kind: 'barrel', wx: 0.52, hp: Math.round(230 * zMod * scale), reward: 'rage', val: 16 },
-      { kind: 'horde', wx: 0.0, count: 14 + zoneIdx * 4, eType: 2, hp: Math.round(145 * zMod * scale) }
+    pushRow(174, [
+      { kind: 'horde', wx: 0.0, count: 1 + (zoneIdx >= 1 ? 1 : 0), eType: 4, hp: Math.round(390 * zMod * scale) },
+      { kind: 'horde', wx: 0.0, count: 5 + zoneIdx * 2, eType: 3, hp: Math.round(58 * zMod * scale) }
     ]);
-    pushRow(222, [
-      { kind: 'crate', wx: -0.42, hp: Math.round(620 * zMod * scale), reward: 'weapon' },
-      { kind: 'gate', lane: 1, gateType: 'mul', val: -8 - zoneIdx * 2, flipTo: 2, maxVal: 2, stepHp: Math.round(78 * zMod * scale) }
+
+    // 9. Swaying lethal ÷2 iron guillotine gate (must dodge around!)
+    pushRow(188, [
+      { kind: 'gate', lane: 2, wx: 0.0, hw: 0.32, moveAmp: 0.44, moveSpd: 2.0 + zoneIdx * 0.3, movePhase: 0.7, gateType: 'div', val: 2, flipTo: 2, maxVal: 2, stepHp: 99999 },
+      { kind: 'barrel', wx: -0.54, hp: Math.round(200 * zMod * scale), reward: 'rage', val: 13 },
+      { kind: 'barrel', wx: 0.54, hp: Math.round(200 * zMod * scale), reward: 'troops', val: 3 }
     ]);
-    if (total > 260) {
-      pushRow(250, [
-        { kind: 'horde', wx: -0.25, count: 14 + zoneIdx * 3, eType: 2, hp: Math.round(175 * zMod * scale) },
-        { kind: 'crate', wx: 0.45, hp: Math.round(780 * zMod * scale), reward: 'weapon' }
+
+    // 10. Swaying high-risk red dmg gate + heavy bruisers
+    pushRow(204, [
+      { kind: 'gate', lane: 2, wx: 0.0, hw: 0.36, moveAmp: 0.32, moveSpd: 1.7 + zoneIdx * 0.25, movePhase: 2.1, gateType: 'dmg', val: -16, flipTo: 24, maxVal: 36, stepHp: Math.round(42 * zMod * scale) },
+      { kind: 'horde', wx: 0.0, count: 6 + zoneIdx * 2, eType: 2, hp: Math.round(125 * zMod * scale) }
+    ]);
+
+    // 11. Final pre-Boss weapon crate + patrolling saw + bomb cart rush
+    pushRow(220, [
+      { kind: 'crate', wx: -0.46, hp: Math.round(640 * zMod * scale), reward: 'weapon' },
+      { kind: 'hazard', hType: 'saw', wx: 0.46, hw: 0.27, moveAmp: 0.20, moveSpd: 2.2, movePhase: 1.2 }
+    ]);
+    pushRow(228, [
+      { kind: 'horde', wx: 0.04, count: 1 + (zoneIdx >= 1 ? 1 : 0), eType: 4, hp: Math.round(460 * zMod * scale) },
+      { kind: 'horde', wx: 0.20, count: 4 + zoneIdx * 2, eType: 3, hp: Math.round(68 * zMod * scale) }
+    ]);
+
+    if (total > 275) {
+      pushRow(236, [
+        { kind: 'gate', lane: 0, gateType: 'troops', val: -(14 + zoneIdx * 2), flipTo: 6 + zoneIdx * 2, maxVal: 11 + zoneIdx * 2, stepHp: Math.round(56 * zMod * scale) },
+        { kind: 'gate', lane: 1, gateType: 'div', val: 2, flipTo: 2, maxVal: 2, stepHp: 99999 }
+      ]);
+      pushRow(244, [
+        { kind: 'hazard', hType: 'wire', wx: 0.44, hw: 0.27 }
       ]);
     }
     return events.sort((a, b) => a.triggerDist - b.triggerDist);
@@ -292,47 +358,45 @@ body{display:flex;align-items:center;justify-content:center}
     const events = IB.buildZoneEvents(zoneIdx, 0);
     const weaponDps = (w) => {
       const cfg = IB.WEAPONS[w];
-      return (cfg.shots * cfg.dmg) / cfg.interval + (cfg.burnDps || 0) * 0.75;
+      return (cfg.shots * cfg.dmg) / cfg.interval + (cfg.burnDps || 0) * 0.48;
     };
     let optTroops = zCfg.startTroops, optW = zCfg.minWeapon, optRate = 1, optDmg = 1;
-    let avgTroops = zCfg.startTroops, avgW = zCfg.minWeapon, avgRate = 1;
+    let badTroops = zCfg.startTroops;
 
     for (let i = 0; i < events.length; i++) {
       const e = events[i];
       if (e.kind === 'gate') {
-        if (e.gateType === 'troops' && e.lane === 0) {
-          optTroops += e.flipTo + 4;
-          avgTroops += Math.round(e.flipTo * 0.65);
+        if (e.gateType === 'troops') {
+          optTroops += e.flipTo + 2;
+          badTroops -= Math.max(Math.abs(e.val), Math.ceil(badTroops * 0.45));
         } else if (e.gateType === 'mul') {
-          optTroops = Math.min(260, optTroops * e.flipTo);
-          avgTroops = Math.min(180, Math.round(avgTroops * 1.45));
-        } else if (e.gateType === 'fireRate') {
-          avgRate = Math.min(2.6, avgRate + 0.25);
+          optTroops = Math.min(68, optTroops + Math.min(26, optTroops * (e.flipTo - 1)));
+          badTroops -= Math.ceil(badTroops * 0.5);
         } else if (e.gateType === 'dmg') {
-          optDmg += 0.30;
+          optDmg = Math.min(1.45, optDmg + e.flipTo / 100);
+        } else if (e.gateType === 'div') {
+          badTroops -= Math.max(3, Math.ceil(badTroops * 0.5));
         }
       } else if (e.kind === 'crate' && e.reward === 'weapon') {
         optW = Math.min(5, optW + 1);
-        if (avgW < Math.min(5, zCfg.minWeapon + 2)) avgW++;
       } else if (e.kind === 'bridge') {
-        optTroops += e.bonusTroops;
+        optTroops += Math.round(e.bonusTroops * 0.65);
       } else if (e.kind === 'barrel' && e.reward === 'troops') {
         optTroops += e.val;
-        avgTroops += Math.floor(e.val * 0.5);
-      } else if (e.kind === 'horde') {
-        avgTroops = Math.max(4, avgTroops - Math.floor(e.count * 0.28));
+      } else if (e.kind === 'hazard') {
+        badTroops -= Math.max(3, Math.ceil(badTroops * 0.30));
+      } else if (e.kind === 'horde' && e.eType === 4) {
+        badTroops -= Math.max(4, Math.ceil(badTroops * 0.32));
       }
     }
     const optDps = weaponDps(optW) * IB.squadPower(optTroops) * optRate * optDmg;
-    const avgDps = weaponDps(avgW) * IB.squadPower(avgTroops) * avgRate;
     const bossHp = zCfg.boss.hp;
     const optTTK = bossHp / optDps;
-    const avgTTK = bossHp / avgDps;
     return {
       zone: zCfg.name, boss: zCfg.boss.name, bossHp,
       optTroops, optW, optDps: Math.round(optDps), optTTK: +optTTK.toFixed(2),
-      avgTroops, avgW, avgDps: Math.round(avgDps), avgTTK: +avgTTK.toFixed(2),
-      pass: optTTK >= 2.2 && optTTK <= 9.5 && avgTTK >= 4.0 && avgTTK <= 16.5
+      badTroops: Math.max(0, badTroops), badDead: badTroops <= 0,
+      pass: optTTK >= 5.0 && optTTK <= 11.0 && badTroops <= 0
     };
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -351,6 +415,7 @@ body{display:flex;align-items:center;justify-content:center}
       this.muted = false;
       this.lastShot = 0;
       this.lastTick = 0;
+      this.lastRic = 0;
       this.tickCombo = 0;
       this.lastTickReset = 0;
     }
@@ -455,6 +520,37 @@ body{display:flex;align-items:center;justify-content:center}
       }
     }
 
+    ricochet() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this.lastRic < 0.075) return;
+      this.lastRic = now;
+      this.tone(1900 + Math.random() * 600, 720, 0.055, 0.11, 'triangle');
+      this.noise(3600, 1800, 0.035, 0.09, 'bandpass');
+    }
+
+    sawHit() {
+      this.tone(180, 48, 0.26, 0.36, 'sawtooth');
+      this.tone(620, 190, 0.19, 0.24, 'square', 0.02);
+      this.noise(2200, 260, 0.28, 0.42, 'bandpass');
+    }
+
+    houndBite() {
+      this.tone(310, 95, 0.14, 0.26, 'sawtooth');
+      this.noise(1700, 420, 0.12, 0.28, 'bandpass');
+    }
+
+    bossWarn() {
+      this.tone(740, 880, 0.08, 0.15, 'square');
+      this.tone(740, 960, 0.09, 0.15, 'square', 0.10);
+    }
+
+    retryPunch() {
+      this.noise(2600, 900, 0.05, 0.22, 'bandpass');
+      this.tone(240, 520, 0.09, 0.20, 'triangle');
+      this.tone(520, 780, 0.10, 0.16, 'sine', 0.045);
+    }
+
     gateTick(isPositive) {
       if (this.muted || !this.ctx) return;
       const now = this.ctx.currentTime;
@@ -481,8 +577,8 @@ body{display:flex;align-items:center;justify-content:center}
         this.tone(480, 960, 0.13, 0.17, 'triangle');
         this.tone(720, 1280, 0.15, 0.14, 'sine', 0.045);
       } else {
-        this.tone(210, 88, 0.22, 0.24, 'sawtooth');
-        this.noise(640, 140, 0.18, 0.22, 'lowpass');
+        this.tone(210, 72, 0.26, 0.30, 'sawtooth');
+        this.noise(720, 120, 0.22, 0.28, 'lowpass');
       }
     }
 
@@ -530,9 +626,9 @@ body{display:flex;align-items:center;justify-content:center}
     }
 
     defeat() {
-      const notes = [330, 293.66, 246.94, 174.61];
+      const notes = [330, 293.66, 246.94, 155.56];
       for (let i = 0; i < notes.length; i++) {
-        this.tone(notes[i], notes[i] * 0.96, 0.24, 0.18, 'sawtooth', i * 0.11);
+        this.tone(notes[i], notes[i] * 0.94, 0.24, 0.22, 'sawtooth', i * 0.10);
       }
     }
   }
@@ -546,39 +642,139 @@ body{display:flex;align-items:center;justify-content:center}
   'use strict';
   const IB = (G.IB = G.IB || {});
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const STREAK_KEY = 'ib_fail_streaks_v2';
 
   class GameSim {
     constructor(sfx) {
       this.sfx = sfx; this.endless = false; this.score = 0; this.kills = 0; this.flips = 0;
+      this.failStreaks = this.loadStreaks();
+      this.lastClearedStreak = 0; this.deathTitle = ''; this.deathReason = ''; this.deathHint = '';
       this.resetZone(0, 0, true); this.state = 'title';
+    }
+    loadStreaks() {
+      try { const raw = G.localStorage && G.localStorage.getItem(STREAK_KEY); const arr = raw ? JSON.parse(raw) : null; if (Array.isArray(arr) && arr.length === 3) return arr.map((n) => Math.max(0, Number(n) || 0)); } catch (_) {}
+      return [0, 0, 0];
+    }
+    saveStreaks() {
+      try { G.localStorage && G.localStorage.setItem(STREAK_KEY, JSON.stringify(this.failStreaks)); } catch (_) {}
     }
     resetZone(zoneIdx, loopCount, freshRun) {
       this.zoneIdx = zoneIdx % IB.ZONES.length; this.loopCount = loopCount || 0;
       const z = this.zone();
-      Object.assign(this, { dist: 0, scroll: 0, time: 0, uid: 1, hitStop: 0, slowMo: 0, shake: 0, hurtFlash: 0, cheerTimer: 0, bossBanner: 0, gunship: 0, gunshipTick: 0, squadX: 0, targetX: 0, bank: 0, camRoll: 0, fireCd: 0, evCursor: 0, boss: null });
-      if (freshRun) Object.assign(this, { score: 0, kills: 0, flips: 0, army: z.startTroops, weapon: z.minWeapon, fireRate: 1.0, dmgMult: 1.0, rage: 25 });
-      else Object.assign(this, { army: Math.max(z.startTroops, Math.min(48, Math.round(this.army * 0.58))), weapon: Math.max(z.minWeapon, this.weapon), fireRate: clamp(this.fireRate * 0.9, 1.0, 2.3), dmgMult: clamp(this.dmgMult * 0.92, 1.0, 2.1), rage: Math.min(100, this.rage + 22) });
+      Object.assign(this, {
+        dist: 0, scroll: 0, time: 0, uid: 1, hitStop: 0, slowMo: 0, shake: 0, hurtFlash: 0, cheerTimer: 0,
+        bossBanner: 0, bossSpawnTime: 0, bossKillTime: 0, gunship: 0, gunshipTick: 0,
+        squadX: 0, targetX: 0, bank: 0, camRoll: 0, fireCd: 0, evCursor: 0, boss: null,
+        lastThreat: { kind: 'combat', loss: 0, val: 0 }, deathTitle: '', deathReason: '', deathHint: ''
+      });
+      if (freshRun) Object.assign(this, { score: 0, kills: 0, flips: 0, army: z.startTroops, weapon: z.minWeapon, fireRate: 1.0, dmgMult: 1.0, rage: 15 });
+      else Object.assign(this, { army: Math.max(z.startTroops, Math.min(24, Math.round(this.army * 0.42))), weapon: Math.max(z.minWeapon, this.weapon), fireRate: clamp(this.fireRate * 0.85, 1.0, 1.65), dmgMult: clamp(this.dmgMult * 0.86, 1.0, 1.6), rage: Math.min(45, Math.round(this.rage * 0.45)) });
       this.events = IB.buildZoneEvents(this.zoneIdx, this.loopCount);
-      Object.assign(this, { soldiers: [], gates: [], props: [], enemies: [], bullets: [], burns: [], fx: [], shells: [], popups: [] });
+      Object.assign(this, { soldiers: [], gates: [], props: [], hazards: [], enemies: [], bullets: [], burns: [], fx: [], shells: [], popups: [] });
       this.syncSoldiers(true); this.state = 'playing';
     }
     zone() { return IB.ZONES[this.zoneIdx]; }
     eliteMult() { return Math.max(1, Math.ceil(this.army / IB.MAX_VIS_TROOPS)); }
     goldCount() { return this.army <= IB.MAX_VIS_TROOPS ? 0 : Math.min(IB.MAX_VIS_TROOPS, this.army - IB.MAX_VIS_TROOPS); }
     addRage(v) { this.rage = clamp(this.rage + v, 0, 100); }
+    recordThreat(kind, loss, val) { this.lastThreat = { kind, loss: Math.max(1, Math.round(loss || 1)), val: val || 0 }; }
     syncSoldiers(snap) {
       const target = Math.min(IB.MAX_VIS_TROOPS, Math.max(0, Math.floor(this.army)));
       while (this.soldiers.length < target) this.soldiers.push({ x: this.squadX + (Math.random() - 0.5) * 0.25, z: (Math.random() - 0.5) * 0.6, bob: Math.random() * 6.28, recoil: 0, flash: 0 });
       if (this.soldiers.length > target) this.soldiers.length = target;
       if (snap) this.updateFormation(0.2);
     }
-    addTroops(delta) {
-      const prev = this.army; this.army = clamp(Math.round(this.army + delta), 0, 999);
-      if (this.army < prev) { for (let i = 0; i < Math.min(10, prev - this.army); i++) { this.spawnFx(this.squadX + (Math.random() - 0.5) * 0.5, 0.2, 0.4, 'spark', '#ffad42'); this.spawnFx(this.squadX + (Math.random() - 0.5) * 0.5, 0.2, 0.5, 'smoke', '#8e96a3'); } this.hurtFlash = 0.24; this.shake = Math.max(this.shake, 7.5); }
-      this.syncSoldiers(false); if (this.army <= 0 && this.state === 'playing') { this.state = 'gameover'; this.sfx.defeat(); }
+    buildDeathReport() {
+      const t = this.lastThreat || { kind: 'combat', loss: 1, val: 0 };
+      const z = this.zone();
+      if (this.boss && !this.boss.dead) {
+        const pct = Math.max(1, Math.ceil((this.boss.hp / this.boss.maxHp) * 100));
+        if (t.kind === 'bombcar') {
+          this.deathTitle = '自爆车翻盘惨案！';
+          this.deathReason = this.boss.name + ' 仅剩 ' + pct + '% 血！却被护卫自爆车炸飞 ' + t.loss + ' 人！';
+          this.deathHint = '提示：优先点爆冲锋自爆车，或留一发空中炮艇在Boss狂暴时洗地清场！';
+        } else if (t.kind === 'hound') {
+          this.deathTitle = '被机械猎犬偷家！';
+          this.deathReason = this.boss.name + ' 仅剩 ' + pct + '% 血！却被机械猎犬扑咬崩盘！';
+          this.deathHint = '提示：Boss半血召唤猎犬时秒开空中炮艇，清狗+轰Boss一步到位！';
+        } else if (pct <= 15) {
+          this.deathTitle = '就差最后一口气！';
+          this.deathReason = this.boss.name + ' 仅剩 ' + pct + '% 血！就差最后一轮炮艇！';
+          this.deathHint = '提示：极限闪避红道能赚 +14 怒气，多躲一轮炮艇直接收割！';
+        } else if (pct <= 40) {
+          this.deathTitle = '差一点就能干翻！';
+          this.deathReason = this.boss.name + ' 只剩 ' + pct + '% 血！重击瞬间蒸发 ' + t.loss + ' 人！';
+          this.deathHint = '提示：别贪枪！红色预警亮起立刻拉边躲避，保住兵力才是最高DPS！';
+        } else {
+          this.deathTitle = '火力不够被巨兽轰平！';
+          this.deathReason = this.boss.name + ' 还剩 ' + pct + '% 血，重炮齐射直接清场（-' + t.loss + '人）！';
+          this.deathHint = '提示：路上红门翻倍与武器箱必须拿到手，残编进Boss必翻车！';
+        }
+        return;
+      }
+      if (t.kind === 'saw') {
+        this.deathTitle = '惨遭滚筒绞杀！';
+        this.deathReason = '硬撞旋转铁刺滚筒瞬间蒸发 ' + t.loss + ' 人！';
+        this.deathHint = '提示：黄黑警示条的旋转滚筒打不爆！提前大角度横移躲开！';
+      } else if (t.kind === 'wire') {
+        this.deathTitle = '撞碎在铁丝网路障！';
+        this.deathReason = '硬闯铁丝网尖刺路障瞬间蒸发 ' + t.loss + ' 人！';
+        this.deathHint = '提示：尖刺路障不可摧毁，打完补给箱立刻拉走位绕行！';
+      } else if (t.kind === 'redgate') {
+        const near = Math.abs(t.val || 0);
+        if (near > 0 && near <= 3) {
+          this.deathTitle = '红门差 ' + near + ' 枪翻蓝！';
+          this.deathReason = '红门差 ' + near + ' 枪没射穿硬撞血亏翻车（蒸发 ' + t.loss + ' 人）！';
+          this.deathHint = '提示：提前半秒对准红门持续集火，差一口气就是天堂变地狱！';
+        } else {
+          this.deathTitle = '硬撞红门惨遭腰斩！';
+          this.deathReason = '红门未射穿（剩 ' + t.val + '）硬撞腰斩蒸发 ' + t.loss + ' 人！';
+          this.deathHint = '提示：看清双门后立刻死磕可翻蓝红门，犹豫换线只会两头空！';
+        }
+      } else if (t.kind === 'divgate') {
+        this.deathTitle = '一头扎进 ÷2 死门！';
+        this.deathReason = '撞进 ÷2 削半铁闸瞬间腰斩蒸发 ' + t.loss + ' 人！';
+        this.deathHint = '提示：÷2 紫红死门打不穿！全力射穿对面红门，摇摆死门必须绕边！';
+      } else if (t.kind === 'bombcar') {
+        this.deathTitle = '自爆车贴脸爆破！';
+        this.deathReason = '重装铁盾自爆车冲进人群引爆，瞬间蒸发 ' + t.loss + ' 人！';
+        this.deathHint = '提示：红灯闪烁的铁盾自爆车必须集火点爆，别让它靠近阵型！';
+      } else if (t.kind === 'hound') {
+        this.deathTitle = '机械猎犬扑咬崩盘！';
+        this.deathReason = '机械猎犬群高速冲锋撕咬，阵型被硬生生啃光！';
+        this.deathHint = '提示：开局红门必须射穿增员，再轰开首个武器箱才能融化犬群！';
+      } else {
+        const prog = Math.min(99, Math.round((this.dist / z.length) * 100));
+        this.deathTitle = '火力断档 · 血洒铁桥！';
+        this.deathReason = z.name + '推进至 ' + prog + '% 时军团全灭！';
+        this.deathHint = '提示：红门翻蓝 + 绕开黄黑铁障 + 抢武器箱 + 留炮艇给Boss！';
+      }
     }
-    triggerUltimate() { if (this.state !== 'playing' || this.rage < 100 || this.gunship > 0) return false; this.rage = 0; this.gunship = 3.2; this.gunshipTick = 0.05; this.shake = 9; this.sfx.airstrike(); this.addPopup(0, 10, '空中炮艇洗地!', '#ffd15c', 1.35); return true; }
-    addPopup(wx, wz, text, color, scale) { if (this.popups.length > 24) this.popups.shift(); this.popups.push({ wx, wz, wy: 1.0, text, color: color || '#fff', scale: scale || 1, life: 0.95, max: 0.95 }); }
+    addTroops(delta) {
+      const prev = this.army; this.army = clamp(Math.round(this.army + delta), 0, 140);
+      if (this.army < prev) {
+        const lost = prev - this.army;
+        for (let i = 0; i < Math.min(12, lost); i++) {
+          this.spawnFx(this.squadX + (Math.random() - 0.5) * 0.5, 0.2, 0.4, 'spark', '#ffad42');
+          this.spawnFx(this.squadX + (Math.random() - 0.5) * 0.5, 0.2, 0.5, 'smoke', '#8e96a3');
+        }
+        this.hurtFlash = Math.max(this.hurtFlash, 0.28); this.shake = Math.max(this.shake, 8.5);
+      }
+      this.syncSoldiers(false);
+      if (this.army <= 0 && this.state === 'playing') {
+        this.state = 'gameover';
+        this.failStreaks[this.zoneIdx] = (this.failStreaks[this.zoneIdx] || 0) + 1;
+        this.saveStreaks();
+        this.buildDeathReport();
+        this.sfx.defeat();
+      }
+    }
+    triggerUltimate() {
+      if (this.state !== 'playing' || this.rage < 100 || this.gunship > 0) return false;
+      this.rage = 0; this.gunship = 2.7; this.gunshipTick = 0.05; this.shake = 9.5; this.sfx.airstrike();
+      this.addPopup(0, 10, '空中炮艇洗地!', '#ffd15c', 1.38); return true;
+    }
+    addPopup(wx, wz, text, color, scale) { if (this.popups.length > 26) this.popups.shift(); this.popups.push({ wx, wz, wy: 1.0, text, color: color || '#fff', scale: scale || 1, life: 0.95, max: 0.95 }); }
     spawnFx(wx, wz, wy, kind, color, r) { if (this.fx.length > 220) this.fx.shift(); const ang = Math.random() * 6.283, spd = kind === 'ring' ? 0 : (kind === 'smoke' ? 0.5 + Math.random() * 0.8 : 1.5 + Math.random() * 3.2), max = kind === 'ring' ? 0.34 : (kind === 'smoke' ? 0.64 : 0.42); this.fx.push({ wx, wz, wy: wy || 0.4, vx: Math.cos(ang) * spd * 0.28, vz: (Math.random() - 0.5) * spd * 1.4, vy: kind === 'smoke' ? 1.2 + Math.random() : 1.5 + Math.random() * 2.6, kind, color, r: r || 0.25, life: max, max }); }
     spawnShell(wx) { if (this.shells.length > 60) this.shells.shift(); this.shells.push({ wx: wx + 0.04, wz: 0.1, wy: 0.65, vx: 0.35 + Math.random() * 0.55, vz: -0.6 - Math.random(), vy: 1.8 + Math.random() * 1.2, rot: Math.random() * 6, vr: 14, life: 0.52 }); }
     update(rawDt) {
@@ -602,17 +798,17 @@ body{display:flex;align-items:center;justify-content:center}
       if (this.boss) this.updateBoss(sdt); else if (this.dist >= z.length) this.spawnBoss();
     }
     updateSteering(dt) {
-      const limit = Math.max(0.46, IB.ROAD_HALF_LIMIT - Math.min(0.24, Math.sqrt(Math.min(this.army, 72)) * 0.025));
+      const limit = Math.max(0.54, IB.ROAD_HALF_LIMIT - Math.min(0.20, Math.sqrt(Math.min(this.army, 72)) * 0.022));
       this.targetX = clamp(this.targetX, -limit, limit);
-      const prev = this.squadX; this.squadX += (this.targetX - this.squadX) * (1 - Math.exp(-19 * dt));
+      const prev = this.squadX; this.squadX += (this.targetX - this.squadX) * (1 - Math.exp(-20 * dt));
       const vx = (this.squadX - prev) / Math.max(dt, 0.001);
       this.bank += (clamp(vx * 0.09, -0.22, 0.22) - this.bank) * (1 - Math.exp(-13 * dt));
       this.camRoll += (clamp(-vx * 0.032, -0.11, 0.11) - this.camRoll) * (1 - Math.exp(-9 * dt));
     }
     updateFormation(dt) {
       const n = this.soldiers.length; if (!n) return;
-      const sp = n < 28 ? 0.13 : Math.max(0.088, 0.13 - (n - 28) * 0.00075), c = sp * 0.64;
-      const kx = Math.min(1, 0.44 / Math.max(c * Math.sqrt(n), 0.01)), kd = Math.min(1.8, 1 / kx), k = 1 - Math.exp(-12 * dt);
+      const sp = n < 28 ? 0.125 : Math.max(0.085, 0.125 - (n - 28) * 0.00075), c = sp * 0.62;
+      const kx = Math.min(1, 0.40 / Math.max(c * Math.sqrt(n), 0.01)), kd = Math.min(1.8, 1 / kx), k = 1 - Math.exp(-13 * dt);
       for (let i = 0; i < n; i++) {
         const s = this.soldiers[i], r = c * Math.sqrt(i), a = i * IB.GOLDEN_ANGLE;
         s.x += (clamp(this.squadX + Math.cos(a) * r * kx, -0.92, 0.92) - s.x) * k;
@@ -623,21 +819,29 @@ body{display:flex;align-items:center;justify-content:center}
     spawnEvents() {
       while (this.evCursor < this.events.length && this.dist >= this.events[this.evCursor].triggerDist) {
         const e = this.events[this.evCursor++];
-        if (e.kind === 'gate') this.gates.push({ id: this.uid++, row: e.triggerDist, lane: e.lane, wx: e.lane === 0 ? -0.47 : 0.47, z: IB.Z_FAR, gateType: e.gateType, val: e.val, flipTo: e.flipTo, maxVal: e.maxVal, stepHp: e.stepHp, charge: 0, flipped: e.val >= 0, flash: 0, scale: 1, shake: 0, flipAnim: 0, passed: false });
-        else if (e.kind === 'barrel' || e.kind === 'crate') this.props.push({ id: this.uid++, kind: e.kind, wx: e.wx, z: IB.Z_FAR, hp: e.hp, maxHp: e.hp, reward: e.reward, val: e.val || 0, flash: 0, wobble: 0, dead: false });
-        else if (e.kind === 'bridge') this.props.push({ id: this.uid++, kind: 'bridge', wx: e.wx, z: IB.Z_FAR, segs: e.segs, built: 0, segHp: e.segHp, charge: 0, bonusTroops: e.bonusTroops, flash: 0, wobble: 0, dead: false });
-        else if (e.kind === 'horde') for (let i = 0; i < e.count; i++) {
-          const ang = i * IB.GOLDEN_ANGLE, rad = 0.08 * Math.sqrt(i);
-          this.enemies.push({ id: this.uid++, eType: e.eType, wx: clamp(e.wx + Math.cos(ang) * rad * 2.1, -0.84, 0.84), z: IB.Z_FAR + Math.sin(ang) * rad * 18 + (i % 3) * 0.8, hp: e.hp, maxHp: e.hp, flash: 0, bob: Math.random() * 6 });
+        if (e.kind === 'gate') {
+          const baseWx = e.wx !== undefined ? e.wx : (e.lane === 0 ? -0.47 : 0.47);
+          this.gates.push({ id: this.uid++, row: e.triggerDist, lane: e.lane, wx: baseWx, baseWx, hw: e.hw || 0.46, moveAmp: e.moveAmp || 0, moveSpd: e.moveSpd || 0, movePhase: e.movePhase || 0, z: IB.Z_FAR, gateType: e.gateType, val: e.val, flipTo: e.flipTo, maxVal: e.maxVal, stepHp: e.stepHp, charge: 0, flipped: e.val >= 0 && e.gateType !== 'div', flash: 0, scale: 1, shake: 0, flipAnim: 0, passed: false });
+        } else if (e.kind === 'hazard') {
+          this.hazards.push({ id: this.uid++, hType: e.hType, wx: e.wx, baseWx: e.wx, hw: e.hw || 0.28, moveAmp: e.moveAmp || 0, moveSpd: e.moveSpd || 0, movePhase: e.movePhase || 0, z: IB.Z_FAR, spin: 0, flash: 0, hit: false });
+        } else if (e.kind === 'barrel' || e.kind === 'crate') {
+          this.props.push({ id: this.uid++, kind: e.kind, wx: e.wx, z: IB.Z_FAR, hp: e.hp, maxHp: e.hp, reward: e.reward, val: e.val || 0, flash: 0, wobble: 0, dead: false });
+        } else if (e.kind === 'bridge') {
+          this.props.push({ id: this.uid++, kind: 'bridge', wx: e.wx, z: IB.Z_FAR, segs: e.segs, built: 0, segHp: e.segHp, charge: 0, bonusTroops: e.bonusTroops, flash: 0, wobble: 0, dead: false });
+        } else if (e.kind === 'horde') {
+          for (let i = 0; i < e.count; i++) {
+            const ang = i * IB.GOLDEN_ANGLE, rad = (e.eType === 4 ? 0.16 : 0.085) * Math.sqrt(i);
+            this.enemies.push({ id: this.uid++, eType: e.eType, wx: clamp(e.wx + Math.cos(ang) * rad * 2.1, -0.82, 0.82), z: IB.Z_FAR + Math.sin(ang) * rad * 15 + (i % 3) * (e.eType === 4 ? 2.4 : 0.8), hp: e.hp, maxHp: e.hp, flash: 0, bob: Math.random() * 6 });
+          }
         }
       }
     }
     updateFiring(dt) {
       if (this.army <= 0 || (this.fireCd -= dt) > 0) return;
       const w = IB.WEAPONS[this.weapon]; this.fireCd = w.interval / this.fireRate;
-      const streams = this.army >= 36 ? 3 : (this.army >= 14 ? 2 : 1), volleyDmg = (w.dmg * IB.squadPower(this.army) * this.dmgMult) / streams, sup = this.army > IB.MAX_VIS_TROOPS || this.dmgMult >= 1.45;
+      const streams = this.army >= 34 ? 3 : (this.army >= 14 ? 2 : 1), volleyDmg = (w.dmg * IB.squadPower(this.army) * this.dmgMult) / streams, sup = this.army > IB.MAX_VIS_TROOPS || this.dmgMult >= 1.35;
       for (let s = 0; s < streams; s++) {
-        const ox = streams === 1 ? this.squadX : clamp(this.squadX + (s - (streams - 1) * 0.5) * 0.24, -0.88, 0.88);
+        const ox = streams === 1 ? this.squadX : clamp(this.squadX + (s - (streams - 1) * 0.5) * 0.22, -0.88, 0.88);
         for (let i = 0; i < w.shots && this.bullets.length < 220; i++) {
           const ang = (w.shots === 1 ? 0 : (i / (w.shots - 1) - 0.5)) * w.spread + (Math.random() - 0.5) * 0.025;
           this.bullets.push({ wx: ox, z: 0.6, vx: Math.sin(ang) * 4.4, vz: w.speed, dmg: volleyDmg, pierce: w.pierce, splash: w.splash, burnDps: w.burnDps ? w.burnDps * IB.squadPower(this.army) * 0.48 : 0, burnDur: w.burnDur || 0, color: sup && w.id < 4 ? '#ffe066' : w.color, core: w.core, w: w.w * (sup ? 1.25 : 1), splitId: 0, lastHit: 0 });
@@ -648,30 +852,36 @@ body{display:flex;align-items:center;justify-content:center}
     }
     updateGunship(dt) {
       this.gunship = Math.max(0, this.gunship - dt); if ((this.gunshipTick -= dt) > 0) return;
-      this.gunshipTick = 0.17; const tx = Math.sin(this.time * 7.5) * 0.62, tz = 10 + Math.random() * 24;
-      this.shake = Math.max(this.shake, 5); this.spawnFx(tx, tz, 0.3, 'ring', '#ffb84d', 0.65);
+      this.gunshipTick = 0.225; const tx = Math.sin(this.time * 7.5) * 0.62, tz = 10 + Math.random() * 22;
+      this.shake = Math.max(this.shake, 5.2); this.spawnFx(tx, tz, 0.3, 'ring', '#ffb84d', 0.65);
       for (let i = 0; i < 6; i++) this.spawnFx(tx, tz, 0.4, 'spark', '#ff9e38');
       this.spawnFx(tx, tz, 0.5, 'smoke', '#393e47'); this.sfx.barrelBlast(1);
-      const dmg = 460 * (1 + this.zoneIdx * 0.7 + this.loopCount * 0.6);
+      const dmg = 420 * (1 + this.zoneIdx * 0.65 + this.loopCount * 0.55);
       for (let i = this.enemies.length - 1; i >= 0; i--) this.damageEnemy(this.enemies[i], dmg, i);
       for (let i = 0; i < this.props.length; i++) if (this.props[i].kind === 'barrel' && !this.props[i].dead && this.props[i].z < 38) this.explodeBarrel(this.props[i], 0);
-      for (let i = 0; i < this.gates.length; i++) if (!this.gates[i].passed && this.gates[i].gateType !== 'split' && this.gates[i].z < 36) this.hitGate(this.gates[i], dmg * 0.35);
-      if (this.boss && !this.boss.dead) this.damageBoss(this.boss.maxHp * 0.015);
+      for (let i = 0; i < this.gates.length; i++) if (!this.gates[i].passed && this.gates[i].gateType !== 'split' && this.gates[i].gateType !== 'div' && this.gates[i].z < 34) this.hitGate(this.gates[i], dmg * 0.24);
+      if (this.boss && !this.boss.dead) this.damageBoss(this.boss.maxHp * 0.0115);
     }
     updateBullets(dt) {
       for (let i = this.bullets.length - 1; i >= 0; i--) {
         const b = this.bullets[i]; b.wx += b.vx * dt; b.z += b.vz * dt;
         if (b.z > IB.Z_FAR + 2 || Math.abs(b.wx) > 1.2) { this.bullets.splice(i, 1); continue; }
         let kill = false;
-        for (let j = 0; j < this.gates.length; j++) {
-          const g = this.gates[j]; if (g.passed || Math.abs(b.z - g.z) > 1.35 || Math.abs(b.wx - g.wx) > 0.45) continue;
+        for (let j = 0; j < this.hazards.length; j++) {
+          const h = this.hazards[j];
+          if (Math.abs(b.z - h.z) < 1.2 && Math.abs(b.wx - h.wx) < h.hw) { h.flash = 0.05; this.spawnFx(b.wx, h.z - 0.3, 0.55, 'spark', '#ffe27a'); this.sfx.ricochet(); kill = true; break; }
+        }
+        if (!kill) for (let j = this.enemies.length - 1; j >= 0; j--) { const e = this.enemies[j]; const hw = e.eType === 4 ? 0.34 : 0.25; if (b.lastHit !== e.id && Math.abs(b.z - e.z) < 1.55 && Math.abs(b.wx - e.wx) < hw) { b.lastHit = e.id; this.onImpact(b, e.wx, e.z); this.damageEnemy(e, b.dmg, j); if (--b.pierce <= 0) { kill = true; break; } } }
+        if (!kill) for (let j = 0; j < this.gates.length; j++) {
+          const g = this.gates[j]; if (g.passed || Math.abs(b.z - g.z) > 1.35 || Math.abs(b.wx - g.wx) > g.hw) continue;
+          if (g.gateType === 'div') { g.flash = 0.06; g.shake = 0.6; this.spawnFx(b.wx, g.z - 0.2, 0.8, 'spark', '#ff5ea8'); this.sfx.ricochet(); kill = true; break; }
           if (g.gateType === 'split') { if (b.splitId !== g.id && this.bullets.length < 235) { b.splitId = g.id; this.bullets.push(Object.assign({}, b, { vx: b.vx + 0.9, wx: b.wx + 0.05 })); b.vx -= 0.9; g.flash = 0.08; this.spawnFx(b.wx, g.z, 0.8, 'spark', '#ffd15c'); } continue; }
+          if (g.val >= g.maxVal) continue;
           if (b.lastHit === g.id) continue;
           b.lastHit = g.id; this.hitGate(g, b.dmg); this.spawnFx(b.wx, g.z, 0.8, 'spark', g.val < 0 ? '#ff6947' : '#45f5b8');
           if (--b.pierce <= 0) { kill = true; break; }
         }
         if (!kill) for (let j = 0; j < this.props.length; j++) { const p = this.props[j]; if (!p.dead && b.lastHit !== p.id && Math.abs(b.z - p.z) < 1.65 && Math.abs(b.wx - p.wx) < 0.28) { b.lastHit = p.id; this.hitProp(p, b); if (--b.pierce <= 0) { kill = true; break; } } }
-        if (!kill) for (let j = this.enemies.length - 1; j >= 0; j--) { const e = this.enemies[j]; if (b.lastHit !== e.id && Math.abs(b.z - e.z) < 1.35 && Math.abs(b.wx - e.wx) < 0.22) { b.lastHit = e.id; this.onImpact(b, e.wx, e.z); this.damageEnemy(e, b.dmg, j); if (--b.pierce <= 0) { kill = true; break; } } }
         if (!kill && this.boss && !this.boss.dead && Math.abs(b.z - this.boss.z) < 2.4 && Math.abs(b.wx - this.boss.wx) < 0.56) { this.onImpact(b, b.wx, this.boss.z - 1.2); this.damageBoss(b.dmg); kill = true; }
         if (kill) this.bullets.splice(i, 1);
       }
@@ -679,19 +889,19 @@ body{display:flex;align-items:center;justify-content:center}
     onImpact(b, wx, wz) {
       this.spawnFx(wx, wz, 0.65, 'spark', b.color); if (b.splash <= 0) return;
       this.spawnFx(wx, wz, 0.35, 'ring', '#ff7b33', b.splash);
-      for (let i = this.enemies.length - 1; i >= 0; i--) if (Math.abs(this.enemies[i].wx - wx) < b.splash && Math.abs(this.enemies[i].z - wz) < 3.6) this.damageEnemy(this.enemies[i], b.dmg * 0.65, i);
+      for (let i = this.enemies.length - 1; i >= 0; i--) if (Math.abs(this.enemies[i].wx - wx) < b.splash && Math.abs(this.enemies[i].z - wz) < 3.6) this.damageEnemy(this.enemies[i], b.dmg * 0.62, i);
       if (b.burnDps > 0 && this.burns.length < 10) this.burns.push({ wx, z: wz, r: b.splash, dps: b.burnDps, life: b.burnDur, tick: 0.2 });
     }
     hitGate(g, dmg) {
-      if (g.val >= g.maxVal) return;
+      if (g.val >= g.maxVal || g.gateType === 'div') return;
       g.charge += dmg; g.flash = 0.08; g.shake = 1.0; g.scale = 1.13;
-      const cost = g.val < 0 ? g.stepHp * 0.78 : g.stepHp * (1 + Math.max(0, g.val) * 0.045);
+      const cost = g.val < 0 ? g.stepHp * 0.85 : g.stepHp * (1 + Math.max(0, g.val) * 0.06);
       while (g.charge >= cost && g.val < g.maxVal) {
-        g.charge -= cost; const prev = g.val; g.val += (g.gateType === 'fireRate' || g.gateType === 'dmg') ? 5 : 1; this.sfx.gateTick(g.val >= 0);
+        g.charge -= cost; const prev = g.val; g.val += (g.gateType === 'fireRate' || g.gateType === 'dmg') ? 4 : 1; this.sfx.gateTick(g.val >= 0);
         if (prev < 0 && g.val >= 0 && !g.flipped) {
-          g.flipped = true; g.val = g.flipTo; g.flipAnim = 1.0; this.flips++; this.score += 180; this.addRage(14); this.hitStop = 0.036; this.shake = Math.max(this.shake, 5.5); this.sfx.gateFlip();
+          g.flipped = true; g.val = g.flipTo; g.flipAnim = 1.0; this.flips++; this.score += 180; this.addRage(8); this.hitStop = 0.036; this.shake = Math.max(this.shake, 5.5); this.sfx.gateFlip();
           this.spawnFx(g.wx, g.z, 0.9, 'ring', '#48f0c8', 0.62); for (let k = 0; k < 10; k++) this.spawnFx(g.wx, g.z, 0.9, 'spark', '#75f7ff');
-          this.addPopup(g.wx, g.z, g.gateType === 'mul' ? '红门爆翻 ×' + g.val + '!' : '红门翻蓝 +' + g.val + (g.gateType === 'troops' ? '' : '%'), '#60ffcf', 1.25);
+          this.addPopup(g.wx, g.z, g.gateType === 'mul' ? '红门爆翻 ×' + g.val + '!' : '红门翻蓝 +' + g.val + (g.gateType === 'troops' ? '' : '%'), '#60ffcf', 1.28);
         }
       }
     }
@@ -699,33 +909,40 @@ body{display:flex;align-items:center;justify-content:center}
       p.flash = 0.09; p.wobble = 1.0; this.spawnFx(p.wx, p.z, 0.6, 'spark', p.kind === 'barrel' ? '#ff7c36' : '#ffd257');
       if (p.kind === 'bridge') {
         p.charge += b.dmg;
-        while (p.charge >= p.segHp && p.built < p.segs) { p.charge -= p.segHp; p.built++; const done = p.built >= p.segs; this.sfx.bridgeClang(done); if (done) { p.dead = true; this.addTroops(p.bonusTroops); this.addRage(18); this.score += 420; this.hitStop = 0.04; this.addPopup(p.wx, p.z, '修桥贯通 +' + p.bonusTroops + '人!', '#5ef7be', 1.3); } }
+        while (p.charge >= p.segHp && p.built < p.segs) { p.charge -= p.segHp; p.built++; const done = p.built >= p.segs; this.sfx.bridgeClang(done); if (done) { p.dead = true; this.addTroops(p.bonusTroops); this.addRage(14); this.score += 420; this.hitStop = 0.04; this.addPopup(p.wx, p.z, '修桥贯通 +' + p.bonusTroops + '人!', '#5ef7be', 1.3); } }
       } else if ((p.hp -= b.dmg) <= 0) { if (p.kind === 'barrel') this.explodeBarrel(p, 0); else this.openCrate(p); }
     }
     explodeBarrel(p, depth) {
       if (p.dead) return;
-      p.dead = true; this.score += 140 + depth * 60; this.addRage(p.reward === 'rage' ? p.val : 10); if (p.reward === 'troops') this.addTroops(p.val);
+      p.dead = true; this.score += 140 + depth * 60; this.addRage(p.reward === 'rage' ? Math.round(p.val * 0.8) : 6); if (p.reward === 'troops') this.addTroops(p.val);
       this.shake = Math.max(this.shake, 7.5); this.hitStop = Math.max(this.hitStop, 0.028); this.sfx.barrelBlast(depth);
       this.spawnFx(p.wx, p.z, 0.4, 'ring', '#ff7a29', 0.72);
       for (let i = 0; i < 10; i++) this.spawnFx(p.wx, p.z, 0.5, 'spark', i % 2 ? '#ffd257' : '#ff5524');
       for (let i = 0; i < 4; i++) this.spawnFx(p.wx, p.z, 0.6, 'smoke', '#3a3f4a');
       this.addPopup(p.wx, p.z, depth > 0 ? '连环爆破!' : (p.reward === 'troops' ? '爆桶 +' + p.val + '人!' : '怒气激增!'), '#ffad42', 1.15);
-      const aoe = 340 * (1 + this.zoneIdx * 0.6 + this.loopCount * 0.5);
+      const aoe = 320 * (1 + this.zoneIdx * 0.55 + this.loopCount * 0.5);
       for (let i = this.enemies.length - 1; i >= 0; i--) if (Math.abs(this.enemies[i].wx - p.wx) < 0.72 && Math.abs(this.enemies[i].z - p.z) < 6.5) this.damageEnemy(this.enemies[i], aoe, i);
-      if (this.boss && !this.boss.dead && Math.abs(this.boss.z - p.z) < 8) this.damageBoss(aoe * 1.6);
+      if (this.boss && !this.boss.dead && Math.abs(this.boss.z - p.z) < 8) this.damageBoss(aoe * 1.4);
       for (let i = 0; i < this.props.length; i++) if (!this.props[i].dead && this.props[i].kind === 'barrel' && Math.abs(this.props[i].wx - p.wx) < 0.65 && Math.abs(this.props[i].z - p.z) < 5.2) this.explodeBarrel(this.props[i], depth + 1);
     }
     openCrate(p) {
-      p.dead = true; this.score += 320; this.addRage(16); this.hitStop = 0.042; this.shake = Math.max(this.shake, 6); this.sfx.upgrade();
+      p.dead = true; this.score += 320; this.addRage(9); this.hitStop = 0.042; this.shake = Math.max(this.shake, 6); this.sfx.upgrade();
       this.spawnFx(p.wx, p.z, 0.6, 'ring', '#ffd859', 0.65); for (let i = 0; i < 10; i++) this.spawnFx(p.wx, p.z, 0.6, 'spark', '#ffe27a');
       if (this.weapon < IB.WEAPONS.length - 1) { this.weapon++; this.addPopup(p.wx, p.z, '换装: ' + IB.WEAPONS[this.weapon].name + '!', '#ffe066', 1.3); }
-      else { this.dmgMult = Math.min(2.6, this.dmgMult + 0.18); this.addTroops(10); this.addPopup(p.wx, p.z, '火力超限 +18% & +10人!', '#ffe066', 1.25); }
+      else { this.dmgMult = Math.min(2.1, this.dmgMult + 0.14); this.addTroops(5); this.addPopup(p.wx, p.z, '火力超限 +14% & +5人!', '#ffe066', 1.25); }
     }
     damageEnemy(e, dmg, idx) {
       e.hp -= dmg; e.flash = 0.08; if (e.hp > 0) return;
-      this.enemies.splice(idx, 1); this.kills++; this.score += 35 + e.eType * 20; this.addRage(1.8 + e.eType * 0.7);
-      for (let k = 0; k < 4; k++) this.spawnFx(e.wx, e.z, 0.45, 'spark', k % 2 ? '#ffa640' : '#9aa8ba');
+      this.enemies.splice(idx, 1); this.kills++; this.score += e.eType === 4 ? 180 : (e.eType === 3 ? 55 : 35 + e.eType * 20);
+      this.addRage(e.eType === 4 ? 7 : (1.1 + e.eType * 0.35));
+      for (let k = 0; k < (e.eType === 4 ? 10 : 4); k++) this.spawnFx(e.wx, e.z, 0.45, 'spark', k % 2 ? '#ffa640' : '#ff5229');
       this.spawnFx(e.wx, e.z, 0.5, 'smoke', '#666e7a');
+      if (e.eType === 4) {
+        this.sfx.barrelBlast(1); this.shake = Math.max(this.shake, 5.5); this.spawnFx(e.wx, e.z, 0.4, 'ring', '#ff9038', 0.6);
+        this.addPopup(e.wx, e.z, '拦截自爆车!', '#ffd859', 1.2);
+        const splash = 160 * (1 + this.zoneIdx * 0.5);
+        for (let k = this.enemies.length - 1; k >= 0; k--) if (Math.abs(this.enemies[k].wx - e.wx) < 0.55 && Math.abs(this.enemies[k].z - e.z) < 4.8) this.damageEnemy(this.enemies[k], splash, k);
+      }
     }
     updateWorld(dt, speed) {
       for (let i = this.burns.length - 1; i >= 0; i--) {
@@ -733,51 +950,184 @@ body{display:flex;align-items:center;justify-content:center}
         if ((b.tick -= dt) <= 0) { b.tick = 0.25; this.spawnFx(b.wx + (Math.random() - 0.5) * b.r, b.z, 0.2, 'spark', '#ff6b2b'); for (let j = this.enemies.length - 1; j >= 0; j--) if (Math.abs(this.enemies[j].wx - b.wx) < b.r && Math.abs(this.enemies[j].z - b.z) < 3.4) this.damageEnemy(this.enemies[j], b.dps * 0.25, j); if (this.boss && !this.boss.dead && Math.abs(this.boss.wx - b.wx) < b.r + 0.4 && Math.abs(this.boss.z - b.z) < 4) this.damageBoss(b.dps * 0.25); }
         if (b.life <= 0 || b.z < -2) this.burns.splice(i, 1);
       }
+      for (let i = this.hazards.length - 1; i >= 0; i--) {
+        const h = this.hazards[i]; h.z -= speed * dt; h.spin += dt * 11; h.flash = Math.max(0, h.flash - dt);
+        if (h.moveAmp > 0) h.wx = clamp(h.baseWx + Math.sin(this.time * h.moveSpd + h.movePhase) * h.moveAmp, -0.72, 0.72);
+        if (!h.hit && h.z < 0.95 && h.z > -0.35 && Math.abs(this.squadX - h.wx) < h.hw + 0.12) {
+          h.hit = true; const loss = Math.max(3, Math.ceil(this.army * 0.30));
+          this.recordThreat(h.hType, loss); this.hitStop = 0.045; this.shake = 12; this.hurtFlash = 0.46; this.sfx.sawHit();
+          this.spawnFx(this.squadX, 0.6, 0.4, 'ring', '#ff3b26', 0.65);
+          this.addPopup(this.squadX, 1.35, (h.hType === 'saw' ? '铁刺滚筒削兵 -' : '尖刺铁网撕裂 -') + loss + '人!', '#ff3a28', 1.35);
+          this.addTroops(-loss);
+        }
+        if (h.z < -3) this.hazards.splice(i, 1);
+      }
       for (let i = this.gates.length - 1; i >= 0; i--) {
         const g = this.gates[i]; g.z -= speed * dt; g.flash = Math.max(0, g.flash - dt); g.shake = Math.max(0, g.shake - dt * 8); g.flipAnim = Math.max(0, g.flipAnim - dt * 2.5); g.scale += (1 - g.scale) * Math.min(1, dt * 16);
-        if (!g.passed && g.z <= 0.65 && g.z >= -1.2 && (g.lane === 0 ? this.squadX < 0 : this.squadX >= 0)) {
+        if (g.moveAmp > 0) g.wx = clamp(g.baseWx + Math.sin(this.time * g.moveSpd + g.movePhase) * g.moveAmp, -0.68, 0.68);
+        const isFree = g.lane === 2 || g.moveAmp > 0;
+        const hit = isFree ? Math.abs(this.squadX - g.wx) < g.hw + 0.10 : (g.lane === 0 ? this.squadX < 0 : this.squadX >= 0);
+        const zMin = isFree ? -0.35 : -1.2;
+        if (!g.passed && g.z <= 0.60 && g.z >= zMin && hit) {
           g.passed = true;
-          if (g.gateType !== 'split') {
-            for (let k = 0; k < this.gates.length; k++) if (this.gates[k].row === g.row && this.gates[k].gateType !== 'split') this.gates[k].passed = true;
+          if (g.gateType === 'div') {
+            if (!isFree) for (let k = 0; k < this.gates.length; k++) if (this.gates[k].row === g.row && this.gates[k].gateType !== 'split') this.gates[k].passed = true;
+            const loss = Math.max(3, Math.ceil(this.army * 0.50));
+            this.recordThreat('divgate', loss); this.sfx.gatePass(false); this.hitStop = 0.045; this.shake = 12; this.hurtFlash = 0.46;
+            this.addPopup(this.squadX, 1.3, '÷2 惨遭腰斩 -' + loss + '人!', '#ff3870', 1.4);
+            this.addTroops(-loss);
+          } else if (g.gateType !== 'split') {
+            if (!isFree) for (let k = 0; k < this.gates.length; k++) if (this.gates[k].row === g.row && this.gates[k].gateType !== 'split') this.gates[k].passed = true;
             const good = g.val >= 0; this.sfx.gatePass(good);
-            if (g.gateType === 'troops') { this.addTroops(g.val); this.addPopup(this.squadX, 1.2, (good ? '+' : '') + g.val + ' 士兵', good ? '#52f7be' : '#ff5947', 1.25); }
-            else if (g.gateType === 'mul') { this.addTroops(g.val >= 1 ? this.army * (g.val - 1) : -Math.ceil(this.army * 0.35)); this.addPopup(this.squadX, 1.2, g.val >= 1 ? '军团 ×' + g.val + '!' : '减员警报!', good ? '#66e3ff' : '#ff5947', 1.35); }
-            else if (g.gateType === 'fireRate') { this.fireRate = clamp(this.fireRate + g.val / 100, 0.65, 2.8); this.addPopup(this.squadX, 1.2, '射速 ' + (good ? '+' : '') + g.val + '%', good ? '#70e8ff' : '#ff5947', 1.2); }
-            else if (g.gateType === 'dmg') { this.dmgMult = clamp(this.dmgMult + g.val / 100, 0.7, 2.8); this.addPopup(this.squadX, 1.2, '火力 ' + (good ? '+' : '') + g.val + '%', good ? '#ffd859' : '#ff5947', 1.2); }
-            if (good) { this.score += 120; this.addRage(8); }
+            if (g.gateType === 'troops') {
+              const delta = good ? g.val : -Math.max(Math.abs(g.val), Math.ceil(this.army * 0.45));
+              if (!good) { this.recordThreat('redgate', -delta, g.val); this.hitStop = 0.04; this.hurtFlash = 0.42; }
+              this.addPopup(this.squadX, 1.2, good ? ('+' + delta + ' 士兵') : ('红门腰斩 ' + delta + '人!'), good ? '#52f7be' : '#ff4030', 1.3);
+              this.addTroops(delta);
+            } else if (g.gateType === 'mul') {
+              const delta = g.val >= 1 ? Math.min(26, this.army * (g.val - 1)) : -Math.max(4, Math.ceil(this.army * 0.50));
+              if (!good) { this.recordThreat('redgate', -delta, g.val); this.hitStop = 0.045; this.hurtFlash = 0.45; }
+              this.addPopup(this.squadX, 1.2, g.val >= 1 ? '军团 ×' + g.val + '!' : '未射穿腰斩 ' + delta + '人!', good ? '#66e3ff' : '#ff3c2c', 1.38);
+              this.addTroops(delta);
+            } else if (g.gateType === 'fireRate') {
+              this.fireRate = clamp(this.fireRate + g.val / 100, 0.65, 2.2);
+              this.addPopup(this.squadX, 1.2, '射速 ' + (good ? '+' : '') + g.val + '%', good ? '#70e8ff' : '#ff4d38', 1.22);
+              if (!good) { const loss = Math.max(2, Math.ceil(this.army * 0.25)); this.recordThreat('redgate', loss, g.val); this.addTroops(-loss); }
+            } else if (g.gateType === 'dmg') {
+              this.dmgMult = clamp(this.dmgMult + g.val / 100, 0.7, 2.2);
+              this.addPopup(this.squadX, 1.2, '火力 ' + (good ? '+' : '') + g.val + '%', good ? '#ffd859' : '#ff4d38', 1.22);
+              if (!good) { const loss = Math.max(2, Math.ceil(this.army * 0.25)); this.recordThreat('redgate', loss, g.val); this.addTroops(-loss); }
+            }
+            if (good) { this.score += 120; this.addRage(7); }
           }
+        } else if (!g.passed && isFree && g.gateType === 'div' && g.z < -0.35) {
+          g.passed = true; this.addRage(8); this.score += 100; this.addPopup(this.squadX, 1.2, '极限绕闸 +8怒气!', '#5ef7be', 1.15);
         }
         if (g.z < -3) this.gates.splice(i, 1);
       }
-      for (let i = this.props.length - 1; i >= 0; i--) { const p = this.props[i]; p.z -= speed * dt; p.flash = Math.max(0, p.flash - dt); p.wobble = Math.max(0, p.wobble - dt * 8); if (!p.dead && p.kind !== 'bridge' && p.z < 1.1 && p.z > -1.0 && Math.abs(this.squadX - p.wx) < 0.36) { p.dead = true; this.addTroops(-Math.max(2, Math.round(this.army * 0.14))); this.addPopup(this.squadX, 1, '撞毁路障!', '#ff6242', 1.1); } if (p.dead || p.z < -3) this.props.splice(i, 1); }
-      for (let i = this.enemies.length - 1; i >= 0; i--) { const e = this.enemies[i]; e.z -= (speed + 2.2 + e.eType * 0.5) * dt; e.bob += dt * 11; e.flash = Math.max(0, e.flash - dt); if (e.z < 1.2 && e.z > -0.9 && Math.abs(this.squadX - e.wx) < 0.36) { this.enemies.splice(i, 1); this.addTroops(-(1 + e.eType)); continue; } if (e.z < -3) this.enemies.splice(i, 1); }
+      for (let i = this.props.length - 1; i >= 0; i--) {
+        const p = this.props[i]; p.z -= speed * dt; p.flash = Math.max(0, p.flash - dt); p.wobble = Math.max(0, p.wobble - dt * 8);
+        if (!p.dead && p.kind !== 'bridge' && p.z < 1.1 && p.z > -1.0 && Math.abs(this.squadX - p.wx) < 0.36) {
+          p.dead = true; const loss = Math.max(2, Math.round(this.army * 0.16)); this.recordThreat('combat', loss);
+          this.addPopup(this.squadX, 1, '撞毁障碍 -' + loss + '人!', '#ff6242', 1.12); this.addTroops(-loss);
+        }
+        if (p.dead || p.z < -3) this.props.splice(i, 1);
+      }
+      for (let i = this.enemies.length - 1; i >= 0; i--) {
+        const e = this.enemies[i];
+        const spdExtra = e.eType === 3 ? (4.4 + this.zoneIdx * 0.40) : (e.eType === 4 ? (3.5 + this.zoneIdx * 0.35) : (2.2 + e.eType * 0.45));
+        e.z -= (speed + spdExtra) * dt; e.bob += dt * (e.eType === 3 ? 20 : 11); e.flash = Math.max(0, e.flash - dt);
+        if ((e.eType === 3 || e.eType === 4) && e.z < 28 && e.z > 1.8) {
+          const track = e.eType === 3 ? 0.56 : 0.32;
+          const dx = this.squadX - e.wx;
+          e.wx = clamp(e.wx + Math.sign(dx) * Math.min(Math.abs(dx), track * dt), -0.84, 0.84);
+        }
+        const hitW = e.eType === 4 ? 0.40 : 0.34;
+        if (e.z < 1.28 && e.z > -0.95 && Math.abs(this.squadX - e.wx) < hitW) {
+          this.enemies.splice(i, 1);
+          if (e.eType === 4) {
+            const loss = Math.max(4, Math.ceil(this.army * 0.32));
+            this.recordThreat('bombcar', loss); this.hitStop = 0.05; this.shake = 13; this.hurtFlash = 0.48; this.sfx.barrelBlast(0);
+            this.spawnFx(this.squadX, 0.7, 0.5, 'ring', '#ff4726', 0.85);
+            for (let k = 0; k < 12; k++) this.spawnFx(this.squadX, 0.7, 0.5, 'spark', k % 2 ? '#ffcf52' : '#ff3d24');
+            this.addPopup(this.squadX, 1.4, '自爆车撞阵 -' + loss + '人!', '#ff3222', 1.42);
+            this.addTroops(-loss);
+          } else if (e.eType === 3) {
+            const loss = 2 + (this.zoneIdx >= 2 ? 1 : 0);
+            this.recordThreat('hound', loss); this.sfx.houndBite();
+            this.addPopup(this.squadX, 1.2, '猎犬扑咬 -' + loss + '人!', '#ff4d36', 1.22);
+            this.addTroops(-loss);
+          } else {
+            const loss = 2 + e.eType; this.recordThreat('combat', loss); this.addTroops(-loss);
+          }
+          continue;
+        }
+        if (e.z < -3) this.enemies.splice(i, 1);
+      }
     }
     spawnBoss() {
       const b = this.zone().boss, mult = 1 + this.loopCount * 0.65;
-      this.boss = { type: b.type, name: b.name, hp: Math.round(b.hp * mult), maxHp: Math.round(b.hp * mult), wx: 0, z: 36, targetZ: 16.5, dir: 1, flash: 0, dead: false, atkTimer: 2.1, atkCd: b.atkCd, atkWarn: b.atkWarn, atkDmg: Math.round(b.atkDmg * (1 + this.loopCount * 0.25)), dropTimer: 3.6, tele: null, color: b.color, accent: b.accent };
-      this.bossBanner = 2.4; this.shake = 8; this.sfx.bossSiren(); this.addPopup(0, 18, '铁甲巨兽逼近!', '#ff5c38', 1.4);
+      this.bossSpawnTime = this.time;
+      this.boss = {
+        type: b.type, name: b.name, hp: Math.round(b.hp * mult), maxHp: Math.round(b.hp * mult),
+        wx: 0, z: 34, targetZ: 16.5, dir: 1, flash: 0, dead: false, frenzy: false,
+        atkTimer: 0.90, atkCd: b.atkCd, atkWarn: b.atkWarn, atkPct: b.atkPct, minDmg: Math.round(b.minDmg * (1 + this.loopCount * 0.25)),
+        escortTimer: 2.8, dropTimer: 4.5, teles: [], teleTimer: 0, teleMax: 1, safeX: 0, color: b.color, accent: b.accent
+      };
+      this.bossBanner = 2.4; this.shake = 9; this.sfx.bossSiren(); this.addPopup(0, 18, '铁甲巨兽逼近!', '#ff4d2e', 1.45);
     }
     damageBoss(dmg) {
       if (!this.boss || this.boss.dead) return;
-      this.boss.hp = Math.max(0, this.boss.hp - dmg); this.boss.flash = 0.07; this.score += Math.round(dmg * 0.08); this.addRage(dmg / this.boss.maxHp * 48);
+      this.boss.hp = Math.max(0, this.boss.hp - dmg); this.boss.flash = 0.07; this.score += Math.round(dmg * 0.08); this.addRage((dmg / this.boss.maxHp) * 18);
+      if (!this.boss.frenzy && this.boss.hp > 0 && this.boss.hp <= this.boss.maxHp * 0.50) {
+        this.boss.frenzy = true; this.boss.atkCd *= 0.80; this.boss.atkWarn = Math.max(0.76, this.boss.atkWarn * 0.90);
+        this.shake = 9.5; this.sfx.bossSiren(); this.addPopup(this.boss.wx, this.boss.z, '巨兽狂暴 · 火力全开!', '#ff3624', 1.45);
+      }
       if (this.boss.hp > 0) return;
-      this.boss.dead = true; this.boss.tele = null; this.slowMo = 1.05; this.cheerTimer = 1.8; this.shake = 12; this.score += 1500 + this.zoneIdx * 800; this.sfx.barrelBlast(0); this.sfx.victory();
+      this.boss.dead = true; this.boss.teles = []; this.enemies.length = 0; this.hazards.length = 0;
+      this.bossKillTime = this.time; this.lastClearedStreak = this.failStreaks[this.zoneIdx] || 0;
+      this.failStreaks[this.zoneIdx] = 0; this.saveStreaks();
+      this.slowMo = 1.05; this.cheerTimer = 1.8; this.shake = 13; this.score += 1500 + this.zoneIdx * 800; this.sfx.barrelBlast(0); this.sfx.victory();
       for (let k = 0; k < 22; k++) this.spawnFx(this.boss.wx + (Math.random() - 0.5) * 0.9, this.boss.z + (Math.random() - 0.5) * 3, 0.7, k % 3 ? 'spark' : 'smoke', k % 2 ? '#ffae38' : '#ff5124');
       this.spawnFx(this.boss.wx, this.boss.z, 0.7, 'ring', '#ffd859', 1.15); this.addPopup(this.boss.wx, this.boss.z, '巨兽击毁!', '#ffe066', 1.5);
     }
     updateBoss(dt) {
       const b = this.boss; b.flash = Math.max(0, b.flash - dt); if (b.dead) return;
-      b.z += (b.targetZ - b.z) * Math.min(1, dt * 1.4); b.wx += b.dir * (0.28 + b.type * 0.07) * dt; if (Math.abs(b.wx) > 0.45) b.dir = -Math.sign(b.wx);
-      if ((b.dropTimer -= dt) <= 0) { b.dropTimer = 4.4; const hp = Math.round(140 * (1 + this.zoneIdx * 0.5)); this.props.push({ id: this.uid++, kind: 'barrel', wx: (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.25), z: b.z - 2, hp, maxHp: hp, reward: 'rage', val: 18, flash: 0, wobble: 0, dead: false }); }
-      if (b.tele) {
-        if ((b.tele.t -= dt) <= 0) {
-          this.shake = Math.max(this.shake, 9); this.sfx.barrelBlast(0); this.spawnFx(b.tele.wx, 2.2, 0.4, 'ring', '#ff4d2e', 0.65);
-          for (let k = 0; k < 10; k++) this.spawnFx(b.tele.wx + (Math.random() - 0.5) * 0.4, 2 + Math.random() * 6, 0.5, 'spark', '#ff7426');
-          if (Math.abs(this.squadX - b.tele.wx) < b.tele.hw + 0.16) { this.addTroops(-Math.min(b.atkDmg, Math.max(2, Math.floor(this.army * 0.45)))); this.addPopup(this.squadX, 1.5, '重击受创!', '#ff4d38', 1.25); }
-          else { this.addRage(12); this.addPopup(this.squadX, 1.5, '极限闪避 +怒气!', '#68f2c8', 1.1); }
-          b.tele = null; b.atkTimer = b.atkCd;
+      b.z += (b.targetZ - b.z) * Math.min(1, dt * 1.6); b.wx += b.dir * (0.30 + b.type * 0.08 + (b.frenzy ? 0.14 : 0)) * dt;
+      if (Math.abs(b.wx) > 0.45) b.dir = -Math.sign(b.wx);
+      if ((b.escortTimer -= dt) <= 0) {
+        b.escortTimer = b.frenzy ? 3.5 : 4.6;
+        const zMod = 1 + this.zoneIdx * 0.52;
+        if (b.frenzy || b.type >= 1) {
+          this.enemies.push({ id: this.uid++, eType: 4, wx: clamp(this.squadX * 0.5 + (Math.random() > 0.5 ? 0.28 : -0.28), -0.68, 0.68), z: b.z - 2.2, hp: Math.round(320 * zMod * (1 + this.loopCount * 0.5)), maxHp: Math.round(320 * zMod * (1 + this.loopCount * 0.5)), flash: 0, bob: 0 });
         }
-      } else if ((b.atkTimer -= dt) <= 0) b.tele = { wx: clamp(this.squadX, -0.58, 0.58), hw: b.type === 2 ? 0.34 : 0.28, t: b.atkWarn, max: b.atkWarn };
+        for (let i = 0; i < 3 + b.type; i++) {
+          this.enemies.push({ id: this.uid++, eType: 3, wx: clamp((i % 2 ? 0.46 : -0.46) + (Math.random() - 0.5) * 0.25, -0.80, 0.80), z: b.z - 1.5 + i * 1.1, hp: Math.round(48 * zMod * (1 + this.loopCount * 0.5)), maxHp: Math.round(48 * zMod * (1 + this.loopCount * 0.5)), flash: 0, bob: Math.random() * 6 });
+        }
+      }
+      if ((b.dropTimer -= dt) <= 0) {
+        b.dropTimer = 4.8; const hp = Math.round(160 * (1 + this.zoneIdx * 0.5));
+        this.props.push({ id: this.uid++, kind: 'barrel', wx: (Math.random() > 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.25), z: b.z - 2, hp, maxHp: hp, reward: 'rage', val: 16, flash: 0, wobble: 0, dead: false });
+      }
+      if (b.teles.length > 0) {
+        if ((b.teleTimer -= dt) <= 0) {
+          this.shake = Math.max(this.shake, 10); this.sfx.barrelBlast(0);
+          let hit = false;
+          for (let i = 0; i < b.teles.length; i++) {
+            const t = b.teles[i];
+            this.spawnFx(t.wx, 2.2, 0.4, 'ring', '#ff4026', 0.7);
+            for (let k = 0; k < 8; k++) this.spawnFx(t.wx + (Math.random() - 0.5) * 0.4, 2 + Math.random() * 6, 0.5, 'spark', '#ff7426');
+            if (Math.abs(this.squadX - t.wx) < t.hw + 0.08) hit = true;
+          }
+          if (hit) {
+            const loss = Math.max(b.minDmg, Math.ceil(this.army * b.atkPct));
+            this.recordThreat('boss', loss); this.hitStop = 0.045; this.hurtFlash = 0.46;
+            this.addPopup(this.squadX, 1.5, '巨兽重创 -' + loss + '人!', '#ff3624', 1.38);
+            this.addTroops(-loss);
+          } else {
+            this.addRage(12); this.score += 120; this.addPopup(this.squadX, 1.5, '极限闪避 +12怒气!', '#5effc8', 1.18);
+          }
+          b.teles = []; b.atkTimer = b.atkCd;
+        }
+      } else if ((b.atkTimer -= dt) <= 0) {
+        this.sfx.bossWarn(); b.teleTimer = b.atkWarn; b.teleMax = b.atkWarn;
+        if ((b.frenzy && b.type >= 1) || b.type === 2) {
+          if (Math.abs(this.squadX) >= 0.44) {
+            b.teles = [{ wx: -0.62, hw: 0.24 }, { wx: 0.62, hw: 0.24 }];
+            b.safeX = 0;
+          } else if (this.squadX >= 0) {
+            b.teles = [{ wx: 0.04, hw: 0.23 }, { wx: 0.60, hw: 0.24 }];
+            b.safeX = -0.58;
+          } else {
+            b.teles = [{ wx: -0.04, hw: 0.23 }, { wx: -0.60, hw: 0.24 }];
+            b.safeX = 0.58;
+          }
+        } else {
+          const tx = clamp(this.squadX, -0.58, 0.58);
+          b.teles = [{ wx: tx, hw: b.frenzy ? 0.30 : 0.27 }];
+          b.safeX = tx >= 0 ? -0.60 : 0.60;
+        }
+      }
     }
     updateFx(dt) {
       for (let i = this.fx.length - 1; i >= 0; i--) { const f = this.fx[i]; f.life -= dt; f.wx += f.vx * dt; f.wz += f.vz * dt; f.wy = Math.max(0, f.wy + f.vy * dt); if (f.kind === 'spark') f.vy -= 9 * dt; if (f.life <= 0) this.fx.splice(i, 1); }
@@ -793,11 +1143,23 @@ body{display:flex;align-items:center;justify-content:center}
 (function (G) {
   'use strict';
   const IB = (G.IB = G.IB || {});
+  const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
   function rRect(ctx, x, y, w, h, r) {
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
     ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
     ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
     ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function drawHazardStripes(ctx, x, y, w, h, stripeW) {
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.fillStyle = '#f5c400'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#151820';
+    const sw = Math.max(4, stripeW || 10);
+    for (let sx = x - h; sx < x + w + h; sx += sw * 2) {
+      ctx.beginPath(); ctx.moveTo(sx, y + h); ctx.lineTo(sx + sw, y + h);
+      ctx.lineTo(sx + sw + h, y); ctx.lineTo(sx + h, y); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
   }
   class GameRenderer {
     constructor(canvas) {
@@ -807,7 +1169,8 @@ body{display:flex;align-items:center;justify-content:center}
         amber: this.bakeGlow('rgba(255,212,112,0.9)', 'rgba(255,112,32,0)'),
         emerald: this.bakeGlow('rgba(110,255,204,0.9)', 'rgba(28,195,140,0)'),
         crimson: this.bakeGlow('rgba(255,110,76,0.9)', 'rgba(220,36,28,0)'),
-        ice: this.bakeGlow('rgba(130,234,255,0.9)', 'rgba(42,155,235,0)')
+        ice: this.bakeGlow('rgba(130,234,255,0.9)', 'rgba(42,155,235,0)'),
+        violet: this.bakeGlow('rgba(255,64,140,0.92)', 'rgba(140,12,62,0)')
       };
       this.embers = Array.from({ length: 30 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, vx: 0.02 + Math.random() * 0.04, vy: -0.05 - Math.random() * 0.08, p: Math.random() * 6 }));
     }
@@ -847,10 +1210,11 @@ body{display:flex;align-items:center;justify-content:center}
       ctx.save(); ctx.translate(sx, sy);
       ctx.drawImage(this.getSky(zCfg), 0, 0, W, H);
       this.drawBridge(ctx, sim, zCfg); this.drawBurns(ctx, sim);
-      if (sim.boss && sim.boss.tele) this.drawTele(ctx, sim);
+      if (sim.boss && sim.boss.teles && sim.boss.teles.length) this.drawTele(ctx, sim);
       const list = [];
       for (let i = 0; i < sim.gates.length; i++) list.push({ z: sim.gates[i].z, t: 0, o: sim.gates[i] });
       for (let i = 0; i < sim.props.length; i++) list.push({ z: sim.props[i].z, t: 1, o: sim.props[i] });
+      for (let i = 0; i < sim.hazards.length; i++) list.push({ z: sim.hazards[i].z, t: 5, o: sim.hazards[i] });
       for (let i = 0; i < sim.enemies.length; i++) list.push({ z: sim.enemies[i].z, t: 2, o: sim.enemies[i] });
       if (sim.boss) list.push({ z: sim.boss.z, t: 3, o: sim.boss });
       for (let i = 0; i < sim.soldiers.length; i++) list.push({ z: sim.soldiers[i].z, t: 4, o: sim.soldiers[i], idx: i });
@@ -860,6 +1224,7 @@ body{display:flex;align-items:center;justify-content:center}
         const it = list[i];
         if (it.t === 0) this.drawGate(ctx, sim, it.o);
         else if (it.t === 1) this.drawProp(ctx, sim, it.o);
+        else if (it.t === 5) this.drawHazard(ctx, sim, it.o);
         else if (it.t === 2) this.drawEnemy(ctx, sim, it.o);
         else if (it.t === 3) this.drawBoss(ctx, sim, it.o);
         else this.drawSoldier(ctx, sim, it.o, it.idx < goldCnt);
@@ -867,7 +1232,12 @@ body{display:flex;align-items:center;justify-content:center}
       this.drawBullets(ctx, sim); this.drawFx(ctx, sim);
       if (sim.gunship > 0) this.drawGunship(ctx, sim);
       this.drawOverlayFX(ctx, sim);
-      if (sim.hurtFlash > 0) { ctx.strokeStyle = 'rgba(255,64,40,' + (sim.hurtFlash * 1.4).toFixed(2) + ')'; ctx.lineWidth = 14; ctx.strokeRect(0, 0, W, H); }
+      if (sim.hurtFlash > 0) {
+        ctx.fillStyle = 'rgba(255,36,24,' + Math.min(0.32, sim.hurtFlash * 0.55).toFixed(2) + ')';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(255,58,36,' + Math.min(0.95, sim.hurtFlash * 1.8).toFixed(2) + ')';
+        ctx.lineWidth = 16; ctx.strokeRect(0, 0, W, H);
+      }
       ctx.restore();
     }
     drawBridge(ctx, sim, zCfg) {
@@ -896,28 +1266,81 @@ body{display:flex;align-items:center;justify-content:center}
     }
     drawGate(ctx, sim, g) {
       const p = IB.project(g.wx, g.z, 0, this.W, this.H, sim.camRoll), s = p.s * g.scale;
-      const w = this.W * IB.CAM.roadHalfBottom * 0.90 * s, h = 84 * s, jx = g.shake > 0 ? (Math.random() - 0.5) * 6 * s : 0;
-      const x = p.sx - w * 0.5 + jx, y = p.gy - h, isSplit = g.gateType === 'split', pos = g.val >= 0;
-      const bg = g.flash > 0 ? 'rgba(255,255,255,0.82)' : (isSplit ? 'rgba(245,176,48,0.42)' : (pos ? (g.gateType === 'mul' ? 'rgba(42,188,245,0.44)' : 'rgba(30,215,152,0.44)') : 'rgba(232,54,42,0.48)'));
-      const rim = isSplit ? '#ffd15c' : (pos ? (g.gateType === 'mul' ? '#6be6ff' : '#45f5b8') : '#ff5640');
+      if (g.moveAmp > 0) {
+        const rL = IB.project(Math.max(-0.92, g.baseWx - g.moveAmp - g.hw * 0.5), g.z, 0, this.W, this.H, sim.camRoll);
+        const rR = IB.project(Math.min(0.92, g.baseWx + g.moveAmp + g.hw * 0.5), g.z, 0, this.W, this.H, sim.camRoll);
+        ctx.strokeStyle = 'rgba(245,196,0,0.65)'; ctx.lineWidth = Math.max(2, 5 * p.s); ctx.beginPath(); ctx.moveTo(rL.sx, rL.gy); ctx.lineTo(rR.sx, rR.gy); ctx.stroke();
+      }
+      const wFrac = g.lane === 2 || g.moveAmp > 0 ? g.hw * 1.92 : 0.90;
+      const w = this.W * IB.CAM.roadHalfBottom * wFrac * s, h = 84 * s, jx = g.shake > 0 ? (Math.random() - 0.5) * 6 * s : 0;
+      const x = p.sx - w * 0.5 + jx, y = p.gy - h, isSplit = g.gateType === 'split', isDiv = g.gateType === 'div', pos = !isDiv && g.val >= 0;
+      const bg = g.flash > 0 ? 'rgba(255,255,255,0.82)' : (isDiv ? 'rgba(155,16,56,0.72)' : (isSplit ? 'rgba(245,176,48,0.42)' : (pos ? (g.gateType === 'mul' ? 'rgba(42,188,245,0.46)' : 'rgba(30,215,152,0.46)') : 'rgba(232,46,34,0.54)')));
+      const rim = isDiv ? '#ff3d7f' : (isSplit ? '#ffd15c' : (pos ? (g.gateType === 'mul' ? '#6be6ff' : '#45f5b8') : '#ff5640'));
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.drawImage(isSplit ? this.glows.amber : (pos ? (g.gateType === 'mul' ? this.glows.ice : this.glows.emerald) : this.glows.crimson), x - w * 0.15, y - h * 0.15, w * 1.3, h * 1.3);
+      ctx.drawImage(isDiv ? this.glows.violet : (isSplit ? this.glows.amber : (pos ? (g.gateType === 'mul' ? this.glows.ice : this.glows.emerald) : this.glows.crimson)), x - w * 0.15, y - h * 0.15, w * 1.3, h * 1.3);
       ctx.restore();
-      ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1.5, 3 * s); ctx.strokeRect(x, y, w, h);
-      const pw = Math.max(3, 8 * s); ctx.fillStyle = '#2c3544'; ctx.strokeStyle = '#11151d'; ctx.lineWidth = Math.max(1, 1.5 * s);
+      ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+      if (isDiv) { drawHazardStripes(ctx, x, y, w, Math.max(4, 10 * s), 7 * s); drawHazardStripes(ctx, x, y + h - Math.max(4, 10 * s), w, Math.max(4, 10 * s), 7 * s); }
+      ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1.8, 3.2 * s); ctx.strokeRect(x, y, w, h);
+      const pw = Math.max(3, 8 * s); ctx.fillStyle = isDiv ? '#3a1d2a' : '#2c3544'; ctx.strokeStyle = '#11151d'; ctx.lineWidth = Math.max(1, 1.5 * s);
       ctx.fillRect(x - pw * 0.4, y - 4 * s, pw, h + 4 * s); ctx.strokeRect(x - pw * 0.4, y - 4 * s, pw, h + 4 * s);
       ctx.fillRect(x + w - pw * 0.6, y - 4 * s, pw, h + 4 * s); ctx.strokeRect(x + w - pw * 0.6, y - 4 * s, pw, h + 4 * s);
-      if ((!pos && g.charge > 0) || g.flipAnim > 0) {
+      if ((!pos && !isDiv && g.charge > 0) || g.flipAnim > 0) {
         ctx.strokeStyle = g.flipAnim > 0 ? '#a8ffff' : '#ffcf66'; ctx.lineWidth = Math.max(1.2, 2.4 * s);
         ctx.beginPath(); ctx.moveTo(x + w * 0.15, y + h * 0.25); ctx.lineTo(x + w * 0.48, y + h * 0.48); ctx.lineTo(x + w * 0.38, y + h * 0.62); ctx.lineTo(x + w * 0.82, y + h * 0.8); ctx.stroke();
       }
-      const txt = isSplit ? '×2' : (g.gateType === 'mul' ? (pos ? '×' + g.val : String(g.val)) : ((pos ? '+' : '') + g.val + (g.gateType === 'troops' ? '' : '%')));
-      const sub = isSplit ? '弹幕分裂' : (g.gateType === 'mul' ? (pos ? '军团翻倍' : '射穿翻×2') : (g.gateType === 'fireRate' ? (pos ? '极速连射' : '射穿加速') : (g.gateType === 'dmg' ? (pos ? '穿甲火力' : '射穿增伤') : (pos ? '精锐增员' : '射穿翻蓝'))));
+      const txt = isDiv ? '÷2' : (isSplit ? '×2' : (g.gateType === 'mul' ? (pos ? '×' + g.val : String(g.val)) : ((pos ? '+' : '') + g.val + (g.gateType === 'troops' ? '' : '%'))));
+      const sub = isDiv ? (g.moveAmp > 0 ? '摇摆死闸·绕行' : '铁闸削半·勿碰') : (isSplit ? '弹幕分裂' : (g.gateType === 'mul' ? (pos ? '军团翻倍' : '射穿翻×2·硬撞腰斩') : (g.gateType === 'fireRate' ? (pos ? '极速连射' : '射穿加速') : (g.gateType === 'dmg' ? (pos ? '穿甲火力' : '射穿增伤') : (pos ? '精锐增员' : '射穿翻蓝·硬撞腰斩')))));
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = '#12161f';
-      ctx.font = '900 ' + Math.max(11, Math.round(30 * s)) + 'px system-ui,sans-serif'; ctx.lineWidth = Math.max(2, 4.5 * s);
-      ctx.strokeText(txt, p.sx + jx, y + h * 0.42); ctx.fillStyle = '#fff'; ctx.fillText(txt, p.sx + jx, y + h * 0.42);
-      ctx.font = '800 ' + Math.max(8, Math.round(12 * s)) + 'px system-ui,sans-serif';
-      ctx.strokeText(sub, p.sx + jx, y + h * 0.78); ctx.fillStyle = rim; ctx.fillText(sub, p.sx + jx, y + h * 0.78);
+      ctx.font = '900 ' + Math.max(11, Math.round((isDiv ? 33 : 29) * s)) + 'px system-ui,sans-serif'; ctx.lineWidth = Math.max(2, 4.5 * s);
+      ctx.strokeText(txt, p.sx + jx, y + h * 0.43); ctx.fillStyle = isDiv ? '#ffe3ef' : '#fff'; ctx.fillText(txt, p.sx + jx, y + h * 0.43);
+      ctx.font = '800 ' + Math.max(7.5, Math.round(11 * s)) + 'px system-ui,sans-serif';
+      ctx.strokeText(sub, p.sx + jx, y + h * 0.77); ctx.fillStyle = isDiv ? '#ffd64d' : rim; ctx.fillText(sub, p.sx + jx, y + h * 0.77);
+    }
+    drawHazard(ctx, sim, h) {
+      const p = IB.project(h.wx, h.z, 0, this.W, this.H, sim.camRoll), s = p.s;
+      const w = this.W * IB.CAM.roadHalfBottom * (h.hw * 2) * s, x = p.sx, y = p.gy;
+      if (h.moveAmp > 0) {
+        const rL = IB.project(Math.max(-0.92, h.baseWx - h.moveAmp), h.z, 0, this.W, this.H, sim.camRoll);
+        const rR = IB.project(Math.min(0.92, h.baseWx + h.moveAmp), h.z, 0, this.W, this.H, sim.camRoll);
+        ctx.strokeStyle = 'rgba(245,196,0,0.52)'; ctx.lineWidth = Math.max(2, 4 * s); ctx.beginPath(); ctx.moveTo(rL.sx, rL.gy); ctx.lineTo(rR.sx, rR.gy); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(8,10,16,0.56)'; ctx.beginPath(); ctx.ellipse(x, y + 3 * s, w * 0.56, 8 * s, 0, 0, 6.283); ctx.fill();
+      if (h.hType === 'saw') {
+        const drumH = 26 * s, topY = y - 34 * s;
+        drawHazardStripes(ctx, x - w * 0.54, y - 42 * s, w * 1.08, 10 * s, 6 * s);
+        ctx.strokeStyle = '#12151d'; ctx.lineWidth = Math.max(1.2, 2 * s); ctx.strokeRect(x - w * 0.54, y - 42 * s, w * 1.08, 10 * s);
+        ctx.fillStyle = h.flash > 0 ? '#fff' : '#4a5360'; ctx.fillRect(x - w * 0.48, topY + 6 * s, w * 0.96, drumH * 0.78); ctx.strokeRect(x - w * 0.48, topY + 6 * s, w * 0.96, drumH * 0.78);
+        const blades = 5;
+        for (let i = 0; i < blades; i++) {
+          const bx = x - w * 0.40 + (i / (blades - 1)) * (w * 0.80), by = y - 16 * s, rad = 16 * s;
+          ctx.save(); ctx.translate(bx, by); ctx.rotate(h.spin + i * 0.8);
+          ctx.fillStyle = h.flash > 0 ? '#fff4b8' : '#b7c2d0'; ctx.strokeStyle = '#151820'; ctx.lineWidth = Math.max(1, 1.5 * s);
+          ctx.beginPath();
+          for (let k = 0; k < 12; k++) { const a = (k / 12) * 6.283, r = k % 2 ? rad : rad * 0.58; k === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#c92e24'; ctx.beginPath(); ctx.arc(0, 0, 4 * s, 0, 6.283); ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#232833'; ctx.fillRect(x - w * 0.54, y - 34 * s, 8 * s, 34 * s); ctx.fillRect(x + w * 0.54 - 8 * s, y - 34 * s, 8 * s, 34 * s);
+      } else {
+        const bh = 36 * s;
+        ctx.strokeStyle = '#14171f'; ctx.lineWidth = Math.max(1.5, 2.2 * s);
+        ctx.fillStyle = '#2c3340'; ctx.fillRect(x - w * 0.46, y - bh, 8 * s, bh); ctx.fillRect(x + w * 0.46 - 8 * s, y - bh, 8 * s, bh);
+        drawHazardStripes(ctx, x - w * 0.50, y - bh * 0.62, w, 13 * s, 7 * s);
+        ctx.strokeRect(x - w * 0.50, y - bh * 0.62, w, 13 * s);
+        ctx.fillStyle = h.flash > 0 ? '#fff' : '#cfd8e3';
+        for (let i = 0; i < 6; i++) {
+          const sx = x - w * 0.42 + (i / 5) * (w * 0.84);
+          ctx.beginPath(); ctx.moveTo(sx - 5 * s, y - bh * 0.62); ctx.lineTo(sx, y - bh - 12 * s); ctx.lineTo(sx + 5 * s, y - bh * 0.62); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.strokeStyle = '#8b97a8'; ctx.lineWidth = Math.max(1.2, 2 * s);
+        for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(x - w * 0.30 + i * w * 0.20, y - bh * 0.84, 11 * s, 8 * s, 0.3, 0, 6.283); ctx.stroke(); }
+      }
+      ctx.textAlign = 'center'; ctx.font = '900 ' + Math.max(8, Math.round(11 * s)) + 'px system-ui,sans-serif';
+      ctx.strokeStyle = '#11151d'; ctx.lineWidth = 3 * s;
+      const lbl = h.hType === 'saw' ? '⚠ 旋转滚筒 · 躲' : '⚠ 铁刺路障 · 躲';
+      ctx.strokeText(lbl, x, y - 50 * s); ctx.fillStyle = '#ffe047'; ctx.fillText(lbl, x, y - 50 * s);
     }
     drawProp(ctx, sim, p) {
       const pr = IB.project(p.wx, p.z, 0, this.W, this.H, sim.camRoll), s = pr.s, x = pr.sx + (p.wobble > 0 ? Math.sin(sim.time * 55) * 4 * s : 0), y = pr.gy;
@@ -954,7 +1377,35 @@ body{display:flex;align-items:center;justify-content:center}
       if (sol.flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(this.glows.amber, x - 6 * s, y - 36 * s, 24 * s, 24 * s); ctx.restore(); }
     }
     drawEnemy(ctx, sim, e) {
-      const p = IB.project(e.wx, e.z, Math.abs(Math.sin(e.bob)) * 0.1, this.W, this.H, sim.camRoll), s = p.s * (1 + e.eType * 0.24), x = p.sx, y = p.sy;
+      const hop = e.eType === 3 ? Math.abs(Math.sin(e.bob)) * 0.24 : Math.abs(Math.sin(e.bob)) * 0.08;
+      const p = IB.project(e.wx, e.z, hop, this.W, this.H, sim.camRoll), x = p.sx, y = p.sy;
+      if (e.eType === 4) {
+        const s = p.s, bw = 54 * s, bh = 38 * s, blink = Math.sin(sim.time * 22 + e.id) > 0;
+        ctx.fillStyle = 'rgba(8,10,16,0.55)'; ctx.beginPath(); ctx.ellipse(x, p.gy + 3 * s, bw * 0.62, 10 * s, 0, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = '#12151d'; ctx.lineWidth = Math.max(1.5, 2.2 * s);
+        ctx.fillStyle = '#1c2028'; ctx.fillRect(x - bw * 0.56, y - 14 * s, 10 * s, 14 * s); ctx.fillRect(x + bw * 0.56 - 10 * s, y - 14 * s, 10 * s, 14 * s);
+        ctx.fillStyle = e.flash > 0 ? '#fff' : '#4b5563'; ctx.fillRect(x - bw * 0.44, y - bh, bw * 0.88, bh * 0.85); ctx.strokeRect(x - bw * 0.44, y - bh, bw * 0.88, bh * 0.85);
+        ctx.fillStyle = e.flash > 0 ? '#fff' : '#2f3845'; ctx.beginPath(); ctx.moveTo(x - bw * 0.54, y - 4 * s); ctx.lineTo(x + bw * 0.54, y - 4 * s); ctx.lineTo(x + bw * 0.44, y - bh * 0.52); ctx.lineTo(x - bw * 0.44, y - bh * 0.52); ctx.closePath(); ctx.fill(); ctx.stroke();
+        drawHazardStripes(ctx, x - bw * 0.46, y - 12 * s, bw * 0.92, 8 * s, 5 * s);
+        ctx.fillStyle = blink ? '#ff3020' : '#ffd24d'; ctx.beginPath(); ctx.arc(x, y - bh * 0.78, 7 * s, 0, 6.283); ctx.fill();
+        const hpRatio = clamp(e.hp / e.maxHp, 0, 1);
+        ctx.fillStyle = '#14171f'; ctx.fillRect(x - 24 * s, y - bh - 12 * s, 48 * s, 6 * s);
+        ctx.fillStyle = '#ff492e'; ctx.fillRect(x - 23 * s, y - bh - 11 * s, 46 * s * hpRatio, 4 * s);
+        ctx.textAlign = 'center'; ctx.font = '900 ' + Math.max(8, Math.round(10 * s)) + 'px system-ui,sans-serif'; ctx.fillStyle = '#ffcb57'; ctx.fillText('自爆车', x, y - bh - 16 * s);
+        return;
+      }
+      if (e.eType === 3) {
+        const s = p.s;
+        ctx.fillStyle = 'rgba(10,12,18,0.44)'; ctx.beginPath(); ctx.ellipse(x, p.gy + 2 * s, 14 * s, 5 * s, 0, 0, 6.283); ctx.fill();
+        ctx.fillStyle = e.flash > 0 ? '#fff' : '#323a47'; ctx.strokeStyle = '#11141c'; ctx.lineWidth = Math.max(1.2, 1.8 * s);
+        ctx.fillRect(x - 11 * s, y - 15 * s, 22 * s, 11 * s); ctx.strokeRect(x - 11 * s, y - 15 * s, 22 * s, 11 * s);
+        ctx.fillStyle = '#1e242e'; ctx.fillRect(x - 10 * s, y - 6 * s, 4 * s, 7 * s); ctx.fillRect(x + 6 * s, y - 6 * s, 4 * s, 7 * s);
+        ctx.beginPath(); ctx.moveTo(x - 9 * s, y - 15 * s); ctx.lineTo(x - 12 * s, y - 23 * s); ctx.lineTo(x - 4 * s, y - 15 * s); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + 9 * s, y - 15 * s); ctx.lineTo(x + 12 * s, y - 23 * s); ctx.lineTo(x + 4 * s, y - 15 * s); ctx.fill();
+        ctx.fillStyle = '#ff2b2b'; ctx.fillRect(x - 6 * s, y - 12 * s, 4 * s, 3 * s); ctx.fillRect(x + 2 * s, y - 12 * s, 4 * s, 3 * s);
+        return;
+      }
+      const s = p.s * (1 + e.eType * 0.24);
       ctx.fillStyle = 'rgba(10,12,18,0.44)'; ctx.beginPath(); ctx.ellipse(x, p.gy + 2 * s, 12 * s, 4.5 * s, 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = e.flash > 0 ? '#fff' : (e.eType === 0 ? '#8c3d2e' : (e.eType === 1 ? '#594a5e' : '#3a4654'));
       ctx.strokeStyle = '#12151d'; ctx.lineWidth = Math.max(1.2, 2 * s);
@@ -964,6 +1415,7 @@ body{display:flex;align-items:center;justify-content:center}
     drawBoss(ctx, sim, b) {
       const p = IB.project(b.wx, b.z, 0, this.W, this.H, sim.camRoll), s = p.s, x = p.sx, y = p.gy, bw = 128 * s, bh = (b.type === 2 ? 124 : 90) * s;
       ctx.fillStyle = 'rgba(8,10,16,0.58)'; ctx.beginPath(); ctx.ellipse(x, y + 6 * s, bw * 0.62, 16 * s, 0, 0, 6.283); ctx.fill();
+      if (b.frenzy && !b.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(this.glows.crimson, x - bw * 0.75, y - bh * 1.1, bw * 1.5, bh * 1.3); ctx.restore(); }
       ctx.strokeStyle = '#11141c'; ctx.lineWidth = Math.max(1.8, 3 * s); ctx.fillStyle = b.flash > 0 ? '#fff' : b.color;
       if (b.type === 0) {
         ctx.fillRect(x - bw * 0.44, y - bh * 0.85, bw * 0.88, bh * 0.72); ctx.strokeRect(x - bw * 0.44, y - bh * 0.85, bw * 0.88, bh * 0.72);
@@ -981,9 +1433,18 @@ body{display:flex;align-items:center;justify-content:center}
       }
     }
     drawTele(ctx, sim) {
-      const t = sim.boss.tele, r = sim.camRoll, pulse = 0.26 + Math.abs(Math.sin(sim.time * 18)) * 0.34;
-      const aL = IB.project(t.wx - t.hw, -1, 0, this.W, this.H, r), aR = IB.project(t.wx + t.hw, -1, 0, this.W, this.H, r), bL = IB.project(t.wx - t.hw, sim.boss.z, 0, this.W, this.H, r), bR = IB.project(t.wx + t.hw, sim.boss.z, 0, this.W, this.H, r);
-      ctx.fillStyle = 'rgba(255,58,38,' + pulse.toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(aL.sx, aL.gy); ctx.lineTo(aR.sx, aR.gy); ctx.lineTo(bR.sx, bR.gy); ctx.lineTo(bL.sx, bL.gy); ctx.fill(); ctx.strokeStyle = '#ff7648'; ctx.lineWidth = 2.5; ctx.stroke();
+      const b = sim.boss, r = sim.camRoll, prog = 1 - clamp(b.teleTimer / Math.max(0.1, b.teleMax), 0, 1);
+      const pulse = 0.28 + Math.abs(Math.sin(sim.time * 24)) * 0.36;
+      for (let i = 0; i < b.teles.length; i++) {
+        const t = b.teles[i];
+        const aL = IB.project(t.wx - t.hw, -1, 0, this.W, this.H, r), aR = IB.project(t.wx + t.hw, -1, 0, this.W, this.H, r);
+        const bL = IB.project(t.wx - t.hw, b.z, 0, this.W, this.H, r), bR = IB.project(t.wx + t.hw, b.z, 0, this.W, this.H, r);
+        ctx.fillStyle = 'rgba(255,44,28,' + pulse.toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(aL.sx, aL.gy); ctx.lineTo(aR.sx, aR.gy); ctx.lineTo(bR.sx, bR.gy); ctx.lineTo(bL.sx, bL.gy); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = prog > 0.72 ? '#ffe047' : '#ff6b3d'; ctx.lineWidth = 3; ctx.stroke();
+        const mid = IB.project(t.wx, 4.5, 0.2, this.W, this.H, r);
+        ctx.textAlign = 'center'; ctx.font = '900 14px system-ui,sans-serif'; ctx.strokeStyle = '#120808'; ctx.lineWidth = 3.5;
+        ctx.strokeText('⚠ 必杀齐射', mid.sx, mid.sy); ctx.fillStyle = '#ffe052'; ctx.fillText('⚠ 必杀齐射', mid.sx, mid.sy);
+      }
     }
     drawBurns(ctx, sim) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -1008,7 +1469,7 @@ body{display:flex;align-items:center;justify-content:center}
       ctx.globalAlpha = 1;
     }
     drawGunship(ctx, sim) {
-      const prog = 1 - sim.gunship / 3.2, gx = -60 + prog * (this.W + 120), gy = this.H * 0.25 + Math.sin(prog * 6) * 24;
+      const prog = 1 - sim.gunship / 2.7, gx = -60 + prog * (this.W + 120), gy = this.H * 0.25 + Math.sin(prog * 6) * 24;
       ctx.save(); ctx.strokeStyle = 'rgba(255,212,92,0.86)'; ctx.lineWidth = 3.5;
       for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(this.W * (0.22 + ((i * 0.21 + sim.time * 0.9) % 0.62)), this.H * (0.42 + (i % 3) * 0.12)); ctx.stroke(); }
       ctx.fillStyle = 'rgba(14,18,26,0.82)'; ctx.beginPath(); ctx.moveTo(gx + 46, gy); ctx.lineTo(gx - 32, gy - 18); ctx.lineTo(gx - 18, gy); ctx.lineTo(gx - 32, gy + 18); ctx.fill(); ctx.fillRect(gx - 14, gy - 34, 16, 68); ctx.restore();
@@ -1017,9 +1478,10 @@ body{display:flex;align-items:center;justify-content:center}
       if (sim.army > 0) {
         const p = IB.project(sim.squadX, -0.2, 1.5, this.W, this.H, sim.camRoll), mult = sim.eliteMult(), label = mult > 1 ? sim.army + ' · 金甲×' + mult : String(sim.army);
         ctx.font = '900 16px system-ui,sans-serif'; const tw = Math.max(46, ctx.measureText(label).width + 20);
-        ctx.fillStyle = mult > 1 ? 'rgba(245,178,44,0.92)' : 'rgba(22,34,54,0.88)'; ctx.strokeStyle = mult > 1 ? '#fff4b8' : '#65b4ff'; ctx.lineWidth = 2;
+        ctx.fillStyle = sim.army <= 5 ? 'rgba(198,28,24,0.94)' : (mult > 1 ? 'rgba(245,178,44,0.92)' : 'rgba(22,34,54,0.88)');
+        ctx.strokeStyle = sim.army <= 5 ? '#ffe066' : (mult > 1 ? '#fff4b8' : '#65b4ff'); ctx.lineWidth = 2;
         rRect(ctx, p.sx - tw * 0.5, p.sy - 13, tw, 26, 13); ctx.fill(); ctx.stroke();
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = mult > 1 ? '#1a1408' : '#fff'; ctx.fillText(label, p.sx, p.sy + 1);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = mult > 1 && sim.army > 5 ? '#1a1408' : '#fff'; ctx.fillText(label, p.sx, p.sy + 1);
       }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (let i = 0; i < sim.popups.length; i++) {
@@ -1065,8 +1527,7 @@ body{display:flex;align-items:center;justify-content:center}
     G.addEventListener('resize', resize);
     resize();
 
-    // Controls: smooth relative touch/mouse drag + keyboard A/D/Arrows + Space ultimate
-    let dragId = null, startClientX = 0, startTargetX = 0;
+    let dragId = null, startClientX = 0, startTargetX = 0, retryLock = 0;
     const keys = { left: false, right: false };
 
     function pointerDown(ev) {
@@ -1090,11 +1551,30 @@ body{display:flex;align-items:center;justify-content:center}
     G.addEventListener('pointerup', pointerUp);
     G.addEventListener('pointercancel', pointerUp);
 
+    function quickRetry() {
+      sfx.unlock();
+      sfx.retryPunch();
+      dragId = null;
+      sim.resetZone(sim.zoneIdx, sim.loopCount, true);
+      syncOverlays();
+    }
+
     G.addEventListener('keydown', (ev) => {
       if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') keys.left = true;
       if (ev.code === 'ArrowRight' || ev.code === 'KeyD') keys.right = true;
-      if ((ev.code === 'Space' || ev.code === 'KeyE') && sim.state === 'playing') {
+      if (ev.code === 'Space' || ev.code === 'Enter') {
+        if (sim.state === 'gameover' && retryLock <= 0) {
+          ev.preventDefault(); quickRetry(); return;
+        }
+        if (ev.code === 'Space' && sim.state === 'playing') {
+          ev.preventDefault(); sfx.unlock(); sim.triggerUltimate(); return;
+        }
+      }
+      if (ev.code === 'KeyE' && sim.state === 'playing') {
         ev.preventDefault(); sfx.unlock(); sim.triggerUltimate();
+      }
+      if (ev.code === 'KeyR' && (sim.state === 'gameover' || sim.state === 'playing')) {
+        ev.preventDefault(); quickRetry();
       }
       if (ev.code === 'KeyM') toggleMute();
     });
@@ -1103,7 +1583,6 @@ body{display:flex;align-items:center;justify-content:center}
       if (ev.code === 'ArrowRight' || ev.code === 'KeyD') keys.right = false;
     });
 
-    // Buttons & Overlays
     let selectedZone = 0;
     const zoneBtns = document.querySelectorAll('[data-zone]');
     zoneBtns.forEach((btn) => {
@@ -1116,6 +1595,7 @@ body{display:flex;align-items:center;justify-content:center}
 
     function startRun(zIdx, endless) {
       sfx.unlock();
+      sfx.retryPunch();
       sim.endless = !!endless;
       sim.resetZone(zIdx, 0, true);
       syncOverlays();
@@ -1124,6 +1604,7 @@ body{display:flex;align-items:center;justify-content:center}
     $('btnStart').addEventListener('click', () => startRun(selectedZone, false));
     $('btnNextZone').addEventListener('click', () => {
       sfx.unlock();
+      sfx.retryPunch();
       const nextZ = (sim.zoneIdx + 1) % IB.ZONES.length;
       const nextLoop = nextZ === 0 ? sim.loopCount + 1 : sim.loopCount;
       sim.resetZone(nextZ, nextLoop, false);
@@ -1131,16 +1612,13 @@ body{display:flex;align-items:center;justify-content:center}
     });
     $('btnEndless').addEventListener('click', () => {
       sfx.unlock();
+      sfx.retryPunch();
       sim.endless = true;
       sim.resetZone(0, sim.loopCount + 1, false);
       syncOverlays();
     });
     $('btnReplayWin').addEventListener('click', () => startRun(0, false));
-    $('btnRetry').addEventListener('click', () => {
-      sfx.unlock();
-      sim.resetZone(sim.zoneIdx, sim.loopCount, true);
-      syncOverlays();
-    });
+    $('btnRetry').addEventListener('click', quickRetry);
     $('btnUlt').addEventListener('click', () => { sfx.unlock(); sim.triggerUltimate(); });
 
     function toggleMute() {
@@ -1152,7 +1630,9 @@ body{display:flex;align-items:center;justify-content:center}
 
     let lastState = '';
     function syncOverlays() {
+      const prevState = lastState;
       lastState = sim.state;
+      if (sim.state === 'gameover' && prevState !== 'gameover') retryLock = 0.12;
       $('ovTitle').classList.toggle('show', sim.state === 'title');
       $('ovClear').classList.toggle('show', sim.state === 'stage_clear');
       $('ovWin').classList.toggle('show', sim.state === 'victory');
@@ -1163,18 +1643,32 @@ body{display:flex;align-items:center;justify-content:center}
       if (sim.state === 'stage_clear') {
         const cur = sim.zone();
         const nxt = IB.ZONES[(sim.zoneIdx + 1) % IB.ZONES.length];
+        const ttk = sim.bossKillTime > sim.bossSpawnTime ? (sim.bossKillTime - sim.bossSpawnTime).toFixed(1) + '秒斩杀' : '强硬突围';
+        const rev = sim.lastClearedStreak > 0 ? '连败 ' + sim.lastClearedStreak + ' 次后绝地复仇！' : '一命绝境突围！';
         $('clearTitle').textContent = cur.name + ' · 突围成功';
-        $('clearStats').textContent = '幸存 ' + sim.army + ' 人 · 翻蓝 ' + sim.flips + ' 次 · 战绩 ' + sim.score;
+        $('clearStats').textContent = rev + ' ' + ttk + ' · 幸存 ' + sim.army + ' 人 · 翻蓝 ' + sim.flips + ' 次 · 战绩 ' + sim.score;
         $('btnNextZone').textContent = '进军 ' + nxt.name;
       } else if (sim.state === 'victory') {
-        $('winStats').textContent = '三大战区全通 · 击毁 ' + sim.kills + ' 机械体 · 翻蓝 ' + sim.flips + ' 次 · 总分 ' + sim.score;
+        const rev = sim.lastClearedStreak > 0 ? '连败 ' + sim.lastClearedStreak + ' 次终极雪耻 · ' : '';
+        $('winStats').textContent = rev + '三大战区全通 · 击毁 ' + sim.kills + ' 机械体 · 翻蓝 ' + sim.flips + ' 次 · 总分 ' + sim.score;
       } else if (sim.state === 'gameover') {
-        $('overStats').textContent = sim.zone().name + ' 止步 · 击毁 ' + sim.kills + ' · 战绩 ' + sim.score;
+        const streak = sim.failStreaks[sim.zoneIdx] || 1;
+        $('overBadge').textContent = streak >= 4
+          ? '第 ' + streak + ' 次阵亡 · 弹壳铺满铁桥 · 不服就干'
+          : '第 ' + streak + ' 次阵亡 · 不服就干';
+        $('overTitle').textContent = sim.deathTitle || '就差一点！';
+        $('overCause').textContent = sim.deathReason || '火力断裂，桥头翻车！';
+        $('overHint').textContent = sim.deathHint || '红门射穿翻蓝、躲开黄黑滚筒与 ÷2 铁闸！';
+        const progTxt = sim.boss && !sim.boss.dead
+          ? 'Boss 仅剩 ' + Math.max(1, Math.ceil((sim.boss.hp / sim.boss.maxHp) * 100)) + '% 血'
+          : '桥面推进 ' + Math.min(99, Math.round((sim.dist / sim.zone().length) * 100)) + '%';
+        $('overStats').textContent = sim.zone().name + ' · ' + progTxt + ' · 击毁 ' + sim.kills + ' · 翻蓝 ' + sim.flips + ' 次';
       }
     }
 
     let hudTimer = 0;
     function syncHud(dt) {
+      if (retryLock > 0) retryLock = Math.max(0, retryLock - dt);
       if (sim.state !== lastState) syncOverlays();
       hudTimer -= dt;
       if (hudTimer > 0) return;
@@ -1189,16 +1683,23 @@ body{display:flex;align-items:center;justify-content:center}
       $('progFill').style.width = pct + '%';
       $('hudWeapon').textContent = 'T' + (w.id + 1) + ' ' + w.name + ' · ' + w.tag;
 
+      const streak = sim.failStreaks[sim.zoneIdx] || 0;
+      const stEl = $('hudStreak');
+      stEl.style.display = streak > 0 ? 'inline-block' : 'none';
+      if (streak > 0) stEl.textContent = '连败×' + streak;
+
       const ultBtn = $('btnUlt');
       const ready = sim.rage >= 100 && sim.gunship <= 0;
       ultBtn.classList.toggle('ready', ready);
       $('ultFill').style.width = Math.round(sim.rage) + '%';
-      $('ultTxt').textContent = sim.gunship > 0 ? '炮艇扫射中!' : (ready ? '✈ 空中炮艇扫射 [就绪]' : '炮艇怒气 ' + Math.round(sim.rage) + '%');
+      $('ultTxt').textContent = sim.gunship > 0 ? '炮艇扫射中!' : (ready ? '✈ 空中炮艇扫射 [空格就绪]' : '炮艇怒气 ' + Math.round(sim.rage) + '%');
 
       const bossBox = $('bossBar');
       if (sim.boss && !sim.boss.dead) {
+        const hpPct = Math.max(1, Math.ceil((sim.boss.hp / sim.boss.maxHp) * 100));
         bossBox.classList.add('show');
-        $('bossName').textContent = sim.boss.name;
+        $('bossName').textContent = (sim.boss.frenzy ? '🔥狂暴 ' : '') + sim.boss.name;
+        $('bossPct').textContent = '剩余 ' + hpPct + '%';
         $('bossFill').style.width = Math.max(0, (sim.boss.hp / sim.boss.maxHp) * 100).toFixed(1) + '%';
       } else {
         bossBox.classList.remove('show');
@@ -1220,8 +1721,8 @@ body{display:flex;align-items:center;justify-content:center}
       prevTs = ts;
 
       if (sim.state === 'playing') {
-        if (keys.left) sim.targetX -= 1.85 * dt;
-        if (keys.right) sim.targetX += 1.85 * dt;
+        if (keys.left) sim.targetX -= 1.95 * dt;
+        if (keys.right) sim.targetX += 1.95 * dt;
       }
       sim.update(dt);
       renderer.render(sim);

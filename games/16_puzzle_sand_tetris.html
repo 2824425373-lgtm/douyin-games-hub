@@ -81,6 +81,11 @@ html, body {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
 }
 .combo-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+.combo-banner.danger {
+  background: linear-gradient(90deg, rgba(186, 30, 44, 0.82), rgba(235, 76, 52, 0.92), rgba(186, 30, 44, 0.82));
+  border-color: rgba(255, 206, 138, 0.88);
+  color: #fff6e6;
+}
 .dock { flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
 .slots-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .slot-card {
@@ -116,6 +121,8 @@ html, body {
   transition: opacity 0.25s ease;
 }
 .overlay.hidden { opacity: 0; pointer-events: none; }
+.overlay.instant { transition: none; }
+.hidden { display: none !important; }
 .modal-card {
   width: 100%; max-width: 340px; padding: 20px 18px; border-radius: 18px; text-align: center;
   display: flex; flex-direction: column; gap: 12px;
@@ -131,6 +138,19 @@ html, body {
   -webkit-background-clip: text; color: transparent;
 }
 .modal-desc { font-size: 12px; line-height: 1.6; color: #c2cde3; }
+.taunt-box {
+  padding: 10px 12px; border-radius: 12px; text-align: left;
+  font-size: 12.5px; line-height: 1.55; font-weight: 600; color: #ffe5d4;
+  background: linear-gradient(135deg, rgba(186, 32, 48, 0.34), rgba(122, 22, 34, 0.52));
+  border: 1px solid rgba(255, 118, 108, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 180, 0.16);
+}
+.taunt-box strong { color: #ffe58f; }
+.fail-strip {
+  padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  color: #ffd3a8; background: rgba(255, 86, 68, 0.16);
+  border: 1px solid rgba(255, 126, 98, 0.45); letter-spacing: 0.4px;
+}
 .record-strip {
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 10px;
   border-radius: 11px; background: rgba(8, 13, 28, 0.7);
@@ -144,6 +164,18 @@ html, body {
   background: linear-gradient(135deg, #c9922f, #e8bc62 50%, #b57e22);
   color: #161005; font-size: 14px; font-weight: 700; letter-spacing: 1px;
   box-shadow: 0 6px 20px rgba(230, 184, 92, 0.28);
+}
+.btn-gold.revenge {
+  border-color: #ffe39b;
+  background: linear-gradient(135deg, #d93829, #ff6a33 50%, #c8252b);
+  color: #fff9ec;
+  font-size: 15px;
+  box-shadow: 0 8px 24px rgba(235, 68, 48, 0.46), inset 0 1px 0 rgba(255, 240, 196, 0.45);
+  animation: revengePulse 1.35s ease-in-out infinite;
+}
+@keyframes revengePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
 }
 .btn-ghost {
   padding: 10px 14px; border-radius: 12px; border: 1px solid var(--gold-line); cursor: pointer;
@@ -222,8 +254,10 @@ html, body {
 
     <div class="overlay" id="overlay-menu">
       <div class="modal-card">
-        <div class="modal-emblem">⏳</div>
+        <div class="modal-emblem" id="modal-emblem">⏳</div>
         <h1 class="modal-title" id="modal-title">流沙俄罗斯</h1>
+        <div class="taunt-box hidden" id="modal-taunt"></div>
+        <div class="fail-strip hidden" id="fail-counter"></div>
         <p class="modal-desc" id="modal-desc">
           方块落地瞬碎为细腻彩沙。<br/>
           将同色流沙从<strong>最左壁连贯至最右壁</strong>，触发白金电光波浪消除与上层连锁塌方！
@@ -474,6 +508,78 @@ html, body {
       });
     }
 
+    playSiltRise() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      // 地底沙砾轰隆低频震动
+      const rum = this.ctx.createOscillator();
+      const rg = this.ctx.createGain();
+      rum.type = 'sawtooth';
+      rum.frequency.setValueAtTime(92, t);
+      rum.frequency.exponentialRampToValueAtTime(38, t + 0.42);
+      const lpf = this.ctx.createBiquadFilter();
+      lpf.type = 'lowpass';
+      lpf.frequency.setValueAtTime(240, t);
+      rg.gain.setValueAtTime(0.001, t);
+      rg.gain.linearRampToValueAtTime(0.18, t + 0.03);
+      rg.gain.exponentialRampToValueAtTime(0.001, t + 0.46);
+      rum.connect(lpf);
+      lpf.connect(rg);
+      rg.connect(this.ctx.destination);
+      rum.start(t);
+      rum.stop(t + 0.48);
+
+      // 粗糙淤沙顶推刮擦砂砾噪声
+      if (this.sandBuf) {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.sandBuf;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 1.1;
+        bp.frequency.setValueAtTime(620, t);
+        bp.frequency.exponentialRampToValueAtTime(1850, t + 0.34);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.001, t);
+        ng.gain.linearRampToValueAtTime(0.16, t + 0.04);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        src.connect(bp);
+        bp.connect(ng);
+        ng.connect(this.ctx.destination);
+        src.start(t, 0, 0.44);
+      }
+
+      // 急迫金红警示双促音
+      [587.33, 466.16].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t + i * 0.09);
+        g.gain.setValueAtTime(0.06, t + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.09 + 0.1);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t + i * 0.09);
+        osc.stop(t + i * 0.09 + 0.11);
+      });
+    }
+
+    playRiseTick(remain) {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      const freq = remain <= 1 ? 880 : remain === 2 ? 740 : 620;
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.88, t + 0.055);
+      g.gain.setValueAtTime(0.048, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      osc.connect(g);
+      g.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.065);
+    }
+
     playGameOver() {
       if (!this._ready()) return;
       const t = this.ctx.currentTime;
@@ -501,6 +607,7 @@ html, body {
   'use strict';
 
   const COLS = 100, ROWS = 160, TILE = 8, DANGER_ROW = 24, SIZE = COLS * ROWS;
+  const RISE_INTERVAL = 18, RISE_HEIGHT = 4, NEAR_TOP_ROW = DANGER_ROW + 28;
   const BASE_SHAPES = [
     [[0, 0], [1, 0], [2, 0], [3, 0]],
     [[0, 0], [1, 0], [0, 1], [1, 1]],
@@ -563,6 +670,7 @@ html, body {
       this.sandTick = 0; this.shapeBag = []; this.colorBag = [];
       this.hold = null; this.holdLocked = false; this.clearing = null;
       this.pendingCheck = false; this.settleTimer = 0; this.overflowTimer = 0;
+      this.riseTimer = 0; this.riseCount = 0; this.riseWarnSec = 0; this.elapsedTime = 0;
       this.softDrop = false; this.hadMotion = false;
       this.next = this._drawSpec();
       this.piece = null;
@@ -607,7 +715,7 @@ html, body {
       const px = Math.floor((COLS - def.w * TILE) / 2);
       if (!this.canPlace(spec.shape, 0, px, 0)) {
         if (this.mode === 'zen') { this.zenDissolveBottom(); }
-        else { this.state = 'gameover'; this.piece = null; this.events.push({ type: 'gameover' }); return false; }
+        else { this.state = 'gameover'; this.piece = null; this.events.push({ type: 'gameover', nearBridge: this.analyzeNearBridge() }); return false; }
       }
       this.piece = { shape: spec.shape, color: spec.color, rot: 0, x: px, y: 0, lockTimer: 0, lockResets: 0 };
       return true;
@@ -756,6 +864,7 @@ html, body {
     _startClear(br) {
       this.combo++; if (this.combo > this.maxCombo) this.maxCombo = this.combo;
       this.clearCount++;
+      this.riseTimer = 0; this.riseWarnSec = 0;
       let ySum = 0;
       for (let i = 0; i < br.count; i++) { const idx = this.bridgeCells[i]; this.clearMask[idx] = 1; ySum += Math.floor(idx / COLS); }
       const pts = Math.round(br.count * (1 + (this.combo - 1) * 0.75));
@@ -784,9 +893,121 @@ html, body {
       return false;
     }
 
+    getHighestSandRow() {
+      const g = this.grid, mask = this.clearMask;
+      for (let y = 0; y < ROWS; y++) {
+        const row = y * COLS;
+        for (let x = 0; x < COLS; x++) {
+          if (g[row + x] !== 0 && !mask[row + x]) return y;
+        }
+      }
+      return ROWS;
+    }
+
+    getTopProximity() {
+      const topY = this.getHighestSandRow();
+      if (topY >= NEAR_TOP_ROW) return 0;
+      if (topY <= DANGER_ROW) return 1;
+      return (NEAR_TOP_ROW - topY) / (NEAR_TOP_ROW - DANGER_ROW);
+    }
+
+    riseSiltLayer(rows) {
+      const h = Math.max(1, Math.min(12, rows || RISE_HEIGHT));
+      const g = this.grid, sh = this.shade, mask = this.clearMask;
+      let pushedTop = false;
+      for (let i = 0; i < h * COLS; i++) {
+        if (g[i] !== 0) { pushedTop = true; break; }
+      }
+      for (let y = 0; y < ROWS - h; y++) {
+        const dst = y * COLS, src = (y + h) * COLS;
+        for (let x = 0; x < COLS; x++) {
+          g[dst + x] = g[src + x];
+          sh[dst + x] = sh[src + x];
+          mask[dst + x] = mask[src + x];
+        }
+      }
+      // 底部生成杂色淤沙压迫带（每段 9..14px 强制异色交替，绝不白送左右贯通桥）
+      let prevCol = 0;
+      let x = 0;
+      while (x < COLS) {
+        const segW = Math.min(COLS - x, 9 + Math.floor(this.rand() * 6));
+        let c = 1 + Math.floor(this.rand() * 4);
+        if (c === prevCol) c = (c % 4) + 1;
+        prevCol = c;
+        for (let dy = 0; dy < h; dy++) {
+          const gy = ROWS - h + dy;
+          const row = gy * COLS;
+          for (let ox = 0; ox < segW; ox++) {
+            const gx = x + ox;
+            g[row + gx] = c;
+            sh[row + gx] = (gx * 5 + gy * 3 + Math.floor(this.rand() * 3)) & 3;
+            mask[row + gx] = 0;
+          }
+        }
+        x += segW;
+      }
+      if (this.piece) {
+        const ny = Math.max(0, this.piece.y - h);
+        if (this.canPlace(this.piece.shape, this.piece.rot, this.piece.x, ny)) {
+          this.piece.y = ny;
+        } else {
+          let lifted = false;
+          for (let ty = Math.floor(ny); ty >= 0; ty--) {
+            if (this.canPlace(this.piece.shape, this.piece.rot, this.piece.x, ty)) {
+              this.piece.y = ty; lifted = true; break;
+            }
+          }
+          if (!lifted) this.shatterPiece(false);
+        }
+      }
+      this.riseCount++;
+      this.riseTimer = 0;
+      this.riseWarnSec = 0;
+      if (pushedTop) this.overflowTimer = Math.max(this.overflowTimer, 0.85);
+      this.events.push({ type: 'siltRise', rows: h, count: this.riseCount });
+      return h;
+    }
+
+    analyzeNearBridge() {
+      const g = this.grid, vis = this.visited, q = this.queue;
+      vis.fill(0);
+      let best = { color: 1, span: 0, pct: 0, gapPx: COLS, minX: 0, maxX: 0, count: 0 };
+      for (let i = 0; i < SIZE; i++) {
+        const color = g[i];
+        if (!color || vis[i]) continue;
+        let head = 0, tail = 0;
+        let minX = COLS, maxX = -1;
+        vis[i] = 1; q[tail++] = i;
+        while (head < tail) {
+          const idx = q[head++];
+          const x = idx % COLS, y = (idx - x) / COLS;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (x > 0) { const n = idx - 1; if (!vis[n] && g[n] === color) { vis[n] = 1; q[tail++] = n; } }
+          if (x < COLS - 1) { const n = idx + 1; if (!vis[n] && g[n] === color) { vis[n] = 1; q[tail++] = n; } }
+          if (y > 0) { const n = idx - COLS; if (!vis[n] && g[n] === color) { vis[n] = 1; q[tail++] = n; } }
+          if (y < ROWS - 1) { const n = idx + COLS; if (!vis[n] && g[n] === color) { vis[n] = 1; q[tail++] = n; } }
+        }
+        const span = maxX - minX + 1;
+        if (span > best.span || (span === best.span && tail > best.count)) {
+          best = {
+            color: color,
+            span: span,
+            pct: Math.round((span / COLS) * 100),
+            gapPx: Math.max(0, COLS - span),
+            minX: minX,
+            maxX: maxX,
+            count: tail
+          };
+        }
+      }
+      return best;
+    }
+
     update(dt) {
       if (this.state !== 'playing') return;
       const stepDt = Math.min(0.05, Math.max(0.001, dt));
+      this.elapsedTime += stepDt;
       if (this.clearing) {
         const cl = this.clearing; cl.t += stepDt;
         if (cl.t >= cl.flashDur) {
@@ -830,16 +1051,32 @@ html, body {
         }
         return;
       }
+      if (this.mode === 'classic') {
+        this.riseTimer += stepDt;
+        const remain = RISE_INTERVAL - this.riseTimer;
+        if (remain <= 3.0 && remain > 0) {
+          const sec = Math.ceil(remain);
+          if (sec !== this.riseWarnSec) {
+            this.riseWarnSec = sec;
+            this.events.push({ type: 'riseTick', remain: sec });
+          }
+        }
+        if (this.riseTimer >= RISE_INTERVAL) {
+          this.riseSiltLayer(RISE_HEIGHT);
+        }
+      }
       if (this.hasDangerSand()) {
         this.overflowTimer += stepDt;
         if (this.overflowTimer >= 1.45) {
           if (this.mode === 'zen') this.zenDissolveBottom();
-          else { this.state = 'gameover'; this.piece = null; this.events.push({ type: 'gameover' }); return; }
+          else { this.state = 'gameover'; this.piece = null; this.events.push({ type: 'gameover', nearBridge: this.analyzeNearBridge() }); return; }
         }
       } else if (this.overflowTimer > 0) this.overflowTimer = Math.max(0, this.overflowTimer - stepDt * 2);
 
       if (this.piece) {
-        const baseSpeed = this.mode === 'zen' ? Math.min(25, 19 + this.clearCount * 0.25) : Math.min(72, 26 + this.score / 550);
+        const baseSpeed = this.mode === 'zen'
+          ? Math.min(25, 19 + this.clearCount * 0.25)
+          : Math.min(96, 30 + this.score / 360 + this.riseCount * 4.5 + Math.min(18, this.elapsedTime * 0.14));
         const ny = this.piece.y + (this.softDrop ? Math.max(150, baseSpeed * 3.2) : baseSpeed) * stepDt;
         let curInt = Math.floor(this.piece.y), targetInt = Math.floor(ny), blocked = false;
         while (curInt < targetInt) {
@@ -854,7 +1091,11 @@ html, body {
     }
   }
 
-  root.SandConfig = { COLS: COLS, ROWS: ROWS, TILE: TILE, DANGER_ROW: DANGER_ROW, ROT_SHAPES: ROT_SHAPES };
+  root.SandConfig = {
+    COLS: COLS, ROWS: ROWS, TILE: TILE, DANGER_ROW: DANGER_ROW,
+    RISE_INTERVAL: RISE_INTERVAL, RISE_HEIGHT: RISE_HEIGHT, NEAR_TOP_ROW: NEAR_TOP_ROW,
+    ROT_SHAPES: ROT_SHAPES
+  };
   root.SandSim = SandSim;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -912,6 +1153,7 @@ html, body {
       this.time = 0;
       this.shake = 0;
       this.railGlow = 0;
+      this.siltFlash = 0;
       this.reducedMotion = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
       this.particles = [];
       for (let i = 0; i < 280; i++) this.particles.push({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, size: 2, color: '#ffe599' });
@@ -924,6 +1166,8 @@ html, body {
     }
 
     addShake(amt) { if (!this.reducedMotion) this.shake = Math.min(11, this.shake + amt); }
+
+    triggerSiltFlash() { this.siltFlash = 1.0; }
 
     spawnDust(gx, gy, colorId, burst) {
       const p = this.particles[this.pCursor];
@@ -947,6 +1191,7 @@ html, body {
       this.shake *= Math.exp(-13 * dt);
       if (this.shake < 0.08) this.shake = 0;
       this.railGlow = Math.max(0, this.railGlow - dt * 1.8);
+      this.siltFlash = Math.max(0, this.siltFlash - dt * 1.9);
       for (let i = 0; i < this.particles.length; i++) {
         const p = this.particles[i];
         if (!p.active) continue;
@@ -1049,13 +1294,40 @@ html, body {
         ctx.beginPath(); ctx.arc(m.x + Math.sin(this.time + m.ph) * 4, m.y, m.r, 0, 6.283); ctx.fill();
       }
 
-      // Danger line horizon
+      // Danger line horizon + 接近顶线 20% 猩红脉冲警告
       const dy = this.DANGER_ROW * sc;
       const warn = sim.overflowTimer > 0 ? Math.min(1, sim.overflowTimer / 1.45) : 0;
+      const nearTop = sim.mode === 'classic' ? sim.getTopProximity() : 0;
+      const alertLevel = Math.max(warn, nearTop);
       ctx.save();
-      ctx.strokeStyle = warn > 0 ? ('rgba(255, 94, 108, ' + (0.45 + 0.5 * Math.abs(Math.sin(this.time * 12))) + ')') : 'rgba(230, 184, 92, 0.22)';
-      ctx.lineWidth = warn > 0 ? 2 : 1; ctx.setLineDash([8, 6]);
-      ctx.beginPath(); ctx.moveTo(8, dy); ctx.lineTo(W - 8, dy); ctx.stroke();
+      if (alertLevel > 0) {
+        const pulseSpeed = warn > 0 ? 15 : (7 + nearTop * 6);
+        const pulse = 0.4 + 0.6 * Math.abs(Math.sin(this.time * pulseSpeed));
+        const topGlow = ctx.createLinearGradient(0, 0, 0, dy + 28);
+        topGlow.addColorStop(0, 'rgba(255, 42, 68, ' + (0.28 * alertLevel * pulse) + ')');
+        topGlow.addColorStop(0.75, 'rgba(255, 58, 78, ' + (0.14 * alertLevel * pulse) + ')');
+        topGlow.addColorStop(1, 'rgba(255, 42, 68, 0)');
+        ctx.fillStyle = topGlow;
+        ctx.fillRect(0, 0, W, dy + 28);
+        ctx.strokeStyle = 'rgba(255, 62, 84, ' + (0.48 + 0.52 * pulse) + ')';
+        ctx.shadowColor = '#ff2a44';
+        ctx.shadowBlur = 10 * alertLevel * pulse;
+        ctx.lineWidth = warn > 0 ? 2.8 : (1.8 + nearTop * 1.0);
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath(); ctx.moveTo(8, dy); ctx.lineTo(W - 8, dy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.shadowBlur = 0;
+        if (sim.mode === 'classic') {
+          ctx.font = '700 11px "PingFang SC", system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillStyle = 'rgba(255, 196, 202, ' + (0.65 + 0.35 * pulse) + ')';
+          ctx.fillText(warn > 0 ? '🚨 即将顶穿！' : '⚠️ 逼近顶线！', W - 12, dy - 6);
+        }
+      } else {
+        ctx.strokeStyle = 'rgba(230, 184, 92, 0.22)';
+        ctx.lineWidth = 1; ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(8, dy); ctx.lineTo(W - 8, dy); ctx.stroke();
+      }
       ctx.restore();
 
       // Crisp pixel-art sand grid via offscreen ImageData
@@ -1066,6 +1338,54 @@ html, body {
 
       // Active falling piece & ghost
       this._drawPiece(ctx, sim);
+
+      // 经典模式底部「地底涨沙压迫」金红警告条与顶沙瞬闪
+      if (sim.mode === 'classic') {
+        const riseInterval = root.SandConfig.RISE_INTERVAL || 18;
+        const riseRatio = Math.min(1, Math.max(0, sim.riseTimer / riseInterval));
+        const remain = Math.max(0, riseInterval - sim.riseTimer);
+        const urgent = remain <= 5.0;
+        const pulse = urgent ? (0.45 + 0.55 * Math.abs(Math.sin(this.time * (remain <= 2.5 ? 16 : 9)))) : 1;
+
+        if (urgent || this.siltFlash > 0) {
+          const glowH = this.siltFlash > 0 ? 44 : 26;
+          const bGlow = ctx.createLinearGradient(0, H - glowH, 0, H);
+          const alpha = Math.max(this.siltFlash * 0.55, urgent ? 0.34 * pulse : 0);
+          bGlow.addColorStop(0, 'rgba(255, 64, 52, 0)');
+          bGlow.addColorStop(1, 'rgba(255, 76, 54, ' + alpha + ')');
+          ctx.fillStyle = bGlow;
+          ctx.fillRect(0, H - glowH, W, glowH);
+        }
+        if (this.siltFlash > 0) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 224, 130, ' + (this.siltFlash * 0.45) + ')';
+          ctx.fillRect(0, H - (root.SandConfig.RISE_HEIGHT || 4) * sc, W, (root.SandConfig.RISE_HEIGHT || 4) * sc);
+          ctx.restore();
+        }
+        // 底部贴边金红能量进度槽
+        const barH = urgent ? 6 : 4;
+        ctx.fillStyle = 'rgba(10, 14, 28, 0.72)';
+        ctx.fillRect(4, H - barH, W - 8, barH);
+        const barGrad = ctx.createLinearGradient(4, 0, W - 4, 0);
+        barGrad.addColorStop(0, '#e6b85c');
+        barGrad.addColorStop(0.65, '#ff8a3d');
+        barGrad.addColorStop(1, '#ff334b');
+        ctx.fillStyle = barGrad;
+        ctx.globalAlpha = urgent ? (0.65 + 0.35 * pulse) : 0.85;
+        ctx.fillRect(4, H - barH, (W - 8) * riseRatio, barH);
+        ctx.globalAlpha = 1;
+        if (urgent) {
+          ctx.save();
+          ctx.font = '700 11px "PingFang SC", system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12, 8, 16, 0.9)';
+          const msg = '⚠️ 地底涨沙 ' + remain.toFixed(1) + 's · 快连消重置！';
+          ctx.strokeText(msg, W * 0.5, H - 12);
+          ctx.fillStyle = remain <= 2.5 ? '#ff7c8a' : '#ffd584';
+          ctx.fillText(msg, W * 0.5, H - 12);
+          ctx.restore();
+        }
+      }
 
       // Left & right golden bridge-sensor rails
       const cl = sim.clearing;
@@ -1111,9 +1431,10 @@ html, body {
         const f = this.floats[i], a = Math.max(0, 1 - f.life / f.maxLife);
         ctx.save();
         ctx.globalAlpha = a;
-        ctx.font = '700 22px "PingFang SC", system-ui, sans-serif';
+        const fontSize = f.text.length > 13 ? 17 : 22;
+        ctx.font = '700 ' + fontSize + 'px "PingFang SC", system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(7, 11, 22, 0.85)';
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(7, 11, 22, 0.88)';
         ctx.strokeText(f.text, f.x, f.y);
         ctx.fillStyle = f.accent;
         ctx.fillText(f.text, f.x, f.y);
@@ -1150,7 +1471,7 @@ html, body {
   const SAVE_KEY = 'sand_tetris_save_v1';
 
   function loadSave() {
-    const def = { bestClassic: 0, bestZen: 0, maxCombo: 0, muted: false };
+    const def = { bestClassic: 0, bestZen: 0, maxCombo: 0, failCount: 0, failStreak: 0, muted: false };
     try {
       const raw = root.localStorage.getItem(SAVE_KEY);
       if (!raw) return def;
@@ -1159,6 +1480,8 @@ html, body {
         bestClassic: Number(d.bestClassic) || 0,
         bestZen: Number(d.bestZen) || 0,
         maxCombo: Number(d.maxCombo) || 0,
+        failCount: Number(d.failCount) || 0,
+        failStreak: Number(d.failStreak) || 0,
         muted: !!d.muted
       };
     } catch (e) { return def; }
@@ -1181,7 +1504,8 @@ html, body {
       modePill: $('mode-pill'), score: $('ui-score'), best: $('ui-best'),
       btnSound: $('btn-sound'), btnPause: $('btn-pause'),
       comboBanner: $('combo-banner'), overlay: $('overlay-menu'),
-      modalTitle: $('modal-title'), modalDesc: $('modal-desc'),
+      modalEmblem: $('modal-emblem'), modalTitle: $('modal-title'),
+      modalTaunt: $('modal-taunt'), failCounter: $('fail-counter'), modalDesc: $('modal-desc'),
       recBest: $('rec-best'), recCombo: $('rec-combo'),
       btnClassic: $('btn-start-classic'), btnZen: $('btn-start-zen'), btnResume: $('btn-resume'),
       slotHold: $('slot-hold'), curColor: $('ui-cur-color'), nextColor: $('ui-next-color'),
@@ -1189,7 +1513,7 @@ html, body {
       btnLeft: $('btn-left'), btnRight: $('btn-right'), btnRot: $('btn-rot'), btnDrop: $('btn-drop')
     };
 
-    let inMenu = true, demoMode = true, demoTimer = 0;
+    let inMenu = true, menuKind = 'title', demoMode = true, demoTimer = 0;
     let comboBannerTimer = 0, lastSlotSig = '', lastTime = performance.now();
     let holdRepeatId = null;
 
@@ -1234,20 +1558,58 @@ html, body {
       ui.slotHold.classList.toggle('locked', !!sim.holdLocked);
     }
 
-    function showMenu(kind) {
+    function buildNearBridgeTaunt(nb) {
+      const pal = root.SandPalette;
+      const colorName = (nb && pal[nb.color]) ? pal[nb.color].name : '彩沙';
+      const pct = nb ? nb.pct : 0;
+      const gapPx = nb ? nb.gapPx : 100;
+      if (pct >= 88) {
+        return '😱 <strong>' + colorName + '流沙已经连到 ' + pct + '% 宽度！</strong>就差最后 <strong>' + gapPx + ' 像素</strong>几颗沙粒就贯通大塌方了！沙堆顶穿！';
+      }
+      if (pct >= 72) {
+        return '💥 只差几像素就贯通消除了！<strong>' + colorName + '流沙横跨 ' + pct + '% 沙仓</strong>，仅缺最后 <strong>' + gapPx + ' 像素</strong>，惨被沙堆顶穿！';
+      }
+      return '💢 沙堆顶穿！盘面最宽的<strong>' + colorName + '流沙</strong>才连到 <strong>' + pct + '% 宽度</strong>就被地底涨沙顶爆了，不服再来！';
+    }
+
+    function showMenu(kind, nearBridge) {
       inMenu = true;
+      menuKind = kind || 'title';
       if (!demoMode && sim.state === 'playing') sim.state = 'paused';
+      ui.overlay.classList.remove('instant');
       syncRecords();
       if (kind === 'pause') {
+        ui.modalEmblem.textContent = '⏳';
         ui.modalTitle.textContent = '沙漏暂歇';
+        ui.modalTaunt.classList.add('hidden');
+        ui.failCounter.classList.add('hidden');
         ui.modalDesc.innerHTML = '当前模式：<strong>' + (sim.mode === 'zen' ? '禅意慢速解压' : '经典无尽冲分') + '</strong><br/>当前得分 ' + sim.score + ' · 最大连消 ' + sim.maxCombo + '×';
+        ui.btnClassic.textContent = '⚡ 重开经典冲分';
+        ui.btnClassic.classList.remove('revenge');
+        ui.btnZen.textContent = '🌙 切到禅意解压';
         ui.btnResume.style.display = 'block';
       } else if (kind === 'gameover') {
-        ui.modalTitle.textContent = '沙丘封顶';
-        ui.modalDesc.innerHTML = '本局得分 <strong>' + sim.score + '</strong> · 贯通消除 ' + sim.clearCount + ' 次 · 最大连消 <strong>' + sim.maxCombo + '×</strong><br/>再开一局，刷新像素塌方记录！';
+        const nb = nearBridge || sim.analyzeNearBridge();
+        ui.modalEmblem.textContent = '💥';
+        ui.modalTitle.textContent = '沙堆顶穿！';
+        ui.modalTaunt.innerHTML = buildNearBridgeTaunt(nb);
+        ui.modalTaunt.classList.remove('hidden');
+        const streakTag = save.failStreak >= 2 ? (' · ' + save.failStreak + '连翻') : '';
+        ui.failCounter.textContent = '已封顶翻车 ' + save.failCount + ' 次' + streakTag + ' · 我就不信连不穿！';
+        ui.failCounter.classList.remove('hidden');
+        ui.modalDesc.innerHTML = '本局得分 <strong>' + sim.score + '</strong> · 贯通消除 ' + sim.clearCount + ' 次 · 涨沙 ' + sim.riseCount + ' 层 · 最大连消 <strong>' + sim.maxCombo + '×</strong>';
+        ui.btnClassic.textContent = '🔥 不服！0.1秒再掀沙漏';
+        ui.btnClassic.classList.add('revenge');
+        ui.btnZen.textContent = '🌙 歇会儿 · 禅意慢速解压';
         ui.btnResume.style.display = 'none';
       } else {
+        ui.modalEmblem.textContent = '⏳';
         ui.modalTitle.textContent = '流沙俄罗斯';
+        ui.modalTaunt.classList.add('hidden');
+        ui.failCounter.classList.add('hidden');
+        ui.btnClassic.textContent = '⚡ 经典无尽冲分';
+        ui.btnClassic.classList.remove('revenge');
+        ui.btnZen.textContent = '🌙 禅意慢速解压';
         ui.btnResume.style.display = 'none';
       }
       ui.overlay.classList.remove('hidden');
@@ -1255,10 +1617,11 @@ html, body {
 
     function startGame(mode) {
       audio.unlock();
-      demoMode = false; inMenu = false; lastSlotSig = '';
+      demoMode = false; inMenu = false; menuKind = 'playing'; lastSlotSig = '';
       sim.reset(mode);
       ui.modePill.textContent = mode === 'zen' ? '🌙 禅意慢速解压' : '⏳ 经典无尽冲分';
-      ui.overlay.classList.add('hidden');
+      ui.comboBanner.classList.remove('show', 'danger');
+      ui.overlay.classList.add('instant', 'hidden');
       syncRecords(); syncSlots();
     }
 
@@ -1290,16 +1653,37 @@ html, body {
           renderer.addShake(3.2 + Math.min(6, ev.combo * 1.4));
           const tag = ev.combo >= 2 ? ('⚡ +' + ev.pts + ' · ' + ev.combo + '× 塌方连消!') : ('✨ +' + ev.pts + ' 贯通消除');
           renderer.spawnFloat(tag, ev.y, ev.combo >= 2 ? '#fff4b8' : '#ffe29a');
-          ui.comboBanner.textContent = ev.combo >= 2 ? ('⚡ ' + ev.combo + '× 连锁塌方爆分') : '✨ 同色贯通 · 流沙化尘';
+          ui.comboBanner.classList.remove('danger');
+          ui.comboBanner.textContent = ev.combo >= 2 ? ('⚡ ' + ev.combo + '× 连锁塌方 · 涨沙已重置') : '✨ 同色贯通 · 涨沙计时清零';
           ui.comboBanner.classList.add('show');
           comboBannerTimer = 1.35;
           syncRecords();
+        } else if (ev.type === 'riseTick') {
+          if (!demoMode) audio.playRiseTick(ev.remain);
+        } else if (ev.type === 'siltRise') {
+          if (!demoMode) audio.playSiltRise();
+          renderer.addShake(6.5);
+          renderer.triggerSiltFlash();
+          for (let k = 0; k < 22; k++) {
+            renderer.spawnDust(Math.random() * root.SandConfig.COLS, root.SandConfig.ROWS - 3, 1 + (k % 4), true);
+          }
+          renderer.spawnFloat('⚠️ 沙漏涨沙！快连贯消除！', 112, '#ff7d6b');
+          ui.comboBanner.textContent = '⚠️ 地底涨沙 +' + ev.rows + 'px！快连消压回！';
+          ui.comboBanner.classList.add('danger', 'show');
+          comboBannerTimer = 1.6;
         } else if (ev.type === 'zenSweep') {
           if (!demoMode) audio.playZenSweep();
           renderer.spawnFloat('🌙 沙漏翻涌 · 禅意清底', 118, '#99fbf1');
         } else if (ev.type === 'gameover') {
           if (demoMode) { sim.reset('zen'); }
-          else { audio.playGameOver(); syncRecords(); showMenu('gameover'); }
+          else {
+            save.failCount++;
+            save.failStreak++;
+            writeSave(save);
+            audio.playGameOver();
+            syncRecords();
+            showMenu('gameover', ev.nearBridge);
+          }
         }
       }
       evs.length = 0;
@@ -1341,6 +1725,11 @@ html, body {
 
     // Keyboard controls
     root.addEventListener('keydown', function (e) {
+      if (inMenu && menuKind === 'gameover' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyR')) {
+        e.preventDefault();
+        startGame('classic');
+        return;
+      }
       if (e.code === 'KeyP' || e.code === 'Escape') {
         if (!demoMode) { if (inMenu && sim.state === 'paused') resumeGame(); else if (!inMenu) showMenu('pause'); }
         return;

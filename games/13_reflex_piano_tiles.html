@@ -175,7 +175,21 @@ html, body {
   font-size: 12px; font-weight: 800; color: #0c1229;
   background: linear-gradient(90deg, #6df5ff, #d396ff, #ffd875);
 }
-.fail-reason { margin-top: 6px; font-size: 11.5px; color: #ff99b0; }
+.fail-reason {
+  margin-top: 8px; padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; line-height: 1.45;
+  color: #ffd0db; background: rgba(255, 42, 92, 0.16); border: 1px solid rgba(255, 76, 120, 0.45);
+}
+.fail-reason.win { color: #9effef; background: rgba(64, 245, 224, 0.13); border-color: rgba(88, 244, 255, 0.4); }
+.fail-streak-pill {
+  margin: 6px auto 0; width: fit-content; padding: 3px 10px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; color: #ffcf7d;
+  background: rgba(255, 138, 48, 0.16); border: 1px solid rgba(255, 174, 72, 0.42);
+}
+.btn-retry-fire {
+  background: linear-gradient(90deg, #ff5e7e, #ffbe4f, #62f5ff) !important;
+  box-shadow: 0 0 20px rgba(255, 122, 136, 0.42);
+}
+.sc-fail-tag { color: #ff8aa8; font-weight: 700; }
 .stats-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .stat-box {
   padding: 8px 6px; border-radius: 12px;
@@ -274,6 +288,7 @@ button.btn-primary:active, button.btn-accent:active, button.btn-secondary:active
           <div id="resNewBest" class="new-best-tag hidden">★ 刷新本曲最高纪录</div>
           <div id="resRankTitle" class="rank-pill">疾风残影钢琴手</div>
           <p id="resFailReason" class="fail-reason hidden"></p>
+          <div id="resFailCount" class="fail-streak-pill hidden"></div>
           <div class="stats-grid">
             <div class="stat-box"><span class="st-l">精准率</span><strong id="stAcc">0%</strong></div>
             <div class="stat-box"><span class="st-l">最高连击</span><strong id="stCombo">0</strong></div>
@@ -281,7 +296,7 @@ button.btn-primary:active, button.btn-accent:active, button.btn-secondary:active
             <div class="stat-box"><span class="st-l">PERFECT</span><strong id="stPerf">0</strong></div>
           </div>
           <div class="modal-actions">
-            <button id="btnRetry" class="btn-primary" type="button">再来一把</button>
+            <button id="btnRetry" class="btn-primary btn-retry-fire" type="button">🔥 不服！0.1秒重弹本曲（空格）</button>
             <button id="btnShareCard" class="btn-accent" type="button">📸 生成战绩晒图卡</button>
             <div class="row-btns">
               <button id="btnNextSong" class="btn-secondary" type="button">下一曲 ▸</button>
@@ -466,13 +481,67 @@ const PianoSongs = (() => {
       prevLane = lanes[lanes.length - 1];
     }
     const lastEnd = notes.reduce((mx, n) => Math.max(mx, n.t + n.dur), startTime);
+    const bombs = [];
+    if (song.index >= 3) {
+      const cadence = song.stars >= 5 ? 7 : song.stars === 4 ? 8 : 9;
+      let lastBombT = startTime + 0.9, bSeq = 0;
+      const limit = song.endless ? notes.length - 1 : notes.length - 3;
+      for (let i = loopIndex === 0 ? 5 : 2; i < limit; i++) {
+        const n = notes[i];
+        if (n.isChord || n.type === 'hold' || i % cadence !== 4 || n.t - lastBombT < 1.15) continue;
+        const cands = [(n.lane + 1) % 4, (n.lane + 3) % 4, (n.lane + 2) % 4];
+        const bLane = cands.find(l => !notes.some(m => m.lane === l && n.t >= m.t - 0.3 && n.t <= m.t + m.dur + 0.3));
+        if (bLane !== undefined) {
+          bombs.push({ id: `b_${loopIndex}_${++bSeq}`, t: n.t, lane: bLane, type: 'bomb', state: 'pending', loopIndex });
+          lastBombT = n.t;
+        }
+      }
+    }
     return {
-      notes,
+      notes, bombs,
       endTime: Math.max(startTime + totalBeats * secPerBeat, lastEnd),
-      busyUntil,
-      nextIdOffset: nextId - 1,
-      bpmEffective: Math.round(song.bpm * speedMult)
+      busyUntil, nextIdOffset: nextId - 1, bpmEffective: Math.round(song.bpm * speedMult)
     };
+  }
+
+  function buildTaunt(st) {
+    const lane = (st.failLane ?? 0) + 1, left = Math.max(0, st.totalNotes - st.hitCount);
+    const cause = st.failType === 'bomb'
+      ? `手贱按到第 ${lane} 轨红雷块当场断弦`
+      : st.failType === 'empty' ? `刚才手快点空了第 ${lane} 轨` : `漏掉了第 ${lane} 轨音块`;
+    let tauntLine = '';
+    if (!st.cleared) {
+      if (st.endless) {
+        const nextNeed = st.crowns === 0 ? 36 : st.crowns === 1 ? 80 : 150;
+        const gapScore = st.prevBestScore - st.score;
+        if (st.prevBestScore > 0 && gapScore > 0 && gapScore <= 800) {
+          tauntLine = `啊啊啊！就差 ${gapScore} 分破纪录！！${cause}气死我了！`;
+        } else if (st.crowns < 3) {
+          tauntLine = `距第 ${st.crowns + 1} 颗皇冠仅差 ${Math.max(1, nextNeed - st.hitCount)} 个音符！${cause}！`;
+        } else {
+          tauntLine = `狂飙 ${st.hitCount} 块（峰值 ${st.peakBpm} BPM）倒在最后关头！${cause}！`;
+        }
+      } else if (left <= 8) {
+        tauntLine = `啊啊啊！就差最后 ${left} 个音符就全曲通关了！！${cause}气死我了！`;
+      } else if (st.hitCount <= 6) {
+        tauntLine = `开局才弹 ${st.hitCount} 个音符就翻车？${cause}，手太急了！`;
+      } else {
+        tauntLine = `冲到 ${st.progressPct}%（距通关差 ${left} 个音符）！${cause}！`;
+      }
+    } else if (st.crowns < 3) {
+      tauntLine = st.accuracy < 92
+        ? `差一点满星！精准率还差 ${92 - st.accuracy}% 就拿 3 皇冠，手再稳一点！`
+        : `通关只差临门一脚！再稳住 ${Math.max(1, Math.floor(st.totalNotes * 0.85) - st.maxCombo)} 连击就满星 3 皇冠！`;
+    } else if (st.peakBpm > st.bpm) {
+      tauntLine = `🔥 顶住后半段 ${st.peakBpm} BPM 疾风提速满星通关！评论区贴图接战！`;
+    }
+    const goal = st.endless ? '今天非冲破 150 块不可！' : '今天非拿下 3 皇冠不可！';
+    const failStreakText = st.songFails > 0
+      ? (st.cleared && st.crowns >= 3
+        ? `🏆 历经 ${st.songFails} 次翻车终成 3 皇冠大师！`
+        : `💀 本曲已手滑翻车 ${st.songFails} 次 · ${goal}`)
+      : '';
+    return { tauntLine, failStreakText };
   }
 
   function evaluateRank(stats) {
@@ -494,7 +563,7 @@ const PianoSongs = (() => {
   }
 
   function getSongById(id) { return SONGS.find(s => s.id === id) || SONGS[0]; }
-  const api = { SONGS, noteToMidi, midiToFreq, parseScoreTokens, compileLoop, evaluateRank, getSongById };
+  const api = { SONGS, noteToMidi, midiToFreq, parseScoreTokens, compileLoop, buildTaunt, evaluateRank, getSongById };
   if (typeof globalThis !== 'undefined') globalThis.__PIANO_SONGS__ = api;
   return api;
 })();
@@ -716,6 +785,24 @@ const PianoAudio = (() => {
     });
   }
 
+  function playBombFail() {
+    const c = ensure();
+    if (!c) return;
+    stopAllHolds();
+    const now = c.currentTime;
+    [[240, 52, 'sawtooth', 0.2], [510, 110, 'square', 0.12]].forEach(([f0, f1, type, pk], i) => {
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f0, now + i * 0.025);
+      osc.frequency.exponentialRampToValueAtTime(f1, now + 0.32);
+      g.gain.setValueAtTime(0.0001, now + i * 0.025);
+      g.gain.linearRampToValueAtTime(pk, now + i * 0.025 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      osc.connect(g); g.connect(dryBus);
+      osc.start(now + i * 0.025); osc.stop(now + 0.37);
+    });
+  }
+
   function playWinFanfare() {
     [60, 64, 67, 72, 76].forEach((m, i) => {
       setTimeout(() => spawnPianoTone(m, { velocity: 0.65, decay: 0.72 }), i * 75);
@@ -730,7 +817,7 @@ const PianoAudio = (() => {
 
   function isMuted() { return muted; }
 
-  return { ensure, playNote, releaseHold, stopAllHolds, playFeverUp, playFail, playWinFanfare, setMuted, isMuted };
+  return { ensure, playNote, releaseHold, stopAllHolds, playFeverUp, playFail, playBombFail, playWinFanfare, setMuted, isMuted };
 })();
 
 
@@ -832,7 +919,19 @@ const PianoStageRender = (() => {
       ctx.stroke();
     }
 
-    // FEVER 极光狂热轨道边框流光
+    // FEVER 极光狂热轨道边框流光 + 疾风提速流线
+    const rushRatio = Math.max(0, Math.min(1, ((st.speedRate || 1) - 1.02) / 0.16));
+    if (rushRatio > 0.05) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255,112,188,${(0.18 + rushRatio * 0.38).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      for (let k = 0; k < 6; k++) {
+        const sy = ((now * (460 + rushRatio * 260) + k * 124) % (H + 90)) - 45;
+        const sx = k % 2 === 0 ? PAD_X + 3 : PAD_X + TRACK_W - 3;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + 36); ctx.stroke();
+      }
+      ctx.restore();
+    }
     if (st.feverTier > 0) {
       const hue = (now * (90 + st.feverTier * 55)) % 360;
       const grad = ctx.createLinearGradient(0, 0, 0, H);
@@ -1076,6 +1175,46 @@ const PianoRender = (() => {
     ctx.restore();
   }
 
+  function drawBombNote(ctx, b, x, w, drawBottom, isTriggered, now) {
+    const h = 92;
+    const y = drawBottom - h;
+    const pulse = 0.55 + 0.45 * Math.sin(now * 16 + b.lane);
+    const g = ctx.createLinearGradient(x, y, x, drawBottom);
+    g.addColorStop(0, isTriggered ? '#ff6a7e' : '#63091f');
+    g.addColorStop(0.55, isTriggered ? '#ff123c' : '#2d0411');
+    g.addColorStop(1, '#180209');
+    ctx.save();
+    ctx.globalAlpha = b.state === 'passed' ? 0.32 : 1;
+    S.roundRect(ctx, x + 2, y, w - 4, h, 12);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.shadowColor = '#ff2255';
+    ctx.shadowBlur = isTriggered ? 24 : (8 + pulse * 10);
+    ctx.strokeStyle = isTriggered ? '#fff1b8' : `rgba(255,62,102,${(0.65 + pulse * 0.35).toFixed(2)})`;
+    ctx.lineWidth = isTriggered ? 3.2 : 2.2;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // 中心红色警示叉
+    const cx = x + w / 2, cy = y + h * 0.42, arm = 14;
+    ctx.strokeStyle = '#ff4b72';
+    ctx.lineWidth = 4.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - arm, cy - arm); ctx.lineTo(cx + arm, cy + arm);
+    ctx.moveTo(cx + arm, cy - arm); ctx.lineTo(cx - arm, cy + arm);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffe5ec';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ff9bb3';
+    ctx.font = '900 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(isTriggered ? '💥 炸裂!' : '红雷·别按', cx, drawBottom - 12);
+    ctx.restore();
+  }
+
   function drawNotes(ctx, st, now) {
     const pxPerSec = st.pxPerSec;
     const tNow = st.songTime;
@@ -1123,6 +1262,14 @@ const PianoRender = (() => {
 
       if (isHold) drawHoldNote(ctx, n, x, w, drawTop, drawBottom, isMissed, now);
       else drawTapNote(ctx, n, x, w, drawBottom, isMissed, st.phase === 'ready' && n.id === st.firstNoteId, now);
+    }
+
+    const bombs = st.bombs || [];
+    for (const b of bombs) {
+      const headY = S.HIT_Y - (b.t - tNow) * pxPerSec;
+      if (headY - 96 > S.H + 30 || headY < -120) continue;
+      const isTriggered = Boolean(b.state === 'triggered' || (st.failInfo && st.failInfo.bombId === b.id));
+      drawBombNote(ctx, b, S.laneX(b.lane) + 6, S.LANE_W - 12, headY, isTriggered, now);
     }
   }
 
@@ -1314,7 +1461,7 @@ const PianoShareCard = (() => {
 // 核心判定状态机：120Hz 步进、零冤枉判定、双押同步、长按蓄力、FEVER 倍率、无尽加速与存档
 const PianoCore = (() => {
   const SAVE_KEY = 'neon_piano_tiles_v1';
-  const PERFECT_WIN = 0.08, EARLY_ACCEPT = 0.245, MISS_LATE = 0.185, DOUBLE_TAP_GUARD = 0.085;
+  const PERFECT_WIN = 0.08, EARLY_ACCEPT = 0.245, MISS_LATE = 0.185, DOUBLE_TAP_GUARD = 0.085, BOMB_HIT_WIN = 0.17;
   const hooks = { onHud: null, onResult: null, onSpeedUp: null };
 
   function loadSave() {
@@ -1326,8 +1473,8 @@ const PianoCore = (() => {
   const persistSave = () => { try { if (typeof localStorage !== 'undefined') localStorage.setItem(SAVE_KEY, JSON.stringify(state.save)); } catch (_) {} };
 
   const state = {
-    phase: 'menu', song: null, notes: [], firstNoteId: 1,
-    songTime: 0, endTime: 0, pxPerSec: 420, targetPxPerSec: 420,
+    phase: 'menu', song: null, notes: [], bombs: [], firstNoteId: 1,
+    songTime: 0, endTime: 0, pxPerSec: 420, targetPxPerSec: 420, speedRate: 1, rushBannerStage: 0,
     effectiveBpm: 108, peakBpm: 108, loopIndex: 0, nextIdOffset: 0,
     busyUntil: [-10, -10, -10, -10],
     score: 0, combo: 0, maxCombo: 0, comboPop: 0, feverTier: 0,
@@ -1349,14 +1496,14 @@ const PianoCore = (() => {
     return (cleared || ratio >= 0.48) ? 1 : 0;
   }
 
-  function spawnHitBurst(lane, isPerfect) {
+  function spawnHitBurst(lane, isPerfect, isBomb = false) {
     const x = 10 + (lane + 0.5) * 92.5, y = 568;
-    const col = isPerfect ? '#7af8ff' : '#c78cff';
-    state.rings.push({ x, y, radius: 14, color: isPerfect ? '#ffe27a' : '#c78cff', life: 0.28, maxLife: 0.28 });
-    const count = isPerfect ? 14 : 8;
+    const col = isBomb ? '#ff3360' : (isPerfect ? '#7af8ff' : '#c78cff');
+    state.rings.push({ x, y, radius: isBomb ? 18 : 14, color: isBomb ? '#ff406c' : (isPerfect ? '#ffe27a' : '#c78cff'), life: isBomb ? 0.38 : 0.28, maxLife: isBomb ? 0.38 : 0.28 });
+    const count = isBomb ? 22 : (isPerfect ? 14 : 8);
     for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4, spd = 95 + Math.random() * 190;
-      state.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 65, size: (isPerfect ? 4.5 : 3.5) + Math.random() * 3, color: i % 3 === 0 ? '#ffe174' : col, rot: Math.random() * 6, life: 0.36 + Math.random() * 0.16, maxLife: 0.52 });
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4, spd = (isBomb ? 140 : 95) + Math.random() * (isBomb ? 240 : 190);
+      state.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - (isBomb ? 90 : 65), size: (isBomb ? 5.5 : isPerfect ? 4.5 : 3.5) + Math.random() * 3, color: isBomb ? (i % 2 === 0 ? '#ff2a58' : '#ffb84d') : (i % 3 === 0 ? '#ffe174' : col), rot: Math.random() * 6, life: 0.38 + Math.random() * 0.18, maxLife: 0.56 });
     }
   }
 
@@ -1367,8 +1514,9 @@ const PianoCore = (() => {
     const speedMult = Math.min(2.1, 1 + state.loopIndex * 0.1);
     const c = PianoSongs.compileLoop(state.song, { loopIndex: state.loopIndex, startTime: state.endTime + 0.14, speedMult, idOffset: state.nextIdOffset, busyUntil: state.busyUntil });
     state.notes.push(...c.notes);
-    Object.assign(state, { endTime: c.endTime, busyUntil: c.busyUntil, nextIdOffset: c.nextIdOffset, effectiveBpm: c.bpmEffective, peakBpm: Math.max(state.peakBpm, c.bpmEffective), targetPxPerSec: Math.min(820, state.song.scrollSpeed * (0.94 + speedMult * 0.14)), speedBannerTimer: 1.65 });
-    if (hooks.onSpeedUp) hooks.onSpeedUp(state.loopIndex + 1, c.bpmEffective);
+    if (c.bombs && c.bombs.length) state.bombs.push(...c.bombs);
+    Object.assign(state, { endTime: c.endTime, busyUntil: c.busyUntil, nextIdOffset: c.nextIdOffset, effectiveBpm: c.bpmEffective, peakBpm: Math.max(state.peakBpm, c.bpmEffective), targetPxPerSec: Math.min(840, state.song.scrollSpeed * (0.94 + speedMult * 0.14)), speedBannerTimer: 1.65 });
+    if (hooks.onSpeedUp) hooks.onSpeedUp(`⚡ 狂飙第 ${state.loopIndex + 1} 轮 · ${c.bpmEffective} BPM!`);
   }
 
   function startSong(songId) {
@@ -1376,8 +1524,8 @@ const PianoCore = (() => {
     PianoAudio.stopAllHolds();
     const c = PianoSongs.compileLoop(song, { loopIndex: 0, startTime: 0, speedMult: 1, idOffset: 0 });
     Object.assign(state, {
-      phase: 'ready', song, notes: c.notes, firstNoteId: c.notes[0]?.id || 1,
-      songTime: 0, endTime: c.endTime, pxPerSec: song.scrollSpeed, targetPxPerSec: song.scrollSpeed,
+      phase: 'ready', song, notes: c.notes, bombs: c.bombs || [], firstNoteId: c.notes[0]?.id || 1,
+      songTime: 0, endTime: c.endTime, pxPerSec: song.scrollSpeed, targetPxPerSec: song.scrollSpeed, speedRate: 1, rushBannerStage: 0,
       effectiveBpm: song.bpm, peakBpm: song.bpm, loopIndex: 0, nextIdOffset: c.nextIdOffset, busyUntil: c.busyUntil,
       score: 0, combo: 0, maxCombo: 0, comboPop: 0, feverTier: 0,
       perfect: 0, great: 0, hitCount: 0, activePlaySec: 0, hitHistory: [],
@@ -1387,23 +1535,19 @@ const PianoCore = (() => {
     if (hooks.onHud) hooks.onHud();
   }
 
-  function triggerFail(reason, lane, noteId = null) {
+  function triggerFail(reason, lane, noteId = null, type = 'empty', bombId = null) {
     if (state.phase === 'failing' || state.phase === 'result') return;
-    state.phase = 'failing';
-    state.failTimer = 0.56;
-    state.failInfo = { label: reason, lane, noteId };
-    state.shake = 7.5;
+    Object.assign(state, { phase: 'failing', failTimer: 0.44, failInfo: { label: reason, lane, noteId, type, bombId }, shake: type === 'bomb' ? 12 : 7.5 });
     state.hitHistory.push(0);
-    PianoAudio.playFail();
-    if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(38);
+    if (type === 'bomb') { spawnHitBurst(lane, false, true); (PianoAudio.playBombFail || PianoAudio.playFail)(); }
+    else PianoAudio.playFail();
+    if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(type === 'bomb' ? [30, 20, 45] : 38);
   }
 
   function hitNote(note, dt) {
     const isPerfect = Math.abs(dt) <= PERFECT_WIN;
     state.laneLastHitAt[note.lane] = state.songTime;
-    state.hitCount += 1;
-    state.combo += 1;
-    state.comboPop = 1;
+    state.hitCount += 1; state.combo += 1; state.comboPop = 1;
     if (state.combo > state.maxCombo) state.maxCombo = state.combo;
     const newTier = getFeverTier(state.combo);
     if (newTier > state.feverTier) { state.feverTier = newTier; PianoAudio.playFeverUp(newTier); }
@@ -1423,9 +1567,7 @@ const PianoCore = (() => {
 
   function handleLaneDown(lane) {
     if (lane < 0 || lane > 3) return;
-    PianoAudio.ensure();
-    state.laneDown[lane] = true;
-    state.laneFlash[lane] = 1;
+    PianoAudio.ensure(); state.laneDown[lane] = true; state.laneFlash[lane] = 1;
     if (state.phase === 'ready') {
       const first = state.notes[0];
       if (!first) return;
@@ -1434,7 +1576,6 @@ const PianoCore = (() => {
       return;
     }
     if (state.phase !== 'playing') return;
-
     let target = null, bestDt = Infinity;
     for (const n of state.notes) {
       if (n.lane !== lane || n.state !== 'pending') continue;
@@ -1443,10 +1584,14 @@ const PianoCore = (() => {
       if (dt <= EARLY_ACCEPT && Math.abs(dt) < Math.abs(bestDt)) { target = n; bestDt = dt; }
       if (dt > EARLY_ACCEPT) break;
     }
-    if (target) hitNote(target, bestDt);
-    else if (state.songTime - state.laneLastHitAt[lane] > DOUBLE_TAP_GUARD) {
-      triggerFail(`误触第 ${lane + 1} 轨空道`, lane, null);
+    if (target) { hitNote(target, bestDt); return; }
+    for (const b of state.bombs) {
+      if (b.lane !== lane || b.state !== 'pending') continue;
+      const dt = b.t - state.songTime;
+      if (Math.abs(dt) <= BOMB_HIT_WIN) { b.state = 'triggered'; triggerFail('💥 手贱按到红雷块当场断弦！', lane, null, 'bomb', b.id); return; }
+      if (dt > BOMB_HIT_WIN) break;
     }
+    if (state.songTime - state.laneLastHitAt[lane] > DOUBLE_TAP_GUARD) triggerFail(`手滑点空第 ${lane + 1} 轨`, lane, null, 'empty', null);
   }
 
   function handleLaneUp(lane) {
@@ -1454,49 +1599,39 @@ const PianoCore = (() => {
     state.laneDown[lane] = false;
     if (state.phase !== 'playing') return;
     for (const n of state.notes) {
-      if (n.lane === lane && n.state === 'holding') {
-        const heldRatio = n.dur > 0 ? (state.songTime - n.t) / n.dur : 1;
-        PianoAudio.releaseHold(n.id);
-        if (heldRatio >= 0.68 || (n.t + n.dur) - state.songTime <= 0.14) {
-          n.state = 'hit';
-          state.score += Math.round(40 * getFeverMult(state.feverTier));
-          spawnHitBurst(lane, true);
-        } else {
-          n.state = 'broken'; state.combo = 0; state.feverTier = 0;
-          setJudge('长按过早松手', '#ff9db4');
-        }
-      }
+      if (n.lane !== lane || n.state !== 'holding') continue;
+      const heldRatio = n.dur > 0 ? (state.songTime - n.t) / n.dur : 1;
+      PianoAudio.releaseHold(n.id);
+      if (heldRatio >= 0.68 || (n.t + n.dur) - state.songTime <= 0.14) {
+        n.state = 'hit'; state.score += Math.round(40 * getFeverMult(state.feverTier)); spawnHitBurst(lane, true);
+      } else { n.state = 'broken'; state.combo = 0; state.feverTier = 0; setJudge('长按过早松手', '#ff9db4'); }
     }
   }
 
   function finishRun(cleared) {
-    PianoAudio.stopAllHolds();
-    state.phase = 'result';
-    const total = state.notes.length;
-    const judged = Math.max(1, state.hitCount + (cleared ? 0 : 1));
+    PianoAudio.stopAllHolds(); state.phase = 'result';
+    const total = state.notes.length, judged = Math.max(1, state.hitCount + (cleared ? 0 : 1));
     const acc = Math.min(100, Math.round(((state.perfect + state.great * 0.72) / judged) * 100));
     const tps = state.activePlaySec > 0.35 ? state.hitCount / state.activePlaySec : state.hitCount;
     const crowns = calcCrowns(state.song, cleared, acc, state.perfect, state.hitCount, state.maxCombo, total);
     const progressPct = state.song.endless ? 100 : Math.min(100, Math.round((state.hitCount / Math.max(1, total)) * 100));
-
-    const prev = state.save.songs[state.song.id] || { bestScore: 0, bestCombo: 0, crowns: 0, bestTps: 0 };
-    const isNewBest = state.score > prev.bestScore;
+    const prev = state.save.songs[state.song.id] || { bestScore: 0, bestCombo: 0, crowns: 0, bestTps: 0, fails: 0 };
+    const isNewBest = state.score > prev.bestScore, songFails = Number(prev.fails || 0) + (cleared ? 0 : 1);
     state.save.songs[state.song.id] = {
       bestScore: Math.max(prev.bestScore, state.score), bestCombo: Math.max(prev.bestCombo, state.maxCombo),
-      crowns: Math.max(prev.crowns, crowns), bestTps: Math.max(prev.bestTps || 0, Number(tps.toFixed(2)))
+      crowns: Math.max(prev.crowns, crowns), bestTps: Math.max(prev.bestTps || 0, Number(tps.toFixed(2))), fails: songFails
     };
     if (tps > state.save.bestTps) state.save.bestTps = Number(tps.toFixed(2));
     persistSave();
-
     const stats = {
       songId: state.song.id, songTitle: state.song.title, bpm: state.song.bpm, peakBpm: state.peakBpm,
-      endless: state.song.endless, cleared, score: state.score, crowns, accuracy: acc,
-      maxCombo: state.maxCombo, perfect: state.perfect, great: state.great,
-      hitCount: state.hitCount, tps, progressPct, isNewBest,
-      failReason: cleared ? '' : (state.failInfo?.label || '节奏中断'),
-      hitHistory: state.hitHistory.slice()
+      endless: state.song.endless, cleared, score: state.score, crowns, accuracy: acc, maxCombo: state.maxCombo,
+      perfect: state.perfect, great: state.great, hitCount: state.hitCount, totalNotes: total,
+      notesLeft: Math.max(0, total - state.hitCount), tps, progressPct, isNewBest, prevBestScore: prev.bestScore,
+      songFails, failType: state.failInfo?.type || 'miss', failLane: state.failInfo?.lane ?? 0,
+      failReason: cleared ? '' : (state.failInfo?.label || '节奏中断'), hitHistory: state.hitHistory.slice()
     };
-    stats.rank = PianoSongs.evaluateRank(stats);
+    Object.assign(stats, PianoSongs.buildTaunt(stats), { rank: PianoSongs.evaluateRank(stats) });
     state.lastResult = stats;
     if (cleared) PianoAudio.playWinFanfare();
     if (hooks.onResult) hooks.onResult(stats);
@@ -1504,12 +1639,9 @@ const PianoCore = (() => {
 
   function step(dt) {
     for (let i = 0; i < 4; i++) state.laneFlash[i] = state.laneDown[i] ? 1 : Math.max(0, state.laneFlash[i] - dt * 5.2);
-    state.comboPop = Math.max(0, state.comboPop - dt * 6);
-    state.judgeTimer = Math.max(0, state.judgeTimer - dt);
-    state.shake = Math.max(0, state.shake - dt * 24);
-    if (state.pxPerSec < state.targetPxPerSec) state.pxPerSec = Math.min(state.targetPxPerSec, state.pxPerSec + dt * 28);
+    state.comboPop = Math.max(0, state.comboPop - dt * 6); state.judgeTimer = Math.max(0, state.judgeTimer - dt); state.shake = Math.max(0, state.shake - dt * 24);
+    if (state.pxPerSec < state.targetPxPerSec) state.pxPerSec = Math.min(state.targetPxPerSec, state.pxPerSec + dt * 38);
     if (state.speedBannerTimer > 0) state.speedBannerTimer = Math.max(0, state.speedBannerTimer - dt);
-
     for (let i = state.rings.length - 1; i >= 0; i--) { const r = state.rings[i]; r.life -= dt; r.radius += dt * 165; if (r.life <= 0) state.rings.splice(i, 1); }
     for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt; p.rot += dt * 5; if (p.life <= 0) state.particles.splice(i, 1); }
     if (state.phase === 'failing') {
@@ -1518,31 +1650,33 @@ const PianoCore = (() => {
       return;
     }
     if (state.phase !== 'playing') return;
-
-    state.songTime += dt;
-    state.activePlaySec += dt;
+    if (!state.song.endless && state.endTime > 0) {
+      const prog = Math.min(1, state.songTime / state.endTime), half = prog > 0.42 ? Math.min(1, (prog - 0.42) / 0.5) : 0;
+      const targetRate = Math.min(1.18, 1 + 0.18 * half * (0.45 + 0.55 * Math.min(1, state.combo / 24)));
+      state.speedRate += (targetRate - state.speedRate) * Math.min(1, dt * 3.5);
+      state.effectiveBpm = Math.round(state.song.bpm * state.speedRate);
+      state.peakBpm = Math.max(state.peakBpm, state.effectiveBpm);
+      state.targetPxPerSec = state.song.scrollSpeed * (1 + (state.speedRate - 1) * 1.25);
+      const boostPct = Math.round((state.speedRate - 1) * 100);
+      if (boostPct >= 7 && state.rushBannerStage === 0) {
+        state.rushBannerStage = 1; state.speedBannerTimer = 1.65;
+        if (hooks.onSpeedUp) hooks.onSpeedUp(`🔥 后半段疾风提速 +${boostPct}% · 稳住别按红雷！`);
+      } else if (boostPct >= 14 && state.rushBannerStage === 1) {
+        state.rushBannerStage = 2; state.speedBannerTimer = 1.65;
+        if (hooks.onSpeedUp) hooks.onSpeedUp(`⚡ 终段狂风冲刺 +${boostPct}% · 冲向 3 皇冠！`);
+      }
+    }
+    state.songTime += dt * state.speedRate; state.activePlaySec += dt;
+    for (const b of state.bombs) if (b.state === 'pending' && state.songTime - b.t > 0.22) b.state = 'passed';
     for (const n of state.notes) {
       if (n.state === 'holding') {
         n.holdTickAccum += dt;
-        if (n.holdTickAccum >= 0.065) {
-          n.holdTickAccum -= 0.065;
-          state.score += Math.round(14 * getFeverMult(state.feverTier));
-          spawnHitBurst(n.lane, true);
-        }
-        if (state.songTime >= n.t + n.dur) {
-          n.state = 'hit'; PianoAudio.releaseHold(n.id);
-          state.score += Math.round(45 * getFeverMult(state.feverTier));
-        }
-      } else if (n.state === 'pending' && state.songTime - n.t > MISS_LATE) {
-        triggerFail(`漏掉第 ${n.lane + 1} 轨音块`, n.lane, n.id);
-        return;
-      }
+        if (n.holdTickAccum >= 0.065) { n.holdTickAccum -= 0.065; state.score += Math.round(14 * getFeverMult(state.feverTier)); spawnHitBurst(n.lane, true); }
+        if (state.songTime >= n.t + n.dur) { n.state = 'hit'; PianoAudio.releaseHold(n.id); state.score += Math.round(45 * getFeverMult(state.feverTier)); }
+      } else if (n.state === 'pending' && state.songTime - n.t > MISS_LATE) { triggerFail(`漏掉第 ${n.lane + 1} 轨音块`, n.lane, n.id, 'miss', null); return; }
     }
-    if (state.song.endless) {
-      if (state.endTime - state.songTime < 2.2) appendNextEndlessLoop();
-    } else if (state.songTime >= state.endTime + 0.32 && !state.notes.some(n => n.state === 'pending' || n.state === 'holding')) {
-      finishRun(true);
-    }
+    if (state.song.endless) { if (state.endTime - state.songTime < 2.2) appendNextEndlessLoop(); }
+    else if (state.songTime >= state.endTime + 0.32 && !state.notes.some(n => n.state === 'pending' || n.state === 'holding')) finishRun(true);
     if (hooks.onHud) hooks.onHud();
   }
 
@@ -1573,7 +1707,10 @@ const PianoAppUI = (() => {
     const st = PianoCore.state;
     if (!$('hudScore') || !st.song) return;
     $('hudScore').textContent = String(st.score);
-    $('hudBpmTag').textContent = st.song.endless ? `${st.effectiveBpm} BPM · L${st.loopIndex + 1}` : `${st.effectiveBpm} BPM`;
+    const boostPct = Math.round(((st.speedRate || 1) - 1) * 100);
+    $('hudBpmTag').textContent = st.song.endless
+      ? `${st.effectiveBpm} BPM · L${st.loopIndex + 1}`
+      : (boostPct >= 2 ? `${st.effectiveBpm} BPM · +${boostPct}%` : `${st.effectiveBpm} BPM`);
     const pct = st.song.endless
       ? Math.min(100, ((st.hitCount % 80) / 80) * 100)
       : Math.min(100, Math.max(0, (st.songTime / Math.max(0.1, st.endTime)) * 100));
@@ -1584,16 +1721,12 @@ const PianoAppUI = (() => {
       feverEl.classList.remove('hidden');
       const m = PianoCore.getFeverMult(st.feverTier);
       feverEl.textContent = st.feverTier >= 3 ? '🔥 FEVER MAX · 3×' : `⚡ FEVER LV.${st.feverTier} · ${m}×`;
-    } else {
-      feverEl.classList.add('hidden');
-    }
+    } else feverEl.classList.add('hidden');
 
     if (st.speedBannerTimer <= 0) $('hudSpeedBanner').classList.add('hidden');
     const acc = st.hitCount > 0 ? Math.round(((st.perfect + st.great * 0.72) / st.hitCount) * 100) : 100;
     const liveCrowns = PianoCore.calcCrowns(st.song, !st.song.endless && pct > 96, acc, st.perfect, st.hitCount, st.maxCombo, st.notes.length);
-    document.querySelectorAll('#hudCrowns .cr').forEach((el) => {
-      el.classList.toggle('lit', Number(el.dataset.c) <= liveCrowns);
-    });
+    document.querySelectorAll('#hudCrowns .cr').forEach((el) => { el.classList.toggle('lit', Number(el.dataset.c) <= liveCrowns); });
   }
 
   function renderSongList() {
@@ -1602,15 +1735,17 @@ const PianoAppUI = (() => {
     const st = PianoCore.state;
     let totalCrowns = 0;
     box.innerHTML = PianoSongs.SONGS.map((s) => {
-      const rec = st.save.songs[s.id] || { bestScore: 0, bestCombo: 0, crowns: 0 };
+      const rec = st.save.songs[s.id] || { bestScore: 0, bestCombo: 0, crowns: 0, fails: 0 };
       totalCrowns += rec.crowns;
       const starStr = s.endless ? '★★★★★∞' : '★'.repeat(s.stars) + '☆'.repeat(5 - s.stars);
       const crownHtml = [1, 2, 3].map(c => `<span class="${c <= rec.crowns ? '' : 'dim'}">👑</span>`).join('');
-      const bestLine = rec.bestScore > 0 ? `最高 ${rec.bestScore} · 连击 ${rec.bestCombo}` : '尚未挑战 · 点击开弹';
+      const failTag = rec.fails > 0 ? ` · <span class="sc-fail-tag">翻车${rec.fails}次</span>` : '';
+      const trapTag = s.index >= 3 ? '<span>✕红雷</span>' : '';
+      const bestLine = rec.bestScore > 0 ? `最高 ${rec.bestScore} · 连击 ${rec.bestCombo}${failTag}` : `尚未挑战 · 点击开弹${failTag}`;
       return `<button class="song-card ${s.endless ? 'endless' : ''}" data-song="${s.id}" type="button">
         <div class="sc-left">
           <div class="sc-title-row"><span class="sc-num">${s.index}</span><span class="sc-name">${s.title}</span></div>
-          <div class="sc-meta"><span class="sc-stars">${starStr}</span><span>${s.bpm} BPM</span><span>${s.subtitle.split(' · ')[0]}</span></div>
+          <div class="sc-meta"><span class="sc-stars">${starStr}</span><span>${s.bpm} BPM</span>${trapTag}<span>${s.subtitle.split(' · ')[0]}</span></div>
           <div class="sc-best">${bestLine}</div>
         </div>
         <div class="sc-right"><div class="sc-crowns">${crownHtml}</div><span class="sc-play">${s.endless ? '狂飙 ▸' : '演奏 ▸'}</span></div>
@@ -1624,16 +1759,11 @@ const PianoAppUI = (() => {
   }
 
   function launchSong(songId) {
-    pointerLanes.clear();
-    keyDownSet.clear();
+    pointerLanes.clear(); keyDownSet.clear();
     PianoCore.startSong(songId);
-    $('menuOverlay').classList.add('hidden');
-    $('pauseOverlay').classList.add('hidden');
-    $('resultOverlay').classList.add('hidden');
-    $('cardOverlay').classList.add('hidden');
+    ['menuOverlay', 'pauseOverlay', 'resultOverlay', 'cardOverlay', 'hudSpeedBanner'].forEach(id => $(id).classList.add('hidden'));
     $('playHud').classList.remove('hidden');
     $('hudSongName').textContent = PianoCore.state.song.title;
-    $('hudSpeedBanner').classList.add('hidden');
     updateHud();
   }
 
@@ -1641,15 +1771,21 @@ const PianoAppUI = (() => {
     $('playHud').classList.add('hidden');
     $('resultOverlay').classList.remove('hidden');
     const badge = $('resBadge');
-    badge.textContent = res.cleared ? '演奏完美收官' : (res.endless ? '修罗场挑战结算' : '节奏中断');
-    badge.classList.toggle('fail', !res.cleared && !res.endless);
+    badge.textContent = res.cleared ? '演奏完美收官' : (res.failType === 'bomb' ? '💥 红雷炸裂断弦' : (res.endless ? '修罗场挑战结算' : '手滑翻车结算'));
+    badge.classList.toggle('fail', !res.cleared);
     $('resTitle').textContent = res.songTitle;
     $('resCrowns').innerHTML = [1, 2, 3].map(c => `<span class="${c <= res.crowns ? '' : 'dim'}">👑</span>`).join(' ');
     $('resScore').textContent = String(res.score);
     $('resNewBest').classList.toggle('hidden', !res.isNewBest);
     $('resRankTitle').textContent = res.rank.title;
-    $('resFailReason').textContent = res.failReason ? `失误原因：${res.failReason}` : '';
-    $('resFailReason').classList.toggle('hidden', !res.failReason);
+    const reasonEl = $('resFailReason');
+    const msg = res.tauntLine || (res.failReason ? `失误原因：${res.failReason}` : '');
+    reasonEl.textContent = msg;
+    reasonEl.classList.toggle('hidden', !msg);
+    reasonEl.classList.toggle('win', res.cleared && res.crowns >= 3);
+    const fcEl = $('resFailCount');
+    fcEl.textContent = res.failStreakText || '';
+    fcEl.classList.toggle('hidden', !res.failStreakText);
     $('stAcc').textContent = `${res.accuracy}%`;
     $('stCombo').textContent = `${res.maxCombo}`;
     $('stTps').textContent = `${res.tps.toFixed(1)}/s`;
@@ -1660,8 +1796,8 @@ const PianoAppUI = (() => {
     if (!canvas || !ctx) return;
     PianoCore.hooks.onHud = updateHud;
     PianoCore.hooks.onResult = showResultModal;
-    PianoCore.hooks.onSpeedUp = (loopNum, bpm) => {
-      $('hudSpeedBanner').textContent = `⚡ 狂飙第 ${loopNum} 轮 · ${bpm} BPM!`;
+    PianoCore.hooks.onSpeedUp = (msg) => {
+      $('hudSpeedBanner').textContent = msg;
       $('hudSpeedBanner').classList.remove('hidden');
     };
 
@@ -1738,7 +1874,7 @@ const PianoAppUI = (() => {
         PianoCore.handleLaneDown(KEY_TO_LANE[e.code]);
       } else if (e.code === 'Escape' && (st.phase === 'playing' || st.phase === 'paused')) {
         togglePause();
-      } else if ((e.code === 'Space' || e.code === 'Enter') && st.phase === 'result' && $('cardOverlay').classList.contains('hidden')) {
+      } else if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyR') && st.phase === 'result' && $('cardOverlay').classList.contains('hidden')) {
         e.preventDefault();
         launchSong(st.song.id);
       }

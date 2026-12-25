@@ -1333,6 +1333,221 @@ button:disabled {
   background: rgba(212, 162, 76, 0.34);
   border-radius: 3px;
 }
+
+/* ================= 铁血浮生：危局心跳 / 震屏 / 暗红危局卡 / 扎心复盘 ================= */
+.tang-shell.is-shaking {
+  animation: tangShellShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes tangShellShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  14% { transform: translate3d(-6px, -2px, 0); }
+  28% { transform: translate3d(6px, 2px, 0); }
+  42% { transform: translate3d(-5px, 1px, 0); }
+  58% { transform: translate3d(4px, -2px, 0); }
+  74% { transform: translate3d(-3px, 1px, 0); }
+}
+
+.stat-cell.stat-cell-crisis {
+  border: 1px solid rgba(235, 68, 56, 0.92);
+  background: linear-gradient(180deg, rgba(168, 28, 22, 0.44) 0%, rgba(84, 15, 13, 0.56) 100%);
+  box-shadow: 0 0 12px rgba(235, 68, 56, 0.45), inset 0 0 8px rgba(255, 92, 74, 0.25);
+  animation: tangCrisisPulse 1.02s ease-in-out infinite;
+}
+
+@keyframes tangCrisisPulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(235, 68, 56, 0.35), inset 0 0 6px rgba(255, 92, 74, 0.18);
+    border-color: rgba(235, 68, 56, 0.72);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 74, 60, 0.82), inset 0 0 12px rgba(255, 102, 86, 0.42);
+    border-color: #ff6e62;
+  }
+}
+
+.stat-crisis-tag {
+  margin-top: 1px;
+  border-radius: 3px;
+  background-color: #d12a22;
+  border: 1px solid rgba(255, 206, 130, 0.72);
+  padding: 0 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 13px;
+  color: #fff3dd;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.crisis-heartbeat-bar {
+  margin-top: 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(235, 68, 56, 0.85);
+  background: linear-gradient(90deg, rgba(132, 22, 18, 0.92) 0%, rgba(74, 15, 13, 0.94) 100%);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffe3cc;
+  box-shadow: 0 2px 14px rgba(184, 38, 30, 0.36);
+  animation: tangCrisisPulse 1.15s ease-in-out infinite;
+}
+
+.crisis-alert-card {
+  margin: 10px 16px 0;
+  border-radius: 14px;
+  border: 2px solid #e64538;
+  background: linear-gradient(180deg, rgba(84, 20, 18, 0.98) 0%, rgba(44, 13, 12, 0.99) 100%);
+  padding: 13px 14px;
+  color: #faf0de;
+  box-shadow: 0 8px 26px rgba(145, 22, 16, 0.55), inset 0 0 0 1px rgba(242, 196, 100, 0.25);
+  animation: entryFadeIn 0.24s ease;
+}
+
+.chronicle-crisis {
+  border: 1.5px solid #e04538;
+  border-left: 5px solid #ff5747;
+  background: linear-gradient(135deg, rgba(78, 22, 19, 0.96) 0%, rgba(42, 14, 13, 0.98) 100%);
+  color: #faf0de;
+  box-shadow: 0 4px 18px rgba(168, 32, 24, 0.34);
+}
+
+.crisis-stamp {
+  border-radius: 3px;
+  background-color: #d62d24;
+  border: 1px solid #f2c464;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff4df;
+  letter-spacing: 0.4px;
+}
+
+.choice-risk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+  border-radius: 4px;
+  padding: 1.5px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.choice-risk-chip.risk-pass {
+  background: rgba(46, 93, 112, 0.14);
+  border: 1px solid rgba(46, 93, 112, 0.48);
+  color: #1f4f61;
+}
+
+.choice-risk-chip.risk-danger {
+  background: rgba(184, 51, 42, 0.16);
+  border: 1px solid rgba(184, 51, 42, 0.72);
+  color: #9e1e17;
+}
+
+.choice-risk-chip.risk-trap {
+  background: #8f1d17;
+  border: 1px solid #d4a24c;
+  color: #fff3da;
+}
+
+.choice-risk-chip.risk-steady {
+  background: rgba(124, 88, 24, 0.12);
+  border: 1px solid rgba(154, 114, 42, 0.42);
+  color: #6b4c17;
+}
+
+.crash-counter-banner {
+  margin: 10px 16px 0;
+  border-radius: 9px;
+  border: 1px solid rgba(235, 76, 62, 0.72);
+  background: linear-gradient(90deg, rgba(126, 26, 21, 0.92) 0%, rgba(58, 22, 18, 0.94) 100%);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffe7bd;
+  box-shadow: 0 3px 14px rgba(120, 18, 14, 0.38);
+}
+
+.wipeout-roast-panel {
+  margin: 0 16px 14px;
+  border-radius: 15px;
+  border: 2px solid #eb4b3d;
+  background: linear-gradient(180deg, #4b1512 0%, #2a110f 100%);
+  padding: 15px 15px 14px;
+  color: #faf0de;
+  box-shadow: 0 10px 28px rgba(150, 20, 16, 0.5), inset 0 0 0 1px rgba(242, 196, 100, 0.28);
+}
+
+.nearmiss-roast-strip {
+  margin: 12px 16px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(235, 86, 68, 0.72);
+  background: linear-gradient(135deg, rgba(92, 26, 22, 0.92) 0%, rgba(44, 21, 17, 0.95) 100%);
+  padding: 11px 13px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #ffe8c4;
+}
+
+.tang-cta-rebirth {
+  width: 100%;
+  height: 52px;
+  border-radius: 13px;
+  border: 2px solid #f7cf72;
+  background: linear-gradient(180deg, #dc3a2e 0%, #9b1d16 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 240, 210, 0.28),
+    0 6px 24px rgba(186, 36, 28, 0.58),
+    0 0 18px rgba(242, 196, 100, 0.26);
+  color: #fff6e4;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.1s ease, filter 0.14s ease;
+}
+
+.tang-cta-rebirth:hover {
+  filter: brightness(1.09);
+}
+
+.tang-cta-rebirth:active {
+  transform: scale(0.975);
+}
+
+.tang-cta-reconfig {
+  width: 100%;
+  height: 43px;
+  border-radius: 11px;
+  border: 1px solid rgba(212, 162, 76, 0.56);
+  background: #2b1a15;
+  color: #f2c464;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.tang-cta-reconfig:hover {
+  border-color: #f2c464;
+  background: #3a231b;
+}
 </style>
 </head>
 <body>
@@ -4492,7 +4707,7 @@ function applyNumericEffect(
   for (const k of statKeys) {
     const v = effect[k]
     if (typeof v !== 'number' || v === 0) continue
-    nextStats[k] = k === 'LIF' ? Math.max(0, nextStats[k] + v) : Math.max(-2, nextStats[k] + v)
+    nextStats[k] = k === 'LIF' ? Math.max(0, nextStats[k] + v) : Math.max(-20, nextStats[k] + v)
     if (nextStats[k] > nextPeaks[k]) nextPeaks[k] = nextStats[k]
     if (nextStats[k] < nextLows[k]) nextLows[k] = nextStats[k]
     if (k !== 'LIF') deltas.push({ key: k, label: STAT_LABELS[k], delta: v })
@@ -4945,6 +5160,48 @@ return {
       setTimeout(function () { playPluck(5); }, 360);
     }
 
+    function playCrisisBell() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      // 低沉警钟 + 急促双心跳脉冲
+      [0, 0.18].forEach(function (offset, idx) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(idx === 0 ? 196 : 146.8, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 132 : 98, now + offset + 0.28);
+        g.gain.setValueAtTime(0.0001, now + offset);
+        g.gain.linearRampToValueAtTime(0.11, now + offset + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.34);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.36);
+      });
+    }
+
+    function playWipeoutGong() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const freqs = [155.56, 123.47, 92.5];
+      freqs.forEach(function (f, i) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = i === 0 ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.11);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + i * 0.11 + 0.42);
+        g.gain.setValueAtTime(0.0001, now + i * 0.11);
+        g.gain.linearRampToValueAtTime(0.13, now + i * 0.11 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.48);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.5);
+      });
+    }
+
     return {
       isMuted: function () { return muted; },
       toggleMute: function () {
@@ -4958,6 +5215,962 @@ return {
       playUnbox,
       playBoomerang,
       playEnding,
+      playCrisisBell,
+      playWipeoutGong,
+    };
+  })();
+
+  /* ================= 铁血浮生运行时引擎补丁层（不改源数据，叠加真实生杀博弈） ================= */
+  const TangHardcore = (function () {
+    const CRASH_KEY = 'tang_keju_crash_v1';
+    const DANGER_LIMITS = { HLT: 3, WLT: -2, NET: -1, MOOD: 3 };
+    const WIPEOUT_LIMITS = { HLT: 0, WLT: -6, NET: -5, MOOD: 0 };
+    const STAT_NAMES = { LIT: '才学', WLT: '资财', NET: '清望', HLT: '体魄', MOOD: '心境' };
+
+    function loadCrashCount() {
+      try {
+        return Math.max(0, Number(window.localStorage.getItem(CRASH_KEY)) || 0);
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    function saveCrashCount(n) {
+      try {
+        window.localStorage.setItem(CRASH_KEY, String(Math.max(0, n)));
+      } catch (_) {}
+    }
+
+    function incrementCrashCount() {
+      const next = loadCrashCount() + 1;
+      saveCrashCount(next);
+      return next;
+    }
+
+    function getDangerSignals(stats) {
+      if (!stats) return [];
+      const list = [];
+      if (stats.HLT <= DANGER_LIMITS.HLT) {
+        const gap = Math.max(0, stats.HLT - WIPEOUT_LIMITS.HLT);
+        list.push({
+          key: 'HLT',
+          label: '体魄',
+          value: stats.HLT,
+          gap: gap,
+          shortTip: gap <= 1 ? '垂危将倒' : '距病倒仅余' + gap,
+          bannerTip: '体魄告急（' + stats.HLT + '，≤0即病倒夭折）',
+        });
+      }
+      if (stats.WLT <= DANGER_LIMITS.WLT) {
+        const gap = Math.max(0, stats.WLT - WIPEOUT_LIMITS.WLT);
+        list.push({
+          key: 'WLT',
+          label: '资财',
+          value: stats.WLT,
+          gap: gap,
+          shortTip: gap <= 1 ? '债主临门' : '距封门仅余' + gap,
+          bannerTip: '资财爆雷（' + stats.WLT + '，≤-6即债主封门破产）',
+        });
+      }
+      if (stats.NET <= DANGER_LIMITS.NET) {
+        const gap = Math.max(0, stats.NET - WIPEOUT_LIMITS.NET);
+        list.push({
+          key: 'NET',
+          label: '清望',
+          value: stats.NET,
+          gap: gap,
+          shortTip: gap <= 1 ? '御史磨刀' : '距革职仅余' + gap,
+          bannerTip: '清望危险（' + stats.NET + '，≤-5即御史弹劾革职流放）',
+        });
+      }
+      if (stats.MOOD <= DANGER_LIMITS.MOOD) {
+        const gap = Math.max(0, stats.MOOD - WIPEOUT_LIMITS.MOOD);
+        list.push({
+          key: 'MOOD',
+          label: '心境',
+          value: stats.MOOD,
+          gap: gap,
+          shortTip: gap <= 1 ? '道心欲碎' : '距崩毁仅余' + gap,
+          bannerTip: '心境告急（' + stats.MOOD + '，≤0即道心崩溃归隐）',
+        });
+      }
+      return list;
+    }
+
+    // 十字路口高危生杀检定表（高回报 vs 盲目强冲/投机昏招严厉反噬）
+    const CHOICE_RULES = {
+      youth_study: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 4 }],
+        reward: { LIT: 1 },
+        backlash: { HLT: -3, MOOD: -2 },
+        backlashTitle: '熬灯伤元',
+        backlashText: '身子底子本就单薄却硬熬三更灯火，连咳七日差点拖垮体魄！',
+      },
+      youth_trade: {
+        tier: 'high',
+        reqs: [{ key: 'WLT', min: 4 }],
+        reward: { WLT: 2 },
+        backlash: { WLT: -4, MOOD: -2 },
+        backlashTitle: '学徒赔货',
+        backlashText: '本钱浅薄偏学人家赊货囤积，被老牙人坑了一把血本无归！',
+      },
+      youth_martial: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 5 }],
+        reward: { HLT: 1, NET: 1 },
+        backlash: { HLT: -3, MOOD: -2 },
+        backlashTitle: '拉弓挫伤',
+        backlashText: '筋骨未硬偏拉凉州硬弓，右臂拉伤卧床整月！',
+      },
+      path_keju: {
+        tier: 'high',
+        reqs: [{ key: 'LIT', min: 6 }],
+        reward: { LIT: 2, NET: 1 },
+        backlash: { NET: -3, MOOD: -3, WLT: -2 },
+        backlashTitle: '州试遭哂',
+        backlashText: '才学根基尚浅便贸然负笈赴京，州学摸底垫底遭同窗群嘲！',
+      },
+      path_merchant: {
+        tier: 'high',
+        reqs: [{ key: 'WLT', min: 5 }],
+        reward: { WLT: 2, NET: 1 },
+        backlash: { WLT: -5, MOOD: -2 },
+        backlashTitle: '西市吃亏',
+        backlashText: '本金单薄硬闯西市茶马行，头一趟进货便踩中霉茶坑亏空惨重！',
+      },
+      path_ranger: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 6 }],
+        reward: { HLT: 2, NET: 1 },
+        backlash: { HLT: -4, MOOD: -2 },
+        backlashTitle: '初出挨揍',
+        backlashText: '体魄虚弱硬学豪侠佩刀走镖，在渭水渡口被地痞打得鼻青脸肿！',
+      },
+      pick_jinshi: {
+        tier: 'high',
+        reqs: [{ key: 'LIT', min: 8 }],
+        reward: { LIT: 2, NET: 1 },
+        backlash: { NET: -4, MOOD: -3, HLT: -2 },
+        backlashTitle: '狂报进士反噬',
+        backlashText: '腹中诗赋底子远未及格便硬押百中取一的进士科，预考卷子被主考画了满页红叉当众示警！',
+      },
+      pick_mingjing: { tier: 'steady', reward: { LIT: 1 } },
+      xingjuan_tea: {
+        tier: 'high',
+        reqs: [{ key: 'WLT', min: 4 }],
+        reward: { NET: 2 },
+        backlash: { WLT: -6, MOOD: -2 },
+        backlashTitle: '借债打点爆雷',
+        backlashText: '囊中羞涩偏要借高利印子钱买蒙顶新茶打点门房，债主隔日便追到客栈讨账！',
+      },
+      xingjuan_bare: {
+        tier: 'high',
+        reqs: [{ key: 'LIT', min: 10 }],
+        reward: { NET: 3, MOOD: 2 },
+        backlash: { NET: -6, MOOD: -3 },
+        backlashTitle: '狂妄递卷遭逐',
+        backlashText: '诗才未臻化境却摆出傲慢架势顶撞裴侍郎府门房，被轰出角门沦为长安笑柄，清望暴跌！',
+      },
+      xingjuan_pingkang: {
+        tier: 'high',
+        reqs: [{ key: 'LIT', min: 8 }, { key: 'WLT', min: 3 }],
+        reward: { NET: 2, MOOD: 2 },
+        backlash: { WLT: -5, NET: -3, MOOD: -2 },
+        backlashTitle: '平康喝倒彩',
+        backlashText: '词句平平还硬在平康坊包席造势，被举子轰下台还欠下一屁股酒账！',
+      },
+      exam_help: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 5 }],
+        reward: { NET: 2, MOOD: 2 },
+        backlash: { HLT: -5, MOOD: -2 },
+        backlashTitle: '考棚冻煞重寒',
+        backlashText: '自己体魄本就摇摇欲坠还把火炭分人，腊月冷雨漏顶彻夜高热，险些抬出贡院！',
+      },
+      exam_focus: {
+        tier: 'steady',
+        reward: { LIT: 1 },
+      },
+      retry_keju: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 5 }, { key: 'WLT', min: 3 }],
+        reward: { LIT: 2, NET: 2 },
+        backlash: { HLT: -4, WLT: -5, MOOD: -3 },
+        backlashTitle: '留京苦熬溃败',
+        backlashText: '没钱没体魄硬扛留京复读，冷屋缺炭债台高筑，身心双双坠入深渊！',
+      },
+      go_mufu: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 5 }],
+        reward: { NET: 2 },
+        backlash: { HLT: -4, MOOD: -2 },
+        backlashTitle: '出关水土不服',
+        backlashText: '体弱出阳关赶上沙暴，一路咳血险些折在凉州道上！',
+      },
+      go_hermit: { tier: 'steady', reward: { MOOD: 1 } },
+      libu_upright: {
+        tier: 'high',
+        reqs: [{ key: 'LIT', min: 11 }],
+        reward: { NET: 3, WLT: 2 },
+        backlash: { NET: -6, MOOD: -3 },
+        backlashTitle: '吏部公堂顶撞',
+        backlashText: '书判火候不够却在公堂上硬顶吏部侍郎，当场被批“言辞狂悖”记入劣考，清望崩塌！',
+      },
+      libu_clan: {
+        tier: 'high',
+        reqs: [{ key: 'NET', min: 8 }],
+        reward: { NET: 2, WLT: 2 },
+        backlash: { NET: -6, WLT: -4, MOOD: -2 },
+        backlashTitle: '攀附公荐翻车',
+        backlashText: '平日清望单薄偏递高官名刺走后门，考官派人一查露了馅，怒斥钻营罚银夺资！',
+      },
+      ledger_burn: {
+        tier: 'high',
+        reqs: [{ key: 'NET', min: 9 }],
+        reward: { NET: 3, MOOD: 2 },
+        backlash: { NET: -5, WLT: -4, MOOD: -2 },
+        backlashTitle: '孤臣遭吏反噬',
+        backlashText: '朝中根基清望尚浅便当众撕账，地方书吏暗中做假亏空反咬你一口！',
+      },
+      ledger_share: {
+        tier: 'trap',
+        trapLabel: '☠ 贪墨暗雷 · 极易遭御史弹劾革职',
+        backlash: { NET: -7, MOOD: -3 },
+        backlashTitle: '冰敬暗账东窗事发',
+        backlashText: '你收受三成冰敬的密折刚到年底就被御史台暗桩截获！满朝哗然，清望断崖暴跌！',
+      },
+      open_granary: {
+        tier: 'high',
+        reqs: [{ key: 'NET', min: 11 }],
+        reward: { NET: 4, MOOD: 3 },
+        backlash: { NET: -7, HLT: -3, MOOD: -3 },
+        backlashTitle: '擅开官仓遭严参',
+        backlashText: '声望不足以镇住户部便擅自撬锁放粮，政敌趁机参你“借赈贪墨”，锁拿待勘！',
+      },
+      wait_edict: {
+        tier: 'high',
+        reqs: [{ key: 'WLT', min: 4 }],
+        reward: { NET: 1 },
+        backlash: { WLT: -6, HLT: -2, MOOD: -2 },
+        backlashTitle: '垫资赈灾破家',
+        backlashText: '家底本空却硬撑自掏腰包熬粥十日，借满城高利贷瞬间资财崩穿！',
+      },
+      biz_umbrella: {
+        tier: 'high',
+        reqs: [{ key: 'WLT', min: 7 }],
+        reward: { WLT: 3, MOOD: 2 },
+        backlash: { WLT: -8, MOOD: -3 },
+        backlashTitle: '赊账囤伞爆仓',
+        backlashText: '自有本金不足却加杠杆硬包三家竹行，烈日连晴半月资金链断裂，债主堵满铺门！',
+      },
+      biz_feiqian: {
+        tier: 'high',
+        reqs: [{ key: 'WLT', min: 8 }, { key: 'NET', min: 7 }],
+        reward: { WLT: 4, NET: 3 },
+        backlash: { WLT: -8, NET: -5, MOOD: -3 },
+        backlashTitle: '飞钱挤兑崩盘',
+        backlashText: '底金与商帮信用双双不足便硬发扬州飞钱，谣言一起千商挤兑，一夜亏空巨万、商誉扫地！',
+      },
+      sell_fair: {
+        tier: 'high',
+        reqs: [{ key: 'WLT', min: 5 }],
+        reward: { NET: 3, WLT: 1 },
+        backlash: { WLT: -5, MOOD: -1 },
+        backlashTitle: '低价放粮伤本',
+        backlashText: '库存现银吃紧仍咬牙平价售米，赢了街坊名声却把铺子老本亏空大半！',
+      },
+      hoard_grain: {
+        tier: 'trap',
+        trapLabel: '☠ 发国难财暗雷 · 必招官民怒火',
+        backlash: { NET: -8, WLT: -4, MOOD: -3 },
+        backlashTitle: '哄抬米价遭抄查',
+        backlashText: '饥民愤怒砸烂你家粮栈招牌，京兆尹顺势查封奸商黑账罚没重金，臭名传遍长安！',
+      },
+      mufu_ambush: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 7 }, { key: 'LIT', min: 10 }],
+        reward: { NET: 4, MOOD: 2 },
+        backlash: { NET: -6, HLT: -5, MOOD: -3 },
+        backlashTitle: '雪夜奇袭大败',
+        backlashText: '文韬武略未至火候便强献险策，轻骑陷入雪谷埋伏折损惨重，军法问责几乎掉头！',
+      },
+      mufu_defend: { tier: 'steady', reward: { NET: 1 } },
+      hermit_refuse: { tier: 'steady', reward: { MOOD: 1 } },
+      hermit_accept: {
+        tier: 'high',
+        reqs: [{ key: 'LIT', min: 10 }, { key: 'NET', min: 8 }],
+        reward: { NET: 3, WLT: 2 },
+        backlash: { NET: -6, MOOD: -3 },
+        backlashTitle: '终南捷径穿帮',
+        backlashText: '才学清望皆未服众便急于借隐士招牌入谏垣，上朝头三日便被御史讽为欺世盗名！',
+      },
+      ranger_stand: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 8 }],
+        reward: { NET: 3, MOOD: 2 },
+        backlash: { HLT: -6, WLT: -3, MOOD: -2 },
+        backlashTitle: '寡不敌众重伤',
+        backlashText: '体魄不够硬却孤身拔刀斗豪强恶奴，被十余棍棒暗算打断肋骨，医药费掏空钱袋！',
+      },
+      ranger_wit: {
+        tier: 'high',
+        reqs: [{ key: 'NET', min: 7 }],
+        reward: { NET: 2, WLT: 2 },
+        backlash: { NET: -4, WLT: -4, MOOD: -2 },
+        backlashTitle: '豪强反咬吃官司',
+        backlashText: '在长安人脉清望太薄，反被豪强贿通小吏反咬诬告赔了重金！',
+      },
+      late_book: {
+        tier: 'high',
+        reqs: [{ key: 'HLT', min: 5 }, { key: 'LIT', min: 10 }],
+        reward: { LIT: 2, NET: 2 },
+        backlash: { HLT: -5, MOOD: -2 },
+        backlashTitle: '著书呕血伤神',
+        backlashText: '年过半百体魄虚弱却强撑通宵校稿，累得咳血昏厥案前！',
+      },
+      late_bridge: {
+        tier: 'high',
+        reqs: [{ key: 'WLT', min: 6 }],
+        reward: { NET: 3 },
+        backlash: { WLT: -6, MOOD: -2 },
+        backlashTitle: '修桥欠款烂尾',
+        backlashText: '财力不足强修三座石桥，石匠包工围堵大门讨工钱！',
+      },
+      late_travel: { tier: 'steady', reward: { HLT: 1, MOOD: 1 } },
+    };
+
+    // 大唐官场科场天灾人祸暗雷节点（对应属性低于及格门槛立即引爆暗红危局卡）
+    const CHECKPOINTS = [
+      {
+        id: 'cp_tang_19_winter',
+        minAge: 19,
+        checkFail: function (st) { return st.stats.WLT < 2 || st.stats.LIT < 6; },
+        build: function (st) {
+          if (st.stats.WLT < 2) {
+            return {
+              title: '长安米贵 · 催租暗雷',
+              text: '岁末长安大雪炭价翻倍，你资财见底（仅 ' + st.stats.WLT + ' 点，及格线 2）连房租都交不出，被迫借印子钱典当冬袍硬扛！',
+              needText: '过关门槛：资财 ≥ 2（你差 ' + (2 - st.stats.WLT) + ' 点）',
+              deltas: { WLT: -4, HLT: -2, MOOD: -2 },
+              statKey: 'WLT',
+              gap: 2 - st.stats.WLT,
+            };
+          }
+          return {
+            title: '解试摸底 · 遭哂暗雷',
+            text: '京兆解试前考官抽阅课卷，你才学不足（仅 ' + st.stats.LIT + ' 点，及格线 6）当众被批文理不通，坊间传为笑谈！',
+            needText: '过关门槛：才学 ≥ 6（你差 ' + (6 - st.stats.LIT) + ' 点）',
+            deltas: { NET: -4, MOOD: -2 },
+            statKey: 'LIT',
+            gap: 6 - st.stats.LIT,
+          };
+        },
+      },
+      {
+        id: 'cp_tang_24_plague',
+        minAge: 24,
+        checkFail: function (st) { return st.stats.HLT < 3; },
+        build: function (st) {
+          return {
+            title: '春闱贡院 · 寒疫暗雷',
+            text: '春闱放榜前后长安忽起湿寒时疫，你素日体魄亏虚（仅 ' + st.stats.HLT + ' 点，及格线 3）首当其冲卧床吐血，药石耗费大笔银钱！',
+            needText: '过关门槛：体魄 ≥ 3（你差 ' + (3 - st.stats.HLT) + ' 点）',
+            deltas: { HLT: -4, WLT: -2, MOOD: -2 },
+            statKey: 'HLT',
+            gap: 3 - st.stats.HLT,
+          };
+        },
+      },
+      {
+        id: 'cp_tang_28_censor',
+        minAge: 28,
+        checkFail: function (st) { return st.stats.NET < 5; },
+        build: function (st) {
+          return {
+            title: '御史巡查 · 风闻暗雷',
+            text: '御史台奉旨密核两京官商清誉，你清望过低（仅 ' + st.stats.NET + ' 点，及格线 5）被列入黑名单传讯问话，停俸罚银！',
+            needText: '过关门槛：清望 ≥ 5（你差 ' + (5 - st.stats.NET) + ' 点）',
+            deltas: { NET: -5, WLT: -3, MOOD: -2 },
+            statKey: 'NET',
+            gap: 5 - st.stats.NET,
+          };
+        },
+      },
+      {
+        id: 'cp_tang_34_famine',
+        minAge: 34,
+        checkFail: function (st) { return st.stats.WLT < 3; },
+        build: function (st) {
+          return {
+            title: '关中岁荒 · 米涨暗雷',
+            text: '关中大旱斗米千钱，你平日疏于积蓄资财单薄（仅 ' + st.stats.WLT + ' 点，及格线 3），全家断炊被迫抵押祖契借债！',
+            needText: '过关门槛：资财 ≥ 3（你差 ' + (3 - st.stats.WLT) + ' 点）',
+            deltas: { WLT: -5, HLT: -2, MOOD: -2 },
+            statKey: 'WLT',
+            gap: 3 - st.stats.WLT,
+          };
+        },
+      },
+      {
+        id: 'cp_tang_42_faction',
+        minAge: 42,
+        checkFail: function (st) { return st.stats.NET < 7 || st.stats.MOOD < 4; },
+        build: function (st) {
+          if (st.stats.NET < 7) {
+            return {
+              title: '政敌构陷 · 黑状暗雷',
+              text: '朝野考课风波骤起，政敌联手递黑状罗织罪名，你清望不够硬（仅 ' + st.stats.NET + ' 点，及格线 7）无人肯出面作保，声名重创！',
+              needText: '过关门槛：清望 ≥ 7（你差 ' + (7 - st.stats.NET) + ' 点）',
+              deltas: { NET: -5, WLT: -2, MOOD: -3 },
+              statKey: 'NET',
+              gap: 7 - st.stats.NET,
+            };
+          }
+          return {
+            title: '宦海积郁 · 心魔暗雷',
+            text: '多年沉浮心境低迷（仅 ' + st.stats.MOOD + ' 点，及格线 4），深夜噩梦惊醒大病一场，几乎丧失再战之心！',
+            needText: '过关门槛：心境 ≥ 4（你差 ' + (4 - st.stats.MOOD) + ' 点）',
+            deltas: { MOOD: -4, HLT: -2 },
+            statKey: 'MOOD',
+            gap: 4 - st.stats.MOOD,
+          };
+        },
+      },
+    ];
+
+    function ensureHardcoreBucket(state) {
+      if (!state.hardcore) {
+        state.hardcore = {
+          firedCheckpoints: [],
+          lastFatalMistake: null,
+          backlashCount: 0,
+          landmineCount: 0,
+        };
+      }
+      return state.hardcore;
+    }
+
+    function applyPatchDeltas(state, patchObj) {
+      const added = [];
+      if (!patchObj) return added;
+      const keys = ['LIT', 'WLT', 'NET', 'HLT', 'MOOD'];
+      keys.forEach(function (k) {
+        const v = patchObj[k];
+        if (typeof v !== 'number' || v === 0) return;
+        state.stats[k] = Math.max(-20, state.stats[k] + v);
+        if (state.stats[k] > state.peaks[k]) state.peaks[k] = state.stats[k];
+        if (state.lows && state.stats[k] < state.lows[k]) state.lows[k] = state.stats[k];
+        added.push({ key: k, label: STAT_NAMES[k], delta: v });
+      });
+      return added;
+    }
+
+    function mergeDeltaList(baseList, extraList) {
+      const map = Object.create(null);
+      const order = [];
+      (baseList || []).concat(extraList || []).forEach(function (d) {
+        if (!d || !d.delta) return;
+        if (!map[d.key]) {
+          map[d.key] = { key: d.key, label: d.label || STAT_NAMES[d.key] || d.key, delta: 0 };
+          order.push(d.key);
+        }
+        map[d.key].delta += d.delta;
+      });
+      return order.map(function (k) { return map[k]; }).filter(function (d) { return d.delta !== 0; });
+    }
+
+    function evaluateChoiceRisk(opt, state) {
+      const rule = CHOICE_RULES[opt.id];
+      const stats = state.stats;
+      if (rule && rule.tier === 'trap') {
+        return {
+          tier: 'trap',
+          pass: false,
+          badgeTone: 'risk-trap',
+          badgeText: rule.trapLabel || '☠ 投机暗雷 · 极易重罚反噬',
+          rule: rule,
+          missing: [],
+        };
+      }
+      if (rule && rule.tier === 'high') {
+        const missing = [];
+        (rule.reqs || []).forEach(function (r) {
+          const cur = stats[r.key] ?? 0;
+          if (cur < r.min) {
+            missing.push({ key: r.key, label: STAT_NAMES[r.key], min: r.min, cur: cur, gap: r.min - cur });
+          }
+        });
+        const pass = missing.length === 0;
+        const reqStr = (rule.reqs || []).map(function (r) { return STAT_NAMES[r.key] + '≥' + r.min; }).join(' 且 ');
+        if (pass) {
+          return {
+            tier: 'high',
+            pass: true,
+            badgeTone: 'risk-pass',
+            badgeText: '⚡ 高回报达标（' + reqStr + '）',
+            rule: rule,
+            missing: [],
+          };
+        }
+        const shortStr = missing.map(function (m) { return '缺' + m.gap + '点' + m.label; }).join('、');
+        return {
+          tier: 'high',
+          pass: false,
+          badgeTone: 'risk-danger',
+          badgeText: '⚠ 强冲极危（需' + reqStr + ' · ' + shortStr + '）',
+          rule: rule,
+          missing: missing,
+        };
+      }
+      if (rule && rule.tier === 'steady') {
+        return {
+          tier: 'steady',
+          pass: true,
+          badgeTone: 'risk-steady',
+          badgeText: '🛡 稳健守成 · 低风险',
+          rule: rule,
+          missing: [],
+        };
+      }
+      // 通用兜底检测：若选项结果消耗资财/体魄且当前已偏低
+      const firstEff = opt.outcomes && opt.outcomes[0] && opt.outcomes[0].effect ? opt.outcomes[0].effect : null;
+      if (firstEff && firstEff.WLT < 0 && stats.WLT <= 0) {
+        return {
+          tier: 'overdraft_wlt',
+          pass: false,
+          badgeTone: 'risk-danger',
+          badgeText: '⚠ 囊空举债 · 极易爆仓破产',
+          rule: null,
+          missing: [{ key: 'WLT', label: '资财', min: 1, cur: stats.WLT, gap: 1 - stats.WLT }],
+        };
+      }
+      if (firstEff && firstEff.HLT < 0 && stats.HLT <= 3) {
+        return {
+          tier: 'overdraft_hlt',
+          pass: false,
+          badgeTone: 'risk-danger',
+          badgeText: '⚠ 病体硬撑 · 极易当场病倒',
+          rule: null,
+          missing: [{ key: 'HLT', label: '体魄', min: 4, cur: stats.HLT, gap: 4 - stats.HLT }],
+        };
+      }
+      return {
+        tier: 'steady',
+        pass: true,
+        badgeTone: 'risk-steady',
+        badgeText: '🛡 常规推演',
+        rule: null,
+        missing: [],
+      };
+    }
+
+    function computeNearestLegendGap(state) {
+      const p = state.peaks;
+      const targets = [
+        {
+          name: '绯袍宰辅',
+          gaps: [
+            p.LIT < 14 ? (14 - p.LIT) + ' 点才学' : '',
+            p.NET < 15 ? (15 - p.NET) + ' 点清望' : '',
+          ].filter(Boolean),
+          score: Math.max(0, 14 - p.LIT) + Math.max(0, 15 - p.NET),
+        },
+        {
+          name: '曲江诗魁',
+          gaps: [
+            p.LIT < 13 ? (13 - p.LIT) + ' 点才学' : '',
+            (state.hidden && state.hidden.POEM < 9) ? (9 - state.hidden.POEM) + ' 点诗名' : '',
+          ].filter(Boolean),
+          score: Math.max(0, 13 - p.LIT) + Math.max(0, 9 - (state.hidden ? state.hidden.POEM : 0)),
+        },
+        {
+          name: '丝路巨贾',
+          gaps: [
+            p.WLT < 15 ? (15 - p.WLT) + ' 点资财' : '',
+            p.NET < 10 ? (10 - p.NET) + ' 点清望' : '',
+          ].filter(Boolean),
+          score: Math.max(0, 15 - p.WLT) + Math.max(0, 10 - p.NET),
+        },
+        {
+          name: '铁面御史',
+          gaps: [
+            p.NET < 13 ? (13 - p.NET) + ' 点清望' : '',
+          ].filter(Boolean),
+          score: Math.max(0, 13 - p.NET),
+        },
+      ];
+      targets.sort(function (a, b) { return a.score - b.score; });
+      const best = targets[0];
+      if (!best || best.gaps.length === 0) {
+        return '你五维巅峰早已够格封侯，就差临门一脚别在半路翻车！';
+      }
+      return '距离顶级金印【' + best.name + '】只差 ' + best.gaps.join('、') + '！';
+    }
+
+    function buildStingingPostmortem(state, cause) {
+      const hc = ensureHardcoreBucket(state);
+      const fm = hc.lastFatalMistake;
+      const age = state.age;
+      const litGap = Math.max(1, 10 - state.peaks.LIT);
+      const netGap = Math.max(1, 15 - state.peaks.NET);
+      const nearestGap = computeNearestLegendGap(state);
+
+      let headline = '';
+      let sealTitle = '';
+      let subtitle = '';
+      let routeTag = '铁血翻车录';
+      let roast = '';
+
+      const isLandmine = Boolean(fm && fm.source === 'landmine');
+
+      if (cause === 'HLT') {
+        sealTitle = '病倒夭折';
+        subtitle = '考棚染寒 · 中途夭折';
+        headline = age + ' 岁就在「' + (fm ? fm.title : '长安灯夜') + '」直接病倒夭折！';
+        roast = fm
+          ? (isLandmine
+              ? age + ' 岁一头撞上「' + fm.title + '」直接耗干体魄病倒！体魄只差 ' + fm.shortGap + ' 点就能跨过这道生死坎，' + (state.peaks.LIT >= 8 ? '才学都已经冲到 ' + state.peaks.LIT + ' 点了，再多留两口元气早进杏榜了！' : '只差 ' + litGap + ' 点才学就能摸到进士门槛，连曲江花都没看上一眼就提前收卷！')
+              : age + ' 岁就在「' + fm.title + '」彻底耗干体魄病倒！刚才偏要硬撑「' + fm.optionLabel + '」（' + fm.detail + '），体魄只差 ' + fm.shortGap + ' 点就能扛过这一劫！' + (state.peaks.LIT >= 8 ? '才学都冲到 ' + state.peaks.LIT + ' 点了，再多留两口元气早进杏榜了！' : '只差 ' + litGap + ' 点才学就能摸到进士门槛，连曲江花都没看上一眼就提前收卷！'))
+          : age + ' 岁体魄跌穿底线当场病倒夭折！熬灯赶路从不顾身子骨，只差几步就能熬出头，结果全给郎中送了药钱！';
+      } else if (cause === 'WLT') {
+        sealTitle = '破产除籍';
+        subtitle = '债主封门 · 破产除籍';
+        headline = age + ' 岁资财爆仓，债主连夜封门破产除籍！';
+        roast = fm
+          ? (isLandmine
+              ? age + ' 岁一头撞上「' + fm.title + '」彻底亏空爆仓，西市柜坊与债主连夜贴条封门除籍！资财只差 ' + fm.shortGap + ' 点就能跨过及格线，结果一波扣穿红线（跌至 ' + state.stats.WLT + '）！刚才早点稳住现银底子，长安大东家早就姓你了！'
+              : age + ' 岁就在「' + fm.title + '」亏空爆仓，被西市柜坊与债主当街贴条封门除籍！你本钱还差 ' + fm.shortGap + ' 点就敢硬冲「' + fm.optionLabel + '」，直接扣穿资财红线（跌至 ' + state.stats.WLT + '）！刚才要是稳一手先攒本金，长安大东家早就姓你了！')
+          : age + ' 岁资财跌至 ' + state.stats.WLT + ' 彻底爆仓！债主堵死坊门拆了招牌，一世长安梦碎成一地欠条！';
+      } else if (cause === 'NET') {
+        sealTitle = '革职流放';
+        subtitle = '御史弹劾 · 流放岭南';
+        headline = age + ' 岁惨遭御史台弹劾，当庭革去功名流放岭南！';
+        roast = fm
+          ? (isLandmine
+              ? age + ' 岁迎面撞上「' + fm.title + '」，被御史连上三折革去功名押赴岭南！清望只差 ' + fm.shortGap + ' 点就能挺过御史台巡查（跌至 ' + state.stats.NET + '）！要是前面少折腾多攒口碑，早穿绯袍进曲江宴了！'
+              : age + ' 岁就在「' + fm.title + '」栽了致命大跟头，被御史连上三折革去功名押赴岭南！刚才选错「' + fm.optionLabel + '」直接引爆清望重罚（跌至 ' + state.stats.NET + '），只差 ' + fm.shortGap + ' 点就能扛过御史台那一关！要是刚才忍住手不乱点，早穿绯袍进曲江宴了！')
+          : age + ' 岁清望跌至 ' + state.stats.NET + ' 触碰弹劾红线！御史台一纸黑状剥去青袍，距【绯袍宰辅】还差 ' + netGap + ' 点清望便提前出局！';
+      } else {
+        sealTitle = '道心崩毁';
+        subtitle = '看破红尘 · 黯然归隐';
+        headline = age + ' 岁道心彻底崩毁，掷笔剃度早早结束仕途！';
+        roast = fm
+          ? (isLandmine
+              ? age + ' 岁在「' + fm.title + '」惨遭迎头痛击，心境归零彻底道心崩毁！只差 ' + fm.shortGap + ' 点就能扛过这一波暗雷，白白葬送半生心血！' + nearestGap
+              : age + ' 岁在「' + fm.title + '」连遭痛击，心境归零彻底道心崩毁！刚才盲目硬顶「' + fm.optionLabel + '」（' + fm.detail + '），白白毁了半生心血！' + nearestGap)
+          : age + ' 岁心境归零、万念俱灰，烧掉诗稿策论躲进终南破庙！明明再撑几年就熬出头，偏偏倒在黎明前！';
+      }
+
+      return {
+        cause: cause,
+        sealTitle: sealTitle,
+        subtitle: subtitle,
+        routeTag: routeTag,
+        headline: headline,
+        roastText: roast,
+        nearestGap: nearestGap,
+        fatalMistake: fm || null,
+      };
+    }
+
+    function checkHardcoreWipeout(state, profile, allowEarly) {
+      if (state.ended) return null;
+      if (!allowEarly && state.stepIndex < 1) return null;
+
+      let cause = null;
+      if (state.stats.HLT <= WIPEOUT_LIMITS.HLT) cause = 'HLT';
+      else if (state.stats.WLT <= WIPEOUT_LIMITS.WLT) cause = 'WLT';
+      else if (state.stats.NET <= WIPEOUT_LIMITS.NET) cause = 'NET';
+      else if (state.stats.MOOD <= WIPEOUT_LIMITS.MOOD) cause = 'MOOD';
+      if (!cause) return null;
+
+      const crashNumber = incrementCrashCount();
+      const post = buildStingingPostmortem(state, cause);
+      post.crashNumber = crashNumber;
+
+      const peakSum =
+        Math.max(0, state.peaks.LIT) +
+        Math.max(0, state.peaks.WLT) +
+        Math.max(0, state.peaks.NET) +
+        Math.max(0, state.peaks.HLT) +
+        Math.max(0, state.peaks.MOOD);
+      const finalScore = Math.max(18, Math.floor(peakSum * 1.45 + state.age * 0.45));
+      const earnedLegacy = Math.max(3, Math.min(8, Math.floor(state.age / 7) + 3));
+
+      const wipeoutEnding = {
+        id: 'hardcore_wipeout_' + cause.toLowerCase(),
+        sealTitle: post.sealTitle,
+        subtitle: post.subtitle,
+        grade: 'common',
+        salience: 999,
+        condition: '',
+        rankWeight: 4,
+        routeTag: post.routeTag,
+        epitaph: post.roastText,
+      };
+
+      const nextProfile = Object.assign({}, profile, {
+        runs: profile.runs + 1,
+        legacyPoints: profile.legacyPoints + earnedLegacy,
+        bestScore: Math.max(profile.bestScore, finalScore),
+      });
+      E.saveLegacyProfile(nextProfile);
+
+      const majors = state.chronicle.filter(function (c) {
+        return c.crisis || c.kind === 'major' || c.boomerang || c.kind === 'choice';
+      });
+      const highlights = (majors.length >= 3 ? majors : state.chronicle).slice(0, 3);
+
+      const finalState = Object.assign({}, state, {
+        ended: true,
+        ending: wipeoutEnding,
+        earlyWipeout: post,
+        finalScore: finalScore,
+        earnedLegacy: earnedLegacy,
+        activeChoice: null,
+        highlights: highlights,
+      });
+
+      return { state: finalState, nextProfile: nextProfile, wipedOut: true };
+    }
+
+    function runCheckpointLandmineIfAny(state) {
+      if (state.ended || state.activeChoice) return null;
+      const hc = ensureHardcoreBucket(state);
+      for (let i = 0; i < CHECKPOINTS.length; i++) {
+        const cp = CHECKPOINTS[i];
+        if (state.age < cp.minAge) continue;
+        if (hc.firedCheckpoints.indexOf(cp.id) !== -1) continue;
+        hc.firedCheckpoints.push(cp.id);
+        if (!cp.checkFail(state)) continue;
+
+        const info = cp.build(state);
+        const added = applyPatchDeltas(state, info.deltas);
+        hc.landmineCount += 1;
+        hc.lastFatalMistake = {
+          source: 'landmine',
+          age: state.age,
+          title: info.title,
+          optionLabel: info.needText,
+          detail: info.needText,
+          shortGap: info.gap,
+        };
+        const crisisEntry = {
+          uid: state.age + '_crisis_' + cp.id + '_' + state.chronicle.length,
+          age: state.age,
+          title: '⚠ ' + info.title,
+          text: info.text,
+          reaction: info.needText,
+          deltas: added,
+          kind: 'major',
+          crisis: true,
+          sceneTag: state.sceneTag,
+        };
+        state.chronicle = [crisisEntry].concat(state.chronicle);
+        state.lastCrisisBanner = {
+          type: 'landmine',
+          age: state.age,
+          title: info.title,
+          text: info.text,
+          detail: info.needText,
+          deltas: added,
+        };
+        return state.lastCrisisBanner;
+      }
+      return null;
+    }
+
+    function stepNextAgeHardcore(prev, profile) {
+      const cleaned = Object.assign({}, prev, { lastCrisisBanner: null });
+      ensureHardcoreBucket(cleaned);
+      const res = E.stepNextAge(cleaned, profile);
+      const st = Object.assign({}, res.state);
+      st.hardcore = cleaned.hardcore;
+      st.lastCrisisBanner = null;
+
+      let triggeredCrisis = false;
+      if (!st.ended && !st.activeChoice) {
+        const lm = runCheckpointLandmineIfAny(st);
+        if (lm) triggeredCrisis = true;
+      }
+
+      const wipe = checkHardcoreWipeout(st, res.nextProfile || profile, triggeredCrisis);
+      if (wipe) {
+        return { state: wipe.state, nextProfile: wipe.nextProfile, triggeredCrisis: true, wipedOut: true };
+      }
+      return { state: st, nextProfile: res.nextProfile, triggeredCrisis: triggeredCrisis, wipedOut: false };
+    }
+
+    function chooseOptionHardcore(prev, opt, profile) {
+      const preStats = Object.assign({}, prev.stats);
+      const risk = evaluateChoiceRisk(opt, prev);
+      const activeTitle = (prev.activeChoice && prev.activeChoice.title) || '人生十字路口';
+
+      const cleaned = Object.assign({}, prev, { lastCrisisBanner: null });
+      ensureHardcoreBucket(cleaned);
+
+      const res = E.chooseOption(cleaned, opt, profile);
+      const st = Object.assign({}, res.state);
+      st.hardcore = cleaned.hardcore;
+      st.lastCrisisBanner = null;
+      let triggeredCrisis = false;
+
+      function rollbackPositiveGains() {
+        ['LIT', 'WLT', 'NET', 'HLT', 'MOOD'].forEach(function (k) {
+          if (st.stats[k] > preStats[k]) st.stats[k] = preStats[k];
+        });
+      }
+
+      if (risk.tier === 'trap' && risk.rule) {
+        rollbackPositiveGains();
+        const extra = applyPatchDeltas(st, risk.rule.backlash);
+        triggeredCrisis = true;
+        st.hardcore.backlashCount += 1;
+        st.hardcore.lastFatalMistake = {
+          source: 'choice',
+          age: st.age,
+          title: activeTitle,
+          optionLabel: opt.label,
+          detail: risk.rule.backlashTitle + ' · 投机昏招重罚',
+          shortGap: 3,
+        };
+        if (st.lastReaction) {
+          st.lastReaction = Object.assign({}, st.lastReaction, {
+            reaction: '【☠ 昏招反噬 · ' + risk.rule.backlashTitle + '】' + risk.rule.backlashText,
+            resultText: st.lastReaction.resultText + ' —— 然而暗雷瞬间引爆，遭到朝野重罚！',
+            deltas: extra,
+          });
+        }
+        if (st.chronicle[0]) {
+          st.chronicle[0] = Object.assign({}, st.chronicle[0], {
+            crisis: true,
+            title: '☠ ' + activeTitle + ' · ' + risk.rule.backlashTitle,
+            reaction: risk.rule.backlashText,
+            deltas: extra,
+          });
+        }
+        st.lastCrisisBanner = {
+          type: 'backlash',
+          age: st.age,
+          title: risk.rule.backlashTitle,
+          text: risk.rule.backlashText,
+          detail: '投机取巧触发铁血反噬 · 切勿心存侥幸',
+          deltas: extra,
+        };
+      } else if (risk.tier === 'high' && risk.rule) {
+        if (risk.pass) {
+          const bonus = applyPatchDeltas(st, risk.rule.reward);
+          if (bonus.length > 0) {
+            if (st.lastReaction) {
+              st.lastReaction = Object.assign({}, st.lastReaction, {
+                resultText: st.lastReaction.resultText + ' 【底气过硬 · 高风险高回报额外加赏！】',
+                deltas: mergeDeltaList(st.lastReaction.deltas, bonus),
+              });
+            }
+            if (st.chronicle[0]) {
+              st.chronicle[0] = Object.assign({}, st.chronicle[0], {
+                deltas: mergeDeltaList(st.chronicle[0].deltas, bonus),
+              });
+            }
+          }
+        } else {
+          rollbackPositiveGains();
+          const extra = applyPatchDeltas(st, risk.rule.backlash);
+          triggeredCrisis = true;
+          const shortGap = risk.missing[0] ? risk.missing[0].gap : 2;
+          const gapDesc = risk.missing.map(function (m) {
+            return m.label + '仅' + m.cur + '（需≥' + m.min + '，差' + m.gap + '点）';
+          }).join('，');
+          st.hardcore.backlashCount += 1;
+          st.hardcore.lastFatalMistake = {
+            source: 'choice',
+            age: st.age,
+            title: activeTitle,
+            optionLabel: opt.label,
+            detail: gapDesc,
+            shortGap: shortGap,
+          };
+          if (st.lastReaction) {
+            st.lastReaction = Object.assign({}, st.lastReaction, {
+              reaction: '【⚠ 强冲反噬 · ' + risk.rule.backlashTitle + '】' + risk.rule.backlashText,
+              resultText: '前置底气不足（' + gapDesc + '），盲目强冲惨遭反噬！',
+              deltas: extra,
+            });
+          }
+          if (st.chronicle[0]) {
+            st.chronicle[0] = Object.assign({}, st.chronicle[0], {
+              crisis: true,
+              title: '⚠ ' + activeTitle + ' · ' + risk.rule.backlashTitle,
+              text: risk.rule.backlashText,
+              reaction: '未达检定门槛：' + gapDesc,
+              deltas: extra,
+            });
+          }
+          st.lastCrisisBanner = {
+            type: 'backlash',
+            age: st.age,
+            title: risk.rule.backlashTitle,
+            text: risk.rule.backlashText,
+            detail: '前置属性不足强行硬冲：' + gapDesc,
+            deltas: extra,
+          };
+        }
+      } else if (risk.tier === 'overdraft_wlt' || risk.tier === 'overdraft_hlt') {
+        const isWlt = risk.tier === 'overdraft_wlt';
+        const pen = isWlt ? { WLT: -4, MOOD: -2 } : { HLT: -3, MOOD: -2 };
+        const extra = applyPatchDeltas(st, pen);
+        triggeredCrisis = true;
+        const bTitle = isWlt ? '高利贷滚雪球' : '带病强撑旧疾爆发';
+        const bText = isWlt
+          ? '本就囊空如洗（原资财 ' + preStats.WLT + '）还要硬花银子，被迫借高利印子钱越滚越大！'
+          : '体魄已亮红灯（原体魄 ' + preStats.HLT + '）还硬撑劳碌，旧疾当场爆发！';
+        st.hardcore.backlashCount += 1;
+        st.hardcore.lastFatalMistake = {
+          age: st.age,
+          title: activeTitle,
+          optionLabel: opt.label,
+          detail: bTitle,
+          shortGap: risk.missing[0] ? risk.missing[0].gap : 2,
+        };
+        st.lastCrisisBanner = {
+          type: 'backlash',
+          age: st.age,
+          title: bTitle,
+          text: bText,
+          detail: '红线硬撑触发反噬',
+          deltas: extra,
+        };
+        if (st.lastReaction) {
+          st.lastReaction = Object.assign({}, st.lastReaction, {
+            deltas: mergeDeltaList(st.lastReaction.deltas, extra),
+          });
+        }
+        if (st.chronicle[0]) {
+          st.chronicle[0] = Object.assign({}, st.chronicle[0], {
+            crisis: true,
+            deltas: mergeDeltaList(st.chronicle[0].deltas, extra),
+          });
+        }
+      }
+
+      const wipe = checkHardcoreWipeout(st, res.nextProfile || profile, true);
+      if (wipe) {
+        return { state: wipe.state, nextProfile: wipe.nextProfile, triggeredCrisis: true, wipedOut: true };
+      }
+      return { state: st, nextProfile: res.nextProfile, triggeredCrisis: triggeredCrisis, wipedOut: false };
+    }
+
+    return {
+      DANGER_LIMITS,
+      WIPEOUT_LIMITS,
+      loadCrashCount,
+      incrementCrashCount,
+      getDangerSignals,
+      evaluateChoiceRisk,
+      computeNearestLegendGap,
+      stepNextAge: stepNextAgeHardcore,
+      chooseOption: chooseOptionHardcore,
     };
   })();
 
@@ -5087,10 +6300,35 @@ return {
     drawerOpen: false,
     drawerTab: 'legacy',
 
-    // 轻提示 Toast
+    // 轻提示 Toast & 铁血浮生实时预警状态
     toastText: '',
     toastTimer: null,
+    crashCount: TangHardcore.loadCrashCount(),
+    shaking: false,
+    shakeTimer: null,
+    prevDangerKeys: [],
   };
+
+  function triggerShellShake() {
+    app.shaking = true;
+    clearTimeout(app.shakeTimer);
+    app.shakeTimer = setTimeout(function () {
+      app.shaking = false;
+      const sh = document.querySelector('.tang-shell');
+      if (sh) sh.classList.remove('is-shaking');
+    }, 460);
+  }
+
+  function syncDangerAlarm(stats) {
+    const sigs = TangHardcore.getDangerSignals(stats);
+    const curKeys = sigs.map(function (s) { return s.key; });
+    const hasNew = curKeys.some(function (k) { return app.prevDangerKeys.indexOf(k) === -1; });
+    app.prevDangerKeys = curKeys;
+    if (hasNew) {
+      TangAudio.playCrisisBell();
+    }
+    return sigs;
+  }
 
   function showToast(msg) {
     app.toastText = msg;
@@ -5225,7 +6463,7 @@ return {
     return map;
   }
 
-  function handleStartLife() {
+  function handleStartLife(instantMode) {
     if (app.selectedTraitIds.length !== 3 || getRemainingPoints() !== 0) return;
     clearAutoTimer();
     clearReactionTimer();
@@ -5235,24 +6473,60 @@ return {
       traitIds: app.selectedTraitIds.slice(),
       profile: app.profile,
     });
-    const first = E.stepNextAge(init, app.profile);
+    const first = TangHardcore.stepNextAge(init, app.profile);
     if (first.nextProfile) app.profile = first.nextProfile;
     app.gameState = first.state;
+    app.crashCount = TangHardcore.loadCrashCount();
     app.autoPlay = false;
     app.reactionStage = 'done';
     app.displayStatsOverride = null;
     app.statFlashMap = {};
+    app.prevDangerKeys = [];
     app.phase = first.state.ended ? 'ending' : 'playing';
 
-    if (first.state.unboxedNotices && first.state.unboxedNotices.length > 0) {
+    if (first.state.unboxedNotices && first.state.unboxedNotices.length > 0 && !instantMode) {
       app.unboxModalNotices = first.state.unboxedNotices.slice();
       TangAudio.playUnbox();
     } else {
       app.unboxModalNotices = null;
       TangAudio.playStamp();
     }
+    if (!first.state.ended) {
+      syncDangerAlarm(first.state.stats);
+    }
     render();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (instantMode) {
+      window.scrollTo(0, 0);
+      showToast('🔥 第 ' + (app.profile.runs + 1) + ' 世极速重开！这一世绝不翻车！');
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function handleInstantRebirth() {
+    clearAutoTimer();
+    clearReactionTimer();
+    const fresh = E.drawTenTraits(app.profile);
+    app.traitPool = fresh;
+    const sorted = fresh.slice().sort(function (a, b) { return b.grade - a.grade; });
+    const picks = [];
+    if (
+      app.profile.lockedTraitId !== null &&
+      fresh.some(function (t) { return t.id === app.profile.lockedTraitId; })
+    ) {
+      picks.push(app.profile.lockedTraitId);
+    }
+    for (let i = 0; i < sorted.length && picks.length < 3; i++) {
+      const c = sorted[i];
+      if (picks.indexOf(c.id) === -1 && !E.findTraitConflict(c, picks)) {
+        picks.push(c.id);
+      }
+    }
+    app.selectedTraitIds = picks;
+    if (getRemainingPoints() !== 0) {
+      app.allocated = defaultAllocForOrigin(app.originId);
+    }
+    handleStartLife(true);
   }
 
   function handleStep() {
@@ -5262,14 +6536,17 @@ return {
     app.displayStatsOverride = null;
 
     const prevChronLen = app.gameState.chronicle.length;
-    const res = E.stepNextAge(app.gameState, app.profile);
+    const res = TangHardcore.stepNextAge(app.gameState, app.profile);
     if (res.nextProfile) {
       app.isNewEnding = Boolean(
-        res.state.ending && app.profile.unlockedEndings.indexOf(res.state.ending.id) === -1
+        res.state.ending &&
+        !res.state.earlyWipeout &&
+        app.profile.unlockedEndings.indexOf(res.state.ending.id) === -1
       );
       app.profile = res.nextProfile;
     }
     app.gameState = res.state;
+    app.crashCount = TangHardcore.loadCrashCount();
 
     const latest = res.state.chronicle.length > prevChronLen ? res.state.chronicle[0] : null;
     app.statFlashMap = latest ? computeFlashMap(latest.deltas) : {};
@@ -5278,18 +6555,32 @@ return {
       app.autoPlay = false;
       clearAutoTimer();
       app.phase = 'ending';
-      TangAudio.playEnding();
+      if (res.wipedOut) {
+        triggerShellShake();
+        TangAudio.playWipeoutGong();
+      } else {
+        TangAudio.playEnding();
+      }
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    if (res.state.activeChoice) {
+    if (res.triggeredCrisis) {
+      app.autoPlay = false;
+      clearAutoTimer();
+      triggerShellShake();
+      TangAudio.playCrisisBell();
+      app.prevDangerKeys = TangHardcore.getDangerSignals(res.state.stats).map(function (s) { return s.key; });
+    } else if (res.state.activeChoice) {
       TangAudio.playStamp();
+      syncDangerAlarm(res.state.stats);
     } else if (latest && latest.boomerang) {
       TangAudio.playBoomerang();
+      syncDangerAlarm(res.state.stats);
     } else {
       TangAudio.playPluck(res.state.stepIndex % 6);
+      syncDangerAlarm(res.state.stats);
     }
 
     render();
@@ -5306,25 +6597,39 @@ return {
 
     // 记住抉择前属性，实现「先出人味回响，再变属性数值」
     const prevStatsSnapshot = Object.assign({}, app.gameState.stats);
-    const res = E.chooseOption(app.gameState, opt, app.profile);
+    const res = TangHardcore.chooseOption(app.gameState, opt, app.profile);
     if (res.nextProfile) {
       app.isNewEnding = Boolean(
-        res.state.ending && app.profile.unlockedEndings.indexOf(res.state.ending.id) === -1
+        res.state.ending &&
+        !res.state.earlyWipeout &&
+        app.profile.unlockedEndings.indexOf(res.state.ending.id) === -1
       );
       app.profile = res.nextProfile;
     }
     app.gameState = res.state;
-    TangAudio.playStamp();
+    app.crashCount = TangHardcore.loadCrashCount();
 
     if (res.state.ended) {
       app.autoPlay = false;
       app.phase = 'ending';
       app.reactionStage = 'done';
       app.displayStatsOverride = null;
-      TangAudio.playEnding();
+      if (res.wipedOut) {
+        triggerShellShake();
+        TangAudio.playWipeoutGong();
+      } else {
+        TangAudio.playEnding();
+      }
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
+    }
+
+    if (res.triggeredCrisis) {
+      triggerShellShake();
+      TangAudio.playCrisisBell();
+    } else {
+      TangAudio.playStamp();
     }
 
     // 第一拍（0ms）：先显现 NPC 人味回响与结果叙事，顶部属性仍停留在抉择前瞬间
@@ -5339,7 +6644,12 @@ return {
       app.reactionStage = 'done';
       app.displayStatsOverride = null;
       app.statFlashMap = res.state.lastReaction ? computeFlashMap(res.state.lastReaction.deltas) : {};
-      TangAudio.playPluck(4);
+      if (res.triggeredCrisis) {
+        app.prevDangerKeys = TangHardcore.getDangerSignals(res.state.stats).map(function (s) { return s.key; });
+      } else {
+        syncDangerAlarm(res.state.stats);
+        TangAudio.playPluck(4);
+      }
       render();
       scheduleAutoIfNeeded();
     }, 420);
@@ -5451,7 +6761,7 @@ return {
     const muted = TangAudio.isMuted();
     return (
       '<div class="tang-topbar">' +
-        '<span class="tang-topbar-tag tang-serif">本地实机典藏卷 · 零外链离线版</span>' +
+        '<span class="tang-topbar-tag tang-serif">铁血浮生卷 · 严苛生杀检定</span>' +
         '<button type="button" class="tang-sound-btn' + (muted ? ' muted' : '') + '" data-action="toggle-mute">' +
           (muted ? ICONS.volumeOff : ICONS.volumeOn) +
           '<span>' + (muted ? '静音' : '丝竹') + '</span>' +
@@ -5577,6 +6887,14 @@ return {
         /* 雕版细金渐隐分隔线 */
         '<div style="padding:0 16px"><div class="tang-gold-hairline"></div></div>' +
 
+        /* 累计翻车/革职世数激励条 */
+        (app.crashCount > 0
+          ? '<div class="crash-counter-banner tang-serif">' +
+              '<span>🔥 已惨遭革职/翻车 ' + app.crashCount + ' 世 · 我就不信当不上宰辅！</span>' +
+              '<span style="font-size:11px;color:#f2c464;flex-shrink:0">第 ' + (app.profile.runs + 1) + ' 世再战</span>' +
+            '</div>'
+          : '') +
+
         /* 门风谱牒 / 金榜图鉴 入口 */
         '<div style="margin:10px 16px 0;display:flex;gap:10px">' +
           '<button type="button" class="tang-plaque-entry" data-action="open-drawer" data-tab="legacy">' +
@@ -5666,22 +6984,37 @@ return {
       { key: 'MOOD', label: '心境', value: shownStats.MOOD },
     ];
 
+    const dangerSignals = TangHardcore.getDangerSignals(shownStats);
+    const dangerMap = Object.create(null);
+    dangerSignals.forEach(function (s) { dangerMap[s.key] = s; });
+
     const statsBarHtml = statList.map(function (item) {
       const band = E.getStatBand(item.key, item.value);
-      const warn = band.tone === 'danger';
+      const dangerSig = dangerMap[item.key];
+      const warn = Boolean(dangerSig) || band.tone === 'danger';
       const delta = app.statFlashMap[item.key] || 0;
       const flashCls = delta > 0 ? ' flash-up' : delta < 0 ? ' flash-down' : '';
+      const crisisCls = dangerSig ? ' stat-cell-crisis' : '';
       return (
-        '<div class="stat-cell' + flashCls + '">' +
+        '<div class="stat-cell' + flashCls + crisisCls + '">' +
           (delta !== 0
             ? '<span class="stat-float-delta ' + (delta > 0 ? 'up' : 'down') + '">' + (delta > 0 ? '+' + delta : delta) + '</span>'
             : '') +
-          '<span style="font-size:11px;color:#c2aa8b">' + item.label + '</span>' +
-          '<span class="tang-serif" style="font-size:17px;font-weight:700;line-height:1.25;color:' + (warn ? '#e05246' : '#f2c464') + '">' + item.value + '</span>' +
-          '<span style="font-size:10px;color:#e2ceb0">' + esc(band.label.slice(0, 4)) + '</span>' +
+          '<span style="font-size:11px;color:' + (dangerSig ? '#ffd4c8' : '#c2aa8b') + '">' + item.label + '</span>' +
+          '<span class="tang-serif" style="font-size:17px;font-weight:700;line-height:1.2;color:' + (warn ? '#ff6256' : '#f2c464') + '">' + item.value + '</span>' +
+          (dangerSig
+            ? '<span class="stat-crisis-tag tang-serif">⚠ 告急</span>'
+            : '<span style="font-size:10px;color:#e2ceb0">' + esc(band.label.slice(0, 4)) + '</span>') +
         '</div>'
       );
     }).join('');
+
+    const crisisHeartbeatHtml = dangerSignals.length > 0
+      ? '<div class="crisis-heartbeat-bar tang-serif">' +
+          '<span style="flex-shrink:0">⚠ 危局告急：</span>' +
+          '<span style="flex:1;line-height:1.35">' + esc(dangerSignals.map(function (s) { return s.bannerTip; }).join(' · ')) + '</span>' +
+        '</div>'
+      : '';
 
     const badges = st.flags
       .map(function (f) { return FLAG_TAGS[f]; })
@@ -5729,15 +7062,39 @@ return {
         '</div>';
     }
 
+    // 暗红危局卡（天灾人祸暗雷 / 盲目强冲反噬）
+    let crisisCardHtml = '';
+    if (st.lastCrisisBanner) {
+      const cb = st.lastCrisisBanner;
+      crisisCardHtml =
+        '<div class="crisis-alert-card" id="tang-crisis-alert">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+            '<span class="crisis-stamp tang-serif">' + (cb.type === 'landmine' ? '⚠ 天灾人祸暗雷' : '☠ 抉择反噬重罚') + '</span>' +
+            '<span style="font-size:11px;font-weight:700;color:#f2c464">' + cb.age + ' 岁 · ' + esc(cb.title) + '</span>' +
+          '</div>' +
+          '<div class="tang-serif" style="margin-top:8px;font-size:13.5px;font-weight:700;line-height:1.6;color:#fff2de">' + esc(cb.text) + '</div>' +
+          '<div style="margin-top:5px;font-size:11.5px;color:#ffbdb2">' + esc(cb.detail) + '</div>' +
+          (cb.deltas && cb.deltas.length > 0
+            ? '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">' +
+                cb.deltas.map(function (d) {
+                  return '<span class="delta-pill neg">' + esc(d.label) + ' ' + d.delta + '</span>';
+                }).join('') +
+              '</div>'
+            : '') +
+        '</div>';
+    }
+
     // 十字路口抉择卷轴
     let choiceHtml = '';
     if (st.activeChoice) {
       const optsHtml = (st.activeChoice.choices || []).map(function (opt) {
+        const risk = TangHardcore.evaluateChoiceRisk(opt, st);
         return (
           '<button type="button" class="choice-option-btn" data-action="select-choice" data-opt-id="' + esc(opt.id) + '">' +
             '<div style="flex:1">' +
               '<div class="tang-serif" style="font-size:14px;font-weight:700;color:#2a201b">' + esc(opt.label) + '</div>' +
               (opt.subHint ? '<div style="margin-top:2px;font-size:12px;color:#5c493d">' + esc(opt.subHint) + '</div>' : '') +
+              '<div class="choice-risk-chip ' + risk.badgeTone + ' tang-serif">' + esc(risk.badgeText) + '</div>' +
             '</div>' +
             '<span style="flex-shrink:0">' + ICONS.chevRight + '</span>' +
           '</button>'
@@ -5759,13 +7116,16 @@ return {
 
     // 编年史列表
     const chronicleHtml = st.chronicle.map(function (entry, idx) {
+      const isCrisis = Boolean(entry.crisis);
       const isBoomerang = Boolean(entry.boomerang);
-      const isHighlight = entry.kind === 'major' || isBoomerang || entry.kind === 'choice';
-      const cardCls = isBoomerang
-        ? 'chronicle-entry chronicle-boomerang'
-        : isHighlight
-          ? 'chronicle-entry chronicle-highlight'
-          : 'chronicle-entry chronicle-minor';
+      const isHighlight = !isCrisis && (entry.kind === 'major' || isBoomerang || entry.kind === 'choice');
+      const cardCls = isCrisis
+        ? 'chronicle-entry chronicle-crisis'
+        : isBoomerang
+          ? 'chronicle-entry chronicle-boomerang'
+          : isHighlight
+            ? 'chronicle-entry chronicle-highlight'
+            : 'chronicle-entry chronicle-minor';
 
       // 当正在揭晓本步抉择的「旁人回响」第一拍时，最新这条编年史也先延后显示属性胶囊，保持节奏统一
       const hideDeltasTemporarily = idx === 0 && app.reactionStage === 'reaction_only';
@@ -5781,14 +7141,15 @@ return {
       return (
         '<div class="' + cardCls + (idx === 0 ? ' is-latest' : '') + '">' +
           '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px">' +
-            '<span class="tang-serif" style="font-size:12px;font-weight:700;color:' + (isHighlight ? '#b8332a' : '#f2c464') + '">' +
+            '<span class="tang-serif" style="font-size:12px;font-weight:700;color:' + (isCrisis ? '#ff8b7e' : isHighlight ? '#b8332a' : '#f2c464') + '">' +
               entry.age + ' 岁' + (entry.title ? ' · ' + esc(entry.title) : '') +
             '</span>' +
+            (isCrisis ? '<span class="crisis-stamp tang-serif">铁血危局</span>' : '') +
             (isBoomerang ? '<span class="boomerang-stamp tang-serif">旧年回旋镖</span>' : '') +
           '</div>' +
-          '<div style="font-size:13.5px;line-height:1.62;color:' + (isHighlight ? '#2a201b' : '#e2ceb0') + '">' + esc(entry.text) + '</div>' +
+          '<div style="font-size:13.5px;line-height:1.62;color:' + (isCrisis ? '#fff0dc' : isHighlight ? '#2a201b' : '#e2ceb0') + '">' + esc(entry.text) + '</div>' +
           (entry.reaction
-            ? '<div style="margin-top:6px;border-radius:7px;background:#efe0c1;padding:6px 9px;font-size:12px;font-weight:500;color:#5c493d">' + esc(entry.reaction) + '</div>'
+            ? '<div style="margin-top:6px;border-radius:7px;background:' + (isCrisis ? 'rgba(20,8,7,0.62);color:#ffcbc2;border:1px solid rgba(230,69,56,0.38)' : '#efe0c1;color:#5c493d') + ';padding:6px 9px;font-size:12px;font-weight:500">' + esc(entry.reaction) + '</div>'
             : '') +
           deltasHtml +
         '</div>'
@@ -5815,6 +7176,7 @@ return {
             '</div>' +
           '</div>' +
           '<div class="stats-bar-grid">' + statsBarHtml + '</div>' +
+          crisisHeartbeatHtml +
           (badges.length > 0 || hiddenChips.length > 0
             ? '<div class="badges-strip">' +
                 badges.map(function (b) { return '<span class="flag-badge tang-serif">' + esc(b) + '</span>'; }).join('') +
@@ -5824,6 +7186,7 @@ return {
         '</div>' +
 
         unboxNoticeHtml +
+        crisisCardHtml +
         reactionHtml +
         choiceHtml +
 
@@ -5911,14 +7274,42 @@ return {
         '</div>'
       : '<div style="margin-top:8px;font-size:12px;line-height:1.5;color:#c2aa8b">点击下方「门风谱牒」升级藏书楼、祖产或解锁旧世锁印，让下世登科更从容。</div>';
 
+    const wipeout = st.earlyWipeout || null;
+    const isLegendEnding = !wipeout && end.grade === 'legend';
+    const nearMissGap = TangHardcore.computeNearestLegendGap(st);
+
+    const wipeoutPanelHtml = wipeout
+      ? '<div class="wipeout-roast-panel" id="tang-wipeout-panel">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<span class="crisis-stamp tang-serif">☠ 中途翻车 · 铁血复盘</span>' +
+            '<span class="tang-serif" style="font-size:11.5px;font-weight:700;color:#f2c464">已惨遭革职/翻车 ' + wipeout.crashNumber + ' 世 · 我就不信当不上宰辅！</span>' +
+          '</div>' +
+          '<div class="tang-serif" style="margin-top:9px;font-size:17px;font-weight:800;line-height:1.4;color:#ff9b8e">' + esc(wipeout.headline) + '</div>' +
+          '<div style="margin-top:7px;font-size:13px;line-height:1.68;color:#fff0d9">' + esc(wipeout.roastText) + '</div>' +
+          '<div style="margin-top:9px;border-radius:8px;border:1px solid rgba(242,196,100,0.45);background:rgba(20,9,8,0.62);padding:7px 10px;font-size:12px;font-weight:700;color:#f7cf72">' +
+            '🎯 ' + esc(wipeout.nearestGap) +
+          '</div>' +
+        '</div>'
+      : (!isLegendEnding
+          ? '<div class="nearmiss-roast-strip">' +
+              '<div class="tang-serif" style="font-weight:800;color:#ff9c8e;margin-bottom:3px">⚡ 差一点封侯 · 不甘复盘' + (app.crashCount > 0 ? '（累计翻车 ' + app.crashCount + ' 世）' : '') + '</div>' +
+              '<div>' + esc(nearMissGap) + ' 再重开一世调好四维，把【绯袍宰辅】收入囊中！</div>' +
+            '</div>'
+          : '');
+
     return (
       '<div style="padding-bottom:38px">' +
-        '<div style="padding:6px 16px 10px">' +
-          '<span class="tang-serif" style="font-size:14px;font-weight:700;letter-spacing:1.2px;color:#f2c464;text-shadow:0 1px 6px rgba(0,0,0,0.85)">《大唐行状金榜》终局结算</span>' +
+        '<div style="padding:6px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+          '<span class="tang-serif" style="font-size:14px;font-weight:700;letter-spacing:1.2px;color:' + (wipeout ? '#ff8478' : '#f2c464') + ';text-shadow:0 1px 6px rgba(0,0,0,0.85)">' +
+            (wipeout ? '《大唐铁血行状》中途翻车终局' : '《大唐行状金榜》终局结算') +
+          '</span>' +
+          (app.crashCount > 0 ? '<span style="font-size:11px;font-weight:700;color:#ffb4a8">累计翻车 ' + app.crashCount + ' 世</span>' : '') +
         '</div>' +
 
+        wipeoutPanelHtml +
+
         /* 金榜主大牌 */
-        '<div class="ending-scroll-card">' +
+        '<div class="ending-scroll-card"' + (wipeout ? ' style="border-color:#eb4b3d"' : '') + '>' +
           /* 卷首 */
           '<div style="border-bottom:1px solid rgba(212,162,76,0.42);background:linear-gradient(135deg,#4b1f1a 0%,#331715 100%);padding:16px">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
@@ -5929,10 +7320,12 @@ return {
                 '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">' +
                   '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
                     '<span style="border-radius:4px;background:rgba(23,16,13,0.82);padding:2px 6px;font-size:11px;color:#f2c464">' + esc(end.routeTag) + '</span>' +
-                    (app.isNewEnding ? '<span style="border-radius:4px;background:#b8332a;border:1px solid rgba(242,196,100,0.7);padding:2px 6px;font-size:11px;font-weight:700;color:#faf0de">新解金印</span>' : '') +
+                    (wipeout
+                      ? '<span class="crisis-stamp tang-serif">提前出局</span>'
+                      : (app.isNewEnding ? '<span style="border-radius:4px;background:#b8332a;border:1px solid rgba(242,196,100,0.7);padding:2px 6px;font-size:11px;font-weight:700;color:#faf0de">新解金印</span>' : '')) +
                   '</div>' +
                   '<div class="tang-serif" style="font-size:18px;font-weight:700;color:#faf0de">' + esc(end.subtitle) + '</div>' +
-                  '<div style="font-size:12px;color:#e2ceb0">享年 ' + st.age + ' 岁 · ' + esc(st.rankTitle) + '</div>' +
+                  '<div style="font-size:12px;color:#e2ceb0">' + (wipeout ? '止步 ' + st.age + ' 岁' : '享年 ' + st.age + ' 岁') + ' · ' + esc(st.rankTitle) + '</div>' +
                   '<div style="font-size:12.5px;font-weight:700;color:#f2c464">生涯总评 ' + st.finalScore + '（' + getScoreGrade(st.finalScore) + '）</div>' +
                 '</div>' +
               '</div>' +
@@ -5948,14 +7341,14 @@ return {
 
           /* 平生高光记略 */
           '<div style="border-bottom:1px solid rgba(212,162,76,0.3);background:#f6ecd8;padding:14px 16px;color:#2a201b">' +
-            '<div class="tang-serif" style="margin-bottom:8px;font-size:12px;font-weight:700;letter-spacing:0.8px;color:#b8332a">平生高光记略</div>' +
+            '<div class="tang-serif" style="margin-bottom:8px;font-size:12px;font-weight:700;letter-spacing:0.8px;color:#b8332a">平生高光与风波记略</div>' +
             '<div style="display:flex;flex-direction:column;gap:8px">' + highlightsHtml + '</div>' +
           '</div>' +
 
           /* 毒舌墓志铭 */
           '<div style="background:#efe0c1;padding:15px 16px;color:#2a201b">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
-              '<span class="tang-serif" style="font-size:12px;font-weight:700;letter-spacing:0.8px;color:#b8332a">大唐朱批墓志铭</span>' +
+              '<span class="tang-serif" style="font-size:12px;font-weight:700;letter-spacing:0.8px;color:#b8332a">' + (wipeout ? '御史台铁血判词' : '大唐朱批墓志铭') + '</span>' +
               '<span style="font-size:11px;color:#5c493d">长安史馆行状录</span>' +
             '</div>' +
             '<div class="tang-serif" style="font-size:14px;line-height:1.7;color:#2a201b">' + esc(end.epitaph) + '</div>' +
@@ -5971,10 +7364,13 @@ return {
           lockSectionHtml +
         '</div>' +
 
-        /* 终局操作区 */
+        /* 终局操作区：红金 0.1 秒极速不服重开 + 改命重配 */
         '<div style="margin:16px 16px 0;display:flex;flex-direction:column;gap:10px">' +
-          '<button type="button" class="tang-cta-primary tang-serif" data-action="restart-life">' +
-            ICONS.rotate + '<span>再开一世 · 存入谱牒再启长安</span>' +
+          '<button type="button" id="tang-instant-rebirth-btn" class="tang-cta-rebirth tang-serif" data-action="instant-rebirth">' +
+            '<span>🔥 不服！0.1秒重开下一世</span>' +
+          '</button>' +
+          '<button type="button" class="tang-cta-reconfig tang-serif" data-action="restart-life">' +
+            ICONS.rotate + '<span>改命重配（换家世 / 洗词条 / 调四维）</span>' +
           '</button>' +
           '<button type="button" data-action="copy-report" style="height:44px;width:100%;border-radius:11px;border:1px solid rgba(212,162,76,0.6);background:#3b2c1c;color:#f2c464;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px">' +
             ICONS.copy + '<span>复制《大唐行状金榜》战报</span>' +
@@ -6124,7 +7520,7 @@ return {
     else if (app.phase === 'ending') phaseHtml = renderEndingPhase();
 
     root.innerHTML =
-      '<div class="tang-shell">' +
+      '<div class="tang-shell' + (app.shaking ? ' is-shaking' : '') + '">' +
         '<div class="tang-top-backdrop">' +
           '<img class="tang-top-backdrop-img" src="' + MEDIA.bg + '" alt="盛唐长安贡院大雁塔" />' +
           '<div class="tang-top-backdrop-veil"></div>' +
@@ -6187,7 +7583,11 @@ return {
         return;
       }
       if (act === 'start-life') {
-        handleStartLife();
+        handleStartLife(false);
+        return;
+      }
+      if (act === 'instant-rebirth') {
+        handleInstantRebirth();
         return;
       }
       if (act === 'step-age') {
@@ -6279,6 +7679,7 @@ return {
 
   // 暴露只读调试探针以便自动化验收检查状态
   window.__TANG_APP__ = app;
+  window.__TANG_HARDCORE__ = TangHardcore;
 
   render();
 })();

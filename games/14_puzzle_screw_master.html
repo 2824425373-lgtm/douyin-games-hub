@@ -134,6 +134,13 @@ body {
 
 .stat-chip strong { color: var(--ink); }
 
+.fail-chip {
+  background: rgba(226, 36, 70, 0.11);
+  border-color: rgba(226, 36, 70, 0.34);
+  color: #b81d3a;
+}
+.fail-chip strong { color: #d61c3d; }
+
 .icon-btn {
   width: 34px;
   height: 34px;
@@ -197,7 +204,17 @@ body {
 }
 
 .toast-banner.warn { background: rgba(196, 59, 98, 0.94); }
+.toast-banner.danger {
+  background: linear-gradient(135deg, #d81b40, #a8102d);
+  box-shadow: 0 6px 22px rgba(216, 27, 64, 0.45);
+  animation: dangerPulseToast 0.55s ease-in-out infinite alternate;
+}
 .toast-banner.good { background: rgba(24, 146, 122, 0.94); }
+
+@keyframes dangerPulseToast {
+  from { transform: translate(-50%, 0) scale(1); }
+  to { transform: translate(-50%, 0) scale(1.04); }
+}
 
 .tool-dock {
   flex: 0 0 auto;
@@ -271,7 +288,7 @@ body {
   z-index: 20;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.12s ease;
 }
 
 .modal-mask.open {
@@ -293,13 +310,78 @@ body {
 .modal-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
 .modal-sub { font-size: 13px; color: var(--ink-soft); line-height: 1.5; margin-bottom: 16px; }
 
+.modal-stuck {
+  border-color: rgba(226, 42, 74, 0.32);
+  box-shadow: 0 22px 48px rgba(155, 22, 46, 0.26);
+}
+
+.stuck-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(220, 32, 66, 0.11);
+  border: 1px solid rgba(220, 32, 66, 0.34);
+  color: #bf1938;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.stuck-title {
+  color: #2b2420;
+  margin-bottom: 8px;
+}
+
+.modal-taunt {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(44, 41, 37, 0.05);
+  border: 1px solid rgba(110, 100, 88, 0.16);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.48;
+  color: #3a322c;
+}
+
+.modal-taunt.warm {
+  background: rgba(236, 92, 48, 0.10);
+  border-color: rgba(226, 72, 34, 0.35);
+  color: #b53214;
+}
+
+.modal-taunt.critical {
+  background: linear-gradient(135deg, rgba(235, 34, 68, 0.14), rgba(255, 92, 52, 0.12));
+  border: 1.5px solid rgba(224, 24, 58, 0.52);
+  color: #c91234;
+  font-size: 14px;
+  font-weight: 800;
+  animation: tauntPop 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes tauntPop {
+  from { box-shadow: 0 0 0 0 rgba(224, 24, 58, 0.28); }
+  to { box-shadow: 0 0 0 6px rgba(224, 24, 58, 0); }
+}
+
 .modal-actions {
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
 
-.btn-primary, .btn-secondary {
+.modal-sub-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.modal-sub-actions.single-col {
+  grid-template-columns: 1fr;
+}
+
+.btn-primary, .btn-secondary, .btn-fire, .btn-rescue {
   width: 100%;
   height: 44px;
   border-radius: 14px;
@@ -307,7 +389,24 @@ body {
   font-weight: 700;
   cursor: pointer;
   border: none;
-  transition: transform 0.12s ease;
+  transition: transform 0.1s ease;
+}
+
+.btn-fire {
+  height: 48px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  background: linear-gradient(135deg, #f23a4c 0%, #d92038 55%, #e85d1a 100%);
+  color: #fffdf9;
+  box-shadow: 0 5px 16px rgba(217, 32, 56, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-rescue {
+  background: linear-gradient(135deg, #e6faf5, #d2f4eb);
+  color: var(--accent-deep);
+  border: 1px solid rgba(34, 185, 158, 0.42);
+  font-size: 13px;
 }
 
 .btn-primary {
@@ -320,9 +419,10 @@ body {
   background: #eae5dc;
   color: var(--ink);
   border: 1px solid rgba(110, 100, 88, 0.16);
+  font-size: 13px;
 }
 
-.btn-primary:active, .btn-secondary:active { transform: scale(0.97); }
+.btn-primary:active, .btn-secondary:active, .btn-fire:active, .btn-rescue:active { transform: scale(0.96); }
 
 .level-grid {
   display: grid;
@@ -361,6 +461,7 @@ body {
         <span id="lvName" class="lv-name">初试锋芒</span>
       </button>
       <div class="hud-right">
+        <div id="failChip" class="stat-chip fail-chip" style="display:none">塞死 <strong id="failCount">0</strong>次</div>
         <div class="stat-chip">余钉 <strong id="remainCount">6</strong></div>
         <button id="muteBtn" class="icon-btn" type="button" aria-label="切换音效">🔊</button>
       </div>
@@ -396,13 +497,17 @@ body {
     </div>
 
     <div id="stuckModal" class="modal-mask">
-      <div class="modal-card">
-        <div class="modal-title">🔩 暂存孔已满</div>
-        <p class="modal-sub">当前暂存孔与上方同色盒都已无路可接，免费使用局内工具立刻破局！</p>
+      <div class="modal-card modal-stuck">
+        <div id="stuckBadge" class="stuck-badge">💀 本关已塞死第 1 次 · 我就不信拆不完！</div>
+        <div id="stuckTitle" class="modal-title stuck-title">🔩 4 个暂存孔全塞死了！</div>
+        <p id="stuckTaunt" class="modal-taunt"></p>
+        <p id="stuckSub" class="modal-sub">当前暂存孔与上方同色盒都已无路可接，立刻秒重拆或使用工具破局！</p>
         <div class="modal-actions">
-          <button id="stuckUndoBtn" class="btn-primary" type="button">↩ 免费撤回一步</button>
-          <button id="stuckExtraBtn" class="btn-secondary" type="button">＋ 临时多开 1 个暂存孔</button>
-          <button id="stuckRestartBtn" class="btn-secondary" type="button">↻ 重置本关</button>
+          <button id="stuckRestartBtn" class="btn-fire" type="button">🔥 不服！0.1秒重新拆板</button>
+          <div id="stuckSubActions" class="modal-sub-actions">
+            <button id="stuckUndoBtn" class="btn-secondary" type="button">↩ 免费撤回一步</button>
+            <button id="stuckExtraBtn" class="btn-rescue" type="button">＋ 扩至 5 孔救场</button>
+          </div>
         </div>
       </div>
     </div>
@@ -410,7 +515,7 @@ body {
     <div id="levelModal" class="modal-mask">
       <div class="modal-card">
         <div class="modal-title">精选 12 关工坊</div>
-        <p class="modal-sub">全部关卡经无头求解器验证 100% 零道具可通关</p>
+        <p class="modal-sub">Lv1–2 教学 5 孔 · Lv3–12 收紧 4 孔 · 全 12 关无头求解器 100% 零道具可解</p>
         <div id="levelGrid" class="level-grid"></div>
         <button id="closeLevelBtn" class="btn-secondary" type="button">返回当前关卡</button>
       </div>
@@ -653,6 +758,69 @@ class SoundEngine {
       osc.connect(g).connect(ctx.destination);
       osc.start(t);
       osc.stop(t + 0.46);
+    });
+  }
+
+  // Urgent double-pulse crimson warning when only 1 buffer slot remains
+  playDanger() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [880, 1046.5].forEach((f, i) => {
+      const t = now + i * 0.105;
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.92, t + 0.085);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2200, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.085, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(lp).connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.095);
+    });
+  }
+
+  // Heavy jammed-buffer defeat thud
+  playStuck() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [330, 246.94, 174.61].forEach((f, i) => {
+      const t = now + i * 0.09;
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.84, t + 0.18);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.21);
+    });
+  }
+
+  // Snappy 0.1s revenge restart click
+  playFastRestart() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [587.33, 880, 1174.66].forEach((f, i) => {
+      const t = now + i * 0.028;
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.09, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.075);
     });
   }
 }
@@ -1070,9 +1238,9 @@ const P = 'pink', M = 'mint', A = 'amber', B = 'blue', V = 'violet';
 const s = (lx, ly, color) => ({ lx, ly, color });
 
 const LEVELS = [
-  // Lv 1: 3 plates, 6 screws (3P, 3M) — crisp pendulum reveal intro
+  // Lv 1: 3 plates, 6 screws (3P, 3M) — crisp pendulum reveal intro (5 buffer slots tutorial)
   {
-    id: 1, name: '初试锋芒', tag: '入门 3 板',
+    id: 1, name: '初试锋芒', tag: '入门 5 孔', bufferCap: 5,
     boxQueue: [P, M],
     plates: [
       { layer: 0, tint: B, x: 210, y: 400, angle: 0, cornerR: 16, pts: makeRect(170, 170), screws: [s(0, -48, M), s(0, 48, M)] },
@@ -1080,9 +1248,9 @@ const LEVELS = [
       { layer: 2, tint: P, x: 210, y: 448, angle: 0, cornerR: 16, pts: makeRect(224, 56), screws: [s(-76, 0, P), s(76, 0, M)] },
     ],
   },
-  // Lv 2: 4 plates cross hatch, 9 screws (3P, 3M, 3A)
+  // Lv 2: 4 plates cross hatch, 9 screws (3P, 3M, 3A) (5 buffer slots tutorial)
   {
-    id: 2, name: '交叉叠影', tag: '十字叠板',
+    id: 2, name: '交叉叠影', tag: '教学 5 孔', bufferCap: 5,
     boxQueue: [A, P, M],
     plates: [
       { layer: 0, tint: B, x: 210, y: 396, angle: 0, cornerR: 14, pts: makeRegPoly(6, 110, 0), screws: [s(0, -64, A), s(-44, 44, A), s(44, 44, A)] },
@@ -1091,9 +1259,9 @@ const LEVELS = [
       { layer: 3, tint: P, x: 210, y: 396, angle: 0, cornerR: 14, pts: makeRect(58, 212), screws: [s(0, -14, M), s(0, 82, P)] },
     ],
   },
-  // Lv 3: 4 plates pendulum showcase, 9 screws (3P, 3M, 3B)
+  // Lv 3: 4 plates pendulum showcase, 9 screws (3P, 3M, 3B) (4 buffer slots tightened!)
   {
-    id: 3, name: '钟摆巧解', tag: '单钉露孔',
+    id: 3, name: '钟摆巧解', tag: '4孔高压', bufferCap: 4,
     boxQueue: [M, B, P],
     plates: [
       { layer: 0, tint: V, x: 210, y: 404, angle: 0, cornerR: 12, pts: makeRegPoly(8, 108, Math.PI / 8), screws: [s(0, -52, M), s(-58, 42, B), s(58, 42, M)] },
@@ -1104,7 +1272,7 @@ const LEVELS = [
   },
   // Lv 4: 5 geometric prism plates, 12 screws (3P, 3M, 3A, 3B)
   {
-    id: 4, name: '棱镜三角', tag: '几何叠角',
+    id: 4, name: '棱镜三角', tag: '4孔叠角', bufferCap: 4,
     boxQueue: [M, A, B, P],
     plates: [
       { layer: 0, tint: B, x: 210, y: 408, angle: 0, cornerR: 12, pts: makeRect(216, 176), screws: [s(-74, -56, M), s(74, -56, M), s(0, 56, P)] },
@@ -1116,7 +1284,7 @@ const LEVELS = [
   },
   // Lv 5: 5 plates twin mechanical gears, 12 screws (3P, 3M, 3A, 3B)
   {
-    id: 5, name: '双轮咬合', tag: '机械齿轮Ⅰ',
+    id: 5, name: '双轮咬合', tag: '4孔齿轮Ⅰ', bufferCap: 4,
     boxQueue: [A, M, P, B],
     plates: [
       { layer: 0, tint: A, x: 146, y: 402, angle: 0, cornerR: 4, pts: makeGear(8, 86, 68, 0), screws: [s(-36, 0, A), s(30, -28, A), s(26, 32, M)] },
@@ -1128,7 +1296,7 @@ const LEVELS = [
   },
   // Lv 6: 6 plates star & hex medallion, 15 screws (6P, 3M, 3A, 3B)
   {
-    id: 6, name: '琉璃六芒', tag: '星形叠板',
+    id: 6, name: '琉璃六芒', tag: '4孔星阵', bufferCap: 4,
     boxQueue: [A, B, P, M, P],
     plates: [
       { layer: 0, tint: B, x: 210, y: 396, angle: 0, cornerR: 12, pts: makeRegPoly(6, 124, Math.PI / 6), screws: [s(0, -86, P), s(-50, 50, A), s(50, 50, A)] },
@@ -1141,7 +1309,7 @@ const LEVELS = [
   },
   // Lv 7: 6 plates 3-tier louver chevrons, 15 screws (3P, 3M, 3A, 3B, 3V)
   {
-    id: 7, name: '阶梯百叶', tag: '三层压板',
+    id: 7, name: '阶梯百叶', tag: '4孔三层', bufferCap: 4,
     boxQueue: [P, B, M, A, V],
     plates: [
       { layer: 0, tint: B, x: 210, y: 404, angle: 0, cornerR: 14, pts: makeRect(252, 224), screws: [s(-58, -42, P), s(58, -42, P), s(0, 16, P)] },
@@ -1154,7 +1322,7 @@ const LEVELS = [
   },
   // Lv 8: 7 plates twin 10-tooth gears & rods, 18 screws (3P, 6M, 3A, 3B, 3V)
   {
-    id: 8, name: '精密连杆', tag: '机械齿轮Ⅱ',
+    id: 8, name: '精密连杆', tag: '4孔齿轮Ⅱ', bufferCap: 4,
     boxQueue: [A, B, M, V, P, M],
     plates: [
       { layer: 0, tint: V, x: 144, y: 356, angle: 0, cornerR: 4, pts: makeGear(10, 84, 68, 0), screws: [s(-42, 16, A), s(-14, -44, M), s(36, 22, M)] },
@@ -1168,7 +1336,7 @@ const LEVELS = [
   },
   // Lv 9: 7 radial diamond kaleidoscope plates, 18 screws (3P, 3M, 6A, 3B, 3V)
   {
-    id: 9, name: '菱格万花筒', tag: '五色对称',
+    id: 9, name: '菱格万花筒', tag: '4孔五色', bufferCap: 4,
     boxQueue: [A, M, V, B, P, A],
     plates: [
       { layer: 0, tint: B, x: 210, y: 396, angle: 0, cornerR: 12, pts: makeRegPoly(4, 142, 0), screws: [s(0, -98, A), s(-62, 48, A), s(62, 48, A)] },
@@ -1182,7 +1350,7 @@ const LEVELS = [
   },
   // Lv 10: 8 plates octagonal star ring, 21 screws (6P, 3M, 3A, 6B, 3V)
   {
-    id: 10, name: '极光星环', tag: '双星阵法',
+    id: 10, name: '极光星环', tag: '4孔双星', bufferCap: 4,
     boxQueue: [A, V, P, B, M, P, B],
     plates: [
       { layer: 0, tint: B, x: 210, y: 398, angle: 0, cornerR: 12, pts: makeRegPoly(8, 138, Math.PI / 8), screws: [s(-96, 22, B), s(100, -18, B), s(0, 100, B)] },
@@ -1197,7 +1365,7 @@ const LEVELS = [
   },
   // Lv 11: 8 plates triple clockwork gear tower, 21 screws (3P, 6M, 3A, 3B, 6V)
   {
-    id: 11, name: '钟表机芯', tag: '三层齿轮塔',
+    id: 11, name: '钟表机芯', tag: '4孔机芯', bufferCap: 4,
     boxQueue: [B, P, M, V, A, M, V],
     plates: [
       { layer: 0, tint: B, x: 210, y: 400, angle: 0, cornerR: 4, pts: makeGear(12, 136, 118, 0), screws: [s(0, -56, V), s(-72, 72, V), s(72, 72, V)] },
@@ -1212,7 +1380,7 @@ const LEVELS = [
   },
   // Lv 12: 9 plates grand master workshop, 24 screws (6P, 6M, 3A, 6B, 3V)
   {
-    id: 12, name: '终极工坊', tag: '大师压轴',
+    id: 12, name: '终极工坊', tag: '4孔压轴', bufferCap: 4,
     boxQueue: [V, A, M, B, P, M, B, P],
     plates: [
       { layer: 0, tint: B, x: 210, y: 398, angle: 0, cornerR: 12, pts: makeRect(264, 248), screws: [s(-104, -96, P), s(104, -96, P), s(0, 56, P)] },
@@ -1242,7 +1410,7 @@ function getBoxHolePos(slotIdx, holeIdx) {
 }
 
 function getBufferHolePos(idx, cap) {
-  const span = cap >= 6 ? 56 : 64;
+  const span = cap >= 6 ? 56 : cap === 5 ? 64 : 74;
   const startX = 210 - ((cap - 1) * span) / 2;
   return { x: startX + idx * span, y: 150 };
 }
@@ -1453,44 +1621,101 @@ class GameRenderer {
 
   drawBuffer(ctx, state) {
     const shakeX = state.bufferShake > 0 ? Math.sin(state.time * 65) * state.bufferShake * 6 : 0;
+    const used = state.buffer.length;
+    const cap = state.bufferCap;
+    const free = cap - used;
+    const hasRem = state.screws.some((s) => !s.removed);
+    const isLastOne = free === 1 && state.status === 'playing' && hasRem;
+    const isFull = free <= 0;
+    const pulse = isLastOne
+      ? 0.5 + 0.5 * Math.sin(state.time * 10.5)
+      : isFull
+        ? 0.6 + 0.4 * Math.sin(state.time * 14)
+        : 0;
+
     ctx.save();
     ctx.translate(shakeX, 0);
+
+    // Outer crimson alert glow when 1 slot left or full
+    if (isLastOne || isFull) {
+      ctx.save();
+      ctx.shadowColor = `rgba(226, 30, 62, ${0.42 + 0.36 * pulse})`;
+      ctx.shadowBlur = 14 + 10 * pulse;
+      roundRectPath(ctx, 16, 108, 388, 70, 18);
+      ctx.fillStyle = `rgba(232, 42, 74, ${0.08 + 0.14 * pulse})`;
+      ctx.fill();
+      ctx.restore();
+    }
+
     roundRectPath(ctx, 16, 108, 388, 70, 18);
     const barBg = ctx.createLinearGradient(0, 108, 0, 178);
-    barBg.addColorStop(0, '#e3ded5');
-    barBg.addColorStop(1, '#ede8e0');
+    if (isLastOne || isFull) {
+      barBg.addColorStop(0, `rgba(255, 224, 228, ${0.88 + 0.1 * pulse})`);
+      barBg.addColorStop(1, `rgba(248, 206, 212, ${0.88 + 0.1 * pulse})`);
+    } else {
+      barBg.addColorStop(0, '#e3ded5');
+      barBg.addColorStop(1, '#ede8e0');
+    }
     ctx.fillStyle = barBg;
     ctx.fill();
-    ctx.strokeStyle = state.buffer.length >= state.bufferCap ? 'rgba(220, 62, 104, 0.65)' : 'rgba(120, 112, 100, 0.24)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = isFull
+      ? `rgba(218, 28, 62, ${0.78 + 0.22 * pulse})`
+      : isLastOne
+        ? `rgba(225, 36, 70, ${0.6 + 0.38 * pulse})`
+        : 'rgba(120, 112, 100, 0.24)';
+    ctx.lineWidth = isLastOne || isFull ? 2.4 : 1.5;
     ctx.stroke();
 
-    ctx.fillStyle = '#756e65';
-    ctx.font = '700 10px sans-serif';
+    ctx.font = isLastOne || isFull ? '800 10.5px sans-serif' : '700 10px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('临时暂存孔', 30, 124);
+    if (isFull) {
+      ctx.fillStyle = '#c41c3c';
+      ctx.fillText('🚨 暂存孔已塞满！寻找上方同色钉！', 28, 124);
+    } else if (isLastOne) {
+      ctx.fillStyle = `rgba(206, 20, 54, ${0.72 + 0.28 * pulse})`;
+      ctx.fillText('⚠️ 危！只剩最后 1 个空孔！乱拧直接塞死！', 28, 124);
+    } else {
+      ctx.fillStyle = '#756e65';
+      const modeTag = (state.baseBufferCap || 4) === 4 && !state.extraUsed ? ' · 4孔高压' : '';
+      ctx.fillText(`临时暂存孔${modeTag}`, 30, 124);
+    }
     ctx.textAlign = 'right';
-    ctx.fillStyle = state.buffer.length >= state.bufferCap ? '#c93860' : '#756e65';
-    ctx.fillText(`${state.buffer.length} / ${state.bufferCap}`, 390, 124);
+    ctx.font = isLastOne || isFull ? '800 11px sans-serif' : '700 10px sans-serif';
+    ctx.fillStyle = isLastOne || isFull ? '#c81d3e' : '#756e65';
+    ctx.fillText(`${used} / ${cap}`, 390, 124);
 
-    for (let i = 0; i < state.bufferCap; i++) {
-      const pos = getBufferHolePos(i, state.bufferCap);
-      const isExtra = i === 5;
+    for (let i = 0; i < cap; i++) {
+      const pos = getBufferHolePos(i, cap);
+      const isExtra = state.extraUsed && i === cap - 1;
+      const item = state.buffer[i];
+      const isLastFreeHole = isLastOne && !item;
+
+      if (isLastFreeHole) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 18.5 + pulse * 2.5, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(226, 32, 66, ${0.45 + 0.5 * pulse})`;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
       ctx.beginPath();
       ctx.arc(pos.x, pos.y, 16, 0, Math.PI * 2);
-      ctx.fillStyle = '#d3cdc2';
+      ctx.fillStyle = isLastFreeHole ? '#f2cfd6' : '#d3cdc2';
       ctx.fill();
       ctx.beginPath();
       ctx.arc(pos.x, pos.y + 1, 13.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#c5beb2';
+      ctx.fillStyle = isLastFreeHole ? '#e5b8c2' : '#c5beb2';
       ctx.fill();
-      ctx.strokeStyle = isExtra ? '#22b99e' : 'rgba(255, 255, 255, 0.78)';
-      ctx.lineWidth = isExtra ? 1.8 : 1.3;
+      ctx.strokeStyle = isExtra ? '#22b99e' : isLastFreeHole ? '#d82246' : 'rgba(255, 255, 255, 0.78)';
+      ctx.lineWidth = isExtra || isLastFreeHole ? 1.8 : 1.3;
       if (isExtra) ctx.setLineDash([4, 3]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const item = state.buffer[i];
       if (item && item.arrived) {
         this.drawScrew(ctx, pos.x, pos.y, item.color, 0.8 + i * 0.4, 0.86, false, 0);
       }
@@ -1714,6 +1939,40 @@ class GameRenderer {
 
   // === engine.js ===
 const STORAGE_KEY = 'screw_master_cleared_v1';
+const FAILS_KEY = 'screw_master_fails_v1';
+
+function getLevelBaseBufferCap(levelDef) {
+  return typeof levelDef.bufferCap === 'number' ? levelDef.bufferCap : (levelDef.id <= 2 ? 5 : 4);
+}
+
+function buildStuckCopy(remain, fails, cap) {
+  const badge = `💀 本关已塞死第 ${fails} 次 · 我就不信拆不完！`;
+  if (remain <= 3) {
+    return {
+      badge,
+      title: `💥 差最后 ${remain} 颗钉！原地气炸！`,
+      taunt: `😱 啊啊啊！明明只剩最后 ${remain} 颗螺丝就通关了！！${cap} 个暂存孔硬生生塞死！`,
+      sub: '就差临门一脚清仓！趁手感热乎 0.1 秒秒开干掉它！',
+      severity: 'critical',
+    };
+  }
+  if (remain <= 6) {
+    return {
+      badge,
+      title: `😤 差点通关！${cap} 个暂存孔全塞死！`,
+      taunt: `😭 离拆完就差最后 ${remain} 颗螺丝！${cap} 个暂存孔居然在终点前硬卡死，太憋屈了！`,
+      sub: '先盯紧上层压板关键钉，别让杂色提前塞满暂存孔！',
+      severity: 'warm',
+    };
+  }
+  return {
+    badge,
+    title: `🔩 ${cap} 个暂存孔全塞死了！`,
+    taunt: `板面还剩 ${remain} 颗螺丝，上方同色盒都被下层死死压住！`,
+    sub: '换个起手拆板顺序立刻通透，或用免费工具极限翻盘！',
+    severity: 'normal',
+  };
+}
 
 class ScrewMasterEngine {
   constructor() {
@@ -1721,6 +1980,7 @@ class ScrewMasterEngine {
     this.renderer = new GameRenderer(this.canvas);
     this.sound = new SoundEngine();
     this.cleared = this.loadCleared();
+    this.fails = this.loadFails();
     this.levelIdx = 0;
     this.nextBoxId = 1;
     this.toastTimer = 0;
@@ -1735,10 +1995,11 @@ class ScrewMasterEngine {
 
   queryDom() {
     const ids = [
-      'levelPill', 'lvBadge', 'lvName', 'remainCount', 'muteBtn', 'toastBanner',
+      'levelPill', 'lvBadge', 'lvName', 'remainCount', 'failChip', 'failCount', 'muteBtn', 'toastBanner',
       'undoBtn', 'extraBtn', 'extraTag', 'restartBtn', 'winModal', 'winSub',
-      'nextBtn', 'replayWinBtn', 'stuckModal', 'stuckUndoBtn', 'stuckExtraBtn',
-      'stuckRestartBtn', 'levelModal', 'levelGrid', 'closeLevelBtn',
+      'nextBtn', 'replayWinBtn', 'stuckModal', 'stuckBadge', 'stuckTitle', 'stuckTaunt', 'stuckSub',
+      'stuckSubActions', 'stuckUndoBtn', 'stuckExtraBtn', 'stuckRestartBtn',
+      'levelModal', 'levelGrid', 'closeLevelBtn',
     ];
     return Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
   }
@@ -1760,6 +2021,31 @@ class ScrewMasterEngine {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...this.cleared])); } catch {}
   }
 
+  loadFails() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FAILS_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  saveFails() {
+    try { localStorage.setItem(FAILS_KEY, JSON.stringify(this.fails)); } catch {}
+  }
+
+  getLevelFails(levelId) {
+    return Number(this.fails[String(levelId)] || 0);
+  }
+
+  recordLevelFail(levelId) {
+    const k = String(levelId);
+    const next = (Number(this.fails[k]) || 0) + 1;
+    this.fails[k] = next;
+    this.saveFails();
+    return next;
+  }
+
   bindUI() {
     const d = this.dom;
     this.canvas.addEventListener('pointerdown', (e) => this.onCanvasTap(e));
@@ -1772,45 +2058,64 @@ class ScrewMasterEngine {
     });
     d.undoBtn.addEventListener('click', () => this.undo());
     d.extraBtn.addEventListener('click', () => this.activateExtraSlot());
-    d.restartBtn.addEventListener('click', () => { this.sound.playTool(); this.loadLevel(this.levelIdx); });
+    d.restartBtn.addEventListener('click', () => { this.sound.playFastRestart(); this.loadLevel(this.levelIdx, true); });
     d.nextBtn.addEventListener('click', () => this.loadLevel((this.levelIdx + 1) % LEVELS.length));
-    d.replayWinBtn.addEventListener('click', () => this.loadLevel(this.levelIdx));
+    d.replayWinBtn.addEventListener('click', () => { this.sound.playFastRestart(); this.loadLevel(this.levelIdx, true); });
     d.stuckUndoBtn.addEventListener('click', () => { this.closeModals(); this.undo(); });
     d.stuckExtraBtn.addEventListener('click', () => { this.closeModals(); this.activateExtraSlot(); });
-    d.stuckRestartBtn.addEventListener('click', () => { this.closeModals(); this.loadLevel(this.levelIdx); });
+    d.stuckRestartBtn.addEventListener('click', () => { this.sound.playFastRestart(); this.loadLevel(this.levelIdx, true); });
   }
 
   makeBox(color, entered = false) {
     return { id: this.nextBoxId++, color, slots: 0, visualSlots: 0, packing: false, packTimer: 0, enter: entered ? 1 : 0 };
   }
 
-  loadLevel(idx) {
+  loadLevel(idx, fastRestart = false) {
     this.closeModals();
     this.levelIdx = idx;
     const def = LEVELS[idx];
+    const baseCap = getLevelBaseBufferCap(def);
     const { plates, screws } = buildLevelState(def);
     const q = [...def.boxQueue];
     this.state = {
       levelDef: def, plates, screws,
       boxes: [q.length ? this.makeBox(q.shift(), true) : null, q.length ? this.makeBox(q.shift(), true) : null],
-      boxQueue: q, buffer: [], bufferCap: 5, extraUsed: false,
+      boxQueue: q, buffer: [], baseBufferCap: baseCap, bufferCap: baseCap, extraUsed: false,
+      dangerWarned: false,
       flying: [], particles: [], popups: [], history: [],
       moves: 0, combo: 0, time: 0, screenShake: 0, bufferShake: 0, status: 'playing',
     };
     this.dom.lvBadge.textContent = `第 ${def.id}/${LEVELS.length} 关`;
     this.dom.lvName.textContent = `${def.name} · ${def.tag}`;
     this.syncHUD();
-    if (idx === 0) this.showToast('点击表层螺丝拧出，凑齐顶部同色3颗自动装箱！', 'good', 2.8);
-    else if (idx === 2) this.showToast('技巧：拔剩1颗螺丝，亚克力板会重力垂摆露底孔！', 'good', 2.6);
+    const fails = this.getLevelFails(def.id);
+    if (fastRestart) {
+      this.showToast(
+        fails > 0 ? `🔥 0.1秒秒开！第 ${fails + 1} 轮复仇拆板，干掉它！` : '⚡ 0.1秒秒开！重新拆板！',
+        'good',
+        1.45,
+      );
+    } else if (idx === 0) {
+      this.showToast('点击表层螺丝拧出，凑齐顶部同色3颗自动装箱！', 'good', 2.8);
+    } else if (idx === 2) {
+      this.showToast('🔥 第3关起暂存孔收紧为 4 个！拔剩1钉可让板子垂摆露孔！', 'warn', 3.0);
+    } else if (fails > 0) {
+      this.showToast(`本关已塞死 ${fails} 次 · 4 孔高压，这把必破！`, 'warn', 2.2);
+    }
   }
 
   syncHUD() {
     const st = this.state, d = this.dom;
     d.remainCount.textContent = String(st.screws.filter((s) => !s.removed).length);
+    const fails = this.getLevelFails(st.levelDef.id);
+    if (d.failChip && d.failCount) {
+      d.failChip.style.display = fails > 0 ? '' : 'none';
+      d.failCount.textContent = String(fails);
+    }
     d.undoBtn.disabled = st.history.length === 0 || st.status === 'won';
     d.extraBtn.disabled = st.extraUsed || st.status === 'won';
     d.extraBtn.classList.toggle('active-extra', st.extraUsed);
-    d.extraTag.textContent = st.extraUsed ? '已开6孔' : '免费1次';
+    d.extraTag.textContent = st.extraUsed ? `已开${st.bufferCap}孔` : '免费1次';
   }
 
   showToast(msg, kind = '', sec = 1.6) {
@@ -1828,8 +2133,15 @@ class ScrewMasterEngine {
     grid.innerHTML = '';
     LEVELS.forEach((lv, i) => {
       const btn = document.createElement('button');
+      const fails = this.getLevelFails(lv.id);
+      const cap = getLevelBaseBufferCap(lv);
+      const sub = this.cleared.has(lv.id)
+        ? '已通关'
+        : fails > 0
+          ? `塞死${fails}次`
+          : `${cap}孔·${lv.name.slice(0, 2)}`;
       btn.className = 'lv-cell' + (i === this.levelIdx ? ' current' : this.cleared.has(lv.id) ? ' cleared' : '');
-      btn.innerHTML = `${lv.id}<span>${this.cleared.has(lv.id) ? '已通关' : lv.name.slice(0, 4)}</span>`;
+      btn.innerHTML = `${lv.id}<span>${sub}</span>`;
       btn.addEventListener('click', () => { this.sound.playTool(); this.loadLevel(i); });
       grid.appendChild(btn);
     });
@@ -1872,6 +2184,7 @@ class ScrewMasterEngine {
     });
     st.buffer = snap.buffer.map((color, i) => ({ id: `u_${Date.now()}_${i}`, color, arrived: true }));
     this.drainBufferToBoxes();
+    st.dangerWarned = st.bufferCap - st.buffer.length === 1;
     this.syncHUD();
     this.showToast('已撤回上一步', '', 1.2);
   }
@@ -1879,9 +2192,26 @@ class ScrewMasterEngine {
   activateExtraSlot() {
     const st = this.state;
     if (st.extraUsed || st.status === 'won') return;
-    st.extraUsed = true; st.bufferCap = 6; st.status = 'playing';
+    st.extraUsed = true; st.bufferCap = st.baseBufferCap + 1; st.status = 'playing'; st.dangerWarned = false;
     this.sound.playTool(); this.syncHUD();
-    this.showToast('临时多开 1 个暂存孔（共 6 槽）！', 'good', 1.9);
+    this.showToast(`临时多开 1 个暂存孔（共 ${st.bufferCap} 槽）！`, 'good', 1.9);
+  }
+
+  checkBufferDanger() {
+    const st = this.state;
+    if (st.status !== 'playing') return;
+    const free = st.bufferCap - st.buffer.length;
+    const hasRem = st.screws.some((s) => !s.removed);
+    if (free === 1 && hasRem && !st.boxes.some((b) => b && b.packing)) {
+      if (!st.dangerWarned) {
+        st.dangerWarned = true;
+        st.bufferShake = Math.max(st.bufferShake, 0.72);
+        this.sound.playDanger();
+        this.showToast('⚠️ 只剩最后 1 个空孔！乱拧直接塞死！', 'danger', 2.4);
+      }
+    } else if (free >= 2) {
+      st.dangerWarned = false;
+    }
   }
 
   onCanvasTap(e) {
@@ -1936,6 +2266,7 @@ class ScrewMasterEngine {
       st.buffer.push({ id: bufId, color: hit.color, arrived: false });
       const dest = getBufferHolePos(st.buffer.length - 1, st.bufferCap);
       this.launchScrew(hit.x, hit.y, dest.x, dest.y, hit.color, hit.spin, { kind: 'buffer', bufId }, 0);
+      this.checkBufferDanger();
     }
     this.syncHUD();
   }
@@ -1979,16 +2310,38 @@ class ScrewMasterEngine {
     const rem = st.screws.filter((s) => !s.removed);
     if (rem.length === 0 && st.boxQueue.length === 0 && st.boxes.every((b) => !b)) {
       st.status = 'won'; this.cleared.add(st.levelDef.id); this.saveCleared(); this.sound.playWin();
-      this.dom.winSub.textContent = `第 ${st.levelDef.id} 关「${st.levelDef.name}」全部拆板清仓！共用 ${st.moves} 步。`;
+      const fails = this.getLevelFails(st.levelDef.id);
+      this.dom.winSub.textContent = fails > 0
+        ? `塞死 ${fails} 次后一雪前耻！第 ${st.levelDef.id} 关「${st.levelDef.name}」仅用 ${st.moves} 步拆板清仓！`
+        : `第 ${st.levelDef.id} 关「${st.levelDef.name}」一次通关！全部拆板清仓，共用 ${st.moves} 步。`;
       this.dom.nextBtn.textContent = this.levelIdx < LEVELS.length - 1 ? '挑战下一关' : '重温第 1 关';
       this.dom.winModal.classList.add('open'); this.syncHUD(); return;
     }
     if (st.buffer.length >= st.bufferCap) {
+      if (st.plates.some((p) => !p.gone && p.state === 'swinging' && Math.abs(p.omega) > 0.45)) return;
       const open = new Set(st.boxes.filter((b) => b && !b.packing && b.slots < 3).map((b) => b.color));
       if (!rem.some((s) => open.has(s.color) && !getBlockingPlate(s, st.plates))) {
         st.status = 'stuck';
-        this.dom.stuckExtraBtn.style.display = st.extraUsed ? 'none' : 'block';
-        this.dom.stuckModal.classList.add('open');
+        const fails = this.recordLevelFail(st.levelDef.id);
+        const copy = buildStuckCopy(rem.length, fails, st.bufferCap);
+        const d = this.dom;
+        d.stuckBadge.textContent = copy.badge;
+        d.stuckTitle.textContent = copy.title;
+        d.stuckTaunt.textContent = copy.taunt;
+        d.stuckTaunt.className = 'modal-taunt' + (copy.severity === 'critical' ? ' critical' : copy.severity === 'warm' ? ' warm' : '');
+        d.stuckSub.textContent = copy.sub;
+        const showUndo = st.history.length > 0;
+        const showExtra = !st.extraUsed;
+        d.stuckUndoBtn.style.display = showUndo ? '' : 'none';
+        d.stuckExtraBtn.style.display = showExtra ? '' : 'none';
+        d.stuckExtraBtn.textContent = `＋ 扩至 ${st.bufferCap + 1} 孔救场`;
+        if (d.stuckSubActions) {
+          d.stuckSubActions.style.display = showUndo || showExtra ? '' : 'none';
+          d.stuckSubActions.classList.toggle('single-col', (showUndo ? 1 : 0) + (showExtra ? 1 : 0) === 1);
+        }
+        this.sound.playStuck();
+        this.syncHUD();
+        d.stuckModal.classList.add('open');
       }
     }
   }
@@ -2060,6 +2413,7 @@ class ScrewMasterEngine {
       const item = st.buffer.find((b) => b.id === f.target.bufId);
       if (item) item.arrived = true;
       st.combo = 0; this.sound.playBuffer(); this.drainBufferToBoxes();
+      this.checkBufferDanger();
     }
     this.syncHUD();
   }
