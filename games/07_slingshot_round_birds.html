@@ -19,9 +19,13 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #4ea8ea;
   font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
   color: #3d261a;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 #game-root {
@@ -29,6 +33,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  touch-action: none;
 }
 
 #game-canvas {
@@ -36,6 +41,10 @@ html, body {
   width: 100%;
   height: 100%;
   cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 #game-canvas:active { cursor: grabbing; }
 
@@ -169,14 +178,14 @@ html, body {
 
 .toast {
   position: absolute;
-  top: 66px;
+  top: 72px;
   left: 50%;
   transform: translateX(-50%) scale(0.92);
   background: rgba(255, 244, 210, 0.96);
   border: 2.5px solid #4a2d1d;
-  border-radius: 999px;
+  border-radius: 18px;
   box-shadow: 0 3px 0 #4a2d1d, 0 8px 18px rgba(0, 0, 0, 0.18);
-  padding: 6px 16px;
+  padding: 6px 14px;
   font-size: 13px;
   font-weight: 900;
   color: #b83b12;
@@ -184,9 +193,44 @@ html, body {
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
   z-index: 15;
-  white-space: nowrap;
+  max-width: min(560px, 92vw);
+  text-align: center;
+  line-height: 1.35;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+/* First-shot concise onboarding floating pill */
+.guide-tip {
+  position: absolute;
+  left: 50%;
+  bottom: max(80px, calc(env(safe-area-inset-bottom) + 74px));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(370px, 92vw);
+  background: rgba(255, 250, 232, 0.95);
+  border: 2.5px solid #4a2d1d;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #4a2d1d, 0 8px 18px rgba(45, 24, 12, 0.22);
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #b83b12;
+  text-align: center;
+  line-height: 1.35;
+  pointer-events: none;
+  z-index: 12;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  animation: guideFloat 2.1s ease-in-out infinite;
+}
+.guide-tip.fade-out {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+  animation: none;
+}
+@keyframes guideFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
 
 /* Modals (Title / Level Select / Result) */
 .modal-backdrop {
@@ -344,11 +388,33 @@ html, body {
 }
 
 @media (max-width: 560px) {
-  .pill { font-size: 11px; padding: 4px 8px; }
-  .score-val { font-size: 14px; }
+  .hud-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    left: 8px;
+    right: 8px;
+  }
+  .hud-group {
+    justify-content: space-between;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .hud-right {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .pill { font-size: 11px; padding: 4px 8px; border-width: 2px; border-radius: 14px; }
+  .pill-btn { padding: 5px 8px; }
+  .score-pill { flex-direction: row; align-items: center; gap: 6px; padding: 4px 9px; }
+  .score-val { font-size: 13px; }
+  .score-sub { font-size: 11px; }
   .level-grid { grid-template-columns: repeat(2, 1fr); }
   .modal-title { font-size: 22px; }
-  .toast { top: 82px; font-size: 12px; max-width: 92vw; white-space: normal; text-align: center; }
+  .toast { top: 96px; font-size: 11.5px; padding: 5px 12px; }
+  .bird-card { max-width: 100%; width: 100%; padding: 6px 11px; font-size: 11.5px; }
+  .guide-tip { font-size: 11.5px; padding: 6px 12px; bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px)); }
 }
 
   </style>
@@ -361,7 +427,7 @@ html, body {
       <div class="hud-group">
         <button id="btn-levels" class="pill pill-btn">🗺️ 关卡</button>
         <button id="btn-restart" class="pill pill-btn">🔄 重开</button>
-        <button id="btn-overview" class="pill pill-btn">🔍 全景</button>
+        <button id="btn-overview" class="pill pill-btn">🔍 放大</button>
         <button id="btn-mute" class="pill pill-btn">🔊</button>
       </div>
       <div class="hud-group hud-right">
@@ -376,6 +442,8 @@ html, body {
     </div>
 
     <div id="toast-bar" class="toast">向左后拖拽蓄力发射！</div>
+
+    <div id="guide-tip" class="guide-tip hidden">👆 屏幕任意处往后拖拉弓，松手发射！飞行中点屏放特技</div>
 
     <div class="hud-bottom">
       <div id="bird-card" class="bird-card"></div>
@@ -1464,7 +1532,7 @@ html, body {
     ctx.restore();
   }
 
-  function drawBackground(ctx, vw, vh, cam, biome, time, windX = 0) {
+  function drawBackground(ctx, vw, vh, cam, biome, time, windX = 0, groundScreenY = null) {
     const grad = ctx.createLinearGradient(0, 0, 0, vh);
     if (biome === 'windmill') {
       grad.addColorStop(0, '#f38c4e'); grad.addColorStop(0.52, '#ffd086'); grad.addColorStop(1, '#fff2c6');
@@ -1507,10 +1575,12 @@ html, body {
 
     const hillColors = biome === 'windmill' ? ['#d49762', '#a8b059', '#77a84d']
       : biome === 'castle' ? ['#584376', '#463f66', '#3d634d'] : ['#8acfd6', '#72c985', '#52b562'];
-    const baseY = vh * 0.74;
+    const baseY = (groundScreenY !== null && Number.isFinite(groundScreenY))
+      ? Math.max(vh * 0.42, Math.min(vh * 0.84, groundScreenY - 54))
+      : vh * 0.74;
     hillColors.forEach((col, idx) => {
       const p = 0.14 + idx * 0.14;
-      const yOff = baseY + idx * 34 - (cam.y - 420) * 0.12;
+      const yOff = baseY + idx * 24;
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.moveTo(-20, vh + 20);
       for (let x = -20; x <= vw + 40; x += 40) {
@@ -1537,25 +1607,34 @@ html, body {
 // Grassy Terrain, Dual-Layer Wooden Slingshot, Textured Rigid-Body Blocks, Trajectories & Radar
 (function (root) {
   function drawGround(ctx, G, biome) {
-    const soil = ctx.createLinearGradient(0, G, 0, G + 180);
+    const soil = ctx.createLinearGradient(0, G, 0, G + 920);
     soil.addColorStop(0, biome === 'castle' ? '#7a5244' : '#be7940');
-    soil.addColorStop(1, biome === 'castle' ? '#402925' : '#7b431f');
-    ctx.fillStyle = soil; ctx.fillRect(-400, G, 2500, 260);
+    soil.addColorStop(0.28, biome === 'castle' ? '#523530' : '#965428');
+    soil.addColorStop(1, biome === 'castle' ? '#2c1c1a' : '#5e3116');
+    ctx.fillStyle = soil; ctx.fillRect(-1200, G, 4600, 2200);
+    // Warm storybook soil strata bands for tall 9:16 portrait depth
+    ctx.fillStyle = biome === 'castle' ? 'rgba(32,18,22,0.22)' : 'rgba(90,46,18,0.16)';
+    for (let row = 0; row < 5; row++) {
+      ctx.fillRect(-1200, G + 140 + row * 190, 4600, 74);
+    }
     ctx.fillStyle = 'rgba(65,35,16,0.22)';
-    for (let x = -200; x < 1900; x += 68) {
-      ctx.beginPath(); ctx.ellipse(x + (x % 23), G + 36 + (x % 37), 12, 7, 0.2, 0, Math.PI * 2); ctx.fill();
+    for (let x = -600; x < 2400; x += 68) {
+      ctx.beginPath(); ctx.ellipse(x + (Math.abs(x) % 23), G + 36 + (Math.abs(x) % 37), 12, 7, 0.2, 0, Math.PI * 2); ctx.fill();
+      if (Math.abs(x) % 136 === 0) {
+        ctx.beginPath(); ctx.ellipse(x + 18, G + 130 + (Math.abs(x) % 60), 18, 9, -0.15, 0, Math.PI * 2); ctx.fill();
+      }
     }
     const grassMain = biome === 'windmill' ? '#8cc949' : biome === 'castle' ? '#499e5c' : '#6bd44e';
     const grassHi = biome === 'windmill' ? '#c5eb73' : biome === 'castle' ? '#7fd184' : '#aef277';
-    ctx.fillStyle = grassMain; ctx.fillRect(-400, G - 4, 2500, 22);
-    ctx.fillStyle = grassHi; ctx.fillRect(-400, G - 4, 2500, 6);
-    ctx.strokeStyle = '#3b2414'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-400, G - 3); ctx.lineTo(2100, G - 3); ctx.stroke();
-    for (let x = 60; x < 1520; x += 95) {
+    ctx.fillStyle = grassMain; ctx.fillRect(-1200, G - 4, 4600, 24);
+    ctx.fillStyle = grassHi; ctx.fillRect(-1200, G - 4, 4600, 7);
+    ctx.strokeStyle = '#3b2414'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(-1200, G - 3); ctx.lineTo(3400, G - 3); ctx.stroke();
+    for (let x = -220; x < 1920; x += 95) {
       ctx.fillStyle = grassMain;
       ctx.beginPath(); ctx.moveTo(x, G - 2); ctx.lineTo(x - 5, G - 13); ctx.lineTo(x + 2, G - 4);
       ctx.lineTo(x + 7, G - 14); ctx.lineTo(x + 10, G - 2); ctx.fill();
-      if (x % 190 < 95) {
+      if (Math.abs(x) % 190 < 95) {
         ctx.fillStyle = biome === 'castle' ? '#ffe082' : '#fff8d6';
         ctx.beginPath(); ctx.arc(x + 14, G - 9, 3.5, 0, Math.PI * 2); ctx.fill();
       }
@@ -1692,36 +1771,72 @@ html, body {
     ctx.restore();
   }
 
-  function drawTrajectories(ctx, ghostTrail, aimDots, pull, windX = 0) {
+  function drawTrajectories(ctx, ghostTrail, aimDots, pull, windX = 0, zoom = 1) {
+    const zScale = Math.max(1, Math.min(2.6, 0.72 / Math.max(0.22, zoom)));
     if (ghostTrail && ghostTrail.length) {
       for (let i = 0; i < ghostTrail.length; i++) {
         const pt = ghostTrail[i];
-        ctx.fillStyle = `rgba(255,255,255,${0.32 * (1 - i / ghostTrail.length)})`;
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(255,255,255,${0.36 * (1 - i / ghostTrail.length)})`;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.2 * zScale, 0, Math.PI * 2); ctx.fill();
       }
     }
     if (pull.active && pull.cancel) {
-      ctx.save(); ctx.strokeStyle = 'rgba(255,95,82,0.85)'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]);
-      ctx.beginPath(); ctx.arc(pull.sx, pull.sy, 28, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); return;
+      ctx.save(); ctx.strokeStyle = 'rgba(255,95,82,0.88)'; ctx.lineWidth = 3 * zScale; ctx.setLineDash([6 * zScale, 5 * zScale]);
+      ctx.beginPath(); ctx.arc(pull.sx, pull.sy, 28 * Math.min(1.6, zScale), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); return;
     }
     if (aimDots && aimDots.length) {
       for (let i = 0; i < aimDots.length; i++) {
         const pt = aimDots[i], t = i / aimDots.length;
-        const rad = Math.max(2.6, 6.2 * (1 - t * 0.58));
-        ctx.fillStyle = windX && t > 0.45
-          ? `rgba(218,248,255,${0.92 * (1 - t * 0.68)})`
-          : `rgba(255,252,240,${0.92 * (1 - t * 0.72)})`;
-        ctx.strokeStyle = windX && t > 0.45
-          ? `rgba(22,94,132,${0.72 * (1 - t * 0.68)})`
-          : `rgba(62,36,20,${0.7 * (1 - t * 0.72)})`;
-        ctx.lineWidth = 1.6;
+        const rad = Math.max(3.2, 6.4 * (1 - t * 0.52)) * zScale;
+        ctx.fillStyle = windX && t > 0.42
+          ? `rgba(218,248,255,${0.95 * (1 - t * 0.58)})`
+          : `rgba(255,252,240,${0.95 * (1 - t * 0.62)})`;
+        ctx.strokeStyle = windX && t > 0.42
+          ? `rgba(18,86,124,${0.82 * (1 - t * 0.58)})`
+          : `rgba(62,36,20,${0.78 * (1 - t * 0.62)})`;
+        ctx.lineWidth = 1.7 * zScale;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
     }
   }
 
+  function drawScreenDragHelper(ctx, pull, slingScreen, vw, vh) {
+    if (!pull.active) return;
+    const ox = pull.startClientX, oy = pull.startClientY;
+    const cx = pull.curClientX, cy = pull.curClientY;
+    const pct = Math.round(pull.ratio * 100);
+    const deg = Math.round(Math.atan2(pull.dy, -pull.dx) * 180 / Math.PI);
+    ctx.save();
+    // Translucent virtual slingshot origin & finger tether (never blocks the slingshot or castle!)
+    ctx.strokeStyle = pull.cancel ? 'rgba(255,90,78,0.85)' : 'rgba(255,250,232,0.88)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.arc(ox, oy, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = pull.cancel ? 'rgba(255,90,78,0.8)' : 'rgba(255,220,95,0.92)';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(cx, cy); ctx.stroke();
+    ctx.fillStyle = pull.cancel ? '#ff5a4e' : '#ffd23f';
+    ctx.strokeStyle = '#3b2112'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // High-contrast power + elevation pill above the slingshot
+    const bx = Math.max(66, Math.min(vw - 66, slingScreen.x + 12));
+    const by = Math.max(108, slingScreen.y - 54);
+    const label = pull.cancel ? '✕ 拉远蓄力 / 松手取消' : `⚡ ${pct}% · ${deg}°`;
+    ctx.font = '900 13px "PingFang SC", sans-serif';
+    const tw = ctx.measureText(label).width + 22;
+    ctx.fillStyle = pull.cancel ? 'rgba(255,232,228,0.96)' : (pct >= 85 ? 'rgba(255,236,160,0.97)' : 'rgba(255,250,234,0.96)');
+    ctx.strokeStyle = '#4a2d1d'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(bx - tw / 2, by - 14, tw, 28, 14); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = pull.cancel ? '#c42419' : (pct >= 85 ? '#c73a10' : '#4a2d1d');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, bx, by);
+    ctx.restore();
+  }
+
   function drawRadar(ctx, vw, world, sx) {
-    const rw = Math.min(180, vw * 0.46), rh = 20, rx = (vw - rw) / 2, ry = 56;
+    const rw = Math.min(180, vw * 0.46), rh = 20, rx = (vw - rw) / 2, ry = 92;
     ctx.save();
     ctx.fillStyle = 'rgba(255,248,232,0.86)'; ctx.strokeStyle = '#4a2d1d'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 10); ctx.fill(); ctx.stroke();
@@ -1737,7 +1852,7 @@ html, body {
     ctx.restore();
   }
 
-  root.BirdRenderWorld = { drawGround, drawSlingshot, drawBlock, drawWindStreaks, drawTrajectories, drawRadar };
+  root.BirdRenderWorld = { drawGround, drawSlingshot, drawBlock, drawWindStreaks, drawTrajectories, drawScreenDragHelper, drawRadar };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 
@@ -2081,40 +2196,60 @@ html, body {
 
 
 /* === src/ui_input.js === */
-// Forgiving Full-Screen Relative Drag Input, Right-Pan Scouting, HUD & Result Modals
+// Forgiving Full-Screen Relative Drag Input (Zero Gesture Conflict), Castle Zoom Inspect, HUD & Result Modals
 (function (root) {
-  const MAX_PULL = 115, CANCEL_R = 20, LAUNCH_K = 8.4;
+  const MAX_PULL = 115, CANCEL_R = 16, LAUNCH_K = 8.4;
 
   function attachInputAndUI(game, D, SFX) {
     window.addEventListener('resize', () => game.resize());
+    let activeId = null;
 
-    game.canvas.addEventListener('pointerdown', e => {
+    const getLocalPt = (clientX, clientY) => {
+      const rect = game.canvas.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    };
+
+    const startInput = (clientX, clientY, id) => {
+      if (activeId !== null && activeId !== id) return;
       SFX.unlock();
       if (game.state === 'intro') { game.state = 'ready'; return; }
       if (game.state === 'taunt') { game.revealLoseModal(); return; }
       if (game.state === 'flying' && game.activeBird && game.activeBird.alive) {
-        game.world.triggerSkill(game.activeBird); game.updateHUD(); return;
+        game.world.triggerSkill(game.activeBird);
+        game.updateHUD();
+        return;
       }
       if (game.state !== 'ready' || !game.queue.length) return;
-      const wpt = game.screenToWorld(e.clientX, e.clientY);
-      const nearSling = Math.hypot(wpt.x - D.SLING_X, wpt.y - D.SLING_Y) < 150;
-      const leftZone = e.clientX < game.vw * 0.58;
-      if (nearSling || leftZone) {
-        game.pull.active = true;
-        game.pull.startClientX = e.clientX; game.pull.startClientY = e.clientY;
-        game.pull.dx = 0; game.pull.dy = 0; game.pull.x = D.SLING_X; game.pull.y = D.SLING_Y;
-        game.pull.ratio = 0; game.pull.cancel = true; SFX.resetCreak();
-        game.canvas.setPointerCapture?.(e.pointerId);
-      } else {
-        game.pan.active = true; game.pan.lastX = e.clientX;
+      const pt = getLocalPt(clientX, clientY);
+      activeId = id;
+      if (game.cam.zoomedCastle) {
+        // In optional zoomed castle inspect mode, dragging pans the castle
+        game.pan.active = true;
+        game.pan.lastX = pt.x;
+        return;
       }
-    });
+      // Full-screen drag anywhere: press anywhere on canvas to pull slingshot from virtual dragOrigin!
+      game.pull.active = true;
+      game.pull.startClientX = pt.x;
+      game.pull.startClientY = pt.y;
+      game.pull.curClientX = pt.x;
+      game.pull.curClientY = pt.y;
+      game.pull.dx = 0; game.pull.dy = 0;
+      game.pull.x = D.SLING_X; game.pull.y = D.SLING_Y;
+      game.pull.ratio = 0; game.pull.cancel = true;
+      SFX.resetCreak();
+    };
 
-    game.canvas.addEventListener('pointermove', e => {
+    const moveInput = (clientX, clientY, id) => {
+      if (activeId !== id) return;
+      const pt = getLocalPt(clientX, clientY);
       if (game.pull.active) {
-        const z = Math.max(0.55, game.cam.zoom);
-        let dx = (e.clientX - game.pull.startClientX) / z;
-        let dy = (e.clientY - game.pull.startClientY) / z;
+        game.pull.curClientX = pt.x;
+        game.pull.curClientY = pt.y;
+        // Ergonomic 1:1 CSS-pixel pull on portrait phones (~115px comfortable thumb stroke = 100% power)
+        const pullScale = game.isPortrait() ? 1.0 : (1 / Math.max(0.85, game.cam.zoom));
+        let dx = (pt.x - game.pull.startClientX) * pullScale;
+        let dy = (pt.y - game.pull.startClientY) * pullScale;
         const dist = Math.hypot(dx, dy);
         if (dist > MAX_PULL) { dx = (dx / dist) * MAX_PULL; dy = (dy / dist) * MAX_PULL; }
         if (dx > 24) dx = 24;
@@ -2124,27 +2259,92 @@ html, body {
         game.pull.cancel = Math.hypot(dx, dy) < CANCEL_R;
         if (!game.pull.cancel) SFX.stretch(game.pull.ratio);
       } else if (game.pan.active) {
-        game.pan.offsetX = Math.max(-100, Math.min(720, game.pan.offsetX - (e.clientX - game.pan.lastX) / game.cam.zoom));
-        game.pan.lastX = e.clientX;
+        game.pan.offsetX = Math.max(-520, Math.min(360, game.pan.offsetX - (pt.x - game.pan.lastX) / Math.max(0.35, game.cam.zoom)));
+        game.pan.lastX = pt.x;
       }
-    });
+    };
 
-    const endDrag = () => {
-      if (game.pan.active) { game.pan.active = false; game.pan.returnTimer = 1.6; }
+    const endInput = (id, cancelled = false) => {
+      if (activeId !== null && id !== undefined && activeId !== id) return;
+      activeId = null;
+      if (game.pan.active) { game.pan.active = false; game.pan.returnTimer = 2.0; }
       if (!game.pull.active) return;
       game.pull.active = false;
-      if (game.pull.cancel || !game.queue.length) {
-        game.pull.snapAmp = 10; game.pull.snapT = 0; return;
+      if (cancelled || game.pull.cancel || !game.queue.length) {
+        game.pull.snapAmp = 10; game.pull.snapT = 0; game.pull.ratio = 0; return;
       }
       const type = game.queue.shift();
       game.activeBird = game.world.launchBird(type, game.pull.x, game.pull.y, -game.pull.dx * LAUNCH_K, -game.pull.dy * LAUNCH_K);
       game.pull.snapAmp = 24 * game.pull.ratio; game.pull.snapT = 0; game.pull.ratio = 0;
-      game.state = 'flying'; game.flightTimer = 0; game.settleTimer = 0; game.cam.overview = false;
+      game.state = 'flying'; game.flightTimer = 0; game.settleTimer = 0;
+      game.cam.zoomedCastle = false; game.cam.overview = true;
+      const ovBtn = document.getElementById('btn-overview');
+      if (ovBtn) ovBtn.textContent = '🔍 放大';
+      game.dismissGuideTip();
       SFX.launch(type);
       game.updateHUD();
     };
-    game.canvas.addEventListener('pointerup', endDrag);
-    game.canvas.addEventListener('pointercancel', endDrag);
+
+    const hasPointer = typeof window !== 'undefined' && 'PointerEvent' in window;
+    if (hasPointer) {
+      game.canvas.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        try { game.canvas.setPointerCapture?.(e.pointerId); } catch {}
+        startInput(e.clientX, e.clientY, e.pointerId);
+      }, { passive: false });
+
+      game.canvas.addEventListener('pointermove', e => {
+        if (activeId !== e.pointerId) return;
+        e.preventDefault();
+        moveInput(e.clientX, e.clientY, e.pointerId);
+      }, { passive: false });
+
+      game.canvas.addEventListener('pointerup', e => {
+        if (activeId !== e.pointerId) return;
+        e.preventDefault();
+        try { game.canvas.releasePointerCapture?.(e.pointerId); } catch {}
+        endInput(e.pointerId, false);
+      }, { passive: false });
+
+      game.canvas.addEventListener('pointercancel', e => {
+        if (activeId !== e.pointerId) return;
+        e.preventDefault();
+        endInput(e.pointerId, true);
+      }, { passive: false });
+
+      // Block mobile browser scroll / rubber-band / swipe-back without double-firing input
+      const blockTouch = e => { if (e.cancelable) e.preventDefault(); };
+      game.canvas.addEventListener('touchstart', blockTouch, { passive: false });
+      game.canvas.addEventListener('touchmove', blockTouch, { passive: false });
+      game.canvas.addEventListener('touchend', blockTouch, { passive: false });
+      game.canvas.addEventListener('touchcancel', blockTouch, { passive: false });
+    } else {
+      // Fallback for legacy WebViews without PointerEvent
+      game.canvas.addEventListener('touchstart', e => {
+        if (e.cancelable) e.preventDefault();
+        const t = e.changedTouches[0];
+        if (t) startInput(t.clientX, t.clientY, t.identifier);
+      }, { passive: false });
+      game.canvas.addEventListener('touchmove', e => {
+        if (e.cancelable) e.preventDefault();
+        for (const t of e.changedTouches) {
+          if (t.identifier === activeId) { moveInput(t.clientX, t.clientY, t.identifier); break; }
+        }
+      }, { passive: false });
+      game.canvas.addEventListener('touchend', e => {
+        if (e.cancelable) e.preventDefault();
+        for (const t of e.changedTouches) {
+          if (t.identifier === activeId) { endInput(t.identifier, false); break; }
+        }
+      }, { passive: false });
+      game.canvas.addEventListener('touchcancel', e => {
+        if (e.cancelable) e.preventDefault();
+        endInput(activeId, true);
+      }, { passive: false });
+    }
+
+    window.addEventListener('blur', () => endInput(activeId, true));
 
     const byId = id => document.getElementById(id);
     byId('btn-play')?.addEventListener('click', () => {
@@ -2161,8 +2361,13 @@ html, body {
       SFX.unlock(); game.quickRestart();
     });
     byId('btn-overview')?.addEventListener('click', () => {
-      game.cam.overview = !game.cam.overview;
-      byId('btn-overview').textContent = game.cam.overview ? '🎯 回弹弓' : '🔍 全景';
+      game.cam.zoomedCastle = !game.cam.zoomedCastle;
+      game.cam.overview = !game.cam.zoomedCastle;
+      game.pan.offsetX = 0;
+      byId('btn-overview').textContent = game.cam.zoomedCastle ? '🗺️ 全景' : '🔍 放大';
+      if (game.cam.zoomedCastle) {
+        game.showToast('🔍 放大城堡细节 · 滑动侦察，点「🗺️ 全景」拉弓开弹', 2.0);
+      }
     });
     byId('btn-mute')?.addEventListener('click', () => {
       SFX.setMuted(!SFX.isMuted());
@@ -2304,9 +2509,10 @@ html, body {
       this.lvlIdx = 0; this.state = 'title'; this.time = 0; this.score = 0;
       this.queue = []; this.activeBird = null;
       this.ghostTrail = []; this.curTrail = []; this.lastTrailPt = null;
-      this.pull = { active: false, sx: D.SLING_X, sy: D.SLING_Y, x: D.SLING_X, y: D.SLING_Y, dx: 0, dy: 0, ratio: 0, cancel: false, snapT: 0, snapAmp: 0, startClientX: 0, startClientY: 0 };
+      this.pull = { active: false, sx: D.SLING_X, sy: D.SLING_Y, x: D.SLING_X, y: D.SLING_Y, dx: 0, dy: 0, ratio: 0, cancel: false, snapT: 0, snapAmp: 0, startClientX: 0, startClientY: 0, curClientX: 0, curClientY: 0 };
       this.pan = { active: false, lastX: 0, offsetX: 0, returnTimer: 0 };
-      this.cam = { x: 760, y: 420, zoom: 1, overview: false };
+      this.cam = { x: 660, y: 200, zoom: 1, overview: true, zoomedCastle: false };
+      this.hasLaunchedOnce = false;
       this.trauma = 0; this.hitstop = 0; this.slowMoTimer = 0; this.flashAlpha = 0;
       this.introTimer = 0; this.settleTimer = 0; this.flightTimer = 0;
       this.tauntTimer = 0; this.tauntTarget = null; this.skillMissedShots = 0; this.lastLoseInfo = null;
@@ -2319,7 +2525,7 @@ html, body {
       requestAnimationFrame(ts => this.loop(ts));
     }
 
-    isPortrait() { return this.vw / Math.max(1, this.vh) < 1.2; }
+    isPortrait() { return this.vw / Math.max(1, this.vh) < 1.15; }
 
     resize() {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2327,13 +2533,56 @@ html, body {
       this.canvas.width = Math.round(this.vw * dpr);
       this.canvas.height = Math.round(this.vh * dpr);
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (this.state === 'title' || this.state === 'ready') {
+        const bv = this.fitWorldToViewport();
+        this.cam.x = bv.x; this.cam.y = bv.y; this.cam.zoom = bv.zoom;
+      }
+    }
+
+    getLevelBounds() {
+      const lvl = D.LEVELS[this.lvlIdx] || D.LEVELS[0];
+      let minX = 900, maxX = 1260, topY = D.G - 220;
+      for (const it of (lvl.items || [])) {
+        const hw = it.shape === 'circle' ? (it.r || 18) : ((it.w || 24) * 0.5);
+        const hh = it.shape === 'circle' ? (it.r || 18) : ((it.h || 24) * 0.5);
+        if (it.x - hw < minX) minX = it.x - hw;
+        if (it.x + hw > maxX) maxX = it.x + hw;
+        if (it.y - hh < topY) topY = it.y - hh;
+      }
+      return { minX, maxX, topY };
+    }
+
+    fitWorldToViewport() {
+      const bounds = this.getLevelBounds();
+      if (this.isPortrait()) {
+        // Place slingshot at ~20% from left (avoiding edge swipe-back & HUD) and entire pig castle in [55%..93%]
+        const slingFrac = 0.20;
+        const rightWorld = Math.max(bounds.maxX + 95, 1320);
+        const visW = (rightWorld - D.SLING_X) / (1 - slingFrac);
+        const zoom = Math.max(0.22, Math.min(this.vw / visW, this.vh / 760));
+        const x = D.SLING_X + (0.5 - slingFrac) * (this.vw / zoom);
+        const groundFrac = 0.67;
+        const y = D.G - (this.vh * (groundFrac - 0.5)) / zoom;
+        return { x, y, zoom };
+      }
+      const rightWorld = Math.max(bounds.maxX + 100, 1360);
+      const leftWorld = 40;
+      const spanW = rightWorld - leftWorld;
+      const zoom = Math.max(0.32, Math.min(this.vw / spanW, this.vh / 690));
+      const x = (leftWorld + rightWorld) * 0.5;
+      const y = D.G - (this.vh * 0.30) / zoom;
+      return { x, y, zoom };
     }
 
     baseView() {
-      if (this.cam.overview || !this.isPortrait()) {
-        return { x: 790, y: 430, zoom: Math.max(0.28, Math.min(this.vw / 1460, this.vh / 690)) };
-      }
-      return { x: 460, y: 445, zoom: Math.min(1.18, Math.max(0.55, Math.max(this.vw / 780, this.vh / 960))) };
+      return this.fitWorldToViewport();
+    }
+
+    worldToScreen(wx, wy) {
+      return {
+        x: (wx - this.cam.x) * this.cam.zoom + this.vw / 2,
+        y: (wy - this.cam.y) * this.cam.zoom + this.vh / 2
+      };
     }
 
     screenToWorld(cx, cy) {
@@ -2344,27 +2593,57 @@ html, body {
       };
     }
 
+    syncGuideTip() {
+      const tip = document.getElementById('guide-tip');
+      if (!tip) return;
+      if (this.state !== 'title' && !this.hasLaunchedOnce) {
+        tip.classList.remove('hidden', 'fade-out');
+      } else if (this.hasLaunchedOnce) {
+        tip.classList.add('fade-out');
+      } else {
+        tip.classList.add('hidden');
+      }
+    }
+
+    dismissGuideTip() {
+      if (this.hasLaunchedOnce) return;
+      this.hasLaunchedOnce = true;
+      const tip = document.getElementById('guide-tip');
+      if (tip) {
+        tip.classList.add('fade-out');
+        setTimeout(() => { if (this.hasLaunchedOnce) tip.classList.add('hidden'); }, 480);
+      }
+    }
+
     loadLevel(idx, stayTitle = false, instant = false) {
       this.lvlIdx = (idx + D.LEVELS.length) % D.LEVELS.length;
       const lvl = D.LEVELS[this.lvlIdx];
       this.world.loadLevel(lvl);
       this.fx.clear(); this.score = 0; this.queue = lvl.birds.slice();
       this.activeBird = null; this.ghostTrail = []; this.curTrail = []; this.lastTrailPt = null;
-      this.pull.active = false; this.pull.snapAmp = 0; this.pan.offsetX = 0; this.cam.overview = false;
+      this.pull.active = false; this.pull.snapAmp = 0; this.pan.offsetX = 0;
+      this.cam.zoomedCastle = false; this.cam.overview = true;
+      const ovBtn = document.getElementById('btn-overview');
+      if (ovBtn) ovBtn.textContent = '🔍 放大';
       this.trauma = 0; this.hitstop = 0; this.slowMoTimer = 0; this.flashAlpha = 0;
       this.comboCount = 0; this.settleTimer = 0; this.flightTimer = 0;
       this.tauntTimer = 0; this.tauntTarget = null; this.skillMissedShots = 0; this.lastLoseInfo = null;
-      const bv = this.baseView(); this.cam.zoom = bv.zoom;
-      if (this.isPortrait() && !stayTitle && !instant) { this.state = 'intro'; this.introTimer = 1.05; this.cam.x = 1090; this.cam.y = 435; }
-      else { this.state = stayTitle ? 'title' : 'ready'; this.cam.x = bv.x; this.cam.y = bv.y; }
+      const bv = this.fitWorldToViewport();
+      this.cam.x = bv.x; this.cam.y = bv.y; this.cam.zoom = bv.zoom;
+      this.state = stayTitle ? 'title' : 'ready';
       this.updateHUD();
+      this.syncGuideTip();
+      this.toastTimer = 0;
+      document.getElementById('toast-bar')?.classList.remove('show');
       if (!stayTitle) {
-        const windNote = lvl.windX ? ` · 🌬️${lvl.windLabel}` : '';
+        const windNote = lvl.windX ? `🌬️ ${lvl.windLabel} · ${lvl.windX < 0 ? '逆风抬高' : '顺风压低'}` : '';
         if (instant) {
           const fails = (this.save[lvl.id]?.fails) || 0;
-          this.showToast(`🔥 0.1秒重弹！第 ${fails + 1} 轮复仇${windNote}，干翻绿猪！`, 2.2);
-        } else {
-          this.showToast(`第 ${lvl.id} 关 · ${lvl.name}${windNote} — ${lvl.tip}`, 3.5);
+          this.showToast(`🔥 0.1秒重弹！第 ${fails + 1} 轮复仇${windNote ? ' · ' + windNote : ''}`, 2.0);
+        } else if (windNote) {
+          this.showToast(`第 ${lvl.id} 关 · ${windNote}`, 2.6);
+        } else if (this.lvlIdx > 0) {
+          this.showToast(`第 ${lvl.id} 关 · ${lvl.name}`, 2.0);
         }
       }
     }
@@ -2581,21 +2860,41 @@ html, body {
     }
 
     updateCamera(dt) {
-      const bv = this.baseView();
-      let tx = bv.x + this.pan.offsetX, ty = bv.y, tz = bv.zoom;
-      if (this.state === 'intro') { tx = 1090; ty = 435; }
-      else if ((this.state === 'taunt' || this.state === 'lose') && this.tauntTarget) {
-        tx = this.tauntTarget.x; ty = this.tauntTarget.y; tz = Math.min(1.38, bv.zoom * (this.isPortrait() ? 1.15 : 1.32));
-      }
-      else if (this.pull.active && this.isPortrait()) { tx = 480 + this.pull.ratio * 90; }
-      else if ((this.state === 'flying' || this.state === 'settle') && !this.cam.overview) {
+      const bv = this.fitWorldToViewport();
+      const bounds = this.getLevelBounds();
+      const castleMidX = (bounds.minX + bounds.maxX) * 0.5;
+      let tx = bv.x, ty = bv.y, tz = bv.zoom;
+      if (this.cam.zoomedCastle && (this.state === 'ready' || this.state === 'title')) {
+        tz = Math.min(1.12, bv.zoom * (this.isPortrait() ? 2.15 : 1.45));
+        tx = Math.max(D.SLING_X, Math.min(1380, castleMidX + this.pan.offsetX));
+        ty = D.G - 150;
+      } else if ((this.state === 'taunt' || this.state === 'lose') && this.tauntTarget) {
+        tx = this.tauntTarget.x; ty = this.tauntTarget.y;
+        tz = Math.min(1.38, bv.zoom * (this.isPortrait() ? 2.05 : 1.32));
+      } else if ((this.state === 'flying' || this.state === 'settle') && !this.cam.zoomedCastle) {
         const b = this.activeBird && this.activeBird.alive ? this.activeBird : null;
-        if (b) {
-          tx = Math.max(bv.x, Math.min(1150, b.x + (this.isPortrait() ? 130 : 60)));
-          ty = Math.min(445, Math.max(290, b.y + 40));
-          tz = bv.zoom * (b.y < 260 ? 0.86 : 1.0);
-        } else tx = this.isPortrait() ? 1080 : bv.x;
-        if (this.slowMoTimer > 0) tz *= 1.16;
+        if (this.isPortrait()) {
+          // Gentle focus track toward bird impact & explosion, then smoothly returns to panorama when ready
+          if (b) {
+            const impactProg = Math.max(0, Math.min(1, (b.x - 420) / 620));
+            const zoomBoost = 1 + impactProg * 0.28 + (this.slowMoTimer > 0 ? 0.14 : 0);
+            tz = bv.zoom * zoomBoost;
+            const targetX = Math.max(bv.x, Math.min(castleMidX, b.x + 60));
+            tx = bv.x + (targetX - bv.x) * (0.28 + impactProg * 0.36);
+            ty = bv.y + ((D.G - 165) - bv.y) * (impactProg * 0.28);
+          } else {
+            tz = bv.zoom * (this.slowMoTimer > 0 ? 1.32 : 1.18);
+            tx = bv.x + (castleMidX - bv.x) * 0.45;
+            ty = bv.y + ((D.G - 165) - bv.y) * 0.22;
+          }
+        } else {
+          if (b) {
+            tx = Math.max(bv.x, Math.min(1150, b.x + 60));
+            ty = Math.min(bv.y, Math.max(290, b.y + 40));
+            tz = bv.zoom * (b.y < 240 ? 0.90 : 1.04);
+          }
+          if (this.slowMoTimer > 0) tz *= 1.16;
+        }
       }
       const k = 1 - Math.exp(-5.8 * dt);
       this.cam.x += (tx - this.cam.x) * k; this.cam.y += (ty - this.cam.y) * k; this.cam.zoom += (tz - this.cam.zoom) * k;
@@ -2603,7 +2902,8 @@ html, body {
 
     render() {
       const ctx = this.ctx, lvl = D.LEVELS[this.lvlIdx];
-      RB.drawBackground(ctx, this.vw, this.vh, this.cam, lvl.biome, this.time, lvl.windX || 0);
+      const groundScreenY = this.worldToScreen(this.cam.x, D.G).y;
+      RB.drawBackground(ctx, this.vw, this.vh, this.cam, lvl.biome, this.time, lvl.windX || 0, groundScreenY);
       ctx.save();
       const shk = this.trauma * this.trauma * 18;
       ctx.translate(this.vw / 2 + (Math.random() * 2 - 1) * shk, this.vh / 2 + (Math.random() * 2 - 1) * shk);
@@ -2620,8 +2920,8 @@ html, body {
       }
       RW.drawSlingshot(ctx, D.SLING_X, D.SLING_Y, D.G, this.pull, true);
       const aimDots = (this.pull.active && !this.pull.cancel)
-        ? this.world.predictTrajectory(this.pull.x, this.pull.y, -this.pull.dx * UI.LAUNCH_K, -this.pull.dy * UI.LAUNCH_K, 22) : null;
-      RW.drawTrajectories(ctx, this.ghostTrail, aimDots, this.pull, lvl.windX || 0);
+        ? this.world.predictTrajectory(this.pull.x, this.pull.y, -this.pull.dx * UI.LAUNCH_K, -this.pull.dy * UI.LAUNCH_K, 24) : null;
+      RW.drawTrajectories(ctx, this.ghostTrail, aimDots, this.pull, lvl.windX || 0, this.cam.zoom);
       if ((this.state === 'ready' || this.state === 'intro' || this.state === 'title') && this.queue.length) {
         const type = this.queue[0], cfg = D.BIRDS[type];
         const bx = this.pull.active ? this.pull.x : D.SLING_X, by = this.pull.active ? this.pull.y : D.SLING_Y;
@@ -2638,8 +2938,11 @@ html, body {
       }
       this.fx.draw(ctx);
       ctx.restore();
+      if (this.pull.active) {
+        RW.drawScreenDragHelper(ctx, this.pull, this.worldToScreen(D.SLING_X, D.SLING_Y), this.vw, this.vh);
+      }
       if (this.flashAlpha > 0) { ctx.fillStyle = `rgba(255,250,225,${this.flashAlpha})`; ctx.fillRect(0, 0, this.vw, this.vh); }
-      if (this.isPortrait() && this.state !== 'title') RW.drawRadar(ctx, this.vw, this.world, D.SLING_X);
+      if (this.isPortrait() && this.cam.zoomedCastle && this.state !== 'title') RW.drawRadar(ctx, this.vw, this.world, D.SLING_X);
     }
 
     loop(ts) {

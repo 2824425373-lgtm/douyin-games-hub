@@ -21,15 +21,16 @@
   --mint: #4fd198;
   --gold: #ffd23f;
 }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 html, body {
   margin: 0; padding: 0; width: 100%; height: 100%;
-  overflow: hidden; background: #59b5f5;
+  overflow: hidden; overscroll-behavior: none; background: #59b5f5;
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, sans-serif;
   color: var(--cocoa); user-select: none; -webkit-user-select: none; touch-action: none;
 }
 #gameCanvas {
   position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+  touch-action: none; user-select: none; -webkit-user-select: none;
 }
 #uiLayer {
   position: fixed; inset: 0; pointer-events: none;
@@ -50,9 +51,15 @@ html, body {
   box-shadow: 0 3px 0 var(--cocoa); padding: 4px 10px;
   font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 6px;
 }
-.team-bars { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 170px; max-width: 260px; }
+.team-bars {
+  display: flex; align-items: center; gap: 6px; flex: 1; min-width: 132px; max-width: 240px;
+}
+.stage-tag { white-space: nowrap; flex-shrink: 0; }
+.hp-stack {
+  display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 52px;
+}
 .hp-bar {
-  flex: 1; height: 10px; background: #e8d8be; border: 2px solid var(--cocoa);
+  width: 100%; height: 8px; background: #e8d8be; border: 1.8px solid var(--cocoa);
   border-radius: 99px; overflow: hidden;
 }
 .hp-fill { height: 100%; transition: width 0.25s ease; border-radius: 99px; }
@@ -120,6 +127,28 @@ html, body {
 .hud-bottom {
   display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%;
 }
+.guide-tip {
+  pointer-events: none;
+  max-width: min(372px, 94vw);
+  background: rgba(255, 250, 232, 0.95);
+  border: 2.5px solid var(--cocoa);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--cocoa), 0 6px 14px rgba(40, 22, 12, 0.22);
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #b83b12;
+  text-align: center;
+  line-height: 1.35;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  animation: guideBob 2.1s ease-in-out infinite;
+}
+.guide-tip.hidden { display: none; }
+.guide-tip.fade-out { opacity: 0; transform: translateY(8px); animation: none; }
+@keyframes guideBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
 .weapon-wheel {
   pointer-events: auto; display: none; flex-wrap: wrap; justify-content: center; gap: 6px;
   max-width: 440px; padding: 8px; background: rgba(255, 248, 232, 0.97);
@@ -141,26 +170,60 @@ html, body {
   border: 2px solid var(--cocoa); font-size: 10px; font-weight: 900;
   display: flex; align-items: center; justify-content: center; padding: 0 3px;
 }
+.sub-controls {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; max-width: 520px; gap: 6px;
+}
+.angle-pad { display: flex; gap: 5px; pointer-events: auto; flex-shrink: 0; }
+.angle-btn {
+  height: 36px; padding: 0 10px; border-radius: 13px; background: var(--cream);
+  border: 2.5px solid var(--cocoa); box-shadow: 0 3px 0 var(--cocoa);
+  font-size: 12px; font-weight: 900; color: var(--cocoa); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  touch-action: none;
+}
+.angle-btn:active, .angle-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 var(--cocoa); background: var(--gold); }
 .controls-bar {
   display: flex; align-items: center; justify-content: space-between;
   width: 100%; max-width: 520px; gap: 8px;
 }
-.move-pad { display: flex; gap: 6px; pointer-events: auto; }
+.move-pad { display: flex; gap: 6px; pointer-events: auto; flex-shrink: 0; }
 .ctrl-btn {
-  width: 46px; height: 44px; border-radius: 15px; background: var(--cream);
+  width: 48px; height: 48px; border-radius: 15px; background: var(--cream);
   border: 2.5px solid var(--cocoa); box-shadow: 0 4px 0 var(--cocoa);
   font-size: 18px; font-weight: 900; color: var(--cocoa); cursor: pointer;
   display: flex; align-items: center; justify-content: center;
+  touch-action: none;
 }
 .ctrl-btn:active, .ctrl-btn.pressed { transform: translateY(3px); box-shadow: 0 1px 0 var(--cocoa); background: var(--cream-2); }
 .weapon-trigger {
-  pointer-events: auto; flex: 1; max-width: 240px; height: 44px;
-  border-radius: 16px; background: var(--orange); color: #fff;
-  border: 2.5px solid var(--cocoa); box-shadow: 0 4px 0 var(--orange-dk);
-  font-weight: 900; font-size: 13px; cursor: pointer; padding: 0 12px;
+  pointer-events: auto; flex: 1; height: 36px;
+  border-radius: 13px; background: var(--orange); color: #fff;
+  border: 2.5px solid var(--cocoa); box-shadow: 0 3px 0 var(--orange-dk);
+  font-weight: 900; font-size: 12.5px; cursor: pointer; padding: 0 10px;
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  white-space: nowrap;
 }
-.weapon-trigger:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--orange-dk); }
+.weapon-trigger:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--orange-dk); }
+.fire-btn {
+  pointer-events: auto; position: relative; overflow: hidden;
+  flex: 1; height: 48px; border-radius: 16px;
+  background: linear-gradient(180deg, #ff6b52 0%, #e62e45 100%);
+  color: #fff; border: 2.8px solid var(--cocoa); box-shadow: 0 4px 0 var(--crimson-dk);
+  font-weight: 900; font-size: 15px; cursor: pointer; padding: 0 12px;
+  display: flex; align-items: center; justify-content: center;
+  text-shadow: 0 1.5px 0 rgba(70, 10, 18, 0.65);
+  touch-action: none;
+}
+.fire-btn:active, .fire-btn.pressed {
+  transform: translateY(3px); box-shadow: 0 1px 0 var(--crimson-dk);
+}
+.fire-charge-fill {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+  background: linear-gradient(90deg, rgba(255, 226, 74, 0.72), rgba(255, 166, 36, 0.88));
+  pointer-events: none; transition: width 0.03s linear;
+}
+.fire-btn-label { position: relative; z-index: 2; white-space: nowrap; }
 .overlay {
   position: fixed; inset: 0; background: rgba(34, 48, 68, 0.58);
   backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
@@ -238,13 +301,19 @@ html, body {
   50% { transform: scale(1.028); }
 }
 @media (max-width: 540px) {
-  .top-row { gap: 4px; }
-  .pill { padding: 3px 7px; font-size: 11px; gap: 4px; }
-  .team-bars { min-width: 140px; }
-  .wind-box { padding: 2px 7px; font-size: 11px; gap: 4px; }
-  .wind-track { width: 54px; height: 9px; }
-  .icon-btn { width: 30px; height: 30px; font-size: 13px; border-radius: 10px; }
-  .tide-pill, .turn-banner { font-size: 11px; padding: 2px 8px; }
+  .top-row { gap: 4px; flex-wrap: nowrap; }
+  .pill { padding: 3px 7px; font-size: 11px; gap: 5px; border-width: 2px; border-radius: 12px; }
+  .team-bars { min-width: 112px; max-width: 156px; }
+  .hp-stack { min-width: 36px; }
+  .wind-box { padding: 2px 6px; font-size: 10.5px; gap: 4px; border-width: 2px; white-space: nowrap; }
+  .wind-track { width: 40px; height: 8px; }
+  .icon-btn { width: 29px; height: 29px; font-size: 13px; border-radius: 10px; border-width: 2px; }
+  .tide-pill, .turn-banner { font-size: 10.5px; padding: 2px 8px; }
+  .ctrl-btn { width: 46px; height: 46px; }
+  .fire-btn { height: 46px; font-size: 14px; }
+  .angle-btn { height: 34px; padding: 0 8px; font-size: 11.5px; }
+  .weapon-trigger { height: 34px; font-size: 12px; }
+  .guide-tip { font-size: 10.5px; padding: 5px 10px; border-radius: 14px; }
 }
 
 </style>
@@ -255,9 +324,11 @@ html, body {
   <div class="hud-top">
     <div class="top-row">
       <div class="pill team-bars">
-        <span id="stageTag">🌿 翡翠双桥</span>
-        <div class="hp-bar"><div id="allyHp" class="hp-fill ally" style="width:100%"></div></div>
-        <div class="hp-bar"><div id="enemyHp" class="hp-fill enemy" style="width:100%"></div></div>
+        <span id="stageTag" class="stage-tag">🌿 翡翠双桥</span>
+        <div class="hp-stack">
+          <div class="hp-bar"><div id="allyHp" class="hp-fill ally" style="width:100%"></div></div>
+          <div class="hp-bar"><div id="enemyHp" class="hp-fill enemy" style="width:100%"></div></div>
+        </div>
       </div>
       <div id="windBox" class="wind-box">
         <span id="windIcon">🚩</span>
@@ -265,7 +336,7 @@ html, body {
         <span id="windTxt">无风</span>
       </div>
       <div class="icon-group">
-        <button id="btnOverview" class="icon-btn" title="全景侦察">🔍</button>
+        <button id="btnOverview" class="icon-btn" title="放大/全景">🔍</button>
         <button id="btnMute" class="icon-btn" title="静音">🔊</button>
         <button id="btnRestart" class="icon-btn" title="0.1秒重开">🔄</button>
       </div>
@@ -276,14 +347,25 @@ html, body {
     </div>
   </div>
   <div class="hud-bottom">
+    <div id="guideTip" class="guide-tip hidden">👆 画布拖拽瞄准松手即射，或用下方左右移动与蓄力开炮（注意风向标！）</div>
     <div id="weaponWheel" class="weapon-wheel"></div>
+    <div class="sub-controls">
+      <button id="weaponBtn" class="weapon-trigger"><span>🥕 萝卜火箭</span><span>∞ ▾</span></button>
+      <div class="angle-pad">
+        <button id="btnAimUp" class="angle-btn" title="抬高炮口">⤴ 抬角</button>
+        <button id="btnAimDown" class="angle-btn" title="压低炮口">⤵ 压角</button>
+      </div>
+    </div>
     <div class="controls-bar">
       <div class="move-pad">
         <button id="btnLeft" class="ctrl-btn">◀</button>
         <button id="btnJump" class="ctrl-btn">⬆</button>
         <button id="btnRight" class="ctrl-btn">▶</button>
       </div>
-      <button id="weaponBtn" class="weapon-trigger"><span>🥕 萝卜火箭</span><span>∞ ▾</span></button>
+      <button id="btnFire" class="fire-btn">
+        <span id="fireChargeFill" class="fire-charge-fill"></span>
+        <span id="fireBtnLabel" class="fire-btn-label">🔥 按住蓄力开炮</span>
+      </button>
     </div>
   </div>
 </div>
@@ -1153,6 +1235,8 @@ class PuffGame {
     this.trauma = 0;
     this.flashAlpha = 0;
     this.overviewMode = false;
+    this.detailZoom = false;
+    this.hasFiredOnce = false;
     this.ammo = {};
     this.enemyAmmo = {};
     this.selWeapon = 'carrot';
@@ -1174,8 +1258,9 @@ class PuffGame {
     this.closestNearMiss = null;
     this.defeatReport = null;
     this.prevFailsOnWin = 0;
-    this.drag = { active: false, sx: 0, sy: 0, cx: 0, cy: 0, angle: -0.7, power: 0, cancel: true, targetX: 640, lastStep: 0 };
-    this.keys = { left: false, right: false };
+    this.drag = { active: false, sx: 0, sy: 0, cx: 0, cy: 0, angle: -0.78, power: 0, cancel: true, targetX: 640, lastStep: 0 };
+    this.btnCharge = { active: false, power: 0, dir: 1, lastStep: 0 };
+    this.keys = { left: false, right: false, aimUp: false, aimDown: false };
     this.cam = { x: WORLD_W * 0.5, y: WORLD_H * 0.52, zoom: 1, tx: WORLD_W * 0.5, ty: WORLD_H * 0.52, tzoom: 1 };
     this.viewW = 900;
     this.viewH = 700;
@@ -1183,6 +1268,36 @@ class PuffGame {
   }
 
   getFails(idx = this.levelIdx) { return FailStore.get(idx); }
+
+  isPortrait() { return this.viewW < this.viewH; }
+
+  getPortraitFit() {
+    // Fit entire destructible island [75..1205] (span 1130) inside mobile 9:16 width so ally + enemy + TNT + tide are 100% visible!
+    const spanW = 1130;
+    const zoom = Math.max(0.24, Math.min(this.viewW / spanW, this.viewH / 760));
+    const x = WORLD_W * 0.5;
+    // Place base waterline cleanly at ~72% down screen (well above bottom thumb controls!)
+    const waterFrac = 0.72;
+    const y = WATER_BASE_Y - (this.viewH * (waterFrac - 0.5)) / zoom;
+    return { x, y, zoom };
+  }
+
+  worldToScreen(wx, wy) {
+    return {
+      x: (wx - this.cam.x) * this.cam.zoom + this.viewW * 0.5,
+      y: (wy - this.cam.y) * this.cam.zoom + this.viewH * 0.5
+    };
+  }
+
+  snapCameraToFit() {
+    if (this.isPortrait()) {
+      const f = this.getPortraitFit();
+      this.cam.x = f.x; this.cam.y = f.y; this.cam.zoom = f.zoom;
+    } else {
+      const fitAll = Math.min(this.viewW / WORLD_W, this.viewH / WORLD_H);
+      this.cam.x = WORLD_W * 0.5; this.cam.y = WORLD_H * 0.52; this.cam.zoom = Math.max(fitAll, 0.75);
+    }
+  }
 
   loadLevel(idx, opts = {}) {
     this.levelIdx = (idx + LEVELS.length) % LEVELS.length;
@@ -1208,6 +1323,8 @@ class PuffGame {
     this.closestNearMiss = null; this.defeatReport = null; this.prevFailsOnWin = 0;
     this.hitstop = 0; this.slowMo = 0; this.trauma = 0; this.flashAlpha = 0;
     this.drag.active = false;
+    this.btnCharge.active = false;
+    this.btnCharge.power = 0;
     this.ammo = {};
     WEAPONS.forEach(w => { this.ammo[w.id] = w.ammo; });
     this.enemyAmmo = { ...(this.level.enemyAmmo || { carrot: -1, pepper: -1 }) };
@@ -1217,6 +1334,7 @@ class PuffGame {
     this.sodaUsed = false;
     this.aiPlan = null;
     this.overviewMode = false;
+    this.detailZoom = false;
     this.worms = [];
     this.level.allyX.forEach((x, i) => this.worms.push(this._makeWorm('ally', i, x)));
     this.level.enemyX.forEach((x, i) => this.worms.push(this._makeWorm('enemy', i, x)));
@@ -1227,21 +1345,16 @@ class PuffGame {
     this.prevWind = 0;
     this._rollWind(true);
     this.activeWorm = this.worms.find(w => w.team === 'ally');
+    this.snapCameraToFit();
+    this.state = 'AIM';
+    this.turnTimer = 20;
+    this.phaseTimer = 0;
     if (opts.fast && this.activeWorm) {
-      this.cam.x = this.activeWorm.x + 30;
-      this.cam.y = this.activeWorm.y - 30;
-      this.state = 'AIM';
-      this.turnTimer = 20;
-      this.phaseTimer = 0;
       const fails = FailStore.get(this.levelIdx);
       SFX.quickRetry();
       this.addFloat(this.activeWorm.x, this.activeWorm.y - 44, fails > 0 ? `🔥 不服！第${fails + 1}次复仇开炮！` : '🔥 秒速开炮！', '#ff5b69', 1.28);
-    } else {
-      const e0 = this.worms.find(w => w.team === 'enemy');
-      this.cam.x = e0 ? e0.x : WORLD_W * 0.72;
-      this.cam.y = e0 ? e0.y - 30 : 400;
-      this.state = 'INTRO';
-      this.phaseTimer = 0.95;
+    } else if (this.activeWorm && !opts.silent) {
+      this.addFloat(WORLD_W * 0.5, 240, `🏝️ ${this.level.name} · 轮到你开炮！`, '#ffd23f', 1.25);
     }
     this._emitHUD();
   }
@@ -1399,7 +1512,9 @@ class PuffGame {
     const ammoBag = isEnemy ? this.enemyAmmo : this.ammo;
     if (ammoBag[wp.id] === 0) return;
     if (ammoBag[wp.id] > 0) ammoBag[wp.id]--;
-    if (!isEnemy) this.shots++;
+    if (!isEnemy) { this.shots++; this.hasFiredOnce = true; }
+    this.btnCharge.active = false;
+    this.btnCharge.power = 0;
     this.lastShotTeam = w.team;
     this.lastShotWeapon = wp.id;
     this.overviewMode = false;
@@ -1670,12 +1785,30 @@ class PuffGame {
       if (this.phaseTimer <= 0) { this.state = 'AIM'; this.turnTimer = 20; this._emitHUD(); }
     } else if (this.state === 'AIM') {
       const w = this.activeWorm;
-      if (w && w.alive && !w.inAir) {
-        if (this.keys.left) this.terrain.moveWorm(w, -1, 132 * simDt);
-        if (this.keys.right) this.terrain.moveWorm(w, 1, 132 * simDt);
+      if (w && w.alive) {
+        if (!w.inAir) {
+          if (this.keys.left) this.terrain.moveWorm(w, -1, 132 * simDt);
+          if (this.keys.right) this.terrain.moveWorm(w, 1, 132 * simDt);
+        }
+        if (this.keys.aimUp || this.keys.aimDown) {
+          // Rotate elevation smoothly in the direction the worm faces
+          const dir = w.facing >= 0 ? -1 : 1;
+          const delta = (this.keys.aimUp ? dir : -dir) * 1.35 * dt;
+          w.aimAngle = Math.max(-Math.PI + 0.08, Math.min(-0.08, w.aimAngle + delta));
+        }
+        if (this.btnCharge.active) {
+          this.btnCharge.power += this.btnCharge.dir * 0.82 * dt;
+          if (this.btnCharge.power >= 1) { this.btnCharge.power = 1; this.btnCharge.dir = -1; }
+          else if (this.btnCharge.power <= 0.18) { this.btnCharge.power = 0.18; this.btnCharge.dir = 1; }
+          const st = Math.floor(this.btnCharge.power * 10);
+          if (st !== this.btnCharge.lastStep) { this.btnCharge.lastStep = st; SFX.charge(this.btnCharge.power); }
+        }
       }
       this.turnTimer -= dt;
-      if (this.turnTimer <= 0) this._nextTurn(false);
+      if (this.turnTimer <= 0) {
+        this.btnCharge.active = false;
+        this._nextTurn(false);
+      }
     } else if (this.state === 'AI_THINK') {
       this.phaseTimer -= dt;
       if (this.phaseTimer <= 0 && this.aiPlan) {
@@ -1921,9 +2054,41 @@ class PuffGame {
   }
 
   _updateCamera(dt) {
-    const portrait = this.viewW < this.viewH;
+    const portrait = this.isPortrait();
+    if (portrait) {
+      const fit = this.getPortraitFit();
+      let tx = fit.x, ty = fit.y, tz = fit.zoom;
+      if (this.overviewMode || this.state === 'MENU') {
+        tx = fit.x; ty = fit.y; tz = fit.zoom;
+      } else if (this.detailZoom) {
+        // Optional on-demand zoom-in view when user clicks 🔍
+        tz = Math.min(0.85, fit.zoom * 1.65);
+        if (this.projs.length) {
+          tx = this.projs[0].x; ty = this.projs[0].y;
+        } else if (this.activeWorm) {
+          tx = this.activeWorm.x + this.activeWorm.facing * 50;
+          ty = this.activeWorm.y - 30;
+        }
+        const halfW = this.viewW / (2 * tz);
+        if (halfW < WORLD_W * 0.5) tx = Math.max(halfW - 20, Math.min(WORLD_W - halfW + 20, tx));
+        else tx = fit.x;
+        ty = Math.max(240, Math.min(WORLD_H - 180, ty));
+      } else if (this.projs.length) {
+        // Gentle impact tracking during projectile flight, keeping whole island readable
+        const p = this.projs[0];
+        tz = fit.zoom * (p.y < 140 ? 1.02 : 1.15);
+        tx = fit.x + (p.x - fit.x) * 0.24;
+        ty = fit.y + (Math.min(480, Math.max(120, p.y)) - fit.y) * 0.14;
+      }
+      const k = Math.min(1, dt * 6);
+      this.cam.x += (tx - this.cam.x) * k;
+      this.cam.y += (ty - this.cam.y) * k;
+      this.cam.zoom += (tz - this.cam.zoom) * k;
+      return;
+    }
+
     const fitAll = Math.min(this.viewW / WORLD_W, this.viewH / WORLD_H);
-    const playZoom = portrait ? Math.max(fitAll * 1.48, this.viewW / 800) : Math.max(fitAll, 0.75);
+    const playZoom = Math.max(fitAll, 0.75);
     let tx = WORLD_W * 0.5, ty = WORLD_H * 0.54, tz = playZoom;
     if (this.overviewMode) {
       tz = fitAll * 0.98;
@@ -1938,7 +2103,7 @@ class PuffGame {
     } else if (this.blimp) {
       tx = this.blimp.x; ty = 280; tz = fitAll * 1.05;
     } else if (this.activeWorm) {
-      tx = this.activeWorm.x + this.activeWorm.facing * (portrait ? 75 : 30);
+      tx = this.activeWorm.x + this.activeWorm.facing * 30;
       ty = this.activeWorm.y - 30;
     }
     const halfW = this.viewW / (2 * tz), halfH = this.viewH / (2 * tz);
@@ -2034,12 +2199,14 @@ function renderGame(ctx, g) {
     ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.arc(cx + 22, cy - 8, 28, 0, Math.PI * 2); ctx.arc(cx + 46, cy, 22, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Distant misty hills
+  // Distant misty hills anchored gently near the actual waterline horizon
+  const waterScrY = g.worldToScreen(g.cam.x, g.waterY).y;
+  const hillBase = Math.max(vh * 0.46, Math.min(vh * 0.72, waterScrY - 96));
   for (let h = 0; h < 2; h++) {
     ctx.fillStyle = lv.hill[h];
     ctx.beginPath(); ctx.moveTo(0, vh);
     for (let x = 0; x <= vw + 40; x += 40) {
-      const y = vh * (0.64 + h * 0.08) + Math.sin(x * 0.006 + h * 2.1 - g.cam.x * (0.0008 + h * 0.0005)) * (36 - h * 10);
+      const y = hillBase + h * 44 + Math.sin(x * 0.006 + h * 2.1 - g.cam.x * (0.0008 + h * 0.0005)) * (32 - h * 10);
       ctx.lineTo(x, y);
     }
     ctx.lineTo(vw, vh); ctx.closePath(); ctx.fill();
@@ -2064,7 +2231,7 @@ function renderGame(ctx, g) {
   ctx.scale(g.cam.zoom, g.cam.zoom);
   ctx.translate(-g.cam.x, -g.cam.y);
 
-  drawWaves(ctx, g.waterY - 4, lv.water[0], g.time, 0.88);
+  drawWaves(ctx, g.waterY - 4, lv.water[0], g.time, 0.92, false);
   if (g.terrain.canvas) ctx.drawImage(g.terrain.canvas, 0, 0);
   if (g.terrain.bCanvas) ctx.drawImage(g.terrain.bCanvas, 0, 0);
 
@@ -2144,8 +2311,10 @@ function renderGame(ctx, g) {
   // Worms (Q-bounce critters + white flag parachute / yellow duck swim-ring exits)
   for (const w of g.worms) drawWorm(ctx, w, g);
 
-  // Aiming visual guide & wind-curved short trajectory dots
-  if (g.state === 'AIM' && g.drag.active && g.activeWorm) drawAimGuide(ctx, g);
+  // Aiming visual guide & wind-curved trajectory dots (both touch-drag & hold-button charge!)
+  if (g.state === 'AIM' && g.activeWorm && (g.drag.active || g.btnCharge.active || g.keys.aimUp || g.keys.aimDown)) {
+    drawAimGuide(ctx, g);
+  }
 
   // Projectiles
   for (const p of g.projs) drawProjectile(ctx, p, g.time);
@@ -2164,8 +2333,8 @@ function renderGame(ctx, g) {
     }
     ctx.restore();
   }
-  // Foreground semi-transparent waves
-  drawWaves(ctx, g.waterY + 3, lv.water[1], g.time * 1.25 + 1.4, 0.62);
+  // Foreground ocean waves deepening smoothly to opaque ocean below terrain base
+  drawWaves(ctx, g.waterY + 3, lv.water[1], g.time * 1.25 + 1.4, 0.72, true, lv.water[0]);
 
   // Floating combat texts
   for (const f of g.floatTexts) {
@@ -2212,16 +2381,40 @@ function renderGame(ctx, g) {
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,12,35,0.28)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, vw, vh);
   }
-  if (vw < vh && g.state !== 'MENU') drawPortraitRadar(ctx, g, vw);
+  if (vw < vh && g.detailZoom && !g.overviewMode && g.state !== 'MENU') drawPortraitRadar(ctx, g, vw);
 }
 
-function drawWaves(ctx, y, color, t, alpha) {
-  ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = color;
-  ctx.beginPath(); ctx.moveTo(-180, WORLD_H + 220);
-  for (let x = -180; x <= WORLD_W + 180; x += 28) {
+function drawWaves(ctx, y, color, t, alpha, deepFade = false, deepColor = '#1b6ca8') {
+  ctx.save();
+  const bottomY = WORLD_H + 1700;
+  ctx.beginPath(); ctx.moveTo(-600, bottomY);
+  for (let x = -600; x <= WORLD_W + 600; x += 28) {
     ctx.lineTo(x, y + Math.sin(x * 0.024 + t * 3.2) * 5);
   }
-  ctx.lineTo(WORLD_W + 180, WORLD_H + 220); ctx.closePath(); ctx.fill();
+  ctx.lineTo(WORLD_W + 600, bottomY); ctx.closePath();
+  if (deepFade) {
+    const grad = ctx.createLinearGradient(0, y - 6, 0, y + 480);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.11, deepColor);
+    grad.addColorStop(1, '#124e7d');
+    ctx.globalAlpha = 0.96;
+    ctx.fillStyle = grad;
+    ctx.fill();
+    // Surface sparkle crest
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    for (let x = -600; x <= WORLD_W + 600; x += 28) {
+      const wy = y + Math.sin(x * 0.024 + t * 3.2) * 5;
+      if (x === -600) ctx.moveTo(x, wy); else ctx.lineTo(x, wy);
+    }
+    ctx.stroke();
+  } else {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -2329,31 +2522,84 @@ function drawWorm(ctx, w, g) {
 }
 
 function drawAimGuide(ctx, g) {
-  const w = g.activeWorm, d = g.drag;
+  const w = g.activeWorm, d = g.drag, bc = g.btnCharge;
   const wp = WEAPONS.find(x => x.id === g.selWeapon) || WEAPONS[0];
-  if (wp.airstrike) {
+  if (wp.airstrike && d.active) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,102,196,0.85)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = 'rgba(255,102,196,0.88)'; ctx.lineWidth = 4; ctx.setLineDash([10, 6]);
     ctx.beginPath(); ctx.moveTo(d.targetX, 60); ctx.lineTo(d.targetX, g.waterY); ctx.stroke();
-    ctx.setLineDash([]); ctx.fillStyle = '#ff66c4'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+    ctx.setLineDash([]); ctx.fillStyle = '#ff66c4'; ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText('🍬 松手召唤空袭!', d.targetX, 108);
     ctx.restore(); return;
   }
-  if (d.cancel) return;
-  let x = w.x + Math.cos(d.angle) * 18, y = w.y - 6 + Math.sin(d.angle) * 18;
-  let vx = Math.cos(d.angle) * wp.maxSpeed * d.power, vy = Math.sin(d.angle) * wp.maxSpeed * d.power;
-  if (wp.movement) vy -= 90;
-  for (let i = 1; i <= 10; i++) {
-    for (let s = 0; s < 3; s++) { vx += g.wind * wp.windK * 0.014; vy += GRAVITY * 0.014; x += vx * 0.014; y += vy * 0.014; }
-    const gustTint = g.isGust && wp.windK >= 0.3 && i >= 5;
-    ctx.fillStyle = gustTint ? `rgba(255,95,95,${1 - i * 0.06})` : `rgba(255,250,235,${1 - i * 0.08})`;
-    ctx.strokeStyle = '#332018'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(x, y, Math.max(2.5, 6 - i * 0.35), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  const usingDrag = d.active && !d.cancel;
+  const usingBtn = bc.active;
+  const angle = usingDrag ? d.angle : w.aimAngle;
+  const power = usingDrag ? d.power : (usingBtn ? bc.power : 0.55);
+  if (d.active && d.cancel && !usingBtn) return;
+
+  const zScale = Math.max(1, Math.min(2.3, 0.72 / Math.max(0.24, g.cam.zoom)));
+
+  // 1. Large glowing aiming arrow directly from active worm
+  const arrowLen = (42 + power * 76) * Math.min(1.45, zScale * 0.85);
+  const ax = w.x + Math.cos(angle) * arrowLen;
+  const ay = (w.y - 6) + Math.sin(angle) * arrowLen;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 224, 92, 0.45)';
+  ctx.lineWidth = 10 * Math.min(1.4, zScale * 0.75);
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(w.x, w.y - 6); ctx.lineTo(ax, ay); ctx.stroke();
+
+  ctx.strokeStyle = power > 0.78 ? '#ff5b69' : '#ffd23f';
+  ctx.lineWidth = 4.2 * Math.min(1.5, zScale * 0.8);
+  ctx.beginPath(); ctx.moveTo(w.x, w.y - 6); ctx.lineTo(ax, ay); ctx.stroke();
+
+  // Glowing arrowhead
+  const headR = 11 * Math.min(1.5, zScale * 0.82);
+  ctx.fillStyle = power > 0.78 ? '#ff5b69' : '#ffd23f';
+  ctx.strokeStyle = '#332018'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(ax + Math.cos(angle) * headR * 0.85, ay + Math.sin(angle) * headR * 0.85);
+  ctx.lineTo(ax + Math.cos(angle + 2.45) * headR, ay + Math.sin(angle + 2.45) * headR);
+  ctx.lineTo(ax + Math.cos(angle - 2.45) * headR, ay + Math.sin(angle - 2.45) * headR);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  // 2. Wind-curved trajectory dots (extra crisp at portrait zoom!)
+  if (usingDrag || usingBtn) {
+    let x = w.x + Math.cos(angle) * 18, y = w.y - 6 + Math.sin(angle) * 18;
+    let vx = Math.cos(angle) * wp.maxSpeed * power, vy = Math.sin(angle) * wp.maxSpeed * power;
+    if (wp.movement) vy -= 90;
+    for (let i = 1; i <= 14; i++) {
+      for (let s = 0; s < 3; s++) { vx += g.wind * wp.windK * 0.014; vy += GRAVITY * 0.014; x += vx * 0.014; y += vy * 0.014; }
+      const gustTint = g.isGust && wp.windK >= 0.3 && i >= 6;
+      const dotR = Math.max(2.6, 5.8 - i * 0.25) * Math.min(1.75, zScale * 0.92);
+      ctx.fillStyle = gustTint ? `rgba(255,95,95,${1 - i * 0.045})` : `rgba(255,250,235,${1 - i * 0.055})`;
+      ctx.strokeStyle = '#332018'; ctx.lineWidth = 1.8 * Math.min(1.5, zScale * 0.85);
+      ctx.beginPath(); ctx.arc(x, y, dotR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // 3. Vivid overhead power gauge bar + percentage + elevation angle badge
+    const barW = 66 * Math.min(1.5, zScale * 0.82);
+    const barH = 9 * Math.min(1.4, zScale * 0.8);
+    const by = w.y - 64 * Math.min(1.35, zScale * 0.78);
+    ctx.save();
+    ctx.fillStyle = 'rgba(51, 32, 24, 0.88)';
+    ctx.beginPath(); ctx.roundRect(w.x - barW / 2 - 2, by - 2, barW + 4, barH + 4, 6); ctx.fill();
+    const pg = ctx.createLinearGradient(w.x - barW / 2, 0, w.x + barW / 2, 0);
+    pg.addColorStop(0, '#59e378'); pg.addColorStop(0.55, '#ffd23f'); pg.addColorStop(1, '#ff4d5a');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.roundRect(w.x - barW / 2, by, Math.max(4, barW * power), barH, 4); ctx.fill();
+
+    const deg = Math.round(Math.abs(Math.atan2(-Math.sin(angle), Math.abs(Math.cos(angle))) * 180 / Math.PI));
+    const txt = `⚡ ${Math.round(power * 100)}% · ${deg}°`;
+    ctx.font = `900 ${Math.round(13 * Math.min(1.55, zScale * 0.85))}px "PingFang SC",sans-serif`;
+    ctx.textAlign = 'center'; ctx.lineWidth = 3.5; ctx.strokeStyle = '#332018';
+    ctx.strokeText(txt, w.x, by - 8);
+    ctx.fillStyle = g.isGust ? '#ffcf56' : '#fff8e8';
+    ctx.fillText(txt, w.x, by - 8);
+    ctx.restore();
   }
-  ctx.fillStyle = g.isGust ? '#ffcf56' : '#fff8e8'; ctx.strokeStyle = '#332018'; ctx.lineWidth = 3;
-  ctx.font = '900 13px sans-serif'; ctx.textAlign = 'center';
-  const txt = `${Math.round(d.power * 100)}%`;
-  ctx.strokeText(txt, w.x, w.y - 62); ctx.fillText(txt, w.x, w.y - 62);
 }
 
 function drawProjectile(ctx, p, t) {
@@ -2405,6 +2651,7 @@ function initApp() {
   const cv = document.getElementById('gameCanvas');
   const ctx = cv.getContext('2d');
   const game = new PuffGame();
+  window.PuffIslandGame = game;
   const $ = (id) => document.getElementById(id);
 
   // Build 6-stage grid with persistent fail-streak badges
@@ -2482,13 +2729,32 @@ function initApp() {
       el.classList.toggle('empty', am === 0);
       el.querySelector('.w-ammo').textContent = am < 0 ? '∞' : am;
     });
-    $('btnOverview').classList.toggle('active', g.overviewMode);
+    const ovBtn = $('btnOverview');
+    const zoomedIn = g.isPortrait() ? g.detailZoom : g.overviewMode;
+    ovBtn.classList.toggle('active', zoomedIn);
+    ovBtn.textContent = g.isPortrait() ? (g.detailZoom ? '🗺️' : '🔍') : '🔍';
+
+    // Sync concise onboarding guide pill (auto-fades after first shot)
+    const tip = $('guideTip');
+    if (tip) {
+      if (g.state !== 'MENU' && !g.hasFiredOnce) {
+        tip.classList.remove('hidden', 'fade-out');
+      } else if (g.hasFiredOnce) {
+        tip.classList.add('fade-out');
+        if (!tip.dataset.hid) {
+          tip.dataset.hid = '1';
+          setTimeout(() => { if (g.hasFiredOnce) tip.classList.add('hidden'); }, 480);
+        }
+      } else {
+        tip.classList.add('hidden');
+      }
+    }
 
     const aiWp = WEAPONS.find(x => x.id === g.aiWeapon) || WEAPONS[0];
     const gustNote = g.isGust ? '🌪️狂风慎盲射! ' : '';
     const mapMsg = {
       INTRO: `🏝️ 第 ${g.levelIdx + 1} 关 · ${g.level.name}${fails > 0 ? `（复仇第 ${fails + 1} 战！）` : ''}`,
-      AIM: wp.airstrike ? '🍬 点按或拖选地图位置召唤糖果空袭！' : `${gustNote}🎯 ${g.activeWorm?.name || ''} · 拖拽蓄力 (${Math.ceil(g.turnTimer)}s)`,
+      AIM: wp.airstrike ? '🍬 点按或拖选地图位置召唤糖果空袭！' : `${gustNote}🎯 ${g.activeWorm?.name || ''} · 拖拽/蓄力开炮 (${Math.ceil(g.turnTimer)}s)`,
       RETREAT: `🏃 快离崖边找掩体！(${Math.ceil(g.phaseTimer)}s)`,
       AI_THINK: `🎯 ${g.activeWorm?.name || '对手'} 掏出 ${aiWp.icon}${aiWp.name} 含风神狙锁定...`,
       FIRE: '💥 炮弹飞行中！', SETTLE: '✨ 结算伤害与落水...'
@@ -2551,60 +2817,221 @@ function initApp() {
     game.viewW = window.innerWidth; game.viewH = window.innerHeight;
     cv.width = Math.floor(game.viewW * dpr); cv.height = Math.floor(game.viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (game.state === 'MENU' || game.state === 'AIM') game.snapCameraToFit();
   }
   window.addEventListener('resize', resize); resize();
 
-  // Pointer relative drag aiming (100% anti-thumb occlusion)
-  const ptPos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  // Mode 1: Direct Touch/Pointer Relative Drag Aiming (Zero scroll hijack, Zero double-trigger!)
+  const ptPos = (clientX, clientY) => { const r = cv.getBoundingClientRect(); return { x: clientX - r.left, y: clientY - r.top }; };
   const scrToWorldX = (sx) => (sx - game.viewW * 0.5) / game.cam.zoom + game.cam.x;
-  cv.addEventListener('pointerdown', (e) => {
+  let canvasPointerId = null;
+
+  const startDrag = (clientX, clientY, id) => {
+    if (canvasPointerId !== null && canvasPointerId !== id) return;
     SFX.unlock();
     if (wheel.classList.contains('open')) { wheel.classList.remove('open'); return; }
     if (game.state !== 'AIM') return;
-    const p = ptPos(e);
-    cv.setPointerCapture?.(e.pointerId);
+    const p = ptPos(clientX, clientY);
+    canvasPointerId = id;
+    game.btnCharge.active = false;
     game.drag.active = true; game.drag.sx = p.x; game.drag.sy = p.y; game.drag.cx = p.x; game.drag.cy = p.y;
     game.drag.cancel = true; game.drag.power = 0; game.drag.lastStep = 0;
     game.drag.targetX = Math.max(80, Math.min(WORLD_W - 80, scrToWorldX(p.x)));
-  });
-  cv.addEventListener('pointermove', (e) => {
-    if (!game.drag.active) return;
-    const p = ptPos(e); game.drag.cx = p.x; game.drag.cy = p.y;
+  };
+  const moveDrag = (clientX, clientY, id) => {
+    if (!game.drag.active || canvasPointerId !== id) return;
+    const p = ptPos(clientX, clientY); game.drag.cx = p.x; game.drag.cy = p.y;
     if (game.selWeapon === 'airstrike') {
       game.drag.targetX = Math.max(80, Math.min(WORLD_W - 80, scrToWorldX(p.x)));
       game.drag.cancel = false; return;
     }
     const dx = game.drag.sx - p.x, dy = game.drag.sy - p.y, dist = Math.hypot(dx, dy);
-    game.drag.cancel = dist < 22;
-    game.drag.power = Math.min(1, dist / 145);
+    game.drag.cancel = dist < 16;
+    const maxDist = game.isPortrait() ? 130 : 145;
+    game.drag.power = Math.min(1, dist / maxDist);
     if (!game.drag.cancel) {
       game.drag.angle = Math.atan2(dy, dx);
-      if (game.activeWorm) game.activeWorm.facing = Math.cos(game.drag.angle) >= 0 ? 1 : -1;
+      if (game.activeWorm) {
+        game.activeWorm.aimAngle = game.drag.angle;
+        game.activeWorm.facing = Math.cos(game.drag.angle) >= 0 ? 1 : -1;
+      }
       const st = Math.floor(game.drag.power * 10);
       if (st > game.drag.lastStep) { game.drag.lastStep = st; SFX.charge(game.drag.power); }
     }
-  });
-  const endDrag = () => {
+  };
+  const endDrag = (id, cancelled = false) => {
+    if (canvasPointerId !== null && id !== undefined && canvasPointerId !== id) return;
+    canvasPointerId = null;
     if (!game.drag.active) return;
     const d = game.drag; d.active = false;
-    if (game.state !== 'AIM') return;
+    if (cancelled || game.state !== 'AIM') return;
     if (game.selWeapon === 'airstrike') game.fireCurrent(-Math.PI / 2, 1, d.targetX);
     else if (!d.cancel && d.power > 0.12) game.fireCurrent(d.angle, d.power);
   };
-  cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 
-  // Hold move buttons + HUD triggers + instant 0.1s retry
-  const bindHold = (id, key) => {
+  if ('PointerEvent' in window) {
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      try { cv.setPointerCapture?.(e.pointerId); } catch (_) {}
+      startDrag(e.clientX, e.clientY, e.pointerId);
+    }, { passive: false });
+    cv.addEventListener('pointermove', (e) => {
+      if (canvasPointerId !== e.pointerId) return;
+      e.preventDefault();
+      moveDrag(e.clientX, e.clientY, e.pointerId);
+    }, { passive: false });
+    cv.addEventListener('pointerup', (e) => {
+      if (canvasPointerId !== e.pointerId) return;
+      e.preventDefault();
+      try { cv.releasePointerCapture?.(e.pointerId); } catch {}
+      endDrag(e.pointerId, false);
+    }, { passive: false });
+    cv.addEventListener('pointercancel', (e) => {
+      if (canvasPointerId !== e.pointerId) return;
+      e.preventDefault();
+      endDrag(e.pointerId, true);
+    }, { passive: false });
+    const blockTouch = (e) => { if (e.cancelable) e.preventDefault(); };
+    cv.addEventListener('touchstart', blockTouch, { passive: false });
+    cv.addEventListener('touchmove', blockTouch, { passive: false });
+    cv.addEventListener('touchend', blockTouch, { passive: false });
+    cv.addEventListener('touchcancel', blockTouch, { passive: false });
+  } else {
+    cv.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); const t = e.changedTouches[0]; if (t) startDrag(t.clientX, t.clientY, t.identifier); }, { passive: false });
+    cv.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === canvasPointerId) { moveDrag(t.clientX, t.clientY, t.identifier); break; } }, { passive: false });
+    cv.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === canvasPointerId) { endDrag(t.identifier, false); break; } }, { passive: false });
+    cv.addEventListener('touchcancel', (e) => { if (e.cancelable) e.preventDefault(); endDrag(canvasPointerId, true); }, { passive: false });
+  }
+
+  // Mode 2: Zero-Latency, Non-Sticky Bottom Thumb Controls (Move, Jump, Angle, Hold-to-Charge Fire)
+  const holdReleaseFns = [];
+  const bindHold = (id, key, tapNudge) => {
     const b = $(id);
-    const on = (e) => { e.preventDefault(); SFX.unlock(); game.keys[key] = true; b.classList.add('pressed'); };
-    const off = () => { game.keys[key] = false; b.classList.remove('pressed'); };
-    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off);
-    b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+    if (!b) return;
+    let pid = null;
+    const on = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      SFX.unlock();
+      pid = e.pointerId;
+      try { b.setPointerCapture?.(e.pointerId); } catch (_) {}
+      game.keys[key] = true;
+      b.classList.add('pressed');
+      if (tapNudge) tapNudge();
+    };
+    const off = (e) => {
+      if (e && pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
+      pid = null;
+      game.keys[key] = false;
+      b.classList.remove('pressed');
+    };
+    b.addEventListener('pointerdown', on, { passive: false });
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointercancel', off);
+    b.addEventListener('lostpointercapture', off);
+    holdReleaseFns.push(() => off());
   };
-  bindHold('btnLeft', 'left'); bindHold('btnRight', 'right');
-  $('btnJump').onclick = () => { SFX.unlock(); game.hopActive(); };
+  bindHold('btnLeft', 'left', () => {
+    const w = game.activeWorm;
+    if ((game.state === 'AIM' || game.state === 'RETREAT') && w && w.alive && !w.inAir) game.terrain.moveWorm(w, -1, 5);
+  });
+  bindHold('btnRight', 'right', () => {
+    const w = game.activeWorm;
+    if ((game.state === 'AIM' || game.state === 'RETREAT') && w && w.alive && !w.inAir) game.terrain.moveWorm(w, 1, 5);
+  });
+  bindHold('btnAimUp', 'aimUp', () => {
+    const w = game.activeWorm;
+    if (game.state === 'AIM' && w && w.alive) {
+      const dir = w.facing >= 0 ? -1 : 1;
+      w.aimAngle = Math.max(-Math.PI + 0.08, Math.min(-0.08, w.aimAngle + dir * 0.09));
+    }
+  });
+  bindHold('btnAimDown', 'aimDown', () => {
+    const w = game.activeWorm;
+    if (game.state === 'AIM' && w && w.alive) {
+      const dir = w.facing >= 0 ? -1 : 1;
+      w.aimAngle = Math.max(-Math.PI + 0.08, Math.min(-0.08, w.aimAngle - dir * 0.09));
+    }
+  });
+
+  const btnJump = $('btnJump');
+  btnJump.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    SFX.unlock(); btnJump.classList.add('pressed'); game.hopActive();
+  }, { passive: false });
+  const offJump = () => btnJump.classList.remove('pressed');
+  btnJump.addEventListener('pointerup', offJump);
+  btnJump.addEventListener('pointercancel', offJump);
+
+  // Hold-to-Charge Big Fire Button
+  const btnFire = $('btnFire');
+  const fireFill = $('fireChargeFill');
+  const fireLbl = $('fireBtnLabel');
+  let firePid = null;
+  const resetFireBtn = () => {
+    firePid = null;
+    game.btnCharge.active = false;
+    game.btnCharge.power = 0;
+    btnFire.classList.remove('pressed');
+    if (fireFill) fireFill.style.width = '0%';
+    if (fireLbl) fireLbl.textContent = '🔥 按住蓄力开炮';
+  };
+  btnFire.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    SFX.unlock();
+    if (wheel.classList.contains('open')) wheel.classList.remove('open');
+    if (game.state !== 'AIM' || !game.activeWorm) return;
+    if (game.selWeapon === 'airstrike') {
+      const target = game.worms.find(w => w.team === 'enemy' && w.alive);
+      game.fireCurrent(-Math.PI / 2, 1, target ? target.x : WORLD_W * 0.72);
+      return;
+    }
+    firePid = e.pointerId;
+    try { btnFire.setPointerCapture?.(e.pointerId); } catch (_) {}
+    btnFire.classList.add('pressed');
+    game.drag.active = false;
+    game.btnCharge.active = true;
+    game.btnCharge.power = 0.22;
+    game.btnCharge.dir = 1;
+    game.btnCharge.lastStep = 2;
+    SFX.charge(0.22);
+  }, { passive: false });
+  const finishFireBtn = (e, cancelled = false) => {
+    if (firePid === null) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== firePid) return;
+    const pwr = game.btnCharge.power;
+    const wasCharging = game.btnCharge.active;
+    resetFireBtn();
+    if (!cancelled && wasCharging && game.state === 'AIM' && game.activeWorm) {
+      game.fireCurrent(game.activeWorm.aimAngle, Math.max(0.22, pwr));
+    }
+  };
+  btnFire.addEventListener('pointerup', (e) => { e.preventDefault(); finishFireBtn(e, false); }, { passive: false });
+  btnFire.addEventListener('pointercancel', (e) => finishFireBtn(e, true));
+  btnFire.addEventListener('lostpointercapture', (e) => finishFireBtn(e, false));
+  holdReleaseFns.push(resetFireBtn);
+
+  window.addEventListener('blur', () => {
+    endDrag(canvasPointerId, true);
+    holdReleaseFns.forEach(fn => fn());
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      endDrag(canvasPointerId, true);
+      holdReleaseFns.forEach(fn => fn());
+    }
+  });
+
   $('weaponBtn').onclick = () => { SFX.unlock(); wheel.classList.toggle('open'); };
-  $('btnOverview').onclick = () => { game.overviewMode = !game.overviewMode; syncHUD(game); };
+  $('btnOverview').onclick = () => {
+    if (game.isPortrait()) {
+      game.detailZoom = !game.detailZoom;
+      game.overviewMode = false;
+    } else {
+      game.overviewMode = !game.overviewMode;
+    }
+    syncHUD(game);
+  };
   $('btnMute').onclick = () => { $('btnMute').textContent = SFX.toggleMute() ? '🔇' : '🔊'; };
   $('btnRestart').onclick = () => { SFX.unlock(); game.quickRestart(); };
   $('btnStart').onclick = () => { SFX.unlock(); $('menuOverlay').classList.add('hidden'); game.loadLevel(game.levelIdx); };
@@ -2620,7 +3047,11 @@ function initApp() {
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') game.keys.right = true;
     if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') game.hopActive();
     if (e.key >= '1' && e.key <= '7') game.selectWeapon(WEAPONS[Number(e.key) - 1].id);
-    if (e.key === 'o' || e.key === 'O') { game.overviewMode = !game.overviewMode; syncHUD(game); }
+    if (e.key === 'o' || e.key === 'O') {
+      if (game.isPortrait()) game.detailZoom = !game.detailZoom;
+      else game.overviewMode = !game.overviewMode;
+      syncHUD(game);
+    }
   });
   window.addEventListener('keyup', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') game.keys.left = false;
@@ -2628,12 +3059,17 @@ function initApp() {
   });
 
   // Preview island behind start menu & start 60fps rAF loop
-  game.loadLevel(0); game.state = 'MENU';
+  game.loadLevel(0, { silent: true }); game.state = 'MENU';
   let last = performance.now(), hudTick = 0;
   function frame(now) {
     const dt = (now - last) / 1000; last = now;
     if (game.state !== 'MENU') game.update(dt);
     else { game.time += Math.min(dt, 0.033); game.overviewMode = true; game._updateCamera(Math.min(dt, 0.033)); }
+    if (game.btnCharge.active && fireFill && fireLbl) {
+      const pct = Math.round(game.btnCharge.power * 100);
+      fireFill.style.width = `${pct}%`;
+      fireLbl.textContent = `💥 松手发射！${pct}%`;
+    }
     renderGame(ctx, game);
     hudTick += dt;
     if (hudTick > 0.25 && (game.state === 'AIM' || game.state === 'RETREAT')) { hudTick = 0; syncHUD(game); }

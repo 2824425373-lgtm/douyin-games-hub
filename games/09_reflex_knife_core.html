@@ -4,244 +4,251 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>星核破界：霓虹见缝插针</title>
+  <title>锦绣穿针 · 苏绣纳福</title>
   <style>:root {
-  --bg-deep: #040612;
-  --bg-panel: rgba(11, 17, 42, 0.88);
-  --border-glow: rgba(94, 234, 255, 0.34);
-  --cyan: #5eeaff;
-  --magenta: #ff4fd8;
-  --gold: #ffd452;
-  --emerald: #4effb0;
-  --text: #eef6ff;
-  --muted: #8fa6cc;
+  --paper: rgba(253, 249, 240, 0.93); --paper-soft: rgba(253, 249, 240, 0.84);
+  --ink: #2c231b; --muted: #6f5f4e; --cinnabar: #b83426;
+  --gold: #b87b14; --jade: #2b7361; --border-gold: rgba(182, 138, 66, 0.42);
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-
 html, body {
-  width: 100%; height: 100%; overflow: hidden;
-  background: radial-gradient(circle at 50% 25%, #111c48 0%, #060919 52%, #02030a 100%);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  touch-action: manipulation;
+  width: 100%; height: 100%; overflow: hidden; color: var(--ink); touch-action: none;
+  background: radial-gradient(circle at 50% 24%, #354440 0%, #242f2c 55%, #1a211f 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
-
-.app-shell {
-  position: relative; width: 100%; height: 100dvh;
-  display: flex; align-items: center; justify-content: center; overflow: hidden;
+.app-shell { position: relative; width: 100%; height: 100dvh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.game-stage { position: relative; width: 100vw; height: 100dvh; background: #f2ede0 center/cover no-repeat; overflow: hidden; touch-action: none; }
+@media (min-width: 520px) {
+  .game-stage {
+    width: min(100vw, calc(100dvh * 390 / 693)); height: min(100dvh, calc(100vw * 693 / 390));
+    max-width: 450px; border-radius: 22px; box-shadow: 0 22px 60px rgba(14, 18, 16, 0.45), 0 0 0 1px rgba(212, 178, 118, 0.35);
+  }
 }
-
-.game-stage {
-  position: relative;
-  width: min(100vw, calc(100dvh * 390 / 693));
-  height: min(100dvh, calc(100vw * 693 / 390));
-  max-width: 450px; background: #050817; overflow: hidden;
-  box-shadow: 0 0 60px rgba(34, 194, 255, 0.16), 0 0 0 1px rgba(110, 210, 255, 0.18);
-}
-
-@media (min-width: 520px) { .game-stage { border-radius: 24px; } }
-#gameCanvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+.game-stage.on-title .hud-top, .game-stage.on-title .hud-bottom { opacity: 0; pointer-events: none; }
+.hud-top, .hud-bottom { transition: opacity 0.18s ease; }
+#gameCanvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: none; }
 
 .hud-top {
   position: absolute; top: 0; left: 0; right: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 11px) 13px 6px;
   display: flex; align-items: flex-start; justify-content: space-between;
   pointer-events: none; z-index: 10;
 }
 
-.hud-left, .hud-right { display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
+.hud-left, .hud-right { display: flex; flex-direction: column; gap: 5px; pointer-events: auto; }
 .hud-right { align-items: flex-end; }
-.hud-center { text-align: center; flex: 1; padding: 0 6px; }
+.hud-center { text-align: center; flex: 1; padding: 0 4px; }
 
 .stage-pill {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
-  border-radius: 999px; background: rgba(12, 22, 54, 0.78);
-  border: 1px solid rgba(94, 234, 255, 0.35);
-  font-size: 12px; font-weight: 700; color: var(--cyan); backdrop-filter: blur(8px);
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+  border-radius: 999px; background: var(--paper-soft);
+  border: 1px solid var(--border-gold);
+  font-size: 12px; font-weight: 800; color: var(--jade);
+  box-shadow: 0 3px 10px rgba(52, 38, 22, 0.08);
 }
 .stage-pill.boss {
-  border-color: rgba(255, 79, 216, 0.78); color: #ff9ee9;
-  box-shadow: 0 0 14px rgba(255, 79, 216, 0.34);
+  background: linear-gradient(90deg, rgba(184, 52, 38, 0.92), rgba(154, 38, 28, 0.92));
+  border-color: #ebc258; color: #fff4d2;
 }
-.stage-name { font-size: 11px; color: var(--muted); padding-left: 4px; }
+.stage-name {
+  display: inline-block; align-self: flex-start;
+  font-size: 11.5px; font-weight: 800; color: #463729;
+  padding: 2px 9px; border-radius: 999px;
+  background: rgba(253, 249, 240, 0.84); border: 1px solid rgba(182, 138, 66, 0.28);
+}
 
 .score-main {
-  font-size: 32px; font-weight: 900; line-height: 1; letter-spacing: 1px;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #ffffff 10%, #7eeeff 95%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 12px rgba(94, 234, 255, 0.45));
+  font-size: 31px; font-weight: 900; line-height: 1; letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums; color: #2b2118;
+  text-shadow: 0 1px 0 rgba(255, 253, 246, 0.9), 0 3px 10px rgba(72, 54, 32, 0.12);
 }
 
 .combo-badge {
   margin-top: 4px; display: inline-block; padding: 2px 9px; border-radius: 999px;
-  font-size: 11px; font-weight: 800; color: #120d00;
-  background: linear-gradient(90deg, #ffe270, #ff8f48);
-  opacity: 0; transform: scale(0.8); transition: opacity 0.14s ease, transform 0.14s ease;
+  font-size: 11px; font-weight: 800; color: #fff8e4;
+  background: linear-gradient(90deg, #c63e2c, #d98e1e);
+  opacity: 0; transform: scale(0.82); transition: opacity 0.14s ease, transform 0.14s ease;
 }
 .combo-badge.active { opacity: 1; transform: scale(1); }
 
-.gem-pill {
-  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
-  border-radius: 999px; background: rgba(28, 16, 48, 0.82);
-  border: 1px solid rgba(255, 118, 224, 0.45);
-  color: #ffd3f8; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+.gold-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 246, 214, 0.95), rgba(247, 225, 162, 0.92));
+  border: 1.2px solid rgba(196, 138, 30, 0.65);
+  color: #7c4905; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 10px rgba(154, 102, 16, 0.14);
 }
 
-.icon-row { display: flex; gap: 6px; }
+.icon-row { display: flex; gap: 5px; }
 .icon-btn {
-  width: 34px; height: 34px; border-radius: 10px;
-  border: 1px solid rgba(122, 210, 255, 0.28); background: rgba(10, 18, 44, 0.78);
-  color: var(--text); font-size: 15px; display: flex; align-items: center;
+  width: 32px; height: 32px; border-radius: 10px;
+  border: 1px solid var(--border-gold); background: var(--paper-soft);
+  color: var(--ink); font-size: 14px; display: flex; align-items: center;
   justify-content: center; cursor: pointer; transition: transform 0.12s ease;
+  box-shadow: 0 2px 8px rgba(56, 40, 24, 0.08);
 }
 .icon-btn:active { transform: scale(0.92); }
 
 .hud-bottom {
   position: absolute; left: 0; right: 0; bottom: 0;
-  padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  padding: 6px 13px calc(env(safe-area-inset-bottom, 0px) + 10px);
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px; pointer-events: none; z-index: 10;
 }
 .best-chip {
-  pointer-events: auto; padding: 6px 11px; border-radius: 999px;
-  background: rgba(8, 16, 40, 0.76); border: 1px solid rgba(110, 200, 255, 0.24);
-  font-size: 11px; color: #b7d4ff; font-weight: 700;
+  pointer-events: auto; padding: 5px 11px; border-radius: 999px;
+  background: var(--paper-soft); border: 1px solid var(--border-gold);
+  font-size: 11px; color: var(--muted); font-weight: 700;
 }
 .best-chip b { color: var(--gold); }
 .mini-action {
-  pointer-events: auto; padding: 6px 12px; border-radius: 999px;
-  border: 1px solid rgba(94, 234, 255, 0.36); background: rgba(14, 28, 68, 0.84);
-  color: var(--cyan); font-size: 11px; font-weight: 700; cursor: pointer;
+  pointer-events: auto; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid rgba(43, 115, 97, 0.42); background: var(--paper-soft);
+  color: var(--jade); font-size: 11px; font-weight: 800; cursor: pointer;
 }
 
 .boss-banner {
-  position: absolute; top: 15%; left: 50%;
-  transform: translate(-50%, -18px) scale(0.92);
+  position: absolute; top: 14%; left: 50%;
+  transform: translate(-50%, -14px) scale(0.94);
   padding: 10px 22px; border-radius: 14px;
-  background: linear-gradient(90deg, rgba(66, 10, 48, 0.94), rgba(20, 12, 58, 0.94));
-  border: 1px solid rgba(255, 86, 204, 0.8); box-shadow: 0 0 28px rgba(255, 60, 190, 0.45);
+  background: linear-gradient(135deg, rgba(146, 36, 26, 0.95), rgba(92, 26, 18, 0.95));
+  border: 1.5px solid #ebbf58; box-shadow: 0 10px 26px rgba(82, 24, 16, 0.34);
   text-align: center; opacity: 0; pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease; z-index: 16; white-space: nowrap;
 }
 .boss-banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-.boss-banner small { display: block; font-size: 10px; letter-spacing: 2px; color: var(--gold); margin-bottom: 2px; }
-.boss-banner strong { font-size: 17px; color: #fff; }
+.boss-banner small { display: block; font-size: 10px; letter-spacing: 2px; color: #f7d982; margin-bottom: 2px; }
+.boss-banner strong { font-size: 17px; color: #fffaf0; font-family: "Songti SC", "STSong", serif; }
 
 .overlay {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  padding: 20px; background: rgba(4, 7, 20, 0.68); backdrop-filter: blur(7px);
+  padding: 18px; background: rgba(34, 28, 22, 0.42); backdrop-filter: blur(5px);
   z-index: 25; transition: opacity 0.16s ease;
 }
 .overlay.hidden { opacity: 0; pointer-events: none; }
 .overlay.title-overlay {
-  background: linear-gradient(180deg, rgba(4, 7, 22, 0.72) 0%, rgba(4, 7, 22, 0.18) 44%, rgba(4, 7, 22, 0.88) 100%);
-  backdrop-filter: none; align-items: flex-end; padding-bottom: 26px;
+  background: linear-gradient(180deg, rgba(248, 243, 232, 0.56) 0%, rgba(248, 243, 232, 0) 30%, rgba(244, 239, 228, 0) 64%, rgba(244, 239, 228, 0.72) 100%);
+  backdrop-filter: none; align-items: flex-end; padding-bottom: 18px;
 }
 
 .card {
-  width: 100%; max-width: 348px; border-radius: 22px; padding: 20px 18px;
-  background: var(--bg-panel); border: 1px solid var(--border-glow);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  width: 100%; max-width: 348px; border-radius: 20px; padding: 18px 16px;
+  background: var(--paper); border: 1.4px solid var(--border-gold);
+  box-shadow: 0 16px 40px rgba(48, 36, 22, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   text-align: center;
 }
+.title-dock { padding: 14px 14px 13px; background: rgba(253, 249, 241, 0.90); }
 
-.title-hero { position: absolute; top: 72px; left: 0; right: 0; text-align: center; pointer-events: none; }
+.title-hero { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 52px); left: 0; right: 0; text-align: center; pointer-events: none; }
+.title-line { display: inline-flex; align-items: center; gap: 8px; }
 .title-hero h1 {
-  font-size: 29px; font-weight: 900; letter-spacing: 2px;
-  background: linear-gradient(180deg, #ffffff 0%, #6ef0ff 60%, #ff7be8 100%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 16px rgba(94, 234, 255, 0.5));
+  font-size: 32px; font-weight: 900; letter-spacing: 5px; color: #2b2017;
+  font-family: "Songti SC", "STSong", "KaiTi", "PingFang SC", serif;
+  text-shadow: 0 2px 0 rgba(255, 252, 245, 0.95);
 }
-.title-hero p { margin-top: 6px; font-size: 12px; color: #a9c6f0; letter-spacing: 1px; }
+.seal-mark {
+  display: inline-block; padding: 3px 5px; border-radius: 5px;
+  background: #b83426; color: #fdf7ec; font-size: 11px; font-weight: 900;
+  line-height: 1.1; letter-spacing: 1px; box-shadow: 0 2px 6px rgba(154, 38, 26, 0.3);
+}
+.title-hero p { margin-top: 5px; font-size: 12.5px; font-weight: 700; color: #675542; letter-spacing: 1.2px; }
+
+.guide-line {
+  font-size: 12px; font-weight: 700; color: #544232; line-height: 1.42;
+  margin-bottom: 11px; padding: 6px 8px; border-radius: 10px;
+  background: rgba(228, 198, 134, 0.16); border: 1px solid rgba(196, 152, 74, 0.25);
+}
 
 .btn {
-  width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
-  font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 0.1s ease;
+  width: 100%; border: none; border-radius: 13px; padding: 12px 16px;
+  font-size: 16px; font-weight: 900; cursor: pointer; transition: transform 0.1s ease;
 }
 .btn:active { transform: scale(0.96); }
 .btn-primary {
-  background: linear-gradient(90deg, #2be4ff 0%, #5a7bff 50%, #ff4fd8 100%);
-  color: #fff; box-shadow: 0 8px 24px rgba(82, 148, 255, 0.42);
+  background: linear-gradient(135deg, #c63c2c 0%, #a82c20 100%);
+  color: #fff8ea; border: 1px solid #e7be62; letter-spacing: 1.5px;
+  box-shadow: 0 8px 20px rgba(168, 44, 32, 0.30);
 }
 .btn-secondary {
-  background: rgba(20, 34, 76, 0.9); border: 1px solid rgba(112, 200, 255, 0.36);
-  color: #d7ecff; font-size: 13px; padding: 10px 12px;
+  background: rgba(246, 240, 227, 0.95); border: 1px solid var(--border-gold);
+  color: #463729; font-size: 13px; font-weight: 800; padding: 9px 10px;
 }
-.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 
-.mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
 .mode-tab {
-  padding: 9px 10px; border-radius: 12px; border: 1px solid rgba(112, 195, 255, 0.25);
-  background: rgba(12, 22, 54, 0.72); color: #9cb7df; font-size: 12px; font-weight: 700; cursor: pointer;
+  padding: 7px 8px; border-radius: 11px; border: 1px solid rgba(178, 140, 78, 0.32);
+  background: rgba(246, 241, 230, 0.85); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer;
 }
 .mode-tab.active {
-  border-color: var(--cyan); background: rgba(34, 150, 220, 0.25);
-  color: #fff; box-shadow: 0 0 14px rgba(94, 234, 255, 0.22);
+  border-color: var(--jade); background: rgba(43, 115, 97, 0.13); color: #1f5c4d;
 }
 
-.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0 14px; }
+.modal-head { font-size: 19px; font-weight: 900; color: var(--ink); margin-bottom: 4px; font-family: "Songti SC", "PingFang SC", serif; }
+.defeat-head { font-size: 20px; font-weight: 900; color: var(--cinnabar); }
+.gold-balance { color: #a66608; font-size: 13.5px; font-weight: 900; margin-left: 4px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 11px 0 13px; }
 .stat-box {
-  background: rgba(8, 14, 34, 0.78); border: 1px solid rgba(112, 190, 255, 0.2);
-  border-radius: 12px; padding: 9px 8px;
+  background: rgba(246, 241, 230, 0.88); border: 1px solid rgba(182, 140, 72, 0.3);
+  border-radius: 11px; padding: 8px 8px;
 }
-.stat-box small { display: block; font-size: 10px; color: var(--muted); }
-.stat-box strong { display: block; margin-top: 3px; font-size: 18px; color: #fff; font-variant-numeric: tabular-nums; }
+.stat-box small { display: block; font-size: 10.5px; color: var(--muted); }
+.stat-box strong { display: block; margin-top: 2px; font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 .rank-tag {
-  display: inline-block; margin-top: 4px; padding: 4px 12px; border-radius: 999px;
-  background: linear-gradient(90deg, rgba(255, 212, 82, 0.22), rgba(255, 79, 216, 0.22));
-  border: 1px solid rgba(255, 212, 82, 0.55); color: var(--gold); font-size: 12px; font-weight: 800;
+  display: inline-block; margin-top: 5px; padding: 4px 12px; border-radius: 999px;
+  background: rgba(212, 162, 56, 0.16); border: 1px solid rgba(190, 134, 34, 0.5);
+  color: #8c5206; font-size: 12px; font-weight: 800;
 }
 
 .armory-card { max-height: 86dvh; display: flex; flex-direction: column; }
 .skin-grid {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-  margin: 12px 0; overflow-y: auto; max-height: 54dvh; padding-right: 2px;
+  margin: 11px 0; overflow-y: auto; max-height: 52dvh; padding-right: 2px;
 }
 .skin-item {
-  border-radius: 14px; padding: 9px 8px; background: rgba(9, 16, 38, 0.85);
-  border: 1px solid rgba(105, 175, 255, 0.24); cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  border-radius: 13px; padding: 8px 6px; background: rgba(248, 243, 233, 0.94);
+  border: 1.2px solid rgba(182, 142, 78, 0.34); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
 }
-.skin-item.equipped { border-color: var(--emerald); box-shadow: 0 0 14px rgba(78, 255, 176, 0.28); }
-.skin-item.locked { opacity: 0.78; }
-.skin-name { font-size: 12px; font-weight: 800; color: #eef6ff; }
-.skin-meta { font-size: 10px; color: var(--gold); }
+.skin-item.equipped { border-color: var(--jade); background: rgba(235, 246, 241, 0.96); box-shadow: 0 4px 12px rgba(43, 115, 97, 0.16); }
+.skin-item.locked { opacity: 0.84; }
+.skin-name { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.skin-meta { font-size: 10px; font-weight: 700; color: #9c620a; }
 
 .share-preview {
-  width: 100%; max-height: 54dvh; object-fit: contain; border-radius: 14px;
-  border: 1px solid rgba(112, 215, 255, 0.35); margin: 10px 0 12px; background: #040714;
+  width: 100%; max-height: 54dvh; object-fit: contain; border-radius: 12px;
+  border: 1.2px solid var(--border-gold); margin: 10px 0 11px; background: #f4efe3;
 }
-.hint-line { margin-top: 8px; font-size: 11px; color: var(--muted); }
+.hint-line { margin-top: 7px; font-size: 11px; color: var(--muted); }
+
 .fail-pill {
   display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
-  background: linear-gradient(90deg, rgba(220, 26, 72, 0.9), rgba(255, 112, 52, 0.88));
-  border: 1px solid rgba(255, 214, 102, 0.72); color: #fff6d6; font-size: 10.5px; font-weight: 800;
-  box-shadow: 0 0 12px rgba(255, 56, 98, 0.45);
+  background: linear-gradient(90deg, rgba(184, 52, 38, 0.92), rgba(206, 102, 34, 0.90));
+  border: 1px solid #f0cc6e; color: #fff9e6; font-size: 10.5px; font-weight: 800;
 }
 .fail-pill.hidden { display: none; }
 .fail-streak-tag {
-  margin-top: 7px; display: inline-block; padding: 4px 11px; border-radius: 999px;
-  background: rgba(215, 28, 74, 0.28); border: 1px solid rgba(255, 92, 128, 0.68);
-  color: #ffb8c8; font-size: 11.5px; font-weight: 800;
+  margin-top: 6px; display: inline-block; padding: 3px 11px; border-radius: 999px;
+  background: rgba(184, 52, 38, 0.11); border: 1px solid rgba(184, 52, 38, 0.38);
+  color: #9e281d; font-size: 11.5px; font-weight: 800;
 }
 .defeat-taunt {
-  margin-top: 9px; padding: 9px 11px; border-radius: 13px; line-height: 1.38;
-  background: rgba(255, 68, 112, 0.16); border: 1px solid rgba(255, 132, 160, 0.48);
-  color: #ffe7ee; font-size: 13.5px; font-weight: 800;
+  margin-top: 8px; padding: 9px 10px; border-radius: 12px; line-height: 1.4;
+  background: rgba(196, 62, 46, 0.08); border: 1px solid rgba(196, 62, 46, 0.28);
+  color: #5a221b; font-size: 13px; font-weight: 800;
 }
 .defeat-taunt.critical {
-  font-size: 15.5px; font-weight: 900; color: #fff4b8;
-  background: linear-gradient(135deg, rgba(235, 28, 72, 0.42), rgba(255, 148, 38, 0.34));
-  border: 1.5px solid #ffd452; box-shadow: 0 0 22px rgba(255, 74, 96, 0.42);
-  text-shadow: 0 1px 10px rgba(255, 56, 92, 0.75);
+  font-size: 14.5px; font-weight: 900; color: #8c1e14;
+  background: linear-gradient(135deg, rgba(246, 206, 102, 0.32), rgba(214, 72, 54, 0.18));
+  border: 1.5px solid #cf8a1d; box-shadow: 0 4px 16px rgba(196, 86, 36, 0.18);
 }
 .btn-revenge {
-  background: linear-gradient(90deg, #ff335f 0%, #ff6b2b 52%, #ffc93c 100%);
-  color: #fffef5; font-size: 16px; font-weight: 900; letter-spacing: 0.4px;
-  box-shadow: 0 8px 26px rgba(255, 68, 96, 0.52); border: 1px solid rgba(255, 232, 150, 0.55);
+  background: linear-gradient(135deg, #c93b2a 0%, #d4791e 100%);
+  color: #fffbf0; font-size: 15.5px; font-weight: 900; letter-spacing: 0.4px;
+  border: 1.2px solid #f0cb6c; box-shadow: 0 8px 22px rgba(186, 64, 34, 0.34);
 }
 </style>
 </head>
@@ -253,164 +260,171 @@ html, body {
       <header class="hud-top">
         <div class="hud-left">
           <div class="stage-pill" id="stagePill">第 1 关</div>
-          <div class="stage-name" id="stageName">碧波星核</div>
-          <div class="fail-pill hidden" id="stageFailHud">🔥 第 1 次撞飞</div>
+          <div class="stage-name" id="stageName">素帕初绣</div>
+          <div class="fail-pill hidden" id="stageFailHud">🔥 第 1 次扎偏</div>
         </div>
         <div class="hud-center">
           <div class="score-main" id="scoreVal">0</div>
-          <div class="combo-badge" id="comboBadge">COMBO ×2</div>
+          <div class="combo-badge" id="comboBadge">连绣 ×2</div>
         </div>
         <div class="hud-right">
-          <div class="gem-pill" id="gemPill">💎 <span id="gemCount">0</span></div>
+          <div class="gold-pill" id="gemPill">🪙 足金 <span id="gemCount">0</span> 两</div>
           <div class="icon-row">
             <button class="icon-btn" id="btnSound" title="音效开关">🔊</button>
-            <button class="icon-btn" id="btnArmoryHud" title="飞针工坊">🗡️</button>
+            <button class="icon-btn" id="btnArmoryHud" title="金针绣匣">🪡</button>
             <button class="icon-btn" id="btnPause" title="暂停">⏸</button>
           </div>
         </div>
       </header>
 
       <div class="boss-banner" id="bossBanner">
-        <small>BOSS STAR CORE</small>
-        <strong id="bossBannerName">黑曜齿轮核心</strong>
+        <small>传世名绣 · 压轴绣品</small>
+        <strong id="bossBannerName">江南百蝶图</strong>
       </div>
 
       <footer class="hud-bottom">
         <div class="best-chip">最高 <b id="bestStageHud">第 0 关</b> · 纪录 <b id="bestScoreHud">0</b></div>
-        <button class="mini-action" id="btnShareHud">📸 战绩卡</button>
+        <button class="mini-action" id="btnShareHud">📜 绣品战绩</button>
       </footer>
 
       <section class="overlay title-overlay" id="titleOverlay">
         <div class="title-hero">
-          <h1>星核破界</h1>
-          <p>霓虹见缝插针 · 五声音阶破核 · 每 5 关奇观 BOSS</p>
+          <div class="title-line">
+            <h1>锦绣穿针</h1>
+            <span class="seal-mark">苏绣</span>
+          </div>
+          <p>苏绣圆绷穿金针 · 巧手纳足金元宝</p>
         </div>
-        <div class="card" id="titleCard">
+        <div class="card title-dock" id="titleCard">
+          <p class="guide-line">👆 轻点屏幕穿金针入绣绷，避开已绣针脚，顺手收足金元宝！</p>
+          <button class="btn btn-primary" id="btnStart">🪡 开始穿针</button>
           <div class="mode-tabs">
-            <button class="mode-tab active" id="tabCampaign">🚀 20关破界闯关</button>
-            <button class="mode-tab" id="tabEndless">♾️ 无尽星域冲榜</button>
+            <button class="mode-tab active" id="tabCampaign">🏮 20关江南绣坊</button>
+            <button class="mode-tab" id="tabEndless">♾️ 无尽纳福冲榜</button>
           </div>
-          <button class="btn btn-primary" id="btnStart">⚡ 点击屏幕 / 空格 立即发射</button>
           <div class="btn-row">
-            <button class="btn btn-secondary" id="btnArmoryTitle">🗡️ 8款飞针工坊</button>
-            <button class="btn btn-secondary" id="btnShareTitle">📸 历史战绩卡</button>
+            <button class="btn btn-secondary" id="btnArmoryTitle">🪡 金针绣匣</button>
+            <button class="btn btn-secondary" id="btnShareTitle">📜 绣品战绩</button>
           </div>
-          <p class="hint-line">全屏点击 / 空格极速插针 · 擦边 &lt; 0.14 rad 触发 2× 暴击</p>
         </div>
       </section>
 
       <section class="overlay hidden" id="defeatOverlay">
         <div class="card">
-          <h2 id="defeatTitle" style="font-size:21px;color:#ff6a8b;">💥 飞针撞击弹飞！</h2>
-          <div class="fail-streak-tag" id="defeatStreak">🔥 第 1 次撞飞 · 今天非扎穿这颗核不可！</div>
-          <div class="defeat-taunt" id="defeatTaunt">😱 啊啊啊！还差最后 1 针就破核了！！手滑慢了 0.05 秒！</div>
-          <div class="rank-tag" id="defeatRank">缝隙狙击手</div>
+          <h2 id="defeatTitle" class="defeat-head">🪡 金针扎重旧针脚！</h2>
+          <div class="fail-streak-tag" id="defeatStreak">🔥 本关第 1 次扎偏 · 这件绣品今日必成！</div>
+          <div class="defeat-taunt" id="defeatTaunt">😱 哎呀！还差最后 1 针这件绣品就成了！！</div>
+          <div class="rank-tag" id="defeatRank">段位：绣坊新晋学徒</div>
           <div class="stat-grid">
-            <div class="stat-box"><small>当前关卡</small><strong id="statStage">第 1 关</strong></div>
-            <div class="stat-box"><small>本局得分</small><strong id="statScore">0</strong></div>
-            <div class="stat-box"><small>刀尖舔血 险插</small><strong id="statPerfect">0 次</strong></div>
-            <div class="stat-box"><small>本局削爆星钻</small><strong id="statGems">+0 💎</strong></div>
+            <div class="stat-box"><small>当前绣品</small><strong id="statStage">第 1 关</strong></div>
+            <div class="stat-box"><small>绣艺得分</small><strong id="statScore">0</strong></div>
+            <div class="stat-box"><small>毫厘巧针</small><strong id="statPerfect">0 次</strong></div>
+            <div class="stat-box"><small>本局纳足金</small><strong id="statGems">+0 两</strong></div>
           </div>
-          <button class="btn btn-revenge" id="btnRetry">🔥 不服！0.1秒再扎一次（空格）</button>
+          <button class="btn btn-revenge" id="btnRetry">🔥 不服！0.1秒重绣这一关</button>
           <div class="btn-row">
-            <button class="btn btn-secondary" id="btnShareDefeat">📸 导出战绩图</button>
-            <button class="btn btn-secondary" id="btnArmoryDefeat">🗡️ 兑换飞针</button>
+            <button class="btn btn-secondary" id="btnShareDefeat">📜 晒绣品战绩</button>
+            <button class="btn btn-secondary" id="btnArmoryDefeat">🪡 足金换名针</button>
           </div>
-          <button class="btn btn-secondary" id="btnHome" style="margin-top:8px;">🏠 返回主星域</button>
+          <button class="btn btn-secondary" id="btnHome" style="margin-top:8px;">🏮 返回绣坊堂前</button>
         </div>
       </section>
 
       <section class="overlay hidden" id="pauseOverlay">
         <div class="card">
-          <h2 style="font-size:20px;margin-bottom:10px;">星核暂停</h2>
-          <p class="hint-line" style="margin-bottom:14px;">当前处于安全暂停态，随时继续破界</p>
-          <button class="btn btn-primary" id="btnResume">▶ 继续破界</button>
+          <h2 class="modal-head">暂歇片刻</h2>
+          <p class="hint-line" style="margin-bottom:14px;">针线已妥善收好，随时继续穿针绣锦</p>
+          <button class="btn btn-primary" id="btnResume">▶ 继续穿针</button>
           <div class="btn-row">
-            <button class="btn btn-secondary" id="btnRestartPause">🔄 从第1关重开</button>
-            <button class="btn btn-secondary" id="btnHomePause">🏠 返回主页</button>
+            <button class="btn btn-secondary" id="btnRestartPause">🔄 从第1关重绣</button>
+            <button class="btn btn-secondary" id="btnHomePause">🏮 返回堂前</button>
           </div>
         </div>
       </section>
 
       <section class="overlay hidden" id="armoryOverlay">
         <div class="card armory-card">
-          <h2 style="font-size:19px;">🗡️ 能量飞针工坊 <span id="armoryBalance" style="color:#ff94f0;font-size:14px;">💎 0</span></h2>
-          <p class="hint-line" id="armoryTip">击败每 5 关 Boss 或用局内星钻免费解锁 · 100% 纯游玩</p>
+          <h2 class="modal-head">🪡 金针绣匣 <span id="armoryBalance" class="gold-balance">🪙 足金 0 两</span></h2>
+          <p class="hint-line" id="armoryTip">绣成每 5 关传世名绣，或用局内足金元宝免费兑换</p>
           <div class="skin-grid" id="skinGrid"></div>
-          <button class="btn btn-secondary" id="btnCloseArmory">完成装备</button>
+          <button class="btn btn-secondary" id="btnCloseArmory">收匣佩针</button>
         </div>
       </section>
 
       <section class="overlay hidden" id="shareOverlay">
         <div class="card">
-          <h2 style="font-size:18px;">📸 高清战绩挑衅卡</h2>
-          <img class="share-preview" id="sharePreviewImg" alt="战绩分享图">
+          <h2 class="modal-head">📜 绣品宣纸战绩帖</h2>
+          <img class="share-preview" id="sharePreviewImg" alt="苏绣战绩帖">
           <div class="btn-row">
-            <button class="btn btn-primary" id="btnDownloadShare" style="font-size:14px;padding:11px;">⬇ 保存战绩图</button>
+            <button class="btn btn-primary" id="btnDownloadShare" style="font-size:14px;padding:11px;">⬇ 保存战绩帖</button>
             <button class="btn btn-secondary" id="btnCloseShare">关闭预览</button>
           </div>
-          <p class="hint-line">纯本地 Canvas 实拍生成 · 客观数据零造假 · 长按图片可直接保存</p>
+          <p class="hint-line">纯本地实拍生成 · 真实纪录零虚标 · 长按图片即可保存</p>
         </div>
       </section>
     </div>
   </div>
-  <script>// === levels.js ===
+  <script>window.__BG_DATA_URI__ = "data:image/jpeg;base64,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";
+
+// === levels.js ===
 const CoreData = (() => {
   const TAU = Math.PI * 2;
-  const LOGICAL_W = 390, LOGICAL_H = 693, CORE_X = 195, CORE_Y = 266, CORE_R = 72;
-  const LAUNCH_Y = 562, LAUNCH_SPEED = 2780, ENTRY_ANGLE = Math.PI / 2;
-  const NEAR_MISS_RAD = 0.14, GEM_HIT_RAD = 0.165;
+  const LOGICAL_W = 390, LOGICAL_H = 693, CORE_X = 195, CORE_Y = 262, CORE_R = 74;
+  const LAUNCH_Y = 556, LAUNCH_SPEED = 2780, ENTRY_ANGLE = Math.PI / 2;
+  const NEAR_MISS_RAD = 0.14, GEM_HIT_RAD = 0.175;
 
   const SKINS = [
-    { id: 'plasma_needle', name: '星芒初刃', cost: 0, bossStage: 0, shape: 'lance', c1: '#5eeaff', c2: '#e4ffff', glow: '#00d9ff' },
-    { id: 'crimson_fang', name: '绯红裂空', cost: 12, bossStage: 0, shape: 'fang', c1: '#ff4fa3', c2: '#ffd4ec', glow: '#ff2b7d' },
-    { id: 'obsidian_gear', name: '黑曜齿刃', cost: 28, bossStage: 5, shape: 'saw', c1: '#ffd452', c2: '#46415c', glow: '#ffae26' },
-    { id: 'frost_lance', name: '冰晶棱枪', cost: 45, bossStage: 10, shape: 'prism', c1: '#8ef2ff', c2: '#ffffff', glow: '#38d8ff' },
-    { id: 'solar_flare', name: '日冕炎刀', cost: 68, bossStage: 15, shape: 'flame', c1: '#ff8a33', c2: '#fff2a6', glow: '#ff5214' },
-    { id: 'chronos_hand', name: '时空指针', cost: 92, bossStage: 20, shape: 'clock', c1: '#f8da72', c2: '#6cf0ff', glow: '#ffc63e' },
-    { id: 'void_katana', name: '虚空光刃', cost: 115, bossStage: 0, shape: 'katana', c1: '#b77dff', c2: '#f3e6ff', glow: '#904aff' },
-    { id: 'prism_excalibur', name: '彩虹破界剑', cost: 150, bossStage: 0, shape: 'excalibur', c1: '#68f7ff', c2: '#ff7ff2', glow: '#4effb4' }
+    { id: 'suzhou_gold', name: '苏绣金针', cost: 0, bossStage: 0, style: 'gold', shaft: '#e2a829', light: '#fff4c2', edge: '#7a4b08', thread: '#c93a2b', finial: '#d89b22' },
+    { id: 'jade_silver', name: '翠玉银针', cost: 10, bossStage: 0, style: 'jade', shaft: '#dfe6e4', light: '#ffffff', edge: '#5a6e6a', thread: '#2e8b70', finial: '#3da382' },
+    { id: 'imperial_gold', name: '御赐赤金针', cost: 22, bossStage: 5, style: 'imperial', shaft: '#f0b12b', light: '#fff8d4', edge: '#8a4806', thread: '#e6a324', finial: '#c93326' },
+    { id: 'mother_pearl', name: '螺钿凤头针', cost: 38, bossStage: 10, style: 'pearl', shaft: '#eddcc8', light: '#fffaf2', edge: '#6d5442', thread: '#d15a78', finial: '#75b8c2' },
+    { id: 'cinnabar_pin', name: '朱砂点翠针', cost: 55, bossStage: 15, style: 'diancui', shaft: '#e4aa32', light: '#fff2be', edge: '#7a4b0b', thread: '#b83227', finial: '#1d7a8a' },
+    { id: 'cloisonne_pin', name: '景泰蓝缠丝针', cost: 75, bossStage: 20, style: 'enamel', shaft: '#e8b43c', light: '#fff7cf', edge: '#6b4308', thread: '#2d5fa3', finial: '#2a6bb5' },
+    { id: 'amber_bamboo', name: '湘妃琥珀针', cost: 95, bossStage: 0, style: 'amber', shaft: '#d79634', light: '#ffeec2', edge: '#6d3e10', thread: '#b35a24', finial: '#c46c1c' },
+    { id: 'peacock_brocade', name: '织金云锦针', cost: 120, bossStage: 0, style: 'brocade', shaft: '#f4bc3e', light: '#fffbe0', edge: '#7f4506', thread: '#c93d56', finial: '#348d7e' }
   ];
 
+  // [silkInner, silkOuter, woodLight, woodDark, accentThread]
   const PALETTES = {
-    cyan: ['#a4f9ff', '#23b8ff', '#0c3f7a', '#35e4ff'],
-    violet: ['#f0c6ff', '#9c52ff', '#2b1368', '#c06bff'],
-    ember: ['#ffe09e', '#ff6438', '#5e141e', '#ff7b3b'],
-    emerald: ['#beffd9', '#1be092', '#0b4a42', '#3bffb0'],
-    gear: ['#ffe38a', '#b88228', '#1d1c29', '#ffb833'],
-    prism: ['#ffffff', '#75ecff', '#1c4f82', '#70e8ff'],
-    corona: ['#fff7b8', '#ff6f24', '#63140b', '#ff8c2e'],
-    chronos: ['#fff2ba', '#39b8e6', '#1b1d45', '#ffd866']
+    ivory: ['#fdfaf2', '#eee4cf', '#9c5a35', '#4b2315', '#3d7d6e'],
+    celadon: ['#f0f7f4', '#d7e7e0', '#8d5334', '#462114', '#2e6f68'],
+    apricot: ['#fdf4e7', '#efd9be', '#995432', '#4c2114', '#c24130'],
+    lotus: ['#faf1f2', '#ebd7db', '#8f4d35', '#4a1f16', '#b8485c'],
+    bamboo: ['#f5f6ee', '#e1e5d3', '#9d6c3a', '#4f3318', '#3c6b53'],
+    butterflies: ['#fdf7e2', '#eedba9', '#9d562c', '#4a2010', '#c83b2b'],
+    plum: ['#f2f6f8', '#dbe4ea', '#6f4230', '#381d14', '#b83236'],
+    dragon_koi: ['#fcf4df', '#edd69f', '#8e4522', '#441a0d', '#cc3e22'],
+    phoenix: ['#fef6d8', '#f0d284', '#8f2e1f', '#46120b', '#c62828']
   };
 
   const BOSS_DEFS = {
-    5: { name: '黑曜齿轮核心', archetype: 'gear', palette: 'gear', unlockSkin: 'obsidian_gear' },
-    10: { name: '冰晶棱柱核', archetype: 'prism', palette: 'prism', unlockSkin: 'frost_lance' },
-    15: { name: '日冕等离子核', archetype: 'corona', palette: 'corona', unlockSkin: 'solar_flare' },
-    20: { name: '时空怀表核', archetype: 'chronos', palette: 'chronos', unlockSkin: 'chronos_hand' }
+    5: { name: '江南百蝶图', archetype: 'butterflies', palette: 'butterflies', unlockSkin: 'imperial_gold' },
+    10: { name: '寒梅映雪扇', archetype: 'plum', palette: 'plum', unlockSkin: 'mother_pearl' },
+    15: { name: '金鲤跃龙门', archetype: 'dragon_koi', palette: 'dragon_koi', unlockSkin: 'cinnabar_pin' },
+    20: { name: '凤穿牡丹袍', archetype: 'phoenix', palette: 'phoenix', unlockSkin: 'cloisonne_pin' }
   };
 
   const STAGES = [
-    { n: 1, name: '碧波星核', pal: 'cyan', mode: 'steady', dir: 1, speed: 1.26, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 1, knives: 6, gems: 1, clearRad: 0.100, shields: [], shieldSpeed: 0 },
-    { n: 2, name: '紫晶呼吸核', pal: 'violet', mode: 'wave', dir: 1, speed: 1.44, amp: 0.88, freq: 1.75, cycle: 0, depth: 0, pre: 2, knives: 7, gems: 2, clearRad: 0.100, shields: [], shieldSpeed: 0 },
-    { n: 3, name: '炽焰急刹核', pal: 'ember', mode: 'snap_reverse', dir: -1, speed: 0.22, amp: 1.92, freq: 0, cycle: 2.65, depth: 0, pre: 3, knives: 7, gems: 2, clearRad: 0.101, shields: [], shieldSpeed: 0 },
-    { n: 4, name: '脉冲光盾核', pal: 'emerald', mode: 'stutter', dir: 1, speed: 1.62, amp: 0, freq: 0, cycle: 2.05, depth: 0.88, pre: 3, knives: 8, gems: 2, clearRad: 0.102, shields: [{ offset: 0.5, span: 1.12 }], shieldSpeed: -1.05 },
-    { n: 5, name: '黑曜齿轮核心', pal: 'gear', mode: 'snap_reverse', dir: 1, speed: 0.25, amp: 2.08, freq: 0, cycle: 2.68, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.100, shields: [{ offset: 0, span: 1.12 }], shieldSpeed: -1.02, boss: true, archetype: 'gear', unlockSkin: 'obsidian_gear' },
-    { n: 6, name: '翡翠漩涡', pal: 'emerald', mode: 'wave', dir: 1, speed: 1.56, amp: 1.42, freq: 1.75, cycle: 0, depth: 0, pre: 4, knives: 8, gems: 2, clearRad: 0.100, shields: [], shieldSpeed: 0 },
-    { n: 7, name: '量子日蚀', pal: 'violet', mode: 'reverse', dir: 1, speed: 1.25, amp: 2.22, freq: 1.6, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.099, shields: [], shieldSpeed: 0 },
-    { n: 8, name: '光盾哨站', pal: 'cyan', mode: 'wave', dir: -1, speed: 1.68, amp: 0.82, freq: 1.65, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 2, clearRad: 0.099, shields: [{ offset: 0, span: 1.32 }], shieldSpeed: 1.18 },
-    { n: 9, name: '弦波共振', pal: 'ember', mode: 'stutter', dir: -1, speed: 1.88, amp: 0, freq: 0, cycle: 1.82, depth: 0.92, pre: 5, knives: 9, gems: 3, clearRad: 0.098, shields: [], shieldSpeed: 0 },
-    { n: 10, name: '冰晶棱柱核', pal: 'prism', mode: 'snap_reverse', dir: -1, speed: 0.28, amp: 2.4, freq: 0, cycle: 2.52, depth: 0, pre: 5, knives: 10, gems: 4, clearRad: 0.098, shields: [{ offset: 0, span: 1.26 }], shieldSpeed: 1.3, boss: true, archetype: 'prism', unlockSkin: 'frost_lance' },
-    { n: 11, name: '暗影奇点', pal: 'violet', mode: 'reverse', dir: -1, speed: 1.38, amp: 2.5, freq: 1.82, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.097, shields: [], shieldSpeed: 0 },
-    { n: 12, name: '双闸星环', pal: 'cyan', mode: 'wave', dir: 1, speed: 1.74, amp: 1.22, freq: 1.78, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.097, shields: [{ offset: 0, span: 0.98 }, { offset: Math.PI, span: 0.98 }], shieldSpeed: -1.14 },
-    { n: 13, name: '急刹星轨', pal: 'ember', mode: 'snap_reverse', dir: 1, speed: 0.2, amp: 2.58, freq: 0, cycle: 2.32, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.096, shields: [], shieldSpeed: 0 },
-    { n: 14, name: '节拍狂潮', pal: 'emerald', mode: 'stutter', dir: 1, speed: 2.1, amp: 0, freq: 0, cycle: 1.65, depth: 0.95, pre: 6, knives: 11, gems: 3, clearRad: 0.096, shields: [{ offset: 0.6, span: 1.16 }], shieldSpeed: -1.32 },
-    { n: 15, name: '日冕等离子核', pal: 'corona', mode: 'boss_frenzy', dir: 1, speed: 0.4, amp: 2.7, freq: 0, cycle: 2.28, depth: 0, pre: 5, knives: 11, gems: 4, clearRad: 0.095, shields: [{ offset: 0, span: 1.04 }, { offset: Math.PI, span: 1.04 }], shieldSpeed: -1.36, boss: true, archetype: 'corona', unlockSkin: 'solar_flare' },
-    { n: 16, name: '苍穹星盘', pal: 'cyan', mode: 'reverse', dir: 1, speed: 1.54, amp: 2.76, freq: 2.0, cycle: 0, depth: 0, pre: 6, knives: 11, gems: 3, clearRad: 0.095, shields: [], shieldSpeed: 0 },
-    { n: 17, name: '极光断层', pal: 'violet', mode: 'snap_reverse', dir: -1, speed: 0.3, amp: 2.84, freq: 0, cycle: 2.15, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0, span: 1.2 }], shieldSpeed: 1.48 },
-    { n: 18, name: '脉冲迷阵', pal: 'emerald', mode: 'stutter', dir: -1, speed: 2.24, amp: 0, freq: 0, cycle: 1.52, depth: 0.96, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0, span: 0.96 }, { offset: Math.PI, span: 0.96 }], shieldSpeed: 1.4 },
-    { n: 19, name: '破晓前夜', pal: 'ember', mode: 'boss_frenzy', dir: 1, speed: 0.45, amp: 2.92, freq: 0, cycle: 2.08, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0.4, span: 1.28 }], shieldSpeed: -1.55 },
-    { n: 20, name: '时空怀表核', pal: 'chronos', mode: 'boss_frenzy', dir: -1, speed: 0.36, amp: 3.05, freq: 0, cycle: 2.0, depth: 0, pre: 6, knives: 13, gems: 5, clearRad: 0.094, shields: [{ offset: 0, span: 1.06 }, { offset: Math.PI, span: 1.06 }], shieldSpeed: 1.52, boss: true, archetype: 'chronos', unlockSkin: 'chronos_hand' }
+    { n: 1, name: '素帕初绣', pal: 'ivory', archetype: 'lotus', mode: 'steady', dir: 1, speed: 1.24, amp: 0, freq: 0, cycle: 0, depth: 0, pre: 1, knives: 6, gems: 1, clearRad: 0.100, shields: [], shieldSpeed: 0 },
+    { n: 2, name: '青荷团扇', pal: 'celadon', archetype: 'lotus', mode: 'wave', dir: 1, speed: 1.40, amp: 0.84, freq: 1.72, cycle: 0, depth: 0, pre: 2, knives: 7, gems: 2, clearRad: 0.100, shields: [], shieldSpeed: 0 },
+    { n: 3, name: '朱砂香囊', pal: 'apricot', archetype: 'begonia', mode: 'snap_reverse', dir: -1, speed: 0.22, amp: 1.88, freq: 0, cycle: 2.68, depth: 0, pre: 3, knives: 7, gems: 2, clearRad: 0.101, shields: [], shieldSpeed: 0 },
+    { n: 4, name: '双鲤荷包', pal: 'lotus', archetype: 'koi', mode: 'stutter', dir: 1, speed: 1.58, amp: 0, freq: 0, cycle: 2.08, depth: 0.88, pre: 3, knives: 8, gems: 2, clearRad: 0.102, shields: [{ offset: 0.5, span: 1.12 }], shieldSpeed: -1.04 },
+    { n: 5, name: '江南百蝶图', pal: 'butterflies', archetype: 'butterflies', mode: 'snap_reverse', dir: 1, speed: 0.25, amp: 2.04, freq: 0, cycle: 2.68, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.100, shields: [{ offset: 0, span: 1.12 }], shieldSpeed: -1.02, boss: true, unlockSkin: 'imperial_gold' },
+    { n: 6, name: '金线云肩', pal: 'apricot', archetype: 'peony', mode: 'wave', dir: 1, speed: 1.54, amp: 1.38, freq: 1.74, cycle: 0, depth: 0, pre: 4, knives: 8, gems: 2, clearRad: 0.100, shields: [], shieldSpeed: 0 },
+    { n: 7, name: '墨竹折扇', pal: 'bamboo', archetype: 'bamboo', mode: 'reverse', dir: 1, speed: 1.24, amp: 2.18, freq: 1.6, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 3, clearRad: 0.099, shields: [], shieldSpeed: 0 },
+    { n: 8, name: '青瓷锦帕', pal: 'celadon', archetype: 'lotus', mode: 'wave', dir: -1, speed: 1.66, amp: 0.82, freq: 1.65, cycle: 0, depth: 0, pre: 4, knives: 9, gems: 2, clearRad: 0.099, shields: [{ offset: 0, span: 1.30 }], shieldSpeed: 1.16 },
+    { n: 9, name: '海棠妆匣', pal: 'lotus', archetype: 'begonia', mode: 'stutter', dir: -1, speed: 1.84, amp: 0, freq: 0, cycle: 1.84, depth: 0.92, pre: 5, knives: 9, gems: 3, clearRad: 0.098, shields: [], shieldSpeed: 0 },
+    { n: 10, name: '寒梅映雪扇', pal: 'plum', archetype: 'plum', mode: 'snap_reverse', dir: -1, speed: 0.28, amp: 2.36, freq: 0, cycle: 2.52, depth: 0, pre: 5, knives: 10, gems: 4, clearRad: 0.098, shields: [{ offset: 0, span: 1.24 }], shieldSpeed: 1.28, boss: true, unlockSkin: 'mother_pearl' },
+    { n: 11, name: '锦鲤绣屏', pal: 'ivory', archetype: 'koi', mode: 'reverse', dir: -1, speed: 1.36, amp: 2.46, freq: 1.80, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.097, shields: [], shieldSpeed: 0 },
+    { n: 12, name: '双玉云锦', pal: 'apricot', archetype: 'peony', mode: 'wave', dir: 1, speed: 1.72, amp: 1.20, freq: 1.76, cycle: 0, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.097, shields: [{ offset: 0, span: 0.98 }, { offset: Math.PI, span: 0.98 }], shieldSpeed: -1.14 },
+    { n: 13, name: '烟雨画舫', pal: 'bamboo', archetype: 'bamboo', mode: 'snap_reverse', dir: 1, speed: 0.2, amp: 2.54, freq: 0, cycle: 2.32, depth: 0, pre: 5, knives: 10, gems: 3, clearRad: 0.096, shields: [], shieldSpeed: 0 },
+    { n: 14, name: '缠枝莲衣', pal: 'celadon', archetype: 'lotus', mode: 'stutter', dir: 1, speed: 2.06, amp: 0, freq: 0, cycle: 1.66, depth: 0.95, pre: 6, knives: 11, gems: 3, clearRad: 0.096, shields: [{ offset: 0.6, span: 1.16 }], shieldSpeed: -1.30 },
+    { n: 15, name: '金鲤跃龙门', pal: 'dragon_koi', archetype: 'dragon_koi', mode: 'boss_frenzy', dir: 1, speed: 0.4, amp: 2.66, freq: 0, cycle: 2.28, depth: 0, pre: 5, knives: 11, gems: 4, clearRad: 0.095, shields: [{ offset: 0, span: 1.04 }, { offset: Math.PI, span: 1.04 }], shieldSpeed: -1.34, boss: true, unlockSkin: 'cinnabar_pin' },
+    { n: 16, name: '海棠春睡', pal: 'lotus', archetype: 'begonia', mode: 'reverse', dir: 1, speed: 1.52, amp: 2.72, freq: 1.98, cycle: 0, depth: 0, pre: 6, knives: 11, gems: 3, clearRad: 0.095, shields: [], shieldSpeed: 0 },
+    { n: 17, name: '碧玉霞帔', pal: 'apricot', archetype: 'peony', mode: 'snap_reverse', dir: -1, speed: 0.3, amp: 2.80, freq: 0, cycle: 2.16, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0, span: 1.18 }], shieldSpeed: 1.46 },
+    { n: 18, name: '竹影清风', pal: 'bamboo', archetype: 'bamboo', mode: 'stutter', dir: -1, speed: 2.20, amp: 0, freq: 0, cycle: 1.54, depth: 0.96, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0, span: 0.96 }, { offset: Math.PI, span: 0.96 }], shieldSpeed: 1.38 },
+    { n: 19, name: '天衣无缝', pal: 'ivory', archetype: 'koi', mode: 'boss_frenzy', dir: 1, speed: 0.44, amp: 2.88, freq: 0, cycle: 2.08, depth: 0, pre: 6, knives: 12, gems: 4, clearRad: 0.094, shields: [{ offset: 0.4, span: 1.26 }], shieldSpeed: -1.52 },
+    { n: 20, name: '凤穿牡丹袍', pal: 'phoenix', archetype: 'phoenix', mode: 'boss_frenzy', dir: -1, speed: 0.36, amp: 3.00, freq: 0, cycle: 2.02, depth: 0, pre: 6, knives: 13, gems: 5, clearRad: 0.094, shields: [{ offset: 0, span: 1.06 }, { offset: Math.PI, span: 1.06 }], shieldSpeed: 1.50, boss: true, unlockSkin: 'cloisonne_pin' }
   ];
 
   function mulberry32(seed) {
@@ -432,20 +446,21 @@ const CoreData = (() => {
     const extra = n - STAGES.length, isBoss = n % 5 === 0;
     const bossRef = BOSS_DEFS[(((Math.floor(n / 5) - 1) % 4) + 1) * 5];
     const modes = ['reverse', 'stutter', 'snap_reverse', 'boss_frenzy', 'wave'];
-    const pals = ['cyan', 'violet', 'ember', 'emerald'];
+    const pals = ['ivory', 'celadon', 'apricot', 'lotus', 'bamboo'];
+    const motifs = ['lotus', 'begonia', 'koi', 'peony', 'bamboo'];
     const mode = isBoss ? 'boss_frenzy' : modes[n % modes.length];
     const pal = isBoss ? bossRef.palette : pals[n % pals.length];
     const sc = Math.min(0.95, extra * 0.045);
     const shields = isBoss ? [{ offset: 0, span: 1.08 }, { offset: Math.PI, span: 1.08 }] : (n % 2 === 0 ? [{ offset: 0, span: 1.18 }] : []);
     return {
-      n, name: isBoss ? `${bossRef.name} · 极` : `无尽星域 #${n}`, pal, colors: PALETTES[pal], mode,
+      n, name: isBoss ? `${bossRef.name} · 典藏` : `苏绣雅作 #${n}`, pal, colors: PALETTES[pal], mode,
       dir: n % 2 === 0 ? -1 : 1,
-      speed: mode === 'snap_reverse' || mode === 'boss_frenzy' ? 0.35 + sc * 0.25 : 1.75 + sc * 0.8,
-      amp: 2.4 + sc * 0.95, freq: 1.85 + sc * 0.45, cycle: Math.max(1.45, 2.2 - sc * 0.45), depth: 0.94,
+      speed: mode === 'snap_reverse' || mode === 'boss_frenzy' ? 0.35 + sc * 0.25 : 1.72 + sc * 0.78,
+      amp: 2.38 + sc * 0.92, freq: 1.84 + sc * 0.44, cycle: Math.max(1.48, 2.2 - sc * 0.42), depth: 0.94,
       pre: Math.min(7, 5 + (n % 3)), knives: Math.min(14, 11 + Math.floor(extra / 4)),
       gems: isBoss ? 5 : 3 + (n % 2), clearRad: 0.093, shields,
-      shieldSpeed: (n % 2 === 0 ? 1 : -1) * (1.35 + sc * 0.45),
-      boss: isBoss, archetype: isBoss ? bossRef.archetype : 'normal', unlockSkin: isBoss ? bossRef.unlockSkin : null
+      shieldSpeed: (n % 2 === 0 ? 1 : -1) * (1.34 + sc * 0.44),
+      boss: isBoss, archetype: isBoss ? bossRef.archetype : motifs[n % motifs.length], unlockSkin: isBoss ? bossRef.unlockSkin : null
     };
   }
 
@@ -499,18 +514,20 @@ const CoreData = (() => {
   function generateInitialPinsAndGems(cfg, seedOffset = 0) {
     const rng = mulberry32(cfg.n * 9973 + 1337 + seedOffset);
     const pins = [], gems = [], minSep = Math.max(0.38, cfg.clearRad * 3.4);
+    const topBolt = normalizeAngle(-Math.PI / 2);
+    const entrySafe = normalizeAngle(ENTRY_ANGLE - (cfg.dir || 1) * 0.15);
     for (let i = 0; i < cfg.pre; i++) {
-      let chosen = (TAU / Math.max(1, cfg.pre)) * i + (rng() - 0.5) * 0.25;
-      for (let k = 0; k < 40; k++) {
+      let chosen = normalizeAngle((TAU / Math.max(1, cfg.pre)) * i + 2.6 + (rng() - 0.5) * 0.2);
+      for (let k = 0; k < 50; k++) {
         const cand = rng() * TAU;
-        if (pins.every(p => shortestAngleDiff(cand, p) >= minSep)) { chosen = cand; break; }
+        if (shortestAngleDiff(cand, topBolt) >= 0.26 && shortestAngleDiff(cand, entrySafe) >= 0.62 && pins.every(p => shortestAngleDiff(cand, p) >= minSep)) { chosen = cand; break; }
       }
       pins.push(normalizeAngle(chosen));
     }
     for (let i = 0; i < cfg.gems; i++) {
       for (let k = 0; k < 60; k++) {
         const cand = rng() * TAU;
-        if (pins.every(p => shortestAngleDiff(cand, p) >= 0.24) && gems.every(g => shortestAngleDiff(cand, g.angle) >= 0.46)) {
+        if (shortestAngleDiff(cand, topBolt) >= 0.28 && pins.every(p => shortestAngleDiff(cand, p) >= 0.25) && gems.every(g => shortestAngleDiff(cand, g.angle) >= 0.48)) {
           gems.push({ angle: normalizeAngle(cand), sliced: false, pulse: rng() * TAU });
           break;
         }
@@ -541,10 +558,10 @@ const CoreData = (() => {
   }
 
   function evaluateRank(stage, perfects) {
-    if (stage >= 20 || (stage >= 15 && perfects >= 6)) return { title: '冷血针王 · 针尖无虚发', taunt: '能闯穿时空怀表核的都是狠人——敢不敢评论区贴图晒出你的最高关？' };
-    if (stage >= 12) return { title: '量子反转驯兽师', taunt: '第 10 关冰晶棱柱核带护盾急刹，评论区晒图看看谁能撑到第 15 关！' };
-    if (stage >= 5) return { title: '缝隙狙击手', taunt: '第 5 关黑曜齿轮核开始急刹反转，能过第 5 关才算真硬核——来战！' };
-    return { title: '星核见习射手', taunt: '手抖了一点点！擦边 0.14 rad 还能拿双倍暴击分，谁敢来破我纪录？' };
+    if (stage >= 20 || (stage >= 15 && perfects >= 6)) return { title: '御赐织金国手', taunt: '能绣成凤穿牡丹袍的都是真巧手——敢不敢晒出你的绣坊纪录？' };
+    if (stage >= 12) return { title: '江南金针圣手', taunt: '第 10 关寒梅映雪扇带玉扣急刹反转，晒图看看谁能绣到第 15 关！' };
+    if (stage >= 5) return { title: '苏绣巧手绣娘', taunt: '第 5 关江南百蝶图起急停反转，过此关才算入门匠师——来比手稳！' };
+    return { title: '绣坊新晋学徒', taunt: '差毫厘扎偏了！紧贴旧针下针还能触发双倍巧针分，谁来一较高下？' };
   }
 
   function getFailTaunt(cfg, left, isShield, inserted) {
@@ -553,28 +570,28 @@ const CoreData = (() => {
       return {
         critical: true,
         text: isShield
-          ? '😱 啊啊啊！还差最后 1 针就破核了！！旋转护盾贴脸弹飞！！'
-          : '😱 啊啊啊！还差最后 1 针就破核了！！手滑慢了 0.05 秒！'
+          ? '😱 哎呀！还差最后 1 针这件绣品就成了！！偏偏磕在玉雕绣夹上！'
+          : '😱 哎呀！还差最后 1 针这件绣品就成了！！手快了半拍扎重针啦！'
       };
     }
     if (left === 2) {
       return {
         critical: true,
         text: isShield
-          ? '😤 就差 2 针破界！旋转能量护盾卡点阴你一手！'
-          : (rev ? '😤 就差 2 针破界！急停反转阴你一手！' : '😤 就差 2 针破界！手速一急差点把核扎穿！')
+          ? '😤 就差 2 针成衣！玉雕祥云扣刚好转到针口挡住了！'
+          : (rev ? '😤 就差 2 针成衣！绣绷急停反转晃晕手了！' : '😤 就差 2 针成衣！心一急金针磕到旧针脚了！')
       };
     }
     if (inserted === 0) {
       return {
         critical: false,
-        text: isShield ? '🛡️ 第一针就撞护盾？盯准缺口再出手！' : '🤣 开局第一针就翻车？星核刚热身你先急了！'
+        text: isShield ? '🪴 头一针就磕玉雕绣夹？盯准空档再落针！' : '😅 起针太急啦！看清素缎留白再稳稳下针！'
       };
     }
-    if (left === 3) return { critical: false, text: '🔥 只差 3 针就破核了！稳住呼吸，下把必扎穿！' };
-    if (isShield) return { critical: false, text: `🛡️ 叮——护盾金属弹飞！还剩 ${left} 针，卡准缺口射它！` };
-    if (rev) return { critical: false, text: `⚡ 急停假动作晃晕你了！还剩 ${left} 针，紧盯预警环！` };
-    return { critical: false, text: `💥 差一点点挤进缝隙！还剩 ${left} 针，这把肯定过！` };
+    if (left === 3) return { critical: false, text: '🔥 只差 3 针这件绣品就成了！稳住呼吸，这回必成！' };
+    if (isShield) return { critical: false, text: `🪴 叮——磕到玉雕绣夹！还剩 ${left} 针，等绣夹转过再穿针！` };
+    if (rev) return { critical: false, text: `🏮 绣绷急停回转晃了眼！还剩 ${left} 针，留意上方反转提醒！` };
+    return { critical: false, text: `🪡 差一点点就能穿进针隙！还剩 ${left} 针，重绣定能成衣！` };
   }
 
   const api = {
@@ -596,7 +613,7 @@ const SoundFX = (() => {
   let muted = false;
 
   try {
-    muted = localStorage.getItem('rkc_muted') === '1';
+    muted = localStorage.getItem('emb_muted') === '1';
   } catch (_) {}
 
   function ensure() {
@@ -608,7 +625,7 @@ const SoundFX = (() => {
       const len = Math.floor(ctx.sampleRate * 0.25);
       noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
       const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.30));
     }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
@@ -622,16 +639,14 @@ const SoundFX = (() => {
     const g = c.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t0);
-    if (endFreq && endFreq > 0) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
-    }
+    if (endFreq && endFreq > 0) osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol, t0 + 0.005);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g);
     g.connect(c.destination);
     osc.start(t0);
-    osc.stop(t0 + dur + 0.01);
+    osc.stop(t0 + dur + 0.015);
   }
 
   function noise(dur, freq, q, vol, delay = 0) {
@@ -651,7 +666,7 @@ const SoundFX = (() => {
     filt.connect(g);
     g.connect(c.destination);
     src.start(t0);
-    src.stop(t0 + dur + 0.01);
+    src.stop(t0 + dur + 0.015);
   }
 
   function vibe(pattern) {
@@ -660,71 +675,84 @@ const SoundFX = (() => {
     }
   }
 
+  // Silk thread swoosh on needle launch
   function playLaunch() {
-    tone(720, 0.055, 'sine', 0.06, 260);
-    noise(0.04, 2400, 1.8, 0.05);
+    tone(980, 0.045, 'sine', 0.045, 520);
+    noise(0.04, 3800, 2.4, 0.045);
   }
 
+  // Crisp wooden embroidery hoop tap + silk puncture + jade chime pentatonic note
   function playStick(combo) {
     const semi = PENTA[Math.min(Math.max(0, combo - 1), PENTA.length - 1)];
     const base = 523.25 * Math.pow(2, semi / 12);
-    tone(base, 0.16, 'triangle', 0.16, base * 1.015);
-    tone(base * 2, 0.11, 'sine', 0.07, base * 2.02);
-    tone(128, 0.085, 'triangle', 0.18, 48);
-    noise(0.045, 3200, 2.6, 0.09);
-    vibe(10);
+    tone(base, 0.24, 'sine', 0.14, base * 1.004);
+    tone(base * 2, 0.15, 'triangle', 0.055, base * 2.005);
+    tone(215, 0.055, 'triangle', 0.16, 118); // crisp rosewood hoop knock
+    noise(0.032, 4200, 3.0, 0.075);         // needle piercing tight silk
+    vibe(8);
   }
 
+  // Graceful guqin overtone shimmer for near-miss stitch
   function playNearMiss(combo) {
     playStick(combo + 2);
-    const notes = [1046.5, 1318.5, 1568.0, 2093.0];
-    notes.forEach((f, idx) => {
-      tone(f, 0.22, 'sine', 0.11, f * 1.03, idx * 0.032);
+    [1046.5, 1318.5, 1568.0, 2093.0].forEach((f, idx) => {
+      tone(f, 0.26, 'sine', 0.095, f * 1.008, idx * 0.035);
     });
-    vibe([14, 18, 20]);
+    vibe([12, 16, 18]);
   }
 
+  // Authentic solid 24K gold ingot "ding-dang" chime
   function playGemSlice() {
-    tone(1396.9, 0.14, 'sine', 0.13, 2093.0);
-    tone(1760.0, 0.18, 'triangle', 0.10, 2637.0, 0.04);
-    noise(0.05, 5200, 3.0, 0.08);
+    tone(2217.5, 0.24, 'sine', 0.14, 2235);
+    tone(3322.4, 0.18, 'triangle', 0.07, 3340);
+    tone(2793.8, 0.28, 'sine', 0.13, 2810, 0.055);
+    tone(4186.0, 0.16, 'sine', 0.05, 4200, 0.055);
+    noise(0.035, 6200, 4.0, 0.05);
     vibe(12);
   }
 
+  // Crisp rosewood clapper / little bronze bell warning
   function playWarn() {
-    tone(880, 0.07, 'sine', 0.055, 920);
-    tone(1174.66, 0.08, 'sine', 0.05, 1100, 0.075);
+    tone(1046.5, 0.06, 'triangle', 0.065, 980);
+    tone(1318.5, 0.08, 'sine', 0.06, 1280, 0.08);
   }
 
+  // Crisp needle metal clink or jade clasp knock
   function playClash(isShield) {
-    tone(isShield ? 640 : 410, 0.19, 'sawtooth', 0.15, 115);
-    tone(isShield ? 980 : 285, 0.24, 'square', 0.09, 72, 0.015);
-    if (isShield) tone(1760, 0.15, 'triangle', 0.11, 860, 0.01);
-    noise(0.18, isShield ? 4400 : 1900, 1.4, 0.2);
-    vibe([28, 24, 48]);
+    if (isShield) {
+      tone(1320, 0.18, 'sine', 0.14, 880);
+      tone(1980, 0.14, 'triangle', 0.08, 1240, 0.012);
+      noise(0.08, 3400, 2.2, 0.11);
+    } else {
+      tone(1680, 0.14, 'triangle', 0.12, 620);
+      tone(320, 0.18, 'triangle', 0.12, 130, 0.015);
+      noise(0.09, 2600, 1.8, 0.12);
+    }
+    vibe([22, 20, 38]);
   }
 
+  // Joyful guzheng pentatonic sweep + jade chimes on finishing embroidery piece
   function playShatter(isBoss) {
-    tone(140, 0.34, 'triangle', 0.24, 34);
-    noise(0.24, 1500, 0.9, 0.22);
-    const chord = isBoss ? [523.25, 659.25, 783.99, 987.77, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
+    const chord = isBoss
+      ? [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1318.5]
+      : [523.25, 659.25, 783.99, 1046.5, 1318.5];
     chord.forEach((f, i) => {
-      tone(f, 0.36, 'triangle', 0.13, f * 1.01, 0.04 + i * 0.055);
-      tone(f * 2, 0.24, 'sine', 0.06, f * 2.02, 0.05 + i * 0.055);
+      tone(f, 0.42, 'sine', 0.12, f * 1.005, i * 0.05);
+      tone(f * 2, 0.24, 'triangle', 0.045, f * 2.005, 0.01 + i * 0.05);
     });
-    vibe(isBoss ? [22, 20, 34, 24, 52] : [20, 18, 36]);
+    vibe(isBoss ? [18, 18, 28, 20, 42] : [16, 16, 28]);
   }
 
   function playUnlock() {
-    [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
-      tone(f, 0.28, 'triangle', 0.13, f * 1.01, i * 0.06);
+    [659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      tone(f, 0.30, 'sine', 0.12, f * 1.005, i * 0.06);
     });
   }
 
   function toggleMute() {
     muted = !muted;
-    try { localStorage.setItem('rkc_muted', muted ? '1' : '0'); } catch (_) {}
-    if (!muted) { ensure(); tone(660, 0.08, 'sine', 0.09, 880); }
+    try { localStorage.setItem('emb_muted', muted ? '1' : '0'); } catch (_) {}
+    if (!muted) { ensure(); tone(783.99, 0.1, 'sine', 0.09, 880); }
     return muted;
   }
 
@@ -736,273 +764,566 @@ const SoundFX = (() => {
 })();
 
 
-// === render_core.js ===
-const CoreDraw = (() => {
-  const { TAU, CORE_R } = CoreData;
+// === render_motifs.js ===
+const MotifDraw = (() => {
+  const { TAU } = CoreData;
 
-  function drawKnife(ctx, skin, time = 0, scale = 1, trailLen = 0) {
+  function drawPetal(ctx, len, wid, fill, stroke, alpha) {
     ctx.save();
-    ctx.scale(scale, scale);
-    const c1 = skin.shape === 'excalibur' ? `hsl(${(time * 180) % 360}, 95%, 68%)` : skin.c1;
-    const c2 = skin.c2;
-    if (trailLen > 0) {
-      const tg = ctx.createLinearGradient(0, -18, 0, trailLen);
-      tg.addColorStop(0, c1);
-      tg.addColorStop(0.45, skin.glow + '66');
-      tg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = tg;
-      ctx.fillRect(-3.2, -16, 6.4, trailLen + 16);
-    }
-    ctx.shadowColor = skin.glow;
-    ctx.shadowBlur = 10;
+    ctx.globalAlpha = alpha;
     ctx.beginPath();
-    if (skin.shape === 'fang') {
-      ctx.moveTo(0, -25); ctx.lineTo(4.2, -6); ctx.lineTo(2, 2); ctx.lineTo(3.5, 13); ctx.lineTo(-3.2, 13); ctx.lineTo(-2.5, -8);
-    } else if (skin.shape === 'saw') {
-      ctx.moveTo(0, -24); ctx.lineTo(4, -14); ctx.lineTo(1.8, -10); ctx.lineTo(4.2, -4); ctx.lineTo(1.8, 0); ctx.lineTo(4.2, 7); ctx.lineTo(2.4, 14); ctx.lineTo(-2.4, 14); ctx.lineTo(-3.6, -9);
-    } else if (skin.shape === 'prism') {
-      ctx.moveTo(0, -26); ctx.lineTo(4.4, -12); ctx.lineTo(2.2, 14); ctx.lineTo(-2.2, 14); ctx.lineTo(-4.4, -12);
-    } else if (skin.shape === 'flame') {
-      ctx.moveTo(0, -26); ctx.quadraticCurveTo(6, -12, 2.2, 14); ctx.lineTo(-2.2, 14); ctx.quadraticCurveTo(-5, -8, 0, -26);
-    } else if (skin.shape === 'clock') {
-      ctx.moveTo(0, -26); ctx.lineTo(2.4, -13); ctx.lineTo(4.2, -8); ctx.lineTo(2.2, -3); ctx.lineTo(2.6, 14); ctx.lineTo(-2.6, 14); ctx.lineTo(-2.2, -3); ctx.lineTo(-4.2, -8); ctx.lineTo(-2.4, -13);
-    } else if (skin.shape === 'katana') {
-      ctx.moveTo(1.2, -26); ctx.lineTo(3.2, -16); ctx.lineTo(2.2, 14); ctx.lineTo(-2.4, 14); ctx.lineTo(-1.8, -20);
-    } else if (skin.shape === 'excalibur') {
-      ctx.moveTo(0, -27); ctx.lineTo(4.2, -16); ctx.lineTo(3, 12); ctx.lineTo(-3, 12); ctx.lineTo(-4.2, -16);
-    } else {
-      ctx.moveTo(0, -25); ctx.lineTo(3.5, -11); ctx.lineTo(2.3, 14); ctx.lineTo(-2.3, 14); ctx.lineTo(-3.5, -11);
-    }
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(wid, -len * 0.45, 0, -len);
+    ctx.quadraticCurveTo(-wid, -len * 0.45, 0, 0);
     ctx.closePath();
-    const bg = ctx.createLinearGradient(0, -26, 0, 18);
-    bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.32, c1); bg.addColorStop(1, c2);
-    ctx.fillStyle = bg; ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(0, 12); ctx.stroke();
-    ctx.fillStyle = c2;
-    const gw = skin.shape === 'excalibur' ? 9 : 6.2;
-    ctx.fillRect(-gw, 12, gw * 2, 3.2);
-    ctx.fillStyle = '#121a36'; ctx.fillRect(-2.1, 15, 4.2, 13);
-    ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(0, 29.5, 3.2, 0, TAU); ctx.fill();
-    if (skin.shape === 'clock') {
-      ctx.fillStyle = '#070b1e'; ctx.beginPath(); ctx.arc(0, -8, 1.8, 0, TAU); ctx.fill();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.9; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function drawLotus(ctx, r, p) {
+    const colA = 0.24 + p * 0.72;
+    // Celadon lotus leaves
+    for (const ang of [-2.4, -0.75, 0.85, 2.35]) {
+      ctx.save(); ctx.rotate(ang);
+      drawPetal(ctx, r * 0.76, r * 0.26, `rgba(74, 132, 114, ${(0.18 + p * 0.48).toFixed(2)})`, `rgba(48, 92, 80, ${(0.35 + p * 0.4).toFixed(2)})`, 1);
+      ctx.restore();
+    }
+    // Outer & inner lotus petals
+    for (let i = 0; i < 8; i++) {
+      ctx.save(); ctx.rotate((TAU / 8) * i);
+      drawPetal(ctx, r * 0.62, r * 0.19, `rgba(222, 128, 138, ${(0.14 + p * 0.56).toFixed(2)})`, `rgba(166, 74, 86, ${(0.35 + p * 0.45).toFixed(2)})`, 1);
+      ctx.restore();
+    }
+    for (let i = 0; i < 8; i++) {
+      ctx.save(); ctx.rotate((TAU / 8) * i + TAU / 16);
+      drawPetal(ctx, r * 0.42, r * 0.13, `rgba(252, 232, 234, ${colA.toFixed(2)})`, `rgba(184, 86, 98, ${(0.3 + p * 0.45).toFixed(2)})`, 1);
+      ctx.restore();
+    }
+    // Golden stamen heart
+    ctx.fillStyle = `rgba(214, 158, 44, ${(0.38 + p * 0.62).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.12, 0, TAU); ctx.fill();
+    for (let i = 0; i < 8; i++) {
+      const a = (TAU / 8) * i;
+      ctx.fillStyle = `rgba(232, 178, 56, ${(0.35 + p * 0.65).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.19, Math.sin(a) * r * 0.19, 1.8, 0, TAU); ctx.fill();
+    }
+  }
+
+  function drawBegonia(ctx, r, p) {
+    // Graceful ink branch
+    ctx.strokeStyle = `rgba(92, 62, 46, ${(0.42 + p * 0.42).toFixed(2)})`;
+    ctx.lineWidth = 2.0; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.62, r * 0.42);
+    ctx.quadraticCurveTo(-r * 0.08, r * 0.06, r * 0.58, -r * 0.36);
+    ctx.moveTo(-r * 0.06, r * 0.1);
+    ctx.quadraticCurveTo(-r * 0.25, -r * 0.25, -r * 0.48, -r * 0.38);
+    ctx.stroke();
+
+    const blooms = [[0, 0, 1.0], [r * 0.34, -r * 0.24, 0.68], [-r * 0.34, -r * 0.26, 0.64]];
+    for (const [bx, by, sc] of blooms) {
+      ctx.save(); ctx.translate(bx, by); ctx.scale(sc, sc);
+      for (let i = 0; i < 5; i++) {
+        ctx.save(); ctx.rotate((TAU / 5) * i - 0.3);
+        drawPetal(ctx, r * 0.38, r * 0.18, `rgba(206, 74, 62, ${(0.18 + p * 0.65).toFixed(2)})`, `rgba(148, 42, 34, ${(0.35 + p * 0.45).toFixed(2)})`, 1);
+        ctx.restore();
+      }
+      ctx.fillStyle = `rgba(228, 174, 48, ${(0.45 + p * 0.55).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawKoi(ctx, r, p, isBoss) {
+    // Soft celadon water ripples
+    ctx.strokeStyle = `rgba(76, 134, 132, ${(0.22 + p * 0.35).toFixed(2)})`;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.58, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0.4, 2.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 3.5, 5.6); ctx.stroke();
+
+    // Twin taiji golden/cinnabar koi
+    const colors = isBoss ? ['#d88f18', '#c63826'] : ['#c84832', '#d49a2a'];
+    for (let k = 0; k < 2; k++) {
+      ctx.save(); ctx.rotate(k * Math.PI);
+      ctx.fillStyle = colors[k];
+      ctx.globalAlpha = 0.28 + p * 0.66;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.44, -r * 0.04);
+      ctx.quadraticCurveTo(r * 0.32, -r * 0.38, -r * 0.04, -r * 0.36);
+      ctx.quadraticCurveTo(-r * 0.28, -r * 0.34, -r * 0.42, -r * 0.12);
+      ctx.quadraticCurveTo(-r * 0.22, -r * 0.14, 0, -r * 0.22);
+      ctx.quadraticCurveTo(r * 0.24, -r * 0.24, r * 0.44, -r * 0.04);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = `rgba(182, 126, 26, ${(0.4 + p * 0.5).toFixed(2)})`;
+      ctx.lineWidth = 1; ctx.stroke();
+      // Flowing tail fin
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.36, -r * 0.14);
+      ctx.lineTo(-r * 0.54, -r * 0.28);
+      ctx.lineTo(-r * 0.48, -r * 0.02);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawPeony(ctx, r, p, isPhoenix) {
+    if (isPhoenix) {
+      // Golden phoenix plume swirl framing the royal peony
+      ctx.strokeStyle = `rgba(208, 146, 24, ${(0.35 + p * 0.62).toFixed(2)})`;
+      ctx.lineWidth = 2.0;
+      for (let i = 0; i < 6; i++) {
+        ctx.save(); ctx.rotate((TAU / 6) * i);
+        ctx.beginPath();
+        ctx.moveTo(r * 0.28, 0);
+        ctx.quadraticCurveTo(r * 0.58, -r * 0.36, r * 0.78, -r * 0.06);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(222, 166, 36, ${(0.32 + p * 0.65).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(r * 0.74, -r * 0.07, 3.0, 0, TAU); ctx.fill();
+        ctx.restore();
+      }
+    }
+    const layers = [[10, 0.66, 0.24, '#c63b42'], [8, 0.48, 0.19, '#df6a6e'], [6, 0.30, 0.14, '#f5c2be']];
+    for (let l = 0; l < layers.length; l++) {
+      const [cnt, rad, wid, col] = layers[l];
+      for (let i = 0; i < cnt; i++) {
+        ctx.save(); ctx.rotate((TAU / cnt) * i + l * 0.35);
+        drawPetal(ctx, r * rad, r * wid, col, 'rgba(138, 36, 42, 0.45)', 0.18 + p * 0.68);
+        ctx.restore();
+      }
+    }
+    ctx.fillStyle = `rgba(228, 172, 42, ${(0.45 + p * 0.55).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.11, 0, TAU); ctx.fill();
+  }
+
+  function drawBamboo(ctx, r, p) {
+    ctx.strokeStyle = `rgba(54, 96, 74, ${(0.32 + p * 0.58).toFixed(2)})`;
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.26, r * 0.68); ctx.lineTo(-r * 0.08, 0); ctx.lineTo(r * 0.12, -r * 0.66);
+    ctx.moveTo(r * 0.02, r * 0.64); ctx.lineTo(r * 0.26, -r * 0.38);
+    ctx.stroke();
+    const leaves = [
+      [-r * 0.08, -r * 0.04, -0.9, 0.44], [-r * 0.08, -r * 0.04, -1.45, 0.36],
+      [r * 0.04, -r * 0.36, 0.75, 0.42], [r * 0.04, -r * 0.36, 1.35, 0.34],
+      [r * 0.20, -r * 0.10, 0.95, 0.38], [-r * 0.18, r * 0.28, -1.1, 0.36]
+    ];
+    for (const [lx, ly, ang, len] of leaves) {
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(ang);
+      drawPetal(ctx, r * len, r * 0.09, `rgba(60, 108, 82, ${(0.24 + p * 0.62).toFixed(2)})`, null, 1);
+      ctx.restore();
+    }
+    // Tiny cinnabar artist seal
+    ctx.fillStyle = `rgba(184, 52, 42, ${(0.45 + p * 0.5).toFixed(2)})`;
+    ctx.fillRect(r * 0.34, r * 0.22, 9, 9);
+  }
+
+  function drawButterflies(ctx, r, p) {
+    for (let i = 0; i < 5; i++) {
+      const a = (TAU / 5) * i;
+      ctx.save();
+      ctx.rotate(a); ctx.translate(r * 0.44, 0); ctx.rotate(Math.PI / 2);
+      const col = i % 2 === 0 ? '#c94c38' : '#3a7d7c';
+      drawPetal(ctx, r * 0.24, r * 0.14, col, '#b48024', 0.22 + p * 0.68);
+      ctx.scale(1, -1);
+      drawPetal(ctx, r * 0.20, r * 0.12, '#dfa034', '#9e6818', 0.22 + p * 0.68);
+      ctx.restore();
+    }
+    drawLotus(ctx, r * 0.48, p);
+  }
+
+  function drawPlum(ctx, r, p) {
+    // Subtle ice-crackle silk lines
+    ctx.strokeStyle = 'rgba(130, 158, 174, 0.24)'; ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.7, -r * 0.15); ctx.lineTo(-r * 0.1, r * 0.05); ctx.lineTo(r * 0.55, -r * 0.3);
+    ctx.moveTo(-r * 0.1, r * 0.05); ctx.lineTo(r * 0.18, r * 0.64);
+    ctx.stroke();
+    drawBegonia(ctx, r, p);
+    // Silver snow specks
+    ctx.fillStyle = `rgba(255, 255, 255, ${(0.45 + p * 0.5).toFixed(2)})`;
+    for (let i = 0; i < 8; i++) {
+      const a = i * 1.9;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r * (0.3 + (i % 3) * 0.18), Math.sin(a) * r * 0.55, 1.8, 0, TAU); ctx.fill();
+    }
+  }
+
+  function drawMotif(ctx, archetype, innerR, progress, time) {
+    const p = Math.max(0, Math.min(1, progress));
+    ctx.save();
+    if (archetype === 'begonia') drawBegonia(ctx, innerR, p);
+    else if (archetype === 'koi') drawKoi(ctx, innerR, p, false);
+    else if (archetype === 'peony') drawPeony(ctx, innerR, p, false);
+    else if (archetype === 'bamboo') drawBamboo(ctx, innerR, p);
+    else if (archetype === 'butterflies') drawButterflies(ctx, innerR, p);
+    else if (archetype === 'plum') drawPlum(ctx, innerR, p);
+    else if (archetype === 'dragon_koi') drawKoi(ctx, innerR, p, true);
+    else if (archetype === 'phoenix') drawPeony(ctx, innerR, p, true);
+    else drawLotus(ctx, innerR, p);
+
+    // Progressive woven gold lockstitch ring growing as player stitches needles in
+    if (p > 0.01) {
+      const stitchCount = Math.floor(p * 36);
+      ctx.strokeStyle = `rgba(212, 156, 36, ${(0.45 + p * 0.5).toFixed(2)})`;
+      ctx.lineWidth = 1.6;
+      const rr = innerR - 4.5;
+      for (let i = 0; i < stitchCount; i++) {
+        const a0 = (TAU / 36) * i, a1 = a0 + 0.095;
+        ctx.beginPath(); ctx.arc(0, 0, rr, a0, a1); ctx.stroke();
+      }
+      if (p > 0.72) {
+        const shimmer = 0.25 + 0.2 * Math.sin(time * 5);
+        ctx.strokeStyle = `rgba(244, 200, 82, ${shimmer.toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(0, 0, innerR - 8, 0, TAU); ctx.stroke();
+      }
     }
     ctx.restore();
   }
 
-  function drawGem(ctx, r, angle, pulse, t) {
+  return { drawMotif };
+})();
+
+
+// === render_core.js ===
+const CoreDraw = (() => {
+  const { TAU, CORE_R } = CoreData;
+
+  function drawNeedle(ctx, skin, time = 0, scale = 1, threadLen = 28, sway = 0, isObstacle = false) {
     ctx.save();
-    ctx.rotate(angle);
-    ctx.translate(r + 14, 0);
-    const sc = 1 + Math.sin(t * 5.2 + pulse) * 0.1;
-    ctx.scale(sc, sc);
-    ctx.shadowColor = '#ff54e0'; ctx.shadowBlur = 12;
+    ctx.scale(scale, scale);
+
+    if (threadLen > 0) {
+      const col = isObstacle ? 'rgba(92, 68, 60, 0.55)' : skin.thread;
+      const w1 = Math.sin(time * 5.8 + sway) * (threadLen > 45 ? 4.5 : 3.2);
+      const w2 = Math.cos(time * 4.4 + sway * 1.3) * (threadLen > 45 ? 7.5 : 5.0);
+      ctx.strokeStyle = col; ctx.lineWidth = isObstacle ? 1.2 : 1.75; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 21);
+      ctx.bezierCurveTo(w1, 21 + threadLen * 0.4, -w2 * 0.7, 21 + threadLen * 0.72, w2, 21 + threadLen);
+      ctx.stroke();
+    }
+
+    if (isObstacle) {
+      // Pre-pinned ebony-silver basting pin with cinnabar lacquer pearl head
+      ctx.beginPath();
+      ctx.moveTo(0, -25); ctx.lineTo(2.4, -8); ctx.lineTo(1.7, 19); ctx.lineTo(-1.7, 19); ctx.lineTo(-2.4, -8);
+      ctx.closePath();
+      const og = ctx.createLinearGradient(-2.4, 0, 2.4, 0);
+      og.addColorStop(0, '#272f32'); og.addColorStop(0.45, '#8a989b'); og.addColorStop(1, '#313a3d');
+      ctx.fillStyle = og; ctx.fill();
+      ctx.strokeStyle = '#1b2224'; ctx.lineWidth = 0.85; ctx.stroke();
+      const pg = ctx.createRadialGradient(-1.6, 20.5, 0.8, 0, 22, 5.2);
+      pg.addColorStop(0, '#ffada3'); pg.addColorStop(0.35, '#c8392e'); pg.addColorStop(1, '#6f1814');
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 22, 4.9, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#4f120e'; ctx.lineWidth = 0.9; ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // 24K Gold / heirloom embroidery needle shaft with dark-gold contour for crisp contrast on light silk
     ctx.beginPath();
-    ctx.moveTo(10, 0); ctx.lineTo(2, 8); ctx.lineTo(-9, 5); ctx.lineTo(-9, -5); ctx.lineTo(2, -8);
-    ctx.closePath();
-    const g = ctx.createLinearGradient(-9, -8, 10, 8);
-    g.addColorStop(0, '#fff3ff'); g.addColorStop(0.4, '#ff68e5'); g.addColorStop(1, '#58f2ff');
-    ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.moveTo(0, -27); ctx.lineTo(2.6, -11); ctx.lineTo(2.2, 16);
+    ctx.quadraticCurveTo(3.2, 20, 0, 24); ctx.quadraticCurveTo(-3.2, 20, -2.2, 16);
+    ctx.lineTo(-2.6, -11); ctx.closePath();
+    const sg = ctx.createLinearGradient(-3, -24, 3, 20);
+    sg.addColorStop(0, skin.edge); sg.addColorStop(0.28, skin.shaft); sg.addColorStop(0.55, skin.light);
+    sg.addColorStop(0.82, skin.shaft); sg.addColorStop(1, skin.edge);
+    ctx.fillStyle = sg; ctx.fill();
+    ctx.strokeStyle = skin.edge; ctx.lineWidth = 1.05; ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 252, 232, 0.85)'; ctx.lineWidth = 0.85;
+    ctx.beginPath(); ctx.moveTo(-0.3, -22); ctx.lineTo(-0.3, 12); ctx.stroke();
+
+    // Hollow needle eye
+    ctx.fillStyle = '#4a2b0d';
+    ctx.beginPath(); ctx.ellipse(0, 17.8, 0.95, 3.0, 0, 0, TAU); ctx.fill();
+
+    // Heirloom finial by needle skin
+    if (skin.style === 'jade' || skin.style === 'amber' || skin.style === 'enamel') {
+      const bg = ctx.createRadialGradient(-1.4, 24.5, 0.6, 0, 26, 4.5);
+      bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.38, skin.finial); bg.addColorStop(1, skin.edge);
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 26, 4.2, 0, TAU); ctx.fill();
+      ctx.strokeStyle = skin.edge; ctx.lineWidth = 0.85; ctx.stroke();
+    } else if (skin.style === 'imperial' || skin.style === 'diancui' || skin.style === 'brocade' || skin.style === 'pearl') {
+      ctx.fillStyle = skin.finial; ctx.strokeStyle = skin.edge; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(5.2, 26); ctx.lineTo(0, 30.5); ctx.lineTo(-5.2, 26); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff5c8'; ctx.beginPath(); ctx.arc(0, 26, 1.6, 0, TAU); ctx.fill();
+    } else {
+      ctx.fillStyle = skin.finial; ctx.strokeStyle = skin.edge; ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.arc(0, 25.2, 3.1, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawIngot(ctx, r, angle, pulse, t) {
+    ctx.save();
+    ctx.rotate(angle); ctx.translate(r + 17, 0); ctx.rotate(Math.PI / 2);
+    const sc = 1.14 * (1 + Math.sin(t * 4.5 + pulse) * 0.06);
+    ctx.scale(sc, sc);
+
+    const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 16);
+    glow.addColorStop(0, 'rgba(255, 214, 72, 0.55)'); glow.addColorStop(1, 'rgba(255, 214, 72, 0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 16, 0, TAU); ctx.fill();
+
+    // Raised oval gold dome ("元宝心")
+    const dome = ctx.createRadialGradient(-1.5, -5.5, 0.8, 0, -4, 6.2);
+    dome.addColorStop(0, '#fffce0'); dome.addColorStop(0.55, '#f4bc2e'); dome.addColorStop(1, '#b5740a');
+    ctx.fillStyle = dome; ctx.strokeStyle = '#784605'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.ellipse(0, -3.5, 5.6, 4.3, 0, 0, TAU); ctx.fill(); ctx.stroke();
+
+    // Classic upturned double-ear 24K gold sycee body
+    const body = ctx.createLinearGradient(-11, -5, 11, 7);
+    body.addColorStop(0, '#c7830e'); body.addColorStop(0.32, '#ffd659'); body.addColorStop(0.55, '#fff4b5');
+    body.addColorStop(0.78, '#ebb022'); body.addColorStop(1, '#9f6408');
+    ctx.fillStyle = body; ctx.strokeStyle = '#754304'; ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(-11.5, -3.2); ctx.quadraticCurveTo(-5.5, 0.8, 0, 0.8); ctx.quadraticCurveTo(5.5, 0.8, 11.5, -3.2);
+    ctx.quadraticCurveTo(10.5, 5.5, 6.2, 6.6); ctx.lineTo(-6.2, 6.6); ctx.quadraticCurveTo(-10.5, 5.5, -11.5, -3.2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 253, 232, 0.9)'; ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.moveTo(-8.5, -1.6); ctx.quadraticCurveTo(0, 1.8, 8.5, -1.6); ctx.stroke();
+
+    const glint = 0.45 + 0.55 * Math.abs(Math.sin(t * 3.8 + pulse));
+    ctx.save(); ctx.translate(6.5, -6.5); ctx.scale(glint, glint);
+    ctx.fillStyle = '#fffbe2';
+    ctx.beginPath();
+    ctx.moveTo(0, -4.5); ctx.lineTo(1.1, -1.1); ctx.lineTo(4.5, 0); ctx.lineTo(1.1, 1.1);
+    ctx.lineTo(0, 4.5); ctx.lineTo(-1.1, 1.1); ctx.lineTo(-4.5, 0); ctx.lineTo(-1.1, -1.1);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawBrassClasp(ctx, R) {
+    ctx.save();
+    ctx.translate(0, -R);
+    ctx.fillStyle = '#c8922d'; ctx.strokeStyle = '#6b4208'; ctx.lineWidth = 1.1;
+    ctx.fillRect(-7.5, -4.5, 4.5, 8.5); ctx.strokeRect(-7.5, -4.5, 4.5, 8.5);
+    ctx.fillRect(3.0, -4.5, 4.5, 8.5); ctx.strokeRect(3.0, -4.5, 4.5, 8.5);
+    const bg = ctx.createLinearGradient(-9, -6, 9, -2);
+    bg.addColorStop(0, '#9d6a16'); bg.addColorStop(0.5, '#f6d16a'); bg.addColorStop(1, '#8c5c10');
+    ctx.fillStyle = bg;
+    ctx.fillRect(-10.5, -4.2, 21, 3.2); ctx.strokeRect(-10.5, -4.2, 21, 3.2);
+    ctx.beginPath(); ctx.arc(10.5, -2.6, 3.2, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-10.5, -2.6, 2.4, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
 
   function drawStarCore(ctx, state, cx, cy) {
     const { cfg, coreTheta, shieldTheta, pins, gems, skin, time, coreFlash, warn, progress } = state;
-    const [cInner, cMid, cEdge, cGlow] = cfg.colors;
-    const R = CORE_R;
+    const [silkIn, silkOut, woodLight, woodDark] = cfg.colors;
+    const R = CORE_R, innerR = R - 10;
+
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.rotate(coreTheta);
+    ctx.fillStyle = 'rgba(54, 38, 24, 0.16)';
+    ctx.beginPath(); ctx.arc(2, 7, R + 3, 0, TAU); ctx.fill();
 
+    ctx.save();
+    ctx.rotate(coreTheta);
     for (let i = 0; i < pins.length; i++) {
       const p = pins[i];
-      ctx.save();
-      ctx.rotate(p.angle); ctx.translate(R + 10, 0); ctx.rotate(-Math.PI / 2);
-      const pSkin = p.isObstacle ? { shape: 'lance', c1: '#ff5277', c2: '#ffcbd8', glow: '#ff2b5e' } : skin;
-      drawKnife(ctx, pSkin, time, 1, 0);
+      ctx.save(); ctx.rotate(p.angle); ctx.translate(R + 10, 0); ctx.rotate(-Math.PI / 2);
+      drawNeedle(ctx, skin, time, 0.98, p.isObstacle ? 0 : 22, i * 1.4, p.isObstacle);
       ctx.restore();
     }
     for (let i = 0; i < gems.length; i++) {
-      if (!gems[i].sliced) drawGem(ctx, R, gems[i].angle, gems[i].pulse, time);
+      if (!gems[i].sliced) drawIngot(ctx, R, gems[i].angle, gems[i].pulse, time);
     }
 
-    const breath = 1 + Math.sin(time * 3.4) * 0.055;
-    const halo = ctx.createRadialGradient(0, 0, R * 0.65, 0, 0, R * 1.65 * breath);
-    halo.addColorStop(0, cGlow + '55'); halo.addColorStop(0.55, cMid + '24'); halo.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, R * 1.65 * breath, 0, TAU); ctx.fill();
+    // Polished double-layer rosewood / bamboo embroidery hoop
+    const woodGrad = ctx.createLinearGradient(-R, -R, R, R);
+    woodGrad.addColorStop(0, woodLight); woodGrad.addColorStop(0.32, '#b97848');
+    woodGrad.addColorStop(0.62, woodDark); woodGrad.addColorStop(1, woodLight);
+    ctx.fillStyle = woodGrad; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#38190d'; ctx.lineWidth = 1.6; ctx.stroke();
 
-    if (cfg.archetype === 'gear') {
-      ctx.fillStyle = '#242133'; ctx.strokeStyle = cGlow; ctx.lineWidth = 2;
-      for (let i = 0; i < 12; i++) {
-        ctx.save(); ctx.rotate((TAU / 12) * i);
-        ctx.fillRect(R - 4, -7, 11, 14); ctx.strokeRect(R - 4, -7, 11, 14);
-        ctx.restore();
-      }
-    } else if (cfg.archetype === 'corona') {
-      ctx.strokeStyle = '#ff9d3b88'; ctx.lineWidth = 3;
-      for (let i = 0; i < 10; i++) {
-        const a = (TAU / 10) * i + Math.sin(time * 4 + i) * 0.1;
-        ctx.beginPath(); ctx.arc(Math.cos(a) * (R + 4), Math.sin(a) * (R + 4), 10 + Math.sin(time * 6 + i) * 3, 0, TAU); ctx.stroke();
-      }
+    ctx.strokeStyle = 'rgba(244, 210, 134, 0.45)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(0, 0, R - 4.2, 0, TAU); ctx.stroke();
+    if (cfg.boss) {
+      ctx.strokeStyle = 'rgba(236, 186, 68, 0.85)'; ctx.lineWidth = 1.6; ctx.setLineDash([7, 5]);
+      ctx.beginPath(); ctx.arc(0, 0, R - 2.2, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
     }
+    drawBrassClasp(ctx, R);
 
-    ctx.beginPath();
-    if (cfg.archetype === 'prism') {
-      for (let i = 0; i < 6; i++) {
-        const a = (TAU / 6) * i, px = Math.cos(a) * (R + 4), py = Math.sin(a) * (R + 4);
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-    } else {
-      ctx.arc(0, 0, R, 0, TAU);
-    }
-    const coreGrad = ctx.createRadialGradient(-R * 0.22, -R * 0.25, 6, 0, 0, R);
-    coreGrad.addColorStop(0, coreFlash > 0.05 ? '#ffffff' : cInner);
-    coreGrad.addColorStop(0.52, cMid); coreGrad.addColorStop(1, cEdge);
-    ctx.fillStyle = coreGrad; ctx.shadowColor = cGlow; ctx.shadowBlur = 18 + coreFlash * 22;
-    ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = coreFlash > 0.05 ? '#ffffff' : cInner; ctx.stroke();
+    // Tightly stretched ivory/celadon raw silk satin surface + progressive Suzhou embroidery motif
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, innerR, 0, TAU); ctx.clip();
+    const silkGrad = ctx.createRadialGradient(-innerR * 0.25, -innerR * 0.28, 6, 0, 0, innerR);
+    silkGrad.addColorStop(0, silkIn); silkGrad.addColorStop(1, silkOut);
+    ctx.fillStyle = silkGrad; ctx.fillRect(-innerR, -innerR, innerR * 2, innerR * 2);
 
-    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 1.2;
-    const sides = cfg.archetype === 'prism' ? 6 : 8;
-    ctx.beginPath();
-    for (let i = 0; i < sides; i++) {
-      const a = (TAU / sides) * i;
-      ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * R * 0.86, Math.sin(a) * R * 0.86);
+    ctx.strokeStyle = 'rgba(130, 114, 92, 0.065)'; ctx.lineWidth = 0.8;
+    for (let d = -innerR * 2; d <= innerR * 2; d += 7) {
+      ctx.beginPath(); ctx.moveTo(d, -innerR); ctx.lineTo(d + innerR, innerR); ctx.stroke();
     }
-    ctx.stroke();
+    MotifDraw.drawMotif(ctx, cfg.archetype, innerR, progress, time);
 
-    if (cfg.archetype === 'chronos') {
-      ctx.strokeStyle = '#ffe588cc';
-      for (let i = 0; i < 12; i++) {
-        const a = (TAU / 12) * i;
-        ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.1;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * (R - 14), Math.sin(a) * (R - 14));
-        ctx.lineTo(Math.cos(a) * (R - 5), Math.sin(a) * (R - 5));
-        ctx.stroke();
-      }
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-time * 1.4) * 34, Math.sin(-time * 1.4) * 34);
-      ctx.moveTo(0, 0); ctx.lineTo(Math.cos(time * 0.4) * 22, Math.sin(time * 0.4) * 22);
-      ctx.stroke();
+    if (coreFlash > 0.04) {
+      ctx.fillStyle = `rgba(255, 240, 196, ${(coreFlash * 0.34).toFixed(2)})`;
+      ctx.fillRect(-innerR, -innerR, innerR * 2, innerR * 2);
     }
-
-    const crackCount = Math.floor(progress * 9);
-    if (crackCount > 0) {
-      ctx.strokeStyle = `rgba(255, 252, 220, ${0.42 + progress * 0.55})`;
-      ctx.lineWidth = 1.4 + progress * 1.2; ctx.shadowColor = '#fff7b0'; ctx.shadowBlur = 8;
-      for (let i = 0; i < crackCount; i++) {
-        const a = i * 2.39996, len = R * (0.35 + progress * 0.58);
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(a + 0.14) * len * 0.5, Math.sin(a + 0.14) * len * 0.5);
-        ctx.lineTo(Math.cos(a - 0.08) * len, Math.sin(a - 0.08) * len);
-        ctx.stroke();
-      }
-    }
+    const rimShade = ctx.createRadialGradient(0, 0, innerR - 7, 0, 0, innerR);
+    rimShade.addColorStop(0, 'rgba(60, 34, 16, 0)'); rimShade.addColorStop(1, 'rgba(60, 34, 16, 0.22)');
+    ctx.fillStyle = rimShade; ctx.fillRect(-innerR, -innerR, innerR * 2, innerR * 2);
     ctx.restore();
 
-    const shields = cfg.shields || [];
-    if (shields.length > 0) {
-      ctx.save(); ctx.translate(cx, cy);
-      const sp = 0.72 + 0.28 * Math.sin(time * 10);
-      for (const s of shields) {
-        const a0 = shieldTheta + s.offset - s.span * 0.5, a1 = shieldTheta + s.offset + s.span * 0.5;
-        ctx.beginPath(); ctx.arc(0, 0, R + 20, a0, a1);
-        ctx.strokeStyle = `rgba(255, 56, 116, ${sp.toFixed(2)})`; ctx.lineWidth = 8.5; ctx.lineCap = 'round';
-        ctx.shadowColor = '#ff2965'; ctx.shadowBlur = 16; ctx.stroke();
-        ctx.strokeStyle = '#ffe9b8'; ctx.lineWidth = 2.6; ctx.stroke();
-        ctx.fillStyle = '#fff5d6';
-        for (const endA of [a0, a1]) { ctx.beginPath(); ctx.arc(Math.cos(endA) * (R + 20), Math.sin(endA) * (R + 20), 4, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = '#5c2e19'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, innerR, 0, TAU); ctx.stroke();
+    ctx.restore();
+
+    // Stage 4+ obstacle: carved jade cloud clasp / rosewood embroidery clip
+    for (const s of (cfg.shields || [])) {
+      const a0 = shieldTheta + s.offset - s.span * 0.5, a1 = shieldTheta + s.offset + s.span * 0.5;
+      ctx.save(); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, R + 19, a0, a1);
+      ctx.strokeStyle = '#184437'; ctx.lineWidth = 11.5; ctx.stroke();
+      ctx.strokeStyle = '#2d8267'; ctx.lineWidth = 8.2; ctx.stroke();
+      ctx.strokeStyle = '#f2cf72'; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]);
+      for (const endA of [a0, a1]) {
+        const ex = Math.cos(endA) * (R + 19), ey = Math.sin(endA) * (R + 19);
+        ctx.fillStyle = '#e6b23a'; ctx.strokeStyle = '#6b4108'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(ex, ey, 4.6, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff5cc'; ctx.beginPath(); ctx.arc(ex - 1, ey - 1, 1.5, 0, TAU); ctx.fill();
       }
       ctx.restore();
     }
 
+    // High-contrast ink-gold reversal warning ring & pill banner
     if (warn && warn.active) {
-      ctx.save(); ctx.translate(cx, cy);
-      const pulse = 0.5 + 0.5 * Math.sin(time * 34), rev = warn.isReversal !== false;
-      ctx.strokeStyle = rev ? `rgba(255, 84, 112, ${(0.55 + pulse * 0.45).toFixed(2)})` : `rgba(255, 204, 72, ${(0.45 + pulse * 0.48).toFixed(2)})`;
-      ctx.lineWidth = 3.6 + pulse * 1.4; ctx.setLineDash([12, 7]);
-      ctx.shadowColor = rev ? '#ff3b6b' : '#ffd452'; ctx.shadowBlur = 14;
-      ctx.beginPath(); ctx.arc(0, 0, R + 30 + pulse * 4, 0, TAU); ctx.stroke();
-      ctx.lineWidth = 1.6; ctx.setLineDash([]);
-      ctx.strokeStyle = `rgba(255, 224, 102, ${(0.3 + pulse * 0.55).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(0, 0, R + 38 + pulse * 5, 0, TAU); ctx.stroke();
-      ctx.fillStyle = rev ? '#ffdf70' : '#ffe88a';
-      ctx.font = '900 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(rev ? (warn.nextDir > 0 ? '⚡ 急停反转 ↻' : '⚡ 急停反转 ↺') : '⚡ 骤停变速', 0, -R - 42);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 30), rev = warn.isReversal !== false;
+      ctx.save();
+      ctx.strokeStyle = rev ? `rgba(194, 52, 40, ${(0.5 + pulse * 0.45).toFixed(2)})` : `rgba(196, 134, 24, ${(0.45 + pulse * 0.45).toFixed(2)})`;
+      ctx.lineWidth = 2.8 + pulse * 1.2; ctx.setLineDash([10, 6]);
+      ctx.beginPath(); ctx.arc(0, 0, R + 29 + pulse * 3, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      const label = rev ? (warn.nextDir > 0 ? '🏮 即将急停反转 ↻' : '🏮 即将急停反转 ↺') : '🏮 即将骤停变速';
+      ctx.fillStyle = 'rgba(54, 30, 20, 0.90)'; ctx.strokeStyle = '#e8b648'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(-64, -R - 54, 128, 24, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe9a6'; ctx.font = '800 12px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText(label, 0, -R - 38);
       ctx.restore();
     }
+    ctx.restore();
   }
 
-  return { drawKnife, drawStarCore };
+  return { drawKnife: drawNeedle, drawNeedle, drawIngot, drawStarCore };
 })();
 
 
 // === render_scene.js ===
 const Renderer = (() => {
   const { TAU, LOGICAL_W, LOGICAL_H, CORE_X, CORE_Y, CORE_R, LAUNCH_Y } = CoreData;
-  const { drawKnife, drawStarCore } = CoreDraw;
-  const stars = Array.from({ length: 64 }, (_, i) => ({
-    x: (i * 73.1 + 19) % LOGICAL_W,
-    y: (i * 131.7 + 41) % LOGICAL_H,
-    r: 0.7 + (i % 4) * 0.45,
-    s: 0.5 + (i % 5) * 0.35,
-    p: i * 1.37
+  const { drawNeedle, drawStarCore } = CoreDraw;
+
+  const bgImg = typeof Image !== 'undefined' ? new Image() : null;
+  let bgReady = false;
+  if (bgImg && typeof window !== 'undefined' && window.__BG_DATA_URI__) {
+    bgImg.onload = () => { bgReady = true; };
+    bgImg.src = window.__BG_DATA_URI__;
+  }
+
+  // Sparse serene drifting plum petals & tiny warm silk motes (zero visual clutter)
+  const petals = Array.from({ length: 14 }, (_, i) => ({
+    x: (i * 89.3 + 28) % LOGICAL_W,
+    y: (i * 117.1 + 36) % LOGICAL_H,
+    r: 2.2 + (i % 3) * 1.1,
+    vy: 6 + (i % 4) * 2.8,
+    sway: i * 1.13,
+    isPetal: i % 2 === 0
   }));
 
-  function renderFrame(ctx, state) {
+  function drawSilkBackdrop(ctx, time, viewH, offsetY) {
+    const topY = -offsetY - 12, fullH = viewH + 24;
+    if (bgReady && bgImg) {
+      ctx.drawImage(bgImg, -10, topY, LOGICAL_W + 20, fullH);
+    } else {
+      const bg = ctx.createLinearGradient(0, topY, LOGICAL_W, topY + fullH);
+      bg.addColorStop(0, '#f7f1e3');
+      bg.addColorStop(0.55, '#ece8dc');
+      bg.addColorStop(1, '#dce5df');
+      ctx.fillStyle = bg;
+      ctx.fillRect(-16, topY, LOGICAL_W + 32, fullH);
+    }
+    // Gentle airy ivory spotlight right behind the embroidery hoop for crisp figure-ground contrast
+    const halo = ctx.createRadialGradient(CORE_X, CORE_Y, 20, CORE_X, CORE_Y, 178);
+    halo.addColorStop(0, 'rgba(255, 252, 244, 0.44)');
+    halo.addColorStop(1, 'rgba(255, 252, 244, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, CORE_Y - 185, LOGICAL_W, 370);
+
+    // Subtle floating plum petals & warm gold motes
+    for (let i = 0; i < petals.length; i++) {
+      const p = petals[i];
+      const py = ((p.y + time * p.vy) % (viewH + 24)) - offsetY - 12;
+      const px = p.x + Math.sin(time * 0.7 + p.sway) * 14;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(time * 0.5 + p.sway);
+      if (p.isPetal) {
+        ctx.fillStyle = 'rgba(222, 168, 162, 0.36)';
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.35, p.r * 0.72, 0, 0, TAU); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(208, 164, 72, 0.28)';
+        ctx.beginPath(); ctx.arc(0, 0, p.r * 0.55, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function renderFrame(ctx, state, viewH = LOGICAL_H, offsetY = 0) {
     const { cfg, time, shakeX, shakeY, springY, phase, shards, particles, rings, floats } = state;
     ctx.save();
     ctx.translate(shakeX, shakeY);
-
-    const bg = ctx.createRadialGradient(CORE_X, CORE_Y, 18, CORE_X, LOGICAL_H * 0.55, LOGICAL_H * 0.85);
-    bg.addColorStop(0, cfg.colors[2] + '55');
-    bg.addColorStop(0.5, '#070c22');
-    bg.addColorStop(1, '#030510');
-    ctx.fillStyle = bg;
-    ctx.fillRect(-20, -20, LOGICAL_W + 40, LOGICAL_H + 40);
-
-    for (let i = 0; i < stars.length; i++) {
-      const st = stars[i];
-      const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(time * st.s * 2 + st.p));
-      ctx.fillStyle = `rgba(195, 232, 255, ${alpha.toFixed(2)})`;
-      ctx.beginPath();
-      ctx.arc(st.x, (st.y + time * st.s * 4) % LOGICAL_H, st.r, 0, TAU);
-      ctx.fill();
-    }
+    drawSilkBackdrop(ctx, time, viewH, offsetY);
 
     const cx = CORE_X, cy = CORE_Y + springY;
 
+    // Delicate golden silk sightline from needle to hoop rim
     if (phase === 'playing') {
-      const beam = ctx.createLinearGradient(cx, LAUNCH_Y - 25, cx, cy + CORE_R + 14);
-      beam.addColorStop(0, state.skin.c1 + '44');
-      beam.addColorStop(1, 'rgba(94,234,255,0)');
-      ctx.strokeStyle = beam;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([5, 7]);
-      ctx.beginPath();
-      ctx.moveTo(cx, LAUNCH_Y - 24);
-      ctx.lineTo(cx, cy + CORE_R + 12);
-      ctx.stroke();
+      const beam = ctx.createLinearGradient(cx, LAUNCH_Y - 28, cx, cy + CORE_R + 14);
+      beam.addColorStop(0, 'rgba(184, 134, 42, 0.42)');
+      beam.addColorStop(1, 'rgba(184, 134, 42, 0.02)');
+      ctx.strokeStyle = beam; ctx.lineWidth = 1.4; ctx.setLineDash([4, 7]);
+      ctx.beginPath(); ctx.moveTo(cx, LAUNCH_Y - 28); ctx.lineTo(cx, cy + CORE_R + 12); ctx.stroke();
       ctx.setLineDash([]);
     }
 
+    // Silk ripple rings radiating gracefully on impact
     for (let i = 0; i < rings.length; i++) {
       const rg = rings[i];
       ctx.save();
       ctx.strokeStyle = rg.color;
-      ctx.globalAlpha = Math.max(0, rg.life);
-      ctx.lineWidth = 2.5 + rg.life * 3;
-      ctx.beginPath();
-      ctx.arc(rg.x, rg.y, rg.r, 0, TAU);
-      ctx.stroke();
+      ctx.globalAlpha = Math.max(0, rg.life * 0.85);
+      ctx.lineWidth = 1.6 + rg.life * 2.2;
+      ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, TAU); ctx.stroke();
       ctx.restore();
     }
 
-    if (phase !== 'shatter') drawStarCore(ctx, state, cx, cy);
+    // During completion bloom ('shatter'), the finished embroidery hoop glows with woven gold & rises gracefully!
+    if (phase === 'shatter') {
+      const tProg = 1 - Math.max(0, state.phaseTimer / 1.15);
+      const liftY = cy - tProg * 20;
+      const sc = 1 + Math.sin(Math.min(1, tProg * 1.4) * Math.PI) * 0.12;
+      ctx.save();
+      ctx.translate(cx, liftY);
+      const aura = ctx.createRadialGradient(0, 0, CORE_R * 0.4, 0, 0, CORE_R * (1.7 + tProg * 0.5));
+      aura.addColorStop(0, 'rgba(252, 218, 110, 0.62)');
+      aura.addColorStop(0.6, 'rgba(232, 168, 52, 0.24)');
+      aura.addColorStop(1, 'rgba(232, 168, 52, 0)');
+      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, 0, CORE_R * 2.2, 0, TAU); ctx.fill();
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = Math.max(0.18, 1 - Math.max(0, tProg - 0.65) * 2.3);
+      drawStarCore(ctx, Object.assign({}, state, { pins: [], gems: [], warn: { active: false }, progress: 1, coreFlash: 0.35 }), 0, 0);
+      ctx.restore();
+    } else {
+      drawStarCore(ctx, state, cx, cy);
+    }
 
+    // Fluttering finished gold ribbons & lifted pins during completion celebration
     for (let i = 0; i < shards.length; i++) {
       const sh = shards[i];
       ctx.save();
@@ -1010,95 +1331,96 @@ const Renderer = (() => {
       ctx.rotate(sh.rot);
       ctx.globalAlpha = Math.max(0, sh.life);
       if (sh.isKnife) {
-        drawKnife(ctx, sh.skin, time, 0.96, 0);
+        drawNeedle(ctx, sh.skin, time, 0.9, 16, i, sh.isObstacle);
       } else {
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(sh.a0) * CORE_R, Math.sin(sh.a0) * CORE_R);
-        ctx.lineTo(Math.cos(sh.a1) * CORE_R, Math.sin(sh.a1) * CORE_R);
-        ctx.closePath();
+        // Woven gold silk petals & brocade leaves fluttering outward
         ctx.fillStyle = sh.color;
-        ctx.shadowColor = sh.glow;
-        ctx.shadowBlur = 14;
-        ctx.fill();
-        ctx.strokeStyle = '#ffffffcc';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
+        ctx.strokeStyle = 'rgba(138, 86, 18, 0.45)'; ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -10); ctx.quadraticCurveTo(8, -2, 0, 10); ctx.quadraticCurveTo(-8, -2, 0, -10);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
       }
       ctx.restore();
     }
 
+    // Flying gold embroidery needles with trailing crimson silk thread
     for (let i = 0; i < state.flying.length; i++) {
       const fk = state.flying[i];
       ctx.save();
       ctx.translate(fk.x, fk.y);
       ctx.rotate(fk.rot || 0);
-      drawKnife(ctx, state.skin, time, 1, fk.bouncing ? 0 : 108);
+      drawNeedle(ctx, state.skin, time, 1.04, fk.bouncing ? 24 : 76, i * 2.1, false);
       ctx.restore();
     }
 
-    if ((phase === 'playing' || phase === 'title') && state.remaining > 0) {
+    // Waiting 24K golden needle poised at the bottom with gently swaying crimson silk
+    if (phase === 'playing' && state.remaining > 0) {
       ctx.save();
-      ctx.translate(cx, LAUNCH_Y + Math.sin(time * 5.2) * 3);
-      drawKnife(ctx, state.skin, time, 1.08, 0);
+      ctx.translate(cx, LAUNCH_Y + Math.sin(time * 4.2) * 2.8);
+      drawNeedle(ctx, state.skin, time, 1.14, 42, 0, false);
       ctx.restore();
     }
 
+    // Gold foil flecks, silk petals & gold ingot fragments
     for (let i = 0; i < particles.length; i++) {
       const pt = particles[i];
       ctx.save();
       ctx.globalAlpha = Math.max(0, pt.life);
       ctx.fillStyle = pt.color;
-      ctx.shadowColor = pt.color;
-      ctx.shadowBlur = 8;
       ctx.translate(pt.x, pt.y);
       ctx.rotate(pt.rot || 0);
       if (pt.halfGem) {
-        ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(6, 0); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill();
+        // Gleaming 24K gold flake
+        ctx.strokeStyle = '#7e4a06'; ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.moveTo(-6, -2); ctx.lineTo(0, -5); ctx.lineTo(6, -1); ctx.lineTo(1, 5); ctx.closePath();
+        ctx.fill(); ctx.stroke();
       } else {
-        ctx.fillRect(-pt.size * 0.5, -pt.size * 0.5, pt.size, pt.size * 1.8);
+        ctx.beginPath(); ctx.ellipse(0, 0, pt.size * 0.9, pt.size * 0.45, 0, 0, TAU); ctx.fill();
       }
       ctx.restore();
     }
 
-    const total = cfg.knives, stepY = Math.min(20, 230 / Math.max(1, total));
-    const startY = LOGICAL_H - 96 - (total - 1) * stepY;
-    for (let i = 0; i < total; i++) {
-      const active = i < state.remaining;
-      ctx.save();
-      ctx.translate(22, startY + (total - 1 - i) * stepY);
-      ctx.rotate(-Math.PI / 4);
-      ctx.fillStyle = active ? state.skin.c1 : 'rgba(130, 160, 210, 0.2)';
-      if (active) { ctx.shadowColor = state.skin.glow; ctx.shadowBlur = 6; }
-      ctx.fillRect(-10, -2, 20, 4);
-      ctx.restore();
-    }
-
-    if (state.perfectFlash > 0) {
-      ctx.fillStyle = `rgba(255, 224, 96, ${state.perfectFlash * 0.28})`;
-      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-    }
-    if (state.clashFlash > 0) {
-      ctx.strokeStyle = `rgba(255, 92, 132, ${state.clashFlash * 0.85})`;
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 7; i++) {
-        const a = i * 0.92 + 0.2;
+    // Left-side delicate remaining stitch needle rack (shown during gameplay)
+    if (phase !== 'title') {
+      const total = cfg.knives, stepY = Math.min(18, 210 / Math.max(1, total));
+      const startY = LOGICAL_H - 102 - (total - 1) * stepY;
+      for (let i = 0; i < total; i++) {
+        const active = i < state.remaining;
+        ctx.save();
+        ctx.translate(22, startY + (total - 1 - i) * stepY);
+        ctx.rotate(-Math.PI / 5);
+        ctx.fillStyle = active ? '#d99a1e' : 'rgba(132, 118, 102, 0.22)';
+        ctx.strokeStyle = active ? '#784808' : 'rgba(132, 118, 102, 0.18)';
+        ctx.lineWidth = 0.8;
         ctx.beginPath();
-        ctx.moveTo(cx, cy + CORE_R);
-        ctx.lineTo(cx + Math.cos(a) * 260, cy + CORE_R + Math.sin(a) * 260);
-        ctx.stroke();
+        ctx.moveTo(11, 0); ctx.lineTo(-9, -2.1); ctx.lineTo(-9, 2.1); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        if (active) {
+          ctx.fillStyle = state.skin.thread;
+          ctx.beginPath(); ctx.arc(-10.5, 0, 1.9, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
       }
     }
 
+    // Subtle warm golden wash on near-miss stitch
+    if (state.perfectFlash > 0) {
+      ctx.fillStyle = `rgba(246, 206, 98, ${(state.perfectFlash * 0.22).toFixed(2)})`;
+      ctx.fillRect(0, -offsetY, LOGICAL_W, viewH);
+    }
+
+    // Crisp readable floating callouts with ivory contour halo
     for (let i = 0; i < floats.length; i++) {
       const fl = floats[i];
       ctx.save();
-      ctx.globalAlpha = Math.min(1, fl.life * 1.4);
+      ctx.globalAlpha = Math.min(1, fl.life * 1.45);
       ctx.font = `900 ${fl.size}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
       ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4.2;
+      ctx.strokeStyle = 'rgba(253, 249, 240, 0.95)';
+      ctx.strokeText(fl.text, fl.x, fl.y);
       ctx.fillStyle = fl.color;
-      ctx.shadowColor = fl.color;
-      ctx.shadowBlur = 12;
       ctx.fillText(fl.text, fl.x, fl.y);
       ctx.restore();
     }
@@ -1109,17 +1431,17 @@ const Renderer = (() => {
     const c = document.createElement('canvas');
     c.width = 320; c.height = 320;
     const g = c.getContext('2d');
-    const bg = g.createRadialGradient(160, 160, 16, 160, 160, 160);
-    bg.addColorStop(0, state.cfg.colors[2] + 'aa');
-    bg.addColorStop(1, '#060a1c');
+    const bg = g.createRadialGradient(160, 160, 20, 160, 160, 165);
+    bg.addColorStop(0, '#fbf6ea');
+    bg.addColorStop(1, '#e2e9e2');
     g.fillStyle = bg; g.fillRect(0, 0, 320, 320);
-    g.save(); g.scale(1.18, 1.18);
-    drawStarCore(g, Object.assign({}, state, { warn: { active: false }, coreFlash: 0 }), 135.5, 135.5);
+    g.save(); g.scale(1.16, 1.16);
+    drawStarCore(g, Object.assign({}, state, { warn: { active: false }, coreFlash: 0 }), 138, 138);
     g.restore();
     return c;
   }
 
-  return { drawKnife, renderFrame, captureCoreSnapshot };
+  return { drawKnife: drawNeedle, drawNeedle, renderFrame, captureCoreSnapshot };
 })();
 
 
@@ -1138,130 +1460,106 @@ const ShareArmoryUI = (() => {
   }
 
   function buildShareCardDataUrl(summary) {
-    const W = 750;
-    const H = 1000;
+    const W = 750, H = 1000;
     const c = document.createElement('canvas');
-    c.width = W;
-    c.height = H;
+    c.width = W; c.height = H;
     const ctx = c.getContext('2d');
 
-    // Deep cosmic card backdrop
+    // Warm Song-dynasty rice-paper scroll backdrop
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#091130');
-    bg.addColorStop(0.5, '#050819');
-    bg.addColorStop(1, '#120828');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    bg.addColorStop(0, '#faf5e8');
+    bg.addColorStop(0.55, '#f2ede0');
+    bg.addColorStop(1, '#e1eae4');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-    // Subtle cosmic grid accent
-    ctx.strokeStyle = 'rgba(94, 234, 255, 0.08)';
-    ctx.lineWidth = 1;
-    for (let x = 30; x < W; x += 60) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (let y = 30; y < H; y += 60) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
+    // Subtle silk vertical grain lines
+    ctx.strokeStyle = 'rgba(130, 114, 88, 0.06)'; ctx.lineWidth = 1;
+    for (let x = 24; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
 
-    // Outer neon frame
-    drawRoundedRect(ctx, 26, 26, W - 52, H - 52, 34);
-    ctx.strokeStyle = 'rgba(94, 234, 255, 0.45)';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    // Double classical gold scroll border
+    drawRoundedRect(ctx, 24, 24, W - 48, H - 48, 26);
+    ctx.strokeStyle = '#c49545'; ctx.lineWidth = 3; ctx.stroke();
+    drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 20);
+    ctx.strokeStyle = 'rgba(184, 138, 62, 0.45)'; ctx.lineWidth = 1.4; ctx.stroke();
 
-    // Header
+    // Header calligraphy + cinnabar seal
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#7fefff';
-    ctx.font = '700 22px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText('星核破界 · 霓虹见缝插针', W / 2, 82);
+    ctx.fillStyle = '#6f5a44';
+    ctx.font = '700 22px "Songti SC", "STSong", "PingFang SC", serif';
+    ctx.fillText('锦绣穿针 · 苏绣纳福', W / 2, 84);
+
+    // Red stamp seal on top right
+    ctx.save();
+    drawRoundedRect(ctx, W - 118, 56, 52, 52, 8);
+    ctx.fillStyle = '#b83428'; ctx.fill();
+    ctx.fillStyle = '#fdf8ee'; ctx.font = '900 20px "Songti SC", serif';
+    ctx.fillText('苏绣', W - 92, 89);
+    ctx.restore();
 
     const rank = evaluateRank(summary.stage, summary.perfects);
-    drawRoundedRect(ctx, 135, 104, 480, 56, 28);
-    const rg = ctx.createLinearGradient(135, 104, 615, 160);
-    rg.addColorStop(0, 'rgba(255, 212, 82, 0.25)');
-    rg.addColorStop(1, 'rgba(255, 79, 216, 0.28)');
-    ctx.fillStyle = rg;
-    ctx.fill();
-    ctx.strokeStyle = '#ffd452';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    drawRoundedRect(ctx, 155, 106, 440, 52, 26);
+    ctx.fillStyle = 'rgba(196, 146, 56, 0.14)'; ctx.fill();
+    ctx.strokeStyle = '#c9922e'; ctx.lineWidth = 1.8; ctx.stroke();
 
-    ctx.fillStyle = '#ffe585';
-    ctx.font = '900 28px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText(`【${rank.title}】`, W / 2, 142);
+    ctx.fillStyle = '#8a520c';
+    ctx.font = '900 26px "Songti SC", "PingFang SC", serif';
+    ctx.fillText(`【${rank.title}】`, W / 2, 141);
 
-    // Main objective metric
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 84px ui-monospace, SFMono-Regular, Menlo, sans-serif';
-    ctx.shadowColor = '#46e2ff';
-    ctx.shadowBlur = 22;
-    ctx.fillText(`第 ${summary.stage} 关`, W / 2, 256);
-    ctx.shadowBlur = 0;
+    // Main objective stage metric
+    ctx.fillStyle = '#2d2219';
+    ctx.font = '900 76px "Songti SC", "PingFang SC", serif';
+    ctx.fillText(`第 ${summary.stage} 关`, W / 2, 246);
 
-    ctx.fillStyle = '#9cc0eb';
+    ctx.fillStyle = '#6d5a48';
     ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText(`${summary.stageName}  ·  本局得分 ${summary.score}`, W / 2, 298);
+    ctx.fillText(`${summary.stageName}  ·  绣艺分 ${summary.score}`, W / 2, 290);
 
-    // Real end-state Star Core snapshot
-    const snapSize = 316;
-    const snapX = (W - snapSize) / 2;
-    const snapY = 326;
+    // Real end-state Suzhou embroidery hoop snapshot
+    const snapSize = 316, snapX = (W - snapSize) / 2, snapY = 320;
     ctx.save();
-    drawRoundedRect(ctx, snapX, snapY, snapSize, snapSize, 32);
+    drawRoundedRect(ctx, snapX, snapY, snapSize, snapSize, 28);
     ctx.clip();
-    if (summary.snapshot) {
-      ctx.drawImage(summary.snapshot, snapX, snapY, snapSize, snapSize);
-    } else {
-      ctx.fillStyle = '#070d24';
-      ctx.fillRect(snapX, snapY, snapSize, snapSize);
-    }
+    if (summary.snapshot) ctx.drawImage(summary.snapshot, snapX, snapY, snapSize, snapSize);
+    else { ctx.fillStyle = '#f4eee0'; ctx.fillRect(snapX, snapY, snapSize, snapSize); }
     ctx.restore();
-    drawRoundedRect(ctx, snapX, snapY, snapSize, snapSize, 32);
-    ctx.strokeStyle = 'rgba(116, 232, 255, 0.55)';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    drawRoundedRect(ctx, snapX, snapY, snapSize, snapSize, 28);
+    ctx.strokeStyle = '#c49648'; ctx.lineWidth = 2.6; ctx.stroke();
 
-    // 4 Objective telemetry boxes (Zero fake percentages!)
+    // 4 Objective telemetry tiles (100% honest, zero fabricated percentages)
     const metrics = [
-      { k: '历史最高关', v: `第 ${summary.bestStage} 关`, c: '#ffd452' },
-      { k: '刀尖舔血险插', v: `${summary.perfects} 次`, c: '#ff8be6' },
-      { k: '最高五音连击', v: `×${summary.maxCombo}`, c: '#5eeaff' },
-      { k: '本局削爆星钻', v: `${summary.runGems} 颗`, c: '#4effb0' }
+      { k: '最高绣至', v: `第 ${summary.bestStage} 关`, c: '#a86508' },
+      { k: '毫厘巧针', v: `${summary.perfects} 次`, c: '#b83428' },
+      { k: '最高连绣', v: `×${summary.maxCombo}`, c: '#2e6f64' },
+      { k: '本局纳足金', v: `${summary.runGems} 两`, c: '#b57206' }
     ];
     for (let i = 0; i < metrics.length; i++) {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const bx = 56 + col * 332;
-      const by = 670 + row * 94;
-      drawRoundedRect(ctx, bx, by, 306, 78, 18);
-      ctx.fillStyle = 'rgba(13, 22, 52, 0.88)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(110, 195, 255, 0.28)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      const col = i % 2, row = Math.floor(i / 2);
+      const bx = 56 + col * 332, by = 664 + row * 94;
+      drawRoundedRect(ctx, bx, by, 306, 78, 16);
+      ctx.fillStyle = 'rgba(255, 252, 245, 0.88)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(182, 140, 74, 0.36)'; ctx.lineWidth = 1.5; ctx.stroke();
 
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#8fa9d1';
+      ctx.fillStyle = '#7c6a57';
       ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
       ctx.fillText(metrics[i].k, bx + 20, by + 30);
 
       ctx.fillStyle = metrics[i].c;
-      ctx.font = '900 30px ui-monospace, SFMono-Regular, sans-serif';
-      ctx.fillText(metrics[i].v, bx + 20, by + 64);
+      ctx.font = '900 29px ui-monospace, SFMono-Regular, sans-serif';
+      ctx.fillText(metrics[i].v, bx + 20, by + 63);
     }
 
-    // Deterministic taunt footer (100% honest, zero fabricated rankings)
+    // Honest deterministic footer
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#dcecff';
-    ctx.font = '700 21px -apple-system, "PingFang SC", sans-serif';
-    const text = rank.taunt;
-    const mid = Math.ceil(text.length / 2);
-    ctx.fillText(text.slice(0, mid), W / 2, 892);
-    ctx.fillText(text.slice(mid), W / 2, 924);
+    ctx.fillStyle = '#3a2d22';
+    ctx.font = '700 20px -apple-system, "PingFang SC", sans-serif';
+    const text = rank.taunt, mid = Math.ceil(text.length / 2);
+    ctx.fillText(text.slice(0, mid), W / 2, 888);
+    ctx.fillText(text.slice(mid), W / 2, 920);
 
-    ctx.fillStyle = '#6f8bb8';
+    ctx.fillStyle = '#857360';
     ctx.font = '600 16px -apple-system, "PingFang SC", sans-serif';
-    ctx.fillText(`使用飞针：${summary.skinName}  ·  100% 实拍局内真实成绩`, W / 2, 958);
+    ctx.fillText(`佩针：${summary.skinName}  ·  100% 实拍绣品真实纪录`, W / 2, 956);
 
     return c.toDataURL('image/png');
   }
@@ -1275,12 +1573,11 @@ const ShareArmoryUI = (() => {
       item.className = `skin-item${equipped ? ' equipped' : ''}${owned ? '' : ' locked'}`;
 
       const cv = document.createElement('canvas');
-      cv.width = 68;
-      cv.height = 68;
+      cv.width = 68; cv.height = 68;
       const g = cv.getContext('2d');
-      g.translate(34, 36);
+      g.translate(34, 34);
       g.rotate(Math.PI / 5);
-      Renderer.drawKnife(g, sk, 1.2, 1.05, 0);
+      Renderer.drawNeedle(g, sk, 0.8, 0.96, 18, 0, false);
 
       const title = document.createElement('div');
       title.className = 'skin-name';
@@ -1289,15 +1586,15 @@ const ShareArmoryUI = (() => {
       const meta = document.createElement('div');
       meta.className = 'skin-meta';
       if (equipped) {
-        meta.textContent = '✓ 已装备';
-        meta.style.color = '#4effb0';
+        meta.textContent = '✓ 已佩用';
+        meta.style.color = '#2b7a62';
       } else if (owned) {
-        meta.textContent = '点击装备';
-        meta.style.color = '#7aeaff';
+        meta.textContent = '点击换针';
+        meta.style.color = '#a6650c';
       } else if (sk.bossStage > 0) {
-        meta.textContent = `破第${sk.bossStage}关Boss 或 💎${sk.cost}`;
+        meta.textContent = `绣成第${sk.bossStage}关 或 🪙${sk.cost}两`;
       } else {
-        meta.textContent = `💎 ${sk.cost} 免费兑换`;
+        meta.textContent = `🪙 ${sk.cost} 两足金兑换`;
       }
 
       item.appendChild(cv);
@@ -1320,8 +1617,8 @@ const GameCore = (() => {
     generateInitialPinsAndGems, evaluateImpact
   } = CoreData;
 
-  const SAVE_KEY = 'rkc_save_v1';
-  let save = { bestStage: 0, bestScore: 0, gems: 0, unlockedSkins: ['plasma_needle'], equippedSkin: 'plasma_needle', stageFails: {} };
+  const SAVE_KEY = 'emb_suzhou_save_v1';
+  let save = { bestStage: 0, bestScore: 0, gems: 0, unlockedSkins: ['suzhou_gold'], equippedSkin: 'suzhou_gold', stageFails: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (raw && typeof raw === 'object') save = Object.assign(save, raw);
@@ -1346,17 +1643,17 @@ const GameCore = (() => {
   let hooks = { onHud: () => {}, onBoss: () => {}, onDefeat: () => {} };
   const setHooks = h => { hooks = Object.assign(hooks, h); };
 
-  const addFloat = (text, x, y, color, size = 18) => state.floats.push({ text, x, y, vy: -52, color, size, life: 1.0 });
-  const addRing = (x, y, r, color) => state.rings.push({ x, y, r, vr: 240, color, life: 0.9 });
+  const addFloat = (text, x, y, color, size = 18) => state.floats.push({ text, x, y, vy: -48, color, size, life: 1.05 });
+  const addRing = (x, y, r, color) => state.rings.push({ x, y, r, vr: 185, color, life: 0.92 });
 
-  function burst(x, y, color, count, speed = 220, halfGem = false) {
+  function burst(x, y, color, count, speed = 190, halfGem = false) {
     for (let i = 0; i < count; i++) {
       const a = (TAU / count) * i + Math.random() * 0.6;
       const sp = speed * (0.45 + Math.random() * 0.85);
       state.particles.push({
         x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        rot: Math.random() * TAU, vrot: (Math.random() - 0.5) * 14,
-        size: halfGem ? 7 : 3 + Math.random() * 3.5, color, halfGem, life: 0.75 + Math.random() * 0.35
+        rot: Math.random() * TAU, vrot: (Math.random() - 0.5) * 11,
+        size: halfGem ? 7 : 3.2 + Math.random() * 3.2, color, halfGem, life: 0.8 + Math.random() * 0.35
       });
     }
   }
@@ -1405,30 +1702,33 @@ const GameCore = (() => {
     SoundFX.playLaunch();
   }
 
-  function triggerShatter() {
+  function triggerComplete() {
     state.lastSnap = Renderer.captureCoreSnapshot(state);
-    state.phase = 'shatter'; state.phaseTimer = 1.15; state.shakeMag = 12; state.slowTimer = 0.45;
+    state.phase = 'shatter'; state.phaseTimer = 1.15; state.shakeMag = 4.5; state.slowTimer = 0.32;
     SoundFX.playShatter(!!state.cfg.boss);
-    addRing(CORE_X, CORE_Y, CORE_R * 0.7, '#ffffff');
-    addRing(CORE_X, CORE_Y, CORE_R, state.cfg.colors[3]);
-    burst(CORE_X, CORE_Y, state.cfg.colors[0], 42, 340);
-    burst(CORE_X, CORE_Y, '#ffd452', 24, 290);
+    addRing(CORE_X, CORE_Y, CORE_R * 0.85, '#e8b63a');
+    addRing(CORE_X, CORE_Y, CORE_R + 8, '#c94332');
+    burst(CORE_X, CORE_Y, '#f0bc38', 26, 230, true);
+    burst(CORE_X, CORE_Y, '#e69b98', 18, 185, false);
 
+    // 12 woven gold brocade petals blossoming gracefully around the completed embroidery
+    const petalCols = ['#f4c64a', '#e89b94', '#6ea896', '#f7dfa0'];
     for (let i = 0; i < 12; i++) {
       const a0 = (TAU / 12) * i, a1 = (TAU / 12) * (i + 1), mid = (a0 + a1) * 0.5;
-      const sp = 175 + Math.random() * 145;
+      const sp = 115 + Math.random() * 95;
       state.shards.push({
-        x: CORE_X, y: CORE_Y, vx: Math.cos(mid + state.coreTheta) * sp, vy: Math.sin(mid + state.coreTheta) * sp - 70,
-        a0, a1, rot: state.coreTheta, vrot: (Math.random() - 0.5) * 9,
-        color: i % 2 === 0 ? state.cfg.colors[1] : state.cfg.colors[0], glow: state.cfg.colors[3], life: 1.15
+        x: CORE_X + Math.cos(mid) * (CORE_R * 0.7), y: CORE_Y + Math.sin(mid) * (CORE_R * 0.7),
+        vx: Math.cos(mid) * sp, vy: Math.sin(mid) * sp - 80,
+        a0, a1, rot: mid, vrot: (Math.random() - 0.5) * 6,
+        color: petalCols[i % petalCols.length], life: 1.15
       });
     }
     for (const p of state.pins) {
       const wa = state.coreTheta + p.angle;
       state.shards.push({
-        isKnife: true, skin: p.isObstacle ? { shape: 'lance', c1: '#ff5277', c2: '#ffcbd8', glow: '#ff2b5e' } : state.skin,
+        isKnife: true, isObstacle: p.isObstacle, skin: state.skin,
         x: CORE_X + Math.cos(wa) * (CORE_R + 10), y: CORE_Y + Math.sin(wa) * (CORE_R + 10),
-        vx: Math.cos(wa) * 260, vy: Math.sin(wa) * 260 - 60, rot: wa - Math.PI / 2, vrot: (Math.random() - 0.5) * 14, life: 1.0
+        vx: Math.cos(wa) * 185, vy: Math.sin(wa) * 185 - 55, rot: wa - Math.PI / 2, vrot: (Math.random() - 0.5) * 8, life: 0.95
       });
     }
 
@@ -1439,12 +1739,12 @@ const GameCore = (() => {
     if (state.cfg.unlockSkin && !save.unlockedSkins.includes(state.cfg.unlockSkin)) {
       save.unlockedSkins.push(state.cfg.unlockSkin);
       const sk = SKINS.find(s => s.id === state.cfg.unlockSkin);
-      addFloat(`🏆 解锁神刃：${sk ? sk.name : ''}`, CORE_X, CORE_Y - 30, '#ffd452', 19);
+      addFloat(`🏆 获赐名针：${sk ? sk.name : ''}`, CORE_X, CORE_Y - 26, '#a86506', 19);
       SoundFX.playUnlock();
     } else if (prevFails > 0) {
-      addFloat(`🔥 第 ${prevFails + 1} 次终于扎穿破核！`, CORE_X, CORE_Y - 14, '#ffd452', 20);
+      addFloat(`✨ 第 ${prevFails + 1} 次终于绣成！`, CORE_X, CORE_Y - 14, '#b83227', 20);
     } else {
-      addFloat(state.cfg.boss ? '👑 BOSS 星核击碎！' : '✦ 星核破界！', CORE_X, CORE_Y - 10, '#78f5ff', 22);
+      addFloat(state.cfg.boss ? '👑 传世名绣 · 锦绣成衣！' : '✨ 绣品成！锦绣纳福', CORE_X, CORE_Y - 12, '#a86506', 21);
     }
     persist(); hooks.onHud();
   }
@@ -1452,20 +1752,20 @@ const GameCore = (() => {
   function triggerFail(fk, isShield) {
     state.lastSnap = Renderer.captureCoreSnapshot(state);
     fk.bouncing = true;
-    fk.vx = (Math.random() < 0.5 ? -1 : 1) * (150 + Math.random() * 90);
-    fk.vy = 290; fk.vrot = (fk.vx > 0 ? 1 : -1) * 18;
+    fk.vx = (Math.random() < 0.5 ? -1 : 1) * (140 + Math.random() * 80);
+    fk.vy = 270; fk.vrot = (fk.vx > 0 ? 1 : -1) * 15;
     const key = failKey();
     save.stageFails[key] = (save.stageFails[key] || 0) + 1;
     state.stageFailCount = save.stageFails[key];
     state.lastFailShield = isShield; state.lastFailInserted = state.inserted;
     state.lastFailLeft = Math.max(1, state.cfg.knives - state.inserted);
     state.phase = 'defeat_anim'; state.phaseTimer = 0.28;
-    state.failReason = isShield ? '🛡️ 旋转护盾金属弹飞！' : '💥 飞针撞击弹飞！';
-    state.shakeMag = 14; state.clashFlash = 1.0;
+    state.failReason = isShield ? '🪴 磕在玉雕绣夹上啦！' : '🪡 金针扎重旧针脚！';
+    state.shakeMag = 9.5; state.clashFlash = 1.0;
     SoundFX.playClash(isShield);
-    burst(CORE_X, CORE_Y + CORE_R, '#ff5988', 28, 290);
-    burst(CORE_X, CORE_Y + CORE_R, '#ffe070', 16, 220);
-    addFloat(state.lastFailLeft === 1 ? '😱 还差最后 1 针！！' : (isShield ? '🛡️ 护盾弹飞！' : '💥 撞针弹飞！'), CORE_X, CORE_Y + CORE_R + 28, '#ffd452', 19);
+    burst(CORE_X, CORE_Y + CORE_R, isShield ? '#3fa382' : '#d89b22', 16, 210);
+    burst(CORE_X, CORE_Y + CORE_R, '#c94332', 10, 170);
+    addFloat(state.lastFailLeft === 1 ? '😱 还差最后 1 针就成了！！' : (isShield ? '🪴 磕到玉雕绣夹！' : '🪡 扎重旧针脚！'), CORE_X, CORE_Y + CORE_R + 28, '#b82e24', 18);
     if (state.score > save.bestScore) save.bestScore = state.score;
     persist(); hooks.onHud();
   }
@@ -1474,30 +1774,31 @@ const GameCore = (() => {
     state.time += dt;
     if (state.phase === 'paused') return;
 
-    state.coreFlash = Math.max(0, state.coreFlash - dt * 5.2);
+    state.coreFlash = Math.max(0, state.coreFlash - dt * 5.0);
     state.perfectFlash = Math.max(0, state.perfectFlash - dt * 3.4);
-    state.clashFlash = Math.max(0, state.clashFlash - dt * 2.5);
+    state.clashFlash = Math.max(0, state.clashFlash - dt * 2.6);
     if (state.shakeMag > 0.1) {
       state.shakeMag *= Math.pow(0.0008, dt);
       state.shakeX = (Math.random() - 0.5) * 2 * state.shakeMag;
       state.shakeY = (Math.random() - 0.5) * 2 * state.shakeMag;
     } else { state.shakeX = 0; state.shakeY = 0; }
 
-    state.springVel += (-680 * state.springY - 28 * state.springVel) * dt;
+    // Realistic wooden embroidery hoop gentle elastic recoil
+    state.springVel += (-660 * state.springY - 29 * state.springVel) * dt;
     state.springY += state.springVel * dt;
 
-    for (let i = state.rings.length - 1; i >= 0; i--) { const r = state.rings[i]; r.r += r.vr * dt; r.life -= dt * 2.4; if (r.life <= 0) state.rings.splice(i, 1); }
-    for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.rot += p.vrot * dt; p.life -= dt * 1.45; if (p.life <= 0) state.particles.splice(i, 1); }
-    for (let i = state.floats.length - 1; i >= 0; i--) { const f = state.floats[i]; f.y += f.vy * dt; f.life -= dt * 1.15; if (f.life <= 0) state.floats.splice(i, 1); }
-    for (let i = state.shards.length - 1; i >= 0; i--) { const s = state.shards[i], sc = state.slowTimer > 0 ? 0.36 : 1; s.x += s.vx * dt * sc; s.y += s.vy * dt * sc; s.vy += 460 * dt * sc; s.rot += s.vrot * dt * sc; s.life -= dt * 0.92; if (s.life <= 0) state.shards.splice(i, 1); }
+    for (let i = state.rings.length - 1; i >= 0; i--) { const r = state.rings[i]; r.r += r.vr * dt; r.life -= dt * 2.3; if (r.life <= 0) state.rings.splice(i, 1); }
+    for (let i = state.particles.length - 1; i >= 0; i--) { const p = state.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt; p.rot += p.vrot * dt; p.life -= dt * 1.35; if (p.life <= 0) state.particles.splice(i, 1); }
+    for (let i = state.floats.length - 1; i >= 0; i--) { const f = state.floats[i]; f.y += f.vy * dt; f.life -= dt * 1.05; if (f.life <= 0) state.floats.splice(i, 1); }
+    for (let i = state.shards.length - 1; i >= 0; i--) { const s = state.shards[i], sc = state.slowTimer > 0 ? 0.45 : 1; s.x += s.vx * dt * sc; s.y += s.vy * dt * sc; s.vy += 260 * dt * sc; s.rot += s.vrot * dt * sc; s.life -= dt * 0.92; if (s.life <= 0) state.shards.splice(i, 1); }
 
     if (state.hitStop > 0) { state.hitStop -= dt; return; }
-    const simDt = dt * (state.slowTimer > 0 ? (state.slowTimer -= dt, 0.28) : 1);
+    const simDt = dt * (state.slowTimer > 0 ? (state.slowTimer -= dt, 0.30) : 1);
 
     if (state.phase === 'title') { state.stageTime += simDt; state.coreTheta = rotationAt(state.cfg, state.stageTime); state.shieldTheta = shieldRotationAt(state.cfg, state.stageTime); return; }
     if (state.phase === 'shatter') { state.phaseTimer -= dt; if (state.phaseTimer <= 0) { state.phase = 'playing'; setupStage(state.stageNum + 1, false); } return; }
     if (state.phase === 'defeat_anim') {
-      for (const fk of state.flying) { fk.x += (fk.vx || 0) * dt; fk.y += fk.vy * dt; fk.vy += 980 * dt; fk.rot += fk.vrot * dt; }
+      for (const fk of state.flying) { fk.x += (fk.vx || 0) * dt; fk.y += fk.vy * dt; fk.vy += 940 * dt; fk.rot += fk.vrot * dt; }
       state.phaseTimer -= dt; if (state.phaseTimer <= 0) { state.phase = 'defeat'; hooks.onDefeat(); }
       return;
     }
@@ -1532,32 +1833,32 @@ const GameCore = (() => {
         state.inserted += 1; state.progress = state.inserted / state.cfg.knives;
         state.combo = state.comboTimer > 0 ? state.combo + 1 : 1;
         state.maxCombo = Math.max(state.maxCombo, state.combo);
-        state.comboTimer = 1.65; state.springVel = -225; state.coreFlash = 1.0;
+        state.comboTimer = 1.75; state.springVel = -205; state.coreFlash = 1.0;
 
         const basePts = 100 + Math.min(state.combo - 1, 10) * 15;
         const gained = res.isNearMiss ? basePts * 2 : basePts;
         state.score += gained;
-        addRing(CORE_X, CORE_Y, CORE_R + 6, res.isNearMiss ? '#ffd452' : state.skin.c1);
-        burst(CORE_X, CORE_Y + CORE_R, res.isNearMiss ? '#ffd452' : state.skin.c1, res.isNearMiss ? 22 : 12, res.isNearMiss ? 250 : 170);
+        addRing(CORE_X, CORE_Y, CORE_R + 4, res.isNearMiss ? '#d99a1e' : 'rgba(186, 146, 82, 0.72)');
+        burst(CORE_X, CORE_Y + CORE_R, res.isNearMiss ? '#e8af2e' : '#c94332', res.isNearMiss ? 16 : 9, res.isNearMiss ? 210 : 145);
 
         if (res.isNearMiss) {
-          state.perfects += 1; state.perfectFlash = 1.0; state.slowTimer = 0.09; state.shakeMag = 6;
+          state.perfects += 1; state.perfectFlash = 1.0; state.slowTimer = 0.085; state.shakeMag = 4.2;
           SoundFX.playNearMiss(state.combo);
-          addFloat(`⚡ 刀尖舔血 PERFECT +${gained}`, CORE_X, CORE_Y + CORE_R + 42, '#ffe066', 17);
+          addFloat(`✨ 毫厘巧针 +${gained}`, CORE_X, CORE_Y + CORE_R + 42, '#a86506', 17);
         } else {
-          state.hitStop = 0.030;
+          state.hitStop = 0.026;
           SoundFX.playStick(state.combo);
         }
 
         for (const gi of res.hitGemIndices) {
-          state.gems[gi].sliced = true; save.gems += 1; state.runGems += 1; state.score += 80;
+          state.gems[gi].sliced = true; save.gems += 1; state.runGems += 1; state.score += 100;
           SoundFX.playGemSlice();
-          burst(CORE_X, CORE_Y + CORE_R + 10, '#ff68e5', 14, 210, true);
-          addFloat('💎 +1 星钻', CORE_X + 46, CORE_Y + CORE_R + 18, '#ff94f0', 15);
+          burst(CORE_X, CORE_Y + CORE_R + 10, '#f2bc2e', 16, 200, true);
+          addFloat('🪙 +1 两足金', CORE_X + 46, CORE_Y + CORE_R + 18, '#b56e06', 16);
           persist();
         }
         hooks.onHud();
-        if (state.remaining <= 0) { triggerShatter(); return; }
+        if (state.remaining <= 0) { triggerComplete(); return; }
       }
     }
   }
@@ -1574,12 +1875,24 @@ const GameCore = (() => {
   const canvas = $('gameCanvas');
   const ctx = canvas.getContext('2d');
   const STEP = 1 / 120;
+  let viewH = LOGICAL_H, offsetY = 0;
+
+  if (typeof window !== 'undefined' && window.__BG_DATA_URI__) {
+    $('gameStage').style.backgroundImage = `url("${window.__BG_DATA_URI__}")`;
+  }
 
   function resize() {
+    const rect = $('gameStage').getBoundingClientRect();
+    const w = Math.max(240, rect.width || LOGICAL_W);
+    const h = Math.max(420, rect.height || LOGICAL_H);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(LOGICAL_W * dpr);
-    canvas.height = Math.round(LOGICAL_H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const scale = Math.min(w / LOGICAL_W, h / LOGICAL_H);
+    viewH = h / scale;
+    offsetY = (viewH - LOGICAL_H) * 0.44;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const offsetX = (w / scale - LOGICAL_W) * 0.5;
+    ctx.setTransform(scale * dpr, 0, 0, scale * dpr, offsetX * scale * dpr, offsetY * scale * dpr);
   }
   resize();
   window.addEventListener('resize', resize);
@@ -1589,12 +1902,13 @@ const GameCore = (() => {
     $('bossBannerName').textContent = cfg.name;
     el.classList.add('show');
     clearTimeout(showBossBanner._t);
-    showBossBanner._t = setTimeout(() => el.classList.remove('show'), 1550);
+    showBossBanner._t = setTimeout(() => el.classList.remove('show'), 1600);
   }
 
   function syncHud() {
+    $('gameStage').classList.toggle('on-title', state.phase === 'title');
     const pill = $('stagePill');
-    pill.textContent = state.cfg.boss ? `BOSS · 第 ${state.stageNum} 关` : (state.mode === 'endless' ? `无尽 · 第 ${state.stageNum} 关` : `第 ${state.stageNum} 关`);
+    pill.textContent = state.cfg.boss ? `名绣 · 第 ${state.stageNum} 关` : (state.mode === 'endless' ? `无尽 · 第 ${state.stageNum} 关` : `第 ${state.stageNum} 关`);
     pill.classList.toggle('boss', !!state.cfg.boss);
     $('stageName').textContent = state.cfg.name;
     $('scoreVal').textContent = state.score;
@@ -1603,10 +1917,10 @@ const GameCore = (() => {
     $('bestScoreHud').textContent = save.bestScore;
     $('btnSound').textContent = SoundFX.isMuted() ? '🔇' : '🔊';
     const cb = $('comboBadge');
-    cb.textContent = `COMBO ×${state.combo}`;
+    cb.textContent = `连绣 ×${state.combo}`;
     cb.classList.toggle('active', state.combo >= 2 && state.phase === 'playing');
     const fp = $('stageFailHud');
-    fp.textContent = `🔥 本关第 ${state.stageFailCount} 次撞飞`;
+    fp.textContent = `🔥 本关第 ${state.stageFailCount} 次扎偏`;
     fp.classList.toggle('hidden', state.stageFailCount < 1);
   }
 
@@ -1614,7 +1928,7 @@ const GameCore = (() => {
     const rank = evaluateRank(state.stageNum, state.perfects);
     const taunt = getFailTaunt(state.cfg, state.lastFailLeft, state.lastFailShield, state.lastFailInserted);
     $('defeatTitle').textContent = state.failReason;
-    $('defeatStreak').textContent = `🔥 第 ${state.stageFailCount} 次撞飞 · 今天非扎穿这颗核不可！`;
+    $('defeatStreak').textContent = `🔥 本关第 ${state.stageFailCount} 次扎偏 · 这件绣品今日必成！`;
     const dt = $('defeatTaunt');
     dt.textContent = taunt.text;
     dt.classList.toggle('critical', !!taunt.critical);
@@ -1622,8 +1936,8 @@ const GameCore = (() => {
     $('statStage').textContent = `第 ${state.stageNum} 关`;
     $('statScore').textContent = state.score;
     $('statPerfect').textContent = `${state.perfects} 次`;
-    $('statGems').textContent = `+${state.runGems} 💎`;
-    $('btnRetry').textContent = state.mode === 'endless' ? '🔥 不服！0.1秒再冲无尽（空格）' : '🔥 不服！0.1秒再扎一次（空格）';
+    $('statGems').textContent = `+${state.runGems} 两`;
+    $('btnRetry').textContent = state.mode === 'endless' ? '🔥 不服！0.1秒重绣无尽榜' : '🔥 不服！0.1秒重绣这一关';
     $('defeatOverlay').classList.remove('hidden');
   }
 
@@ -1635,9 +1949,10 @@ const GameCore = (() => {
     $('pauseOverlay').classList.add('hidden');
   };
 
-  function launchGame() {
+  function launchGame(fireFirst = false) {
     hideOverlays();
     startRun();
+    if (fireFirst) fireKnife();
   }
 
   function quickRetry() {
@@ -1647,31 +1962,29 @@ const GameCore = (() => {
 
   function openArmory() {
     if (state.phase === 'playing') state.phase = 'paused';
-    const grid = $('skinGrid');
-    const tip = $('armoryTip');
-    const bal = $('armoryBalance');
+    const grid = $('skinGrid'), tip = $('armoryTip'), bal = $('armoryBalance');
     const refresh = () => {
-      bal.textContent = `💎 ${save.gems}`;
+      bal.textContent = `🪙 足金 ${save.gems} 两`;
       ShareArmoryUI.renderArmoryGrid(grid, save, sk => {
         if (save.unlockedSkins.includes(sk.id)) {
           save.equippedSkin = sk.id; state.skin = sk; SoundFX.playStick(3);
-          tip.textContent = `已装备「${sk.name}」，点击继续破界！`;
+          tip.textContent = `已佩用「${sk.name}」，可随时继续穿针！`;
           persist(); refresh();
         } else if (save.gems >= sk.cost) {
           save.gems -= sk.cost; save.unlockedSkins.push(sk.id); save.equippedSkin = sk.id;
           state.skin = sk; SoundFX.playUnlock();
-          tip.textContent = `🎉 免费兑换成功！已装备「${sk.name}」`;
+          tip.textContent = `🎉 兑换成功！已佩用「${sk.name}」`;
           persist(); syncHud(); refresh();
         } else {
           SoundFX.playClash(false);
           const need = sk.cost - save.gems;
           tip.textContent = sk.bossStage > 0
-            ? `还差 ${need} 颗星钻，或击败第 ${sk.bossStage} 关 Boss 直接免费解锁！`
-            : `还差 ${need} 颗星钻，局内多削爆星核旁星钻即可免费兑换！`;
+            ? `还差 ${need} 两足金，或绣成第 ${sk.bossStage} 关传世名绣免费获赐！`
+            : `还差 ${need} 两足金，局内扎中绣绷旁足金元宝即可免费兑换！`;
         }
       });
     };
-    tip.textContent = '击败每 5 关 Boss 或用局内星钻免费解锁 · 100% 纯游玩';
+    tip.textContent = '绣成每 5 关传世名绣，或用局内足金元宝免费兑换';
     refresh();
     $('armoryOverlay').classList.remove('hidden');
   }
@@ -1695,12 +2008,17 @@ const GameCore = (() => {
     $('shareOverlay').classList.remove('hidden');
   }
 
+  // Zero-latency single-finger pointerdown firing (strictly prevents double triggers)
   canvas.addEventListener('pointerdown', e => {
-    e.preventDefault(); SoundFX.ensure();
+    if (e.isPrimary === false) return;
+    e.preventDefault();
+    SoundFX.ensure();
     if (state.phase === 'playing') fireKnife();
   });
   $('titleOverlay').addEventListener('pointerdown', e => {
-    if (e.target === $('titleOverlay')) { e.preventDefault(); launchGame(); }
+    if (e.isPrimary === false || e.target !== $('titleOverlay')) return;
+    e.preventDefault();
+    launchGame(true);
   });
 
   window.addEventListener('keydown', e => {
@@ -1708,7 +2026,7 @@ const GameCore = (() => {
       e.preventDefault();
       if (!$('armoryOverlay').classList.contains('hidden') || !$('shareOverlay').classList.contains('hidden')) return;
       if (state.phase === 'playing') fireKnife();
-      else if (state.phase === 'title') launchGame();
+      else if (state.phase === 'title') launchGame(false);
       else if (state.phase === 'defeat' || (state.phase === 'defeat_anim' && state.phaseTimer < 0.16)) quickRetry();
       else if (state.phase === 'paused') { state.phase = 'playing'; $('pauseOverlay').classList.add('hidden'); }
     } else if (e.code === 'Escape' && state.phase === 'playing') {
@@ -1732,12 +2050,12 @@ const GameCore = (() => {
 
   $('tabCampaign').onclick = () => { state.mode = 'campaign'; $('tabCampaign').classList.add('active'); $('tabEndless').classList.remove('active'); setupStage(1, true); };
   $('tabEndless').onclick = () => { state.mode = 'endless'; $('tabEndless').classList.add('active'); $('tabCampaign').classList.remove('active'); setupStage(21, true); };
-  $('btnStart').onclick = launchGame;
+  $('btnStart').onclick = () => launchGame(false);
   $('btnRetry').onclick = quickRetry;
   $('btnSound').onclick = () => { SoundFX.toggleMute(); syncHud(); };
   $('btnPause').onclick = () => { if (state.phase === 'playing') { state.phase = 'paused'; $('pauseOverlay').classList.remove('hidden'); } };
   $('btnResume').onclick = () => { state.phase = 'playing'; $('pauseOverlay').classList.add('hidden'); };
-  $('btnRestartPause').onclick = launchGame;
+  $('btnRestartPause').onclick = () => launchGame(false);
   $('btnHome').onclick = goHome;
   $('btnHomePause').onclick = goHome;
   $('btnArmoryHud').onclick = openArmory;
@@ -1751,7 +2069,7 @@ const GameCore = (() => {
   $('btnDownloadShare').onclick = () => {
     const a = document.createElement('a');
     a.href = $('shareOverlay').dataset.url || '';
-    a.download = `星核破界_第${state.stageNum}关战绩卡.png`;
+    a.download = `锦绣穿针_第${state.stageNum}关绣品战绩帖.png`;
     a.click();
   };
 
@@ -1761,7 +2079,7 @@ const GameCore = (() => {
     const raw = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now; acc += raw;
     while (acc >= STEP) { stepPhysics(STEP); acc -= STEP; }
-    Renderer.renderFrame(ctx, state);
+    Renderer.renderFrame(ctx, state, viewH, offsetY);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);

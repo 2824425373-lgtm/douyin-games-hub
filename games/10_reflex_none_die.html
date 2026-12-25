@@ -186,6 +186,7 @@ html, body {
       <button class="pill-btn" id="btnPause" title="暂停" aria-label="暂停">⏸</button>
     </div>
   </div>
+  <div id="onboardTip" class="hidden" style="position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:12;pointer-events:none;white-space:nowrap;padding:5px 12px;border-radius:999px;background:rgba(16,18,40,0.82);border:1px solid rgba(255,216,140,0.45);color:#fff6dd;font-size:11.5px;font-weight:800;">👆 点击对应跑道让小人起跳，哪条道都别撞上！</div>
   <div class="overlay" id="startOverlay">
     <div class="brand-tag">SHINKAI DUSK × CYBER PAPERCUT</div>
     <h1 class="title-main">分身狂奔<br>一个都不能死 Pro</h1>
@@ -193,7 +194,7 @@ html, body {
     <div class="mode-grid" id="modeGrid"></div>
     <button class="cta-primary" id="btnStart">⚡ 立刻开跑</button>
     <div class="tips-box">
-      <b>触控</b>：直接点任意跑道起跳（支持多指齐按，含 85ms 预输入缓冲）<br>
+      <b>触控</b>：直接点任意跑道起跳（支持多指齐按，含 120ms 预输入缓冲）<br>
       <b>键盘</b>：数字键 <b>1-5</b> 或 <b>A/S/D/F/G</b>，<b>Space / R</b> 零延迟重开<br>
       <b>障碍</b>：矮柱/宽障起跳跨越，看到 <b>↓ 走下过</b> 高空浮障请别跳！
     </div>
@@ -233,15 +234,15 @@ html, body {
 (function (root) {
   'use strict';
 
-  const STAGE = { W: 420, H: 746, STEP: 1 / 120, RUNNER_X: 96, JUMP_BUF: 0.085, HITBOX_SCALE: 0.82 };
+  const STAGE = { W: 420, H: 746, STEP: 1 / 120, RUNNER_X: 96, JUMP_BUF: 0.120, HITBOX_SCALE: 0.78 };
 
-  // 5 Makoto Shinkai twilight + cyber papercut lane ribbon palettes
+  // 5 High-contrast scenic twilight palettes (晨曦金橙 / 靛青暮色 / 绯红霞光 / 墨绿竹影 / 曜石紫夜)
   const LANE_THEMES = [
-    { name: '薄荷青', key: 'A', num: '1', top: '#c7f7eb', bot: '#7edbd0', floor: '#183f4a', rim: '#72ffe8', scarf: '#5efce0', sil: '#102733', obs: '#1c4f5c', obsHi: '#9bfef0', silBg: 'rgba(20, 74, 88, 0.19)', motif: 'torii', note: 523.25 },
-    { name: '暖桃红', key: 'S', num: '2', top: '#ffdce2', bot: '#f7a2b5', floor: '#4a1b30', rim: '#ff82a9', scarf: '#ff6b9d', sil: '#2f1222', obs: '#63223b', obsHi: '#ffc2d6', silBg: 'rgba(116, 36, 68, 0.18)', motif: 'city', note: 587.33 },
-    { name: '琉璃金', key: 'D', num: '3', top: '#fff2c9', bot: '#f4c76c', floor: '#4a3110', rim: '#ffca3a', scarf: '#ffbe0b', sil: '#2f1f0c', obs: '#634115', obsHi: '#ffea99', silBg: 'rgba(120, 78, 22, 0.18)', motif: 'poles', note: 659.25 },
-    { name: '薰衣草紫', key: 'F', num: '4', top: '#ebe0ff', bot: '#bfa0f8', floor: '#2d1c4f', rim: '#b388ff', scarf: '#a970ff', sil: '#1f1338', obs: '#432973', obsHi: '#e2d1ff', silBg: 'rgba(72, 42, 128, 0.19)', motif: 'wind', note: 783.99 },
-    { name: '琥珀橙', key: 'G', num: '5', top: '#ffe4c7', bot: '#f5a25d', floor: '#4d2612', rim: '#ff8c42', scarf: '#ff7b29', sil: '#30170c', obs: '#683419', obsHi: '#ffd2a8', silBg: 'rgba(122, 58, 22, 0.18)', motif: 'pines', note: 880.00 }
+    { name: '晨曦金橙', key: 'A', num: '1', top: '#fff1cc', bot: '#f7ba72', floor: '#4a260f', rim: '#ffd166', scarf: '#ff3b30', sil: '#1c120d', obs: '#5c2610', obsHi: '#ffe599', silBg: 'rgba(130, 62, 18, 0.16)', motif: 'eaves', note: 523.25 },
+    { name: '靛青暮色', key: 'S', num: '2', top: '#d6f2ff', bot: '#7fc8e8', floor: '#13314a', rim: '#72f2ff', scarf: '#ffbe0b', sil: '#0e1d2e', obs: '#163f61', obsHi: '#b5f4ff', silBg: 'rgba(18, 66, 108, 0.17)', motif: 'peaks', note: 587.33 },
+    { name: '绯红霞光', key: 'D', num: '3', top: '#ffe0e8', bot: '#f599b2', floor: '#4d162c', rim: '#ff8fab', scarf: '#ffd166', sil: '#290d1b', obs: '#691c3a', obsHi: '#ffc8d9', silBg: 'rgba(128, 30, 68, 0.16)', motif: 'city', note: 659.25 },
+    { name: '墨绿竹影', key: 'F', num: '4', top: '#daf7e3', bot: '#85d6aa', floor: '#133d29', rim: '#6effb8', scarf: '#ff4d4f', sil: '#0e261a', obs: '#175236', obsHi: '#b8ffd8', silBg: 'rgba(18, 92, 54, 0.18)', motif: 'bamboo', note: 783.99 },
+    { name: '曜石紫夜', key: 'G', num: '5', top: '#ece2ff', bot: '#b79cf7', floor: '#28184d', rim: '#c49bff', scarf: '#ffca3a', sil: '#1a0f33', obs: '#3e2475', obsHi: '#e5d4ff', silBg: 'rgba(66, 36, 128, 0.18)', motif: 'wind', note: 880.00 }
   ];
 
   const MODES = [
@@ -501,16 +502,15 @@ html, body {
     const drift = (dist * 0.04) % (W + 140);
     for (let i = 0; i < 4; i++) {
       const cx = W + 70 - ((drift + i * 135) % (W + 140)), cy = skyH * (0.48 + (i % 2) * 0.22), r = 14 + (i % 3) * 5;
-      ctx.fillStyle = 'rgba(255,224,184,0.6)'; ctx.beginPath();
+      ctx.fillStyle = 'rgba(255,232,200,0.52)'; ctx.beginPath();
       ctx.arc(cx, cy - 3, r, 0, Math.PI * 2); ctx.arc(cx + r * 0.85, cy - 1, r * 0.8, 0, Math.PI * 2);
       ctx.arc(cx - r * 0.78, cy, r * 0.72, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(72,46,98,0.34)'; ctx.fillRect(cx - r * 1.35, cy + 1, r * 2.8, r * 0.42);
     }
-    ctx.fillStyle = 'rgba(30,24,58,0.54)'; ctx.beginPath(); ctx.moveTo(0, skyH + 2);
+    ctx.fillStyle = 'rgba(24,20,52,0.52)'; ctx.beginPath(); ctx.moveTo(0, skyH + 2);
     const mOff = (dist * 0.06) % 140;
     for (let x = -140; x <= W + 140; x += 70) {
-      const px = x - mOff, pk = 10 + Math.abs(Math.sin((x + 40) * 0.03)) * Math.min(22, skyH * 0.2);
-      ctx.lineTo(px + 35, skyH - pk); ctx.lineTo(px + 70, skyH - 4);
+      const px = x - mOff, pk = 10 + Math.abs(Math.sin((x + 40) * 0.03)) * Math.min(22, skyH * 0.22);
+      ctx.quadraticCurveTo(px + 35, skyH - pk * 1.4, px + 70, skyH - 4);
     }
     ctx.lineTo(W, skyH + 2); ctx.closePath(); ctx.fill();
   }
@@ -519,22 +519,23 @@ html, body {
     ctx.fillStyle = theme.silBg; ctx.strokeStyle = theme.silBg;
     for (let x = -step; x < STAGE.W + step; x += step) {
       const px = x - off;
-      if (theme.motif === 'torii') {
-        ctx.fillRect(px + 18, base - h * 0.34, 4, h * 0.34); ctx.fillRect(px + 42, base - h * 0.34, 4, h * 0.34);
-        ctx.fillRect(px + 10, base - h * 0.37, 44, 5); ctx.fillRect(px + 14, base - h * 0.28, 36, 3);
+      if (theme.motif === 'eaves') {
+        ctx.fillRect(px + 20, base - h * 0.30, 22, h * 0.30);
+        ctx.beginPath(); ctx.moveTo(px + 8, base - h * 0.28); ctx.quadraticCurveTo(px + 31, base - h * 0.44, px + 54, base - h * 0.28); ctx.closePath(); ctx.fill();
+      } else if (theme.motif === 'peaks') {
+        ctx.beginPath(); ctx.moveTo(px, base); ctx.quadraticCurveTo(px + 30, base - h * 0.56, px + 62, base); ctx.closePath(); ctx.fill();
+      } else if (theme.motif === 'bamboo') {
+        ctx.fillRect(px + 22, base - h * 0.52, 3.2, h * 0.52); ctx.fillRect(px + 38, base - h * 0.40, 2.6, h * 0.40);
+        ctx.beginPath(); ctx.ellipse(px + 14, base - h * 0.40, 9, 2.4, -0.45, 0, Math.PI * 2); ctx.ellipse(px + 48, base - h * 0.30, 8, 2.2, 0.4, 0, Math.PI * 2); ctx.fill();
       } else if (theme.motif === 'city') {
         ctx.fillRect(px + 8, base - h * 0.36, 22, h * 0.36); ctx.fillRect(px + 34, base - h * 0.24, 18, h * 0.24); ctx.fillRect(px + 56, base - h * 0.42, 26, h * 0.42);
-      } else if (theme.motif === 'poles') {
-        ctx.fillRect(px + 32, base - h * 0.44, 3, h * 0.44); ctx.fillRect(px + 20, base - h * 0.39, 27, 2.5); ctx.fillRect(px + 23, base - h * 0.32, 21, 2);
-      } else if (theme.motif === 'wind') {
+      } else {
         const hx = px + 41.5, hy = base - h * 0.42;
         ctx.fillRect(px + 40, hy, 3, h * 0.42); ctx.lineWidth = 2.2;
         for (let b = 0; b < 3; b++) {
           const a = t * 1.4 + (b * Math.PI * 2) / 3;
           ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + Math.cos(a) * 14, hy + Math.sin(a) * 14); ctx.stroke();
         }
-      } else {
-        ctx.beginPath(); ctx.moveTo(px + 24, base - h * 0.36); ctx.lineTo(px + 8, base); ctx.lineTo(px + 40, base); ctx.closePath(); ctx.fill();
       }
     }
   }
@@ -601,6 +602,7 @@ html, body {
     }
     ctx.save(); ctx.translate(fx, fy);
     if (r.crashed) { ctx.translate(0, -18 * sc); ctx.rotate(r.tumbleAngle); ctx.translate(0, 18 * sc); }
+    else if (!r.onGround) { ctx.translate(0, -18 * sc); ctx.rotate(Math.max(-0.22, Math.min(0.28, r.vy * 0.00055))); ctx.translate(0, 18 * sc); }
     ctx.scale(r.scaleX, r.scaleY);
     const sw = r.crashed ? Math.sin(t * 28) * 1.2 : (r.onGround ? Math.sin(r.runPhase) : 0.72), aw = r.crashed ? -sw : (r.onGround ? -Math.sin(r.runPhase) : -0.65), hipY = -15 * sc;
     ctx.strokeStyle = theme.sil; ctx.fillStyle = theme.sil; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -625,6 +627,7 @@ html, body {
   function renderFrame(ctx, st) {
     const W = STAGE.W, H = STAGE.H, lay = st.layout, crash = st.crashInfo;
     ctx.save();
+    if (st.shakeTime > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
     if (crash && st.crashZoom > 1.001) {
       const fx = Math.min(W * 0.65, Math.max(W * 0.35, STAGE.RUNNER_X + 26)), fy = Math.min(H - 120, Math.max(110, lay.lanes[crash.laneIdx].floorY - 22));
       ctx.translate(fx, fy); ctx.scale(st.crashZoom, st.crashZoom); ctx.translate(-fx, -fy);
@@ -656,6 +659,14 @@ html, body {
     for (let i = 0; i < st.particles.length; i++) {
       const p = st.particles[i]; ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = 0; i < (st.tapRings || []).length; i++) {
+      const rg = st.tapRings[i]; ctx.globalAlpha = Math.max(0, rg.life / rg.maxLife) * 0.72;
+      ctx.strokeStyle = rg.color; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (let i = 0; i < (st.snow || []).length; i++) {
+      const sn = st.snow[i]; ctx.globalAlpha = 0.85; ctx.fillStyle = '#fff9e6';
+      ctx.beginPath(); ctx.arc(sn.x, sn.y, sn.r, 0, Math.PI * 2); ctx.fill();
     }
     for (let i = 0; i < st.popups.length; i++) {
       const pop = st.popups[i]; ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
@@ -795,8 +806,8 @@ html, body {
   const st = {
     phase: 'menu', mode: C.getModeById(selectedModeId), layout: C.computeLayout(C.getModeById(selectedModeId).lanes),
     simTime: 0, realTime: 0, worldDist: 0, acc: 0, cleared: 0, closeCalls: 0, streak: 0, maxSpeed: 0,
-    runners: [], obstacles: [], particles: [], popups: [], tapFlash: [],
-    director: null, crashInfo: null, crashTimer: 0, crashZoom: 1, snapCanvas: null, snapTaken: false, shareUrl: ''
+    runners: [], obstacles: [], particles: [], popups: [], tapFlash: [], tapRings: [], snow: [],
+    director: null, crashInfo: null, crashTimer: 0, crashZoom: 1, shakeTime: 0, snapCanvas: null, snapTaken: false, shareUrl: ''
   };
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -832,24 +843,32 @@ html, body {
       const sc = st.layout.sc, pts = []; for (let k = 0; k < 6; k++) pts.push({ x: STAGE.RUNNER_X - k * 4.5 * sc, y: lane.floorY - 28 * sc });
       return { lane: i, y: 0, vy: 0, onGround: true, jumpBuf: 0, scaleX: 1, scaleY: 1, runPhase: i * 1.3, crashed: false, tumbleAngle: 0, scarf: pts };
     });
-    st.obstacles = []; st.particles = []; st.popups = []; st.tapFlash = new Array(st.mode.lanes).fill(0);
-    st.director = createBeatDirector(st.mode, st.layout); st.crashInfo = null; st.crashTimer = 0; st.crashZoom = 1; st.snapTaken = false;
+    st.obstacles = []; st.particles = []; st.popups = []; st.tapFlash = new Array(st.mode.lanes).fill(0); st.tapRings = []; st.snow = [];
+    st.director = createBeatDirector(st.mode, st.layout); st.crashInfo = null; st.crashTimer = 0; st.crashZoom = 1; st.shakeTime = 0; st.snapTaken = false;
     st.phase = autoStart ? 'playing' : 'menu';
+    const elTip = $('onboardTip'); if (elTip) elTip.classList.toggle('hidden', !autoStart);
     elModeChip.textContent = st.mode.name + ' · ' + st.mode.lanes + '道';
     elStartOv.classList.toggle('hidden', autoStart); elResultOv.classList.add('hidden');
     elSkip.classList.add('hidden'); elShareModal.classList.add('hidden'); elPause.textContent = '⏸'; updateHud();
   }
   function execJump(r, lane) {
-    r.vy = st.layout.jumpVel; r.onGround = false; r.jumpBuf = 0; r.scaleX = 0.78; r.scaleY = 1.28;
-    dust(STAGE.RUNNER_X, lane.floorY, C.LANE_THEMES[r.lane].obsHi, 6, 1.3); SFX.playJump(r.lane, st.streak);
+    r.vy = st.layout.jumpVel; r.onGround = false; r.jumpBuf = 0; r.scaleX = 0.74; r.scaleY = 1.32;
+    dust(STAGE.RUNNER_X, lane.floorY, 'rgba(255,252,240,0.92)', 8, 1.5);
+    st.tapRings.push({ x: STAGE.RUNNER_X, y: lane.floorY - 4, r: 8, maxR: 34 * st.layout.sc, life: 0.24, maxLife: 0.24, color: C.LANE_THEMES[r.lane].rim });
+    SFX.playJump(r.lane, st.streak);
   }
-  function triggerJump(i) { if (st.phase === 'playing' && i >= 0 && i < st.runners.length) { st.runners[i].jumpBuf = STAGE.JUMP_BUF; st.tapFlash[i] = 1; SFX.ensure(); } }
+  function triggerJump(i) {
+    if (st.phase !== 'playing' || i < 0 || i >= st.runners.length) return;
+    st.runners[i].jumpBuf = STAGE.JUMP_BUF; st.tapFlash[i] = 1; SFX.ensure();
+    if (st.runners[i].onGround) execJump(st.runners[i], st.layout.lanes[i]);
+  }
   function crashLane(laneIdx, obsType) {
     const id = st.mode.id, sec = st.simTime, prevBest = bestMap[id] || 0, prevFails = failMap[id] || 0;
     const brokeRecord = prevBest > 0 && sec > prevBest, isNew = saveBest(id, sec);
     failMap[id] = brokeRecord ? 0 : prevFails + 1; saveFails();
     const taunt = C.getCrashTaunt(laneIdx + 1, sec, prevBest, prevFails, failMap[id], obsType, brokeRecord);
-    st.phase = 'crashing'; st.crashTimer = 0;
+    st.phase = 'crashing'; st.crashTimer = 0; st.shakeTime = 0.22;
+    if (brokeRecord) for (let k = 0; k < 28; k++) st.snow.push({ x: Math.random() * STAGE.W, y: Math.random() * STAGE.H * 0.6, vx: -18 + Math.random() * 36, vy: 36 + Math.random() * 58, r: 2 + Math.random() * 3.2 });
     st.crashInfo = { laneIdx: laneIdx, obsType: obsType, time: sec, prevBest: prevBest, prevFails: prevFails, newFails: failMap[id], isNew: isNew, brokeRecord: brokeRecord, taunt: taunt };
     const r = st.runners[laneIdx]; r.crashed = true; r.vy = -210 * st.layout.sc; r.onGround = false;
     dust(STAGE.RUNNER_X, st.layout.lanes[laneIdx].floorY + r.y - 12, '#ff6b9d', 16, 6.2);
@@ -880,7 +899,8 @@ html, body {
       const o = st.obstacles[i], sx = STAGE.RUNNER_X + (o.worldX - st.worldDist);
       if (sx + o.w < -60) { st.obstacles.splice(i, 1); continue; }
       const r = st.runners[o.lane], lane = lay.lanes[o.lane], ry2 = lane.floorY + r.y - lay.hitBottomLift, ry1 = ry2 - lay.hitH;
-      const ox1 = sx - o.w * 0.5 + 1.5, ox2 = sx + o.w * 0.5 - 1.5, oy2 = lane.floorY - o.bottomOffset, oy1 = oy2 - o.h;
+      const insX = Math.max(2, o.w * 0.16), insY = Math.max(2, o.h * 0.15);
+      const ox1 = sx - o.w * 0.5 + insX, ox2 = sx + o.w * 0.5 - insX, oy2 = lane.floorY - o.bottomOffset, oy1 = oy2 - o.h + insY;
       if (rx2 > ox1 && rx1 < ox2) {
         const gap = o.type === 'aerial' ? (ry1 - oy2) : (oy1 - ry2); if (gap < o.minGap) o.minGap = gap;
         if (ry2 > oy1 && ry1 < oy2) { crashLane(o.lane, o.type); return; }
@@ -917,15 +937,23 @@ html, body {
     elResultOv.classList.remove('hidden'); renderModeCards();
   }
   function togglePause() { if (st.phase === 'playing') { st.phase = 'paused'; elPause.textContent = '▶'; } else if (st.phase === 'paused') { st.phase = 'playing'; elPause.textContent = '⏸'; } }
-  canvas.addEventListener('pointerdown', function (e) {
-    e.preventDefault();
+  function handleCanvasTapY(clientY) {
     if (st.phase === 'paused') { togglePause(); return; }
     if (st.phase === 'crashing' && st.crashTimer > 0.12) { resetRun(true); return; }
     if (st.phase !== 'playing') return;
-    const rect = canvas.getBoundingClientRect(), ly = ((e.clientY - rect.top) / rect.height) * STAGE.H, lanes = st.layout.lanes;
+    const rect = canvas.getBoundingClientRect(), ly = ((clientY - rect.top) / rect.height) * STAGE.H, lanes = st.layout.lanes;
     let idx = ly <= lanes[0].botY ? 0 : (ly >= lanes[lanes.length - 1].topY ? lanes.length - 1 : 0);
     for (let i = 0; i < lanes.length; i++) if (ly >= lanes[i].topY && ly < lanes[i].botY) { idx = i; break; }
     triggerJump(idx);
+  }
+  let lastTouchTs = 0;
+  canvas.addEventListener('touchstart', function (e) {
+    e.preventDefault(); lastTouchTs = performance.now();
+    for (let k = 0; k < e.changedTouches.length; k++) handleCanvasTapY(e.changedTouches[k].clientY);
+  }, { passive: false });
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || performance.now() - lastTouchTs < 400) return;
+    e.preventDefault(); handleCanvasTapY(e.clientY);
   });
   const KEY_LANE = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, KeyA: 0, KeyS: 1, KeyD: 2, KeyF: 3, KeyG: 4 };
   window.addEventListener('keydown', function (e) {
@@ -952,14 +980,20 @@ html, body {
       for (let i = 0; i < st.runners.length; i++) { st.runners[i].runPhase += rawDt * 10; updateScarf(st.runners[i], st.layout.lanes[i], rawDt, 140); }
     } else if (st.phase === 'playing') {
       st.acc += rawDt; while (st.acc >= STAGE.STEP && st.phase === 'playing') { stepPhysics(STAGE.STEP); st.acc -= STAGE.STEP; } updateHud();
+      const elTip = $('onboardTip'); if (elTip && st.simTime >= 2.2) elTip.classList.add('hidden');
     } else if (st.phase === 'crashing') {
       st.crashTimer += rawDt; st.crashZoom = 1 + Math.min(0.14, st.crashTimer * 0.34);
-      const r = st.runners[st.crashInfo.laneIdx], slowDt = rawDt * 0.16;
-      r.tumbleAngle += rawDt * 9.5; r.vy += st.layout.gravity * slowDt; r.y = Math.min(0, r.y + r.vy * slowDt);
-      updateScarf(r, st.layout.lanes[st.crashInfo.laneIdx], slowDt, 160);
+      if (st.crashTimer >= 0.12) {
+        const r = st.runners[st.crashInfo.laneIdx], slowDt = rawDt * 0.18;
+        r.tumbleAngle += rawDt * 11; r.vy += st.layout.gravity * slowDt; r.y = Math.min(0, r.y + r.vy * slowDt);
+        updateScarf(r, st.layout.lanes[st.crashInfo.laneIdx], slowDt, 160);
+      }
       if (st.crashTimer >= 0.56) showResult();
     }
+    if (st.shakeTime > 0) st.shakeTime = Math.max(0, st.shakeTime - rawDt);
     for (let i = 0; i < st.tapFlash.length; i++) st.tapFlash[i] = Math.max(0, st.tapFlash[i] - rawDt * 4.5);
+    for (let i = st.tapRings.length - 1; i >= 0; i--) { const rg = st.tapRings[i]; rg.life -= rawDt; rg.r += (rg.maxR - rg.r) * Math.min(1, rawDt * 14); if (rg.life <= 0) st.tapRings.splice(i, 1); }
+    for (let i = 0; i < st.snow.length; i++) { const sn = st.snow[i]; sn.x = (sn.x + sn.vx * rawDt + STAGE.W) % STAGE.W; sn.y = (sn.y + sn.vy * rawDt) % STAGE.H; }
     for (let i = st.particles.length - 1; i >= 0; i--) { const p = st.particles[i]; p.life -= rawDt; p.x += p.vx * rawDt; p.y += p.vy * rawDt; p.vy += 120 * rawDt; if (p.life <= 0) st.particles.splice(i, 1); }
     for (let i = st.popups.length - 1; i >= 0; i--) { const pop = st.popups[i]; pop.life -= rawDt; pop.y += pop.vy * rawDt; if (pop.life <= 0) st.popups.splice(i, 1); }
     R.renderFrame(ctx, st);

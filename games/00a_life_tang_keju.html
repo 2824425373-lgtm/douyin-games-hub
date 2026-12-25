@@ -56,6 +56,12 @@ body {
     #0d0806;
 }
 
+#app-root {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
 button {
   font-family: inherit;
   cursor: pointer;
@@ -79,6 +85,7 @@ button:disabled {
   width: 100%;
   max-width: 430px;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: #17100d;
   color: #faf0de;
   overflow-x: hidden;
@@ -1090,8 +1097,8 @@ button:disabled {
   letter-spacing: 0.5px;
 }
 
-/* 底部固定单手推演条（严格贴合 430px 卷轴壳） */
-.playing-bottom-bar {
+/* 底部固定单手推演停靠区（轻引导 + 推演条合一，严格贴合 430px 卷轴壳） */
+.playing-bottom-dock {
   position: fixed;
   bottom: 0;
   left: 50%;
@@ -1099,6 +1106,28 @@ button:disabled {
   width: 100%;
   max-width: 430px;
   z-index: 30;
+  display: flex;
+  flex-direction: column;
+}
+
+.playing-onboard-tip {
+  margin: 0 12px 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 196, 100, 0.68);
+  background: linear-gradient(90deg, rgba(64, 34, 22, 0.96) 0%, rgba(42, 22, 16, 0.96) 100%);
+  backdrop-filter: blur(8px);
+  padding: 7px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #fce5ad;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  animation: entryFadeIn 0.25s ease;
+}
+
+.playing-bottom-bar {
+  width: 100%;
   border-top: 1px solid rgba(212, 162, 76, 0.34);
   background: rgba(23, 16, 13, 0.96);
   backdrop-filter: blur(10px);
@@ -1426,40 +1455,109 @@ button:disabled {
   letter-spacing: 0.4px;
 }
 
-.choice-risk-chip {
+/* 抉择按钮氛围短签（统一暖棕古金风格，绝不剧透输赢、门槛或暗雷） */
+.choice-vibe-chip {
   display: inline-flex;
   align-items: center;
   gap: 3px;
   margin-top: 5px;
   border-radius: 4px;
-  padding: 1.5px 6px;
+  padding: 1.5px 7px;
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1.35;
-}
-
-.choice-risk-chip.risk-pass {
-  background: rgba(46, 93, 112, 0.14);
-  border: 1px solid rgba(46, 93, 112, 0.48);
-  color: #1f4f61;
-}
-
-.choice-risk-chip.risk-danger {
-  background: rgba(184, 51, 42, 0.16);
-  border: 1px solid rgba(184, 51, 42, 0.72);
-  color: #9e1e17;
-}
-
-.choice-risk-chip.risk-trap {
-  background: #8f1d17;
-  border: 1px solid #d4a24c;
-  color: #fff3da;
-}
-
-.choice-risk-chip.risk-steady {
-  background: rgba(124, 88, 24, 0.12);
+  background: rgba(124, 88, 24, 0.11);
   border: 1px solid rgba(154, 114, 42, 0.42);
-  color: #6b4c17;
+  color: #6b4818;
+}
+
+/* 乐极生悲 / 否极泰来 反转演出横幅与编年史印签 */
+.twist-banner-card {
+  margin: 10px 16px 0;
+  border-radius: 14px;
+  padding: 13px 14px;
+  color: #fff6e4;
+  animation: unboxPop 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.twist-banner-card.is-fouji {
+  border: 2px solid #7cd4f0;
+  background: linear-gradient(140deg, #1b4657 0%, #2a3c35 55%, #231914 100%);
+  box-shadow: 0 8px 26px rgba(46, 128, 156, 0.42), inset 0 0 0 1px rgba(242, 196, 100, 0.34);
+}
+
+.twist-banner-card.is-leji {
+  border: 2px solid #ef5648;
+  background: linear-gradient(140deg, #5c1714 0%, #3a1211 58%, #210c0b 100%);
+  box-shadow: 0 8px 26px rgba(176, 30, 22, 0.54), inset 0 0 0 1px rgba(242, 196, 100, 0.25);
+}
+
+.fouji-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #256e85 0%, #3594b0 100%);
+  border: 1px solid #f4d27c;
+  padding: 1.5px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fff8e6;
+  letter-spacing: 0.4px;
+}
+
+.leji-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #b8231c 0%, #d93b30 100%);
+  border: 1px solid #f4c96b;
+  padding: 1.5px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fff4df;
+  letter-spacing: 0.4px;
+}
+
+.chronicle-fouji {
+  border: 1.5px solid #6bb8d9;
+  border-left: 5px solid #f2c464;
+  background: linear-gradient(135deg, rgba(28, 62, 74, 0.96) 0%, rgba(36, 28, 22, 0.98) 100%);
+  color: #f7f0e2;
+  box-shadow: 0 4px 20px rgba(46, 118, 144, 0.32);
+}
+
+.chronicle-leji {
+  border: 1.5px solid #e64d3e;
+  border-left: 5px solid #ff6352;
+  background: linear-gradient(135deg, rgba(84, 21, 18, 0.96) 0%, rgba(40, 14, 13, 0.98) 100%);
+  color: #fff1df;
+  box-shadow: 0 4px 20px rgba(176, 32, 24, 0.38);
+}
+
+.ending-karma-strip {
+  margin: 0 16px 12px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(232, 192, 112, 0.52);
+  background: linear-gradient(180deg, rgba(40, 24, 19, 0.96) 0%, rgba(27, 17, 14, 0.98) 100%);
+  padding: 11px 13px;
+}
+
+.karma-seal-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.karma-seal-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #efe0c4;
 }
 
 .crash-counter-banner {
@@ -1549,7 +1647,152 @@ button:disabled {
   background: #3a231b;
 }
 
-/* ================= 三幕步进开局 + 草根投胎 + 洗髓觉醒样式 ================= */
+/* ================= 三幕满屏呼吸感布局 + 草根投胎 + 洗髓觉醒样式 ================= */
+.setup-stage {
+  flex: 1;
+  min-height: calc(100dvh - 40px);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.setup-stage-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 0 4px;
+}
+
+.setup-stage-footer {
+  margin-top: auto;
+  padding: 12px 16px 0;
+}
+
+.setup-hero-stage1 {
+  padding: 10px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.tang-hero-portrait-md {
+  width: 72px;
+  height: 96px;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(232, 192, 112, 0.92);
+  background-color: rgba(23, 16, 13, 0.86);
+  box-shadow: 0 8px 20px rgba(8, 4, 3, 0.72), 0 0 14px rgba(212, 162, 76, 0.18);
+}
+
+.tang-hero-portrait-md img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+  display: block;
+}
+
+.origin-omen-box {
+  margin-top: 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(232, 192, 112, 0.34);
+  background: linear-gradient(135deg, rgba(20, 12, 10, 0.72) 0%, rgba(44, 28, 20, 0.66) 100%);
+  padding: 10px 12px;
+}
+
+.origin-keepsake-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 196, 100, 0.45);
+  background: rgba(212, 162, 76, 0.13);
+  padding: 1.5px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #f4d382;
+}
+
+.origin-ladder-strip {
+  margin: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 162, 76, 0.30);
+  background: linear-gradient(180deg, rgba(36, 23, 19, 0.92) 0%, rgba(25, 16, 13, 0.96) 100%);
+  padding: 10px 12px;
+}
+
+.origin-ladder-row {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.origin-ladder-node {
+  flex: 1;
+  border-radius: 7px;
+  border: 1px solid rgba(212, 162, 76, 0.25);
+  background: rgba(18, 11, 9, 0.68);
+  padding: 6px 4px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #e6d2b5;
+  line-height: 1.25;
+}
+
+.origin-ladder-node.is-start {
+  border-color: rgba(226, 86, 74, 0.65);
+  color: #ffb8ac;
+}
+
+.origin-ladder-node.is-peak {
+  border-color: rgba(242, 196, 100, 0.78);
+  background: rgba(74, 48, 20, 0.56);
+  color: #fae096;
+}
+
+.origin-ladder-arrow {
+  color: rgba(232, 192, 112, 0.62);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.traits-list-spread {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stat-pip-track {
+  margin-top: 5px;
+  display: flex;
+  gap: 4px;
+}
+
+.stat-pip {
+  height: 5px;
+  flex: 1;
+  border-radius: 999px;
+  background: rgba(212, 162, 76, 0.14);
+}
+
+.stat-pip.is-filled {
+  background: linear-gradient(90deg, #c94b3b 0%, #f2c464 100%);
+}
+
+.stat-pip.is-low {
+  background: #d94b3d;
+}
+
 .setup-stepper {
   margin: 8px 16px 0;
   display: flex;
@@ -1637,9 +1880,9 @@ button:disabled {
 
 /* 第一幕：投胎大签卡 */
 .origin-lot-card {
-  margin: 12px 16px 0;
-  border-radius: 15px;
-  padding: 16px 15px;
+  margin: 0 16px;
+  border-radius: 16px;
+  padding: 18px 16px 16px;
   position: relative;
   overflow: hidden;
   transition: transform 0.16s ease, border-color 0.2s ease;
@@ -1703,21 +1946,21 @@ button:disabled {
 }
 
 .origin-base-grid {
-  margin-top: 13px;
+  margin-top: 14px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
+  gap: 8px;
 }
 
 .origin-base-cell {
-  border-radius: 9px;
-  border: 1px solid rgba(212, 162, 76, 0.24);
-  background: rgba(18, 11, 9, 0.64);
-  padding: 7px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 162, 76, 0.28);
+  background: rgba(18, 11, 9, 0.68);
+  padding: 10px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
 
 .origin-base-cell.is-neg {
@@ -1764,13 +2007,13 @@ button:disabled {
 }
 
 .tang-trait-compact {
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid rgba(212, 162, 76, 0.24);
   background-color: rgba(36, 23, 19, 0.94);
-  padding: 8px 10px;
+  padding: 10px 11px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   text-align: left;
   cursor: pointer;
   transition: border-color 0.14s ease, transform 0.1s ease, background 0.14s ease;
@@ -5646,6 +5889,8 @@ return {
         baseStats: { LIT: 1, WLT: 0, NET: 0, HLT: 2 },
         engineOriginId: 'longxi_farm',
         summary: '破碗一只、冬夜盖草，狗见你都绕道走。',
+        omenVerse: '破碗装不住长安雪，今朝泥涂客，他日曲江人。',
+        keepsake: '缺口粗陶碗',
         routeBias: '泥里求生 · 绝地翻盘',
       },
       {
@@ -5659,6 +5904,8 @@ return {
         baseStats: { LIT: 0, WLT: 1, NET: 0, HLT: 3 },
         engineOriginId: 'xishi_caravan',
         summary: '浑身马粪味，但腿脚贼利索，听惯商贩骂街。',
+        omenVerse: '莫笑朱雀街边扫尘人，西市风向早听透三分。',
+        keepsake: '磨损竹扫帚',
         routeBias: '市井混熟 · 扛造能熬',
       },
       {
@@ -5672,6 +5919,8 @@ return {
         baseStats: { LIT: 2, WLT: 0, NET: 0, HLT: 1 },
         engineOriginId: 'changan_bookshop',
         summary: '偷背少爷策论被管家打出门，怀里只揣半本破诗卷。',
+        omenVerse: '今日高门逐冷客，来春雁塔刻寒名。',
+        keepsake: '半册残破诗卷',
         routeBias: '偷读寒窗 · 忍辱雪耻',
       },
       {
@@ -5685,6 +5934,8 @@ return {
         baseStats: { LIT: 1, WLT: -1, NET: 0, HLT: 2 },
         engineOriginId: 'jiangnan_tea',
         summary: '阿爹赌输铺子留下一沓欠条，开局先背债！',
+        omenVerse: '负债渡渭水，烂账逼出铁算盘。',
+        keepsake: '一沓红印欠条',
         routeBias: '背债逃荒 · 商路翻身',
       },
       {
@@ -5698,6 +5949,8 @@ return {
         baseStats: { LIT: 0, WLT: 2, NET: -1, HLT: 2 },
         engineOriginId: 'hexi_garrison',
         summary: '眼神贼溜溜，街坊见你先捂钱袋，歪门邪道倒熟。',
+        omenVerse: '暗巷惯看人心鬼蜮，一念洗白反成奇才。',
+        keepsake: '旧铜暗巷令',
         routeBias: '暗巷摸爬 · 洗白改命',
       },
       {
@@ -5711,6 +5964,8 @@ return {
         baseStats: { LIT: 1, WLT: 1, NET: 1, HLT: 3 },
         engineOriginId: 'longxi_farm',
         summary: '半亩租田三间泥屋，粗粮胡饼管够，力气还算实诚。',
+        omenVerse: '麦浪里熬出硬脊梁，稳步西行入长安。',
+        keepsake: '磨亮老木锄',
         routeBias: '老实耕读 · 一步一印',
       },
       {
@@ -5724,6 +5979,8 @@ return {
         baseStats: { LIT: 2, WLT: 1, NET: 1, HLT: 2 },
         engineOriginId: 'luoyang_print',
         summary: '整天帮掌柜刷墨刨枣木板，顺手认了一肚子杂字。',
+        omenVerse: '十年替人刻文章，终有一日印己名。',
+        keepsake: '枣木刻字刀',
         routeBias: '手艺糊口 · 借墨成才',
       },
       {
@@ -5737,6 +5994,8 @@ return {
         baseStats: { LIT: 1, WLT: 1, NET: 1, HLT: 3 },
         engineOriginId: 'zhongnan_herb',
         summary: '天不亮背竹篓进山挖柴胡黄精，腿脚耐走识草药。',
+        omenVerse: '终南云深藏隐客，半篓柴胡换青云。',
+        keepsake: '旧竹采药篓',
         routeBias: '山野强骨 · 结缘隐士',
       },
       {
@@ -5750,6 +6009,8 @@ return {
         baseStats: { LIT: 3, WLT: 2, NET: 1, HLT: 2 },
         engineOriginId: 'changan_bookshop',
         summary: '阿爷守着半间旧书摊，不愁两顿胡饼，常听举子侃科举。',
+        omenVerse: '旧墨书香绕檐下，长安风波正待君。',
+        keepsake: '半箱旧诗集',
         routeBias: '薄产小康 · 稳攀科第',
       },
     ];
@@ -6344,10 +6605,11 @@ return {
       return list;
     }
 
-    // 十字路口高危生杀检定表（草根硬核难度：达标高回报 vs 盲冲/投机直接重伤出局）
+    // 十字路口高危生杀检定表（内部严格检定不缩水，按钮上只展示非剧透的人味氛围短签）
     const CHOICE_RULES = {
       youth_study: {
         tier: 'high',
+        vibeTag: '寒窗硬扛',
         reqs: [{ key: 'HLT', min: 4 }, { key: 'LIT', min: 2 }],
         reward: { LIT: 2, HLT: 1 },
         backlash: { HLT: -3, MOOD: -3 },
@@ -6356,6 +6618,7 @@ return {
       },
       youth_trade: {
         tier: 'high',
+        vibeTag: '走南闯北',
         reqs: [{ key: 'WLT', min: 3 }],
         reward: { WLT: 2, NET: 1 },
         backlash: { WLT: -5, MOOD: -3 },
@@ -6364,10 +6627,12 @@ return {
       },
       youth_martial: {
         tier: 'steady',
+        vibeTag: '稳扎稳打',
         reward: { HLT: 1 },
       },
       path_keju: {
         tier: 'high',
+        vibeTag: '负笈赴京',
         reqs: [{ key: 'LIT', min: 5 }],
         reward: { LIT: 2, NET: 1 },
         backlash: { NET: -4, MOOD: -3, WLT: -3 },
@@ -6376,6 +6641,7 @@ return {
       },
       path_merchant: {
         tier: 'high',
+        vibeTag: '商海押注',
         reqs: [{ key: 'WLT', min: 4 }],
         reward: { WLT: 2, NET: 1 },
         backlash: { WLT: -6, MOOD: -3 },
@@ -6384,6 +6650,7 @@ return {
       },
       path_ranger: {
         tier: 'high',
+        vibeTag: '仗剑搏命',
         reqs: [{ key: 'HLT', min: 6 }],
         reward: { HLT: 1, NET: 1 },
         backlash: { HLT: -5, MOOD: -3 },
@@ -6392,15 +6659,17 @@ return {
       },
       pick_jinshi: {
         tier: 'high',
+        vibeTag: '豪赌一把',
         reqs: [{ key: 'LIT', min: 8 }],
         reward: { LIT: 2, NET: 1 },
         backlash: { NET: -5, MOOD: -4, HLT: -3 },
         backlashTitle: '狂报进士反噬',
         backlashText: '诗赋底子远未及格便硬押百中取一的进士科，预考卷被主考画满红叉当众羞辱！',
       },
-      pick_mingjing: { tier: 'steady', reward: { LIT: 1 } },
+      pick_mingjing: { tier: 'steady', vibeTag: '徐图进取', reward: { LIT: 1 } },
       xingjuan_tea: {
         tier: 'high',
+        vibeTag: '打点周旋',
         reqs: [{ key: 'WLT', min: 3 }],
         reward: { NET: 2 },
         backlash: { WLT: -6, MOOD: -3 },
@@ -6409,6 +6678,7 @@ return {
       },
       xingjuan_bare: {
         tier: 'high',
+        vibeTag: '孤高傲骨',
         reqs: [{ key: 'LIT', min: 10 }],
         reward: { NET: 3, MOOD: 2 },
         backlash: { NET: -6, MOOD: -4 },
@@ -6417,6 +6687,7 @@ return {
       },
       xingjuan_pingkang: {
         tier: 'high',
+        vibeTag: '借势扬名',
         reqs: [{ key: 'LIT', min: 7 }, { key: 'WLT', min: 2 }],
         reward: { NET: 2, MOOD: 2 },
         backlash: { WLT: -5, NET: -4, MOOD: -3 },
@@ -6425,6 +6696,7 @@ return {
       },
       exam_help: {
         tier: 'high',
+        vibeTag: '雪中送炭',
         reqs: [{ key: 'HLT', min: 6 }],
         reward: { NET: 2, MOOD: 2 },
         backlash: { HLT: -5, MOOD: -3 },
@@ -6433,10 +6705,12 @@ return {
       },
       exam_focus: {
         tier: 'steady',
+        vibeTag: '独善其身',
         reward: { LIT: 1 },
       },
       retry_keju: {
         tier: 'high',
+        vibeTag: '破釜沉舟',
         reqs: [{ key: 'HLT', min: 5 }, { key: 'WLT', min: 2 }],
         reward: { LIT: 2, NET: 2 },
         backlash: { HLT: -5, WLT: -5, MOOD: -4 },
@@ -6445,15 +6719,17 @@ return {
       },
       go_mufu: {
         tier: 'high',
+        vibeTag: '远赴边塞',
         reqs: [{ key: 'HLT', min: 5 }],
         reward: { NET: 2 },
         backlash: { HLT: -5, MOOD: -3 },
         backlashTitle: '出关水土不服',
         backlashText: '体弱出阳关赶上沙暴，一路咳血险些折在凉州道上！',
       },
-      go_hermit: { tier: 'steady', reward: { MOOD: 1 } },
+      go_hermit: { tier: 'steady', vibeTag: '暂避锋芒', reward: { MOOD: 1 } },
       libu_upright: {
         tier: 'high',
+        vibeTag: '据理力争',
         reqs: [{ key: 'LIT', min: 11 }],
         reward: { NET: 3, WLT: 2 },
         backlash: { NET: -6, MOOD: -4 },
@@ -6462,6 +6738,7 @@ return {
       },
       libu_clan: {
         tier: 'high',
+        vibeTag: '借势登阶',
         reqs: [{ key: 'NET', min: 7 }],
         reward: { NET: 2, WLT: 2 },
         backlash: { NET: -6, WLT: -5, MOOD: -3 },
@@ -6470,6 +6747,7 @@ return {
       },
       ledger_burn: {
         tier: 'high',
+        vibeTag: '硬顶到底',
         reqs: [{ key: 'NET', min: 8 }],
         reward: { NET: 3, MOOD: 2 },
         backlash: { NET: -6, WLT: -4, MOOD: -3 },
@@ -6478,13 +6756,15 @@ return {
       },
       ledger_share: {
         tier: 'trap',
-        trapLabel: '☠ 贪墨暗雷 · 极易遭御史弹劾革职',
+        vibeTag: '顺水推舟',
+        twistType: 'leji',
         backlash: { NET: -7, MOOD: -4 },
         backlashTitle: '冰敬暗账东窗事发',
         backlashText: '收受三成冰敬的密折刚到年底就被御史台暗桩截获！满朝哗然，清望暴跌！',
       },
       open_granary: {
         tier: 'high',
+        vibeTag: '孤勇担责',
         reqs: [{ key: 'NET', min: 10 }],
         reward: { NET: 4, MOOD: 3 },
         backlash: { NET: -7, HLT: -4, MOOD: -4 },
@@ -6493,6 +6773,7 @@ return {
       },
       wait_edict: {
         tier: 'high',
+        vibeTag: '循规破费',
         reqs: [{ key: 'WLT', min: 3 }],
         reward: { NET: 1 },
         backlash: { WLT: -6, HLT: -3, MOOD: -3 },
@@ -6501,6 +6782,7 @@ return {
       },
       biz_umbrella: {
         tier: 'high',
+        vibeTag: '豪赌天时',
         reqs: [{ key: 'WLT', min: 6 }],
         reward: { WLT: 3, MOOD: 2 },
         backlash: { WLT: -7, MOOD: -4 },
@@ -6509,6 +6791,7 @@ return {
       },
       biz_feiqian: {
         tier: 'high',
+        vibeTag: '另辟蹊径',
         reqs: [{ key: 'WLT', min: 8 }, { key: 'NET', min: 5 }],
         reward: { WLT: 4, NET: 3 },
         backlash: { WLT: -8, NET: -5, MOOD: -4 },
@@ -6517,27 +6800,31 @@ return {
       },
       sell_fair: {
         tier: 'steady',
+        vibeTag: '细水长流',
         reward: { NET: 2, WLT: 1 },
       },
       hoard_grain: {
         tier: 'trap',
-        trapLabel: '☠ 发国难财暗雷 · 必招官民怒火',
+        vibeTag: '趁势逐利',
+        twistType: 'leji',
         backlash: { NET: -8, WLT: -5, MOOD: -4 },
         backlashTitle: '哄抬米价遭抄查',
         backlashText: '饥民愤怒砸烂粮栈招牌，京兆尹顺势查封黑账罚没重金，臭名远扬！',
       },
       mufu_ambush: {
         tier: 'high',
+        vibeTag: '奇兵险招',
         reqs: [{ key: 'HLT', min: 7 }, { key: 'LIT', min: 9 }],
         reward: { NET: 4, MOOD: 2 },
         backlash: { NET: -6, HLT: -5, MOOD: -4 },
         backlashTitle: '雪夜奇袭大败',
         backlashText: '文韬武略未至火候便强献险策，轻骑陷入雪谷埋伏，军法问责几乎掉头！',
       },
-      mufu_defend: { tier: 'steady', reward: { NET: 1, WLT: 1 } },
-      hermit_refuse: { tier: 'steady', reward: { MOOD: 1, LIT: 1 } },
+      mufu_defend: { tier: 'steady', vibeTag: '稳扎稳打', reward: { NET: 1, WLT: 1 } },
+      hermit_refuse: { tier: 'steady', vibeTag: '守拙藏锋', reward: { MOOD: 1, LIT: 1 } },
       hermit_accept: {
         tier: 'high',
+        vibeTag: '借梯登高',
         reqs: [{ key: 'LIT', min: 10 }, { key: 'NET', min: 8 }],
         reward: { NET: 3, WLT: 2 },
         backlash: { NET: -6, MOOD: -4 },
@@ -6546,6 +6833,7 @@ return {
       },
       ranger_stand: {
         tier: 'high',
+        vibeTag: '拔刀相助',
         reqs: [{ key: 'HLT', min: 8 }],
         reward: { NET: 3, MOOD: 2 },
         backlash: { HLT: -6, WLT: -4, MOOD: -3 },
@@ -6554,6 +6842,7 @@ return {
       },
       ranger_wit: {
         tier: 'high',
+        vibeTag: '暗藏玄机',
         reqs: [{ key: 'NET', min: 4 }],
         reward: { NET: 2, WLT: 2 },
         backlash: { NET: -5, WLT: -5, MOOD: -3 },
@@ -6562,6 +6851,7 @@ return {
       },
       late_book: {
         tier: 'high',
+        vibeTag: '呕心沥血',
         reqs: [{ key: 'HLT', min: 5 }, { key: 'LIT', min: 10 }],
         reward: { LIT: 2, NET: 2 },
         backlash: { HLT: -5, MOOD: -3 },
@@ -6570,14 +6860,468 @@ return {
       },
       late_bridge: {
         tier: 'high',
+        vibeTag: '散财结善',
         reqs: [{ key: 'WLT', min: 6 }],
         reward: { NET: 3 },
         backlash: { WLT: -6, MOOD: -3 },
         backlashTitle: '修桥欠款烂尾',
         backlashText: '财力不足强修三座石桥，石匠包工围堵大门讨工钱！',
       },
-      late_travel: { tier: 'steady', reward: { HLT: 2, MOOD: 2 } },
+      late_travel: { tier: 'steady', vibeTag: '看淡浮沉', reward: { HLT: 2, MOOD: 2 } },
     };
+
+    // 原有十字路口额外挂载的「乐极生悲 / 否极泰来」动态因果回旋镖
+    const LEGACY_CHOICE_KARMA = {
+      exam_help: {
+        onlyOnPass: true,
+        delaySteps: 3,
+        twistType: 'fouji',
+        title: '考棚雪中送炭 · 善缘开花',
+        text: '当年考棚里受你半块银丝炭与胡饼的寒门举子，如今竟官拜礼部员外郎！听闻你在长安遇坎，连夜登门替你疏通要害、举荐清流！',
+        reaction: '那旧友握紧你手笑道：「腊月考棚冻得快没命那夜，你分我的半块炭，我记了一辈子！」',
+        deltas: { NET: 3, MOOD: 2, LIT: 1 },
+      },
+      sell_fair: {
+        onlyOnPass: false,
+        delaySteps: 2,
+        twistType: 'fouji',
+        title: '平价售米 · 义商招牌引大单',
+        text: '旱年拒绝发国难财的好名声传遍两京，京兆百姓联名赠你「长安义商」金匾，三大江南茶帮直接把利润最厚的大单全交给你独家经手！',
+        reaction: '茶帮东家拱手敬茶：「跟着不赚黑心钱的人合伙，银子才落得踏实！」',
+        deltas: { WLT: 3, NET: 2, MOOD: 2 },
+      },
+      xingjuan_pingkang: {
+        onlyOnPass: true,
+        chance: 0.6,
+        delaySteps: 2,
+        twistType: 'leji',
+        title: '平康风流词 · 遭古板清流暗讽',
+        text: '当初在平康坊砸钱填词红极一时，谁料几年后礼部换了位最恨轻浮的古板主考，翻出你旧词当堂批了句「流连歌馆、华而不实」，好端端的前程平添暗绊！',
+        reaction: '同科私下叹气：「长安风向变得快，当年越风光的艳词，如今越成了把柄！」',
+        deltas: { NET: -3, MOOD: -2 },
+      },
+      xingjuan_bare: {
+        onlyOnPass: false,
+        delaySteps: 2,
+        twistType: 'fouji',
+        title: '寒士清骨诗 · 废纸堆里惊动阁老',
+        text: '当年你一文不给被门房扔进废纸篓的那册清诗，偏巧被路过书房的翰林老阁老拾起细读！老阁老拍案叹绝，亲笔为你题跋传抄满长安！',
+        reaction: '门房听说后脸都绿了：「谁能想到那穷书生硬递的卷子，竟真入了阁老青眼！」',
+        deltas: { LIT: 2, NET: 3, MOOD: 2 },
+      },
+    };
+
+    // 8 条大唐高张力原创因果反转支线（4 条乐极生悲暗刀 + 4 条否极泰来逆袭，14~48 岁穿插触发，绝不明牌剧透好坏）
+    const TANG_SIDE_QUESTS = [
+      // ===== 乐极生悲暗刀线 1：西市盘下“稳赚”旺铺 =====
+      {
+        id: 'sq_leji_shop',
+        category: 'leji',
+        minAge: 14,
+        maxAge: 36,
+        sceneTag: 'market',
+        title: '西市急转的“稳赚”旺铺',
+        text: '西市十字路口一间临街酒肆急着脱手，掌柜红着眼圈说老母病重急用钱，半价就能连契带铺盘给你，里头新酿胡酒摆得满满当当。',
+        choices: [
+          {
+            id: 'sq_shop_grab',
+            label: '趁他急用钱，咬牙半价抄底吃进',
+            subHint: '地段黄金、转手就能翻倍，眼看就是白捡的肥肉',
+            vibeTag: '抢占先机',
+            immediateEffect: { WLT: 2, MOOD: 2 },
+            immediateText: '你当场拍银过契接手铺面，当晚开张客似云来，数着哗哗进账的开元通宝，暗笑前东家真是老实冤大头！',
+            immediateReaction: '跑堂小二满脸堆笑：「东家好眼光，咱这铺子躺着都能数钱！」',
+            delayedKarma: {
+              delaySteps: 2,
+              twistType: 'leji',
+              title: '西市旺铺私盐案发',
+              text: '正盘算着扩建二楼雅间，京兆府差役忽然踹开大门贴上封条——前东家暗中囤积官府私盐、欠下巨额盐税连夜卷款跑路，房契既已过户到你名下，连铺带货全数查抄抵税！',
+              reaction: '隔壁老胡商摇头叹气：「长安西市哪有白捡的馅饼？越是急着半价塞给你的热铺子，底下的坑越深！」',
+              deltas: { WLT: -5, NET: -3, MOOD: -3 },
+            },
+          },
+          {
+            id: 'sq_shop_audit',
+            label: '宁可倒贴几贯请老牙人查清三年旧账',
+            subHint: '费时破财，好铺子八成会被别人抢先截胡',
+            vibeTag: '多留个心眼',
+            immediateEffect: { WLT: -1, MOOD: -1 },
+            immediateText: '你白白掏了查账润笔费，果不其然，转头那间旺铺就被隔壁阔绰财主抢先盘走，伙计直埋怨你磨叽错失大财。',
+            immediateReaction: '街坊撇嘴笑你：「煮熟的鸭子还能放飞，胆子这么小怎么发财？」',
+            delayedKarma: {
+              delaySteps: 2,
+              twistType: 'fouji',
+              title: '识破旧账 · 逃过私盐抄家劫',
+              text: '不出两载，那间酒肆果然爆出前东家私盐税案，抢先盘铺的财主被官府抄得倾家荡产！西市行首听闻你当年一眼看出账面猫腻，反手邀你坐镇商行核账分红！',
+              reaction: '老牙人挑起大拇指：「全西市就你脑子清醒，没跳进那口滚油锅！」',
+              deltas: { WLT: 3, NET: 3, MOOD: 2 },
+            },
+          },
+          {
+            id: 'sq_shop_pass',
+            label: '摆摆手转身就走，不碰天降横财',
+            subHint: '眼睁睁看着热闹生意溜走，只图晚上睡踏实',
+            vibeTag: '守住本分',
+            immediateEffect: { MOOD: 1, NET: 1 },
+            immediateText: '你按紧荷包转身离开西市，虽瞧着那铺子连红数月有点眼热，心里到底踏实。',
+            immediateReaction: '路边茶摊老汉点点头：「便宜占尽的买卖，十有八九藏着钩子。」',
+            delayedKarma: {
+              delaySteps: 2,
+              twistType: 'fouji',
+              title: '旧铺东窗事发 · 幸未入局',
+              text: '听闻那间西市旺铺牵出私盐重案遭连夜抄封，当初劝你下手的朋友全都惊出一身冷汗，纷纷赞你定力过人！',
+              reaction: '茶肆众商举杯敬你：「忍住不贪那一口便宜，比赚十贯钱还难得！」',
+              deltas: { MOOD: 2, NET: 1 },
+            },
+          },
+        ],
+      },
+
+      // ===== 乐极生悲暗刀线 2：曲江春风得意宴请同科 =====
+      {
+        id: 'sq_leji_banquet',
+        category: 'leji',
+        minAge: 17,
+        maxAge: 42,
+        sceneTag: 'qujiang',
+        title: '曲江春风得意宴请同科',
+        text: '你近日在长安略露锋芒，曲江畔一帮体面举子起哄要你做东包下画舫摆阔；另一头衣衫洗得发白的寒门旧友，正蹲在杏树下等你分壶粗茶。',
+        choices: [
+          {
+            id: 'sq_banquet_flex',
+            label: '一掷千金包画舫、点名乐，风光请遍同科',
+            subHint: '满江丝竹为你喝彩，这回终于把面子撑到天上去',
+            vibeTag: '一朝得志',
+            immediateEffect: { NET: 2, MOOD: 2, WLT: -1 },
+            immediateText: '画舫红灯映满曲江水，满船举子举杯奉承你「他日必居宰辅」，你喝得微醺飘飘然，真觉得半座长安都在脚下！',
+            immediateReaction: '席间众举子齐声哄抬：「贤兄这气派，长安谁人不知？」',
+            delayedKarma: {
+              delaySteps: 2,
+              twistType: 'leji',
+              title: '曲江摆阔惹来黑状反噬',
+              text: '当年画舫上被你压了风头的权贵子弟早就怀恨在心，趁御史风闻奏事之际联名递上黑状，参你「奢靡狎乐、酒后狂悖妄议朝政」，满城风评瞬间反转！',
+              reaction: '茶肆老翁呷口茶冷笑：「酒肉船上喊兄道弟，出事那天跑得比兔子还快！」',
+              deltas: { NET: -5, WLT: -2, MOOD: -3 },
+            },
+          },
+          {
+            id: 'sq_banquet_tea',
+            label: '推掉画舫起哄，提粗茶陪寒门旧友树下席地聊',
+            subHint: '被体面人背后笑话小家子气，场面冷冷清清',
+            vibeTag: '故交情重',
+            immediateEffect: { NET: -1, MOOD: 1 },
+            immediateText: '画舫上那帮锦衣举子嗤笑你「穷酸上不了台面」，几个寒门旧友也没说客套话，只默默替你倒满一碗滚烫粗茶。',
+            immediateReaction: '岸边阔少斜眼嗤笑：「泥腿子终究是泥腿子，连顿体面席都舍不得摆！」',
+            delayedKarma: {
+              delaySteps: 3,
+              twistType: 'fouji',
+              title: '寒门旧友连袂力挺登青云',
+              text: '当年杏树下陪你喝粗茶的两位寒门书生如今先后入了中书与御史台！听闻你遇风波，二人当夜联名作保、力荐你的文章与操守，直接为你打开清贵通途！',
+              reaction: '旧友大笑拍你肩膀：「长安锦上添花的多，肯陪穷书生坐草地喝粗茶的，就你一个！」',
+              deltas: { NET: 4, LIT: 2, MOOD: 2 },
+            },
+          },
+          {
+            id: 'sq_banquet_home',
+            label: '两头推辞装病闭门，省下钱去买几卷旧史',
+            subHint: '清清静静不掺和，落个不合群的名声',
+            vibeTag: '闭门自守',
+            immediateEffect: { LIT: 1, MOOD: 1 },
+            immediateText: '你关上木门点起半截残烛批注史书，耳根清净，倒也没惹出什么是非。',
+            immediateReaction: '房东嘟囔一句：「这书生怪癖得很，有热闹都不凑。」',
+          },
+        ],
+      },
+
+      // ===== 乐极生悲暗刀线 3：显贵管家招你做门客捷径 =====
+      {
+        id: 'sq_leji_patron',
+        category: 'leji',
+        minAge: 19,
+        maxAge: 46,
+        sceneTag: 'palace',
+        title: '显贵管家招你做红人门客',
+        text: '当朝红人王侍郎府的大管家亲自派马车来接，许诺只要入府替贵人代笔起草密奏，月俸翻三倍，年底直接保举实缺官身。',
+        choices: [
+          {
+            id: 'sq_patron_join',
+            label: '顺梯登高，立刻拜入王府做红人门客',
+            subHint: '少走十年弯路，门房与街坊见你全得弯腰行礼',
+            vibeTag: '顺水推舟',
+            immediateEffect: { WLT: 3, NET: 2, MOOD: 2 },
+            immediateText: '入府头一月便换上崭新绫罗直裰，月钱厚得沉手，连昔日瞧不起你的坊邻都拎着礼盒抢着攀亲！',
+            immediateReaction: '大管家眯眼拍你肩：「识时务的聪明人，在长安才站得快！」',
+            delayedKarma: {
+              delaySteps: 3,
+              twistType: 'leji',
+              title: '权门党争倾覆 · 险些连坐背锅',
+              text: '王侍郎一朝卷入朝堂党争倒台下狱，刑部抄府直接翻出你亲笔代拟的密折底稿！你拼命自证未涉贪墨侥幸保住小命，却被追缴厚赏、清望声名大跌！',
+              reaction: '老狱吏晃着铜锁叹道：「吃惯了权门的滚烫热饭，翻锅那天哪有不烫手的？」',
+              deltas: { NET: -5, WLT: -4, MOOD: -3 },
+            },
+          },
+          {
+            id: 'sq_patron_refuse',
+            label: '拱手婉拒，宁肯守着冷板凳慢慢熬',
+            subHint: '当面拂了红人面子，保不齐回头给你穿小鞋',
+            vibeTag: '先咽下这口气',
+            immediateEffect: { NET: -1, WLT: -1, MOOD: -1 },
+            immediateText: '大管家冷哼一声甩袖而去，果然接下来整年你在坊间处处碰壁，穷得连灯油都要省着点。',
+            immediateReaction: '邻舍替你急得直跺脚：「王侍郎府的青云梯都架到门口了，你咋往外推呢！」',
+            delayedKarma: {
+              delaySteps: 3,
+              twistType: 'fouji',
+              title: '权门倒台独你清白 · 清流破格提携',
+              text: '王侍郎党争败露牵连门客数十人尽数下狱，唯独你当年拒不入幕的硬骨头被清流大员当朝称赞！礼部与御史台赞你「不附权贵、明哲清正」，破格提携！',
+              reaction: '清流老臣捋须赞道：「烈火见真金，全长安就你没接那碗毒蜜酒！」',
+              deltas: { NET: 4, LIT: 2, MOOD: 2 },
+            },
+          },
+        ],
+      },
+
+      // ===== 乐极生悲暗刀线 4：科场前偶得“必中”押题秘卷 =====
+      {
+        id: 'sq_leji_crib',
+        category: 'leji',
+        minAge: 14,
+        maxAge: 34,
+        sceneTag: 'exam',
+        title: '考前暗巷的“必中”押题秘卷',
+        text: '大考前夜，一个自称礼部抄录小吏的瘦汉缩在暗巷，神秘兮兮塞来半卷墨迹未干的「今科主考原题策论」，只要两贯钱就能拿去背熟。',
+        choices: [
+          {
+            id: 'sq_crib_buy',
+            label: '咬牙掏钱买下，连夜死背押题秘卷',
+            subHint: '省掉十年苦熬，明天进场直接照抄封神',
+            vibeTag: '豪赌一把',
+            immediateTwist: 'leji',
+            immediateEffect: { LIT: -2, NET: -4, WLT: -2, MOOD: -3 },
+            immediateText: '你把秘卷背得滚瓜烂熟，次日坐进考棚挥笔照写——谁料主考官早知有人倒卖假题，特意埋下暗字反钓作弊！监考一眼识破雷同套语，当场革卷罚银、险些除名！',
+            immediateReaction: '贡院老卒撇嘴冷笑：「主考吃了三十年科场饭，专钓你们这帮想抄近道的！」',
+          },
+          {
+            id: 'sq_crib_burn',
+            label: '当场扯碎秘卷，凭平生所学老实下笔',
+            subHint: '万一是真题就白白错失良机，全靠真才实学硬考',
+            vibeTag: '凭本事说话',
+            immediateTwist: 'fouji',
+            immediateEffect: { LIT: 3, NET: 2, MOOD: 2 },
+            immediateText: '你强压悸动扯碎那卷来路不明的纸，入场沉心写出胸中实务策论。放榜那日听闻十几个背假题的举子全被拿问，唯独你文章切中时弊、获主考亲批「实诚奇才」！',
+            immediateReaction: '同场举子后怕拍胸：「幸亏你没贪那卷钓鱼假题，这回直接一战扬名！」',
+          },
+          {
+            id: 'sq_crib_report',
+            label: '记下瘦汉面貌，悄悄递条报给贡院巡卒',
+            subHint: '多管闲事没好处，还怕招来地头蛇报复',
+            vibeTag: '暗藏玄机',
+            immediateEffect: { MOOD: -1, NET: 1 },
+            immediateText: '巡卒当夜便拿了那贩卖假题的骗子，你却提心吊胆防着同伙报复，几晚没合过眼。',
+            immediateReaction: '客栈小二压低声劝你：「书生家出门在外，少管暗巷闲事才稳当。」',
+            delayedKarma: {
+              delaySteps: 2,
+              twistType: 'fouji',
+              title: '暗破假题案 · 礼部嘉奖记清望',
+              text: '礼部顺藤摸瓜端掉整个科场骗局，查出是你匿名示警保全数十寒士前程，特发嘉奖赏银并在考课录上为你记下一笔硬邦邦清望！',
+              reaction: '礼部主事亲自登门致谢：「有胆有识还不图虚名，长安正缺你这号人物！」',
+              deltas: { NET: 3, WLT: 2, MOOD: 2 },
+            },
+          },
+        ],
+      },
+
+      // ===== 否极泰来逆袭线 1：破庙分半块硬胡饼给疯癫老乞 =====
+      {
+        id: 'sq_fouji_beggar',
+        category: 'fouji',
+        minAge: 14,
+        maxAge: 32,
+        sceneTag: 'home',
+        title: '破庙半块硬胡饼与疯老乞',
+        text: '深秋冷雨把你困在城南破庙，怀里只剩最后一块硌牙硬胡饼。墙角缩着个披头散发、满口胡话的疯老乞，直勾勾盯着你手里的饼咽口水。',
+        choices: [
+          {
+            id: 'sq_beggar_share',
+            label: '掰下大半块胡饼递过去，自己挨饿喝凉水',
+            subHint: '自己都快饿晕了还充善人，纯纯吃亏讨不着好',
+            vibeTag: '先吃这口亏',
+            immediateEffect: { HLT: -1, MOOD: -1 },
+            immediateText: '疯老乞一把抓过胡饼啃得满嘴渣子，连声谢都没说便翻身打呼。你饿得胃里直抽抽，冷风灌进脖领直打哆嗦。',
+            immediateReaction: '庙外避雨的行脚商笑你傻：「自己都吃不饱，还喂个疯老头，图啥呢？」',
+            delayedKarma: {
+              delaySteps: 3,
+              twistType: 'fouji',
+              title: '昔年翰林大儒回访亲授策论',
+              text: '三载后一个清朗清晨，那日破庙疯乞竟青衫整洁找上门来——他原是隐居终南的昔年翰林大儒，当年装疯避祸游历关中！感念你危难时肯分半块活命胡饼，亲授策论绝学并逢人举荐！',
+              reaction: '大儒抚掌大笑：「锦衣玉食里的施舍不算数，自己饿肚子掰出的那半块硬胡饼，值千金！」',
+              deltas: { LIT: 3, NET: 2, MOOD: 2, POEM: 2 },
+            },
+          },
+          {
+            id: 'sq_beggar_keep',
+            label: '背过身独自啃完胡饼，先保住自己力气',
+            subHint: '吃饱肚子最实在，自顾不暇哪管得了旁人',
+            vibeTag: '顾好眼前',
+            immediateEffect: { HLT: 1 },
+            immediateText: '你三口两口咽下胡饼，肚里总算有了底气，雨停后拍拍衣摆赶路去了。',
+            immediateReaction: '老乞缩回墙角咕哝两句疯话，谁也没再回头看谁。',
+          },
+          {
+            id: 'sq_beggar_mock',
+            label: '嫌他浑身馊味，骂走他独霸整堆干草',
+            subHint: '抢到庙里唯一干燥角落，美美睡上一整觉',
+            vibeTag: '先占好位',
+            immediateEffect: { HLT: 2, MOOD: 1 },
+            immediateText: '你几声喝骂撵走老乞，独享庙里最暖和的干草堆，一夜睡得香甜踏实。',
+            immediateReaction: '雨声哗哗落了一夜，你醒来伸个懒腰，觉得自己机灵得很。',
+            delayedKarma: {
+              delaySteps: 3,
+              twistType: 'leji',
+              title: '文会撞见大儒 · 往日恶语反噬',
+              text: '长安名流文会上，主评老翰林一抬头竟正是当年破庙被你骂走的疯老乞！老先生冷笑点评你的文章「字句尚可，奈何器量狭隘、刻薄寡恩」，满座哗然！',
+              reaction: '同席举子纷纷侧目：「连落魄老者都容不下，这人品可算全长安出名了！」',
+              deltas: { NET: -4, MOOD: -2 },
+            },
+          },
+        ],
+      },
+
+      // ===== 否极泰来逆袭线 2：替被诬陷的西域落魄胡商扛罪赔银 =====
+      {
+        id: 'sq_fouji_merchant',
+        category: 'fouji',
+        minAge: 16,
+        maxAge: 40,
+        sceneTag: 'market',
+        title: '西市落魄胡商遭栽赃索银',
+        text: '西市市署门前，一个曾借你躲过雨的落魄粟特胡商被人栽赃偷换官马鞍，眼看要挨三十杀威棒赶出关外，衙役开口说交出罚银才肯私了。',
+        choices: [
+          {
+            id: 'sq_merchant_pay',
+            label: '掏出大半家底替他赔银扛事，当回全街冤大头',
+            subHint: '血本无归还惹一身骚，那胡商穷得叮当响看着根本翻不了身',
+            vibeTag: '硬扛这笔亏',
+            immediateEffect: { WLT: -2, MOOD: -1 },
+            immediateText: '你咬牙掏空大半积蓄替他填平罚银，胡商泣不成声连夜出西门而去，连张借据都没留。西市茶客全笑你傻得冒泡！',
+            immediateReaction: '茶肆众商拍腿狂笑：「拿真金白银救个过路穷胡商，这银子算打水漂咯！」',
+            delayedKarma: {
+              delaySteps: 4,
+              twistType: 'fouji',
+              title: '丝路胡商东山再起 · 奉上茶马干股',
+              text: '四载之后，一支绵延半条朱雀街的西域驼队停在你门前——当年那个落魄胡商竟已东山再起，成了执掌安西茶马商路的大萨保！他当街奉上丝路茶马干股红契，从此两京红利源源入袋！',
+              reaction: '当年笑你傻的西市茶客下巴都惊掉了：「谁能想到那破衣胡商真成了丝路财神！」',
+              deltas: { WLT: 4, MOOD: 2, NET: 2 },
+            },
+          },
+          {
+            id: 'sq_merchant_walk',
+            label: '低头混进人群装不认识，免得火烧到自己身上',
+            subHint: '保住钱袋和安稳日子，别揽无妄之灾',
+            vibeTag: '明哲保身',
+            immediateEffect: { WLT: 1, MOOD: -1 },
+            immediateText: '你捂紧钱袋快步离开市署，荷包一文未少，只是夜里想起胡商望过来的眼神，心头莫名堵得慌。',
+            immediateReaction: '市署门前很快散了场，长安城每天都有倒霉人，少你一个多管闲事照样转。',
+          },
+        ],
+      },
+
+      // ===== 否极泰来逆袭线 3：敢言顶撞上官被贬偏远荒县 =====
+      {
+        id: 'sq_fouji_demote',
+        category: 'fouji',
+        minAge: 21,
+        maxAge: 48,
+        sceneTag: 'palace',
+        title: '河工豆腐渣账目逼你画押',
+        text: '署衙核查河堤工程，权贵派来的监工硬要把偷工减料的烂泥堤报成「百年坚工」邀功，同僚全低头装瞎，朱笔递到你手里催着画押。',
+        choices: [
+          {
+            id: 'sq_demote_clash',
+            label: '当堂摔笔顶撞上官，宁可被贬荒县也不画黑押',
+            subHint: '仕途眼看当场完蛋，发配穷山恶水喝西北风',
+            vibeTag: '宁折不弯',
+            immediateEffect: { NET: -2, WLT: -1, MOOD: -1 },
+            immediateText: '上官拍案大怒，三日后一纸调令把你发配到偏远荒县做小吏。长安同僚避你如瘟神，人人都叹你这辈子算是彻底废了。',
+            immediateReaction: '同僚摇头私语：「一根筋撞南墙，这下发配荒县怕是一辈子回不了京了！」',
+            delayedKarma: {
+              delaySteps: 3,
+              twistType: 'fouji',
+              title: '躲过朝堂大清洗 · 荒县治水亲点回朝',
+              text: '三年后秋汛冲垮豆腐渣河堤，长安朝堂掀起大清洗，当年画押邀功的同僚全数下狱流放！你反因被贬躲过灭顶之灾，更在荒县带着百姓修渠治水立下大功，圣上御笔亲点召你回朝破格升迁！',
+              reaction: '昔日嘲笑你的京官如今在囚车里痛哭：「当年被贬荒县，竟是你天大的造化！」',
+              deltas: { NET: 4, LIT: 2, MOOD: 3 },
+            },
+          },
+          {
+            id: 'sq_demote_sign',
+            label: '赔笑低头顺手画押，混个圆滑体面先保前程',
+            subHint: '上官欢喜同僚夸乖，当月就有红封赏银与好差事',
+            vibeTag: '识时务者',
+            immediateEffect: { WLT: 2, NET: 1, MOOD: 1 },
+            immediateText: '监工眉开眼笑拍着你肩膀夸「懂事」，当月底果然多发一笔厚厚红封，同僚纷纷敬酒恭喜你步步高升。',
+            immediateReaction: '同僚凑耳笑道：「在长安混饭吃，睁一只眼闭一只眼才最舒服！」',
+            delayedKarma: {
+              delaySteps: 3,
+              twistType: 'leji',
+              title: '烂泥河堤决口 · 钦差按册追责',
+              text: '秋汛暴雨冲垮那段豆腐渣河堤！朝廷钦差彻查画押名册，你的私印赫然在列，昔日红封吐出来不够还惨遭重罚革望，险些丢了身家前程！',
+              reaction: '钦差冷声宣判：「签下这笔糊涂账时有多爽快，今日便要加倍吐出来！」',
+              deltas: { NET: -5, WLT: -3, MOOD: -3 },
+            },
+          },
+        ],
+      },
+
+      // ===== 否极泰来逆袭线 4：雨夜花光最后铜钱买下发霉破旧书箱 =====
+      {
+        id: 'sq_fouji_chest',
+        category: 'fouji',
+        minAge: 14,
+        maxAge: 36,
+        sceneTag: 'bookshop',
+        title: '雨夜发霉破书箱与最后铜钱',
+        text: '冷雨夜收摊前，崇仁坊旧货郎拖着一口浸了水、长满绿霉的破樟木书箱，喊价正好是你荷包里仅剩的买米钱——掀开盖子全是粘成砖头的残纸。',
+        choices: [
+          {
+            id: 'sq_chest_buy',
+            label: '魔怔般花光最后铜钱，扛走这口发霉破书箱',
+            subHint: '明早米缸见底，花光钱买一堆烂霉纸纯属犯傻',
+            vibeTag: '疯赌这一把',
+            immediateEffect: { WLT: -2, HLT: -1 },
+            immediateText: '你淋成落汤鸡扛回发臭的破木箱，房东婆娘指着满屋霉味骂你读傻了眼，当晚你饿着肚子守在炭盆边一张张烘书。',
+            immediateReaction: '旧货郎攥着铜钱偷乐：「这堆准备当柴烧的烂纸，居然真碰上个冤大头！」',
+            delayedKarma: {
+              delaySteps: 1,
+              twistType: 'fouji',
+              title: '霉箱夹层翻出绝世孤本秘注',
+              text: '次日天晴拆开松动的箱底木板暴晒，暗夹层里竟滑出一卷油纸紧封的贞观名臣孤本策论秘注！你连夜悟透其中经世精义，学识笔力陡升两层，直接改写命运！',
+              reaction: '旧货郎听说后拍红了大腿：「我扛了三个月当柴火卖的破箱子，里头竟藏着真金矿！」',
+              deltas: { LIT: 3, MOOD: 2, POEM: 2 },
+            },
+          },
+          {
+            id: 'sq_chest_rice',
+            label: '摇头留着铜钱买两斗糙米和半斤羊肉暖胃',
+            subHint: '雨夜吃顿热乎饭最实在，别瞎折腾',
+            vibeTag: '落袋为安',
+            immediateEffect: { HLT: 2, MOOD: 1 },
+            immediateText: '一锅热腾腾的羊肉胡饼下肚，浑身暖洋洋的，那口长霉破箱早被雨夜冲进了记忆角落。',
+            immediateReaction: '房东婆娘夸你实在：「饿着肚子读啥书，吃饱穿暖才是硬道理！」',
+          },
+        ],
+      },
+    ];
+
+    const FALLBACK_VIBE_TAGS = ['顺势而为', '暗藏玄机', '另谋出路', '放手一搏', '静观其变', '先看一步'];
+
+    function pickOptionVibeTag(opt, rule) {
+      if (opt && opt.vibeTag) return opt.vibeTag;
+      if (rule && rule.vibeTag) return rule.vibeTag;
+      const str = String((opt && opt.id) || 'opt');
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+      return FALLBACK_VIBE_TAGS[h % FALLBACK_VIBE_TAGS.length];
+    }
 
     // 大唐草根逆袭生存暗雷节点（高难度硬检定：偏科漏防或乱选必爆，精算可破）
     const CHECKPOINTS = [
@@ -6740,6 +7484,12 @@ return {
           survivedCrisis: 0,
           cleansedList: [],
           awakenedList: [],
+          karmaQueue: [],
+          firedSideQuests: [],
+          lastSideQuestStep: -3,
+          twistHistory: [],
+          lejiCount: 0,
+          foujiCount: 0,
         };
       }
       return state.hardcore;
@@ -6783,12 +7533,13 @@ return {
     function evaluateChoiceRisk(opt, state) {
       const rule = CHOICE_RULES[opt.id];
       const stats = state.stats;
+      const vibeText = pickOptionVibeTag(opt, rule);
+
       if (rule && rule.tier === 'trap') {
         return {
           tier: 'trap',
           pass: false,
-          badgeTone: 'risk-trap',
-          badgeText: rule.trapLabel || '☠ 投机暗雷 · 极易重罚反噬',
+          vibeText: vibeText,
           rule: rule,
           missing: [],
         };
@@ -6802,23 +7553,10 @@ return {
           }
         });
         const pass = missing.length === 0;
-        const reqStr = (rule.reqs || []).map(function (r) { return STAT_NAMES[r.key] + '≥' + r.min; }).join(' 且 ');
-        if (pass) {
-          return {
-            tier: 'high',
-            pass: true,
-            badgeTone: 'risk-pass',
-            badgeText: '⚡ 高回报达标（' + reqStr + '）',
-            rule: rule,
-            missing: [],
-          };
-        }
-        const shortStr = missing.map(function (m) { return '缺' + m.gap + '点' + m.label; }).join('、');
         return {
           tier: 'high',
-          pass: false,
-          badgeTone: 'risk-danger',
-          badgeText: '⚠ 强冲极危（需' + reqStr + ' · ' + shortStr + '）',
+          pass: pass,
+          vibeText: vibeText,
           rule: rule,
           missing: missing,
         };
@@ -6827,8 +7565,7 @@ return {
         return {
           tier: 'steady',
           pass: true,
-          badgeTone: 'risk-steady',
-          badgeText: '🛡 稳健守成 · 低风险',
+          vibeText: vibeText,
           rule: rule,
           missing: [],
         };
@@ -6838,8 +7575,7 @@ return {
         return {
           tier: 'overdraft_wlt',
           pass: false,
-          badgeTone: 'risk-danger',
-          badgeText: '⚠ 囊空举债 · 极易爆仓破产',
+          vibeText: vibeText,
           rule: null,
           missing: [{ key: 'WLT', label: '资财', min: 0, cur: stats.WLT, gap: 0 - stats.WLT }],
         };
@@ -6848,8 +7584,7 @@ return {
         return {
           tier: 'overdraft_hlt',
           pass: false,
-          badgeTone: 'risk-danger',
-          badgeText: '⚠ 病体硬撑 · 极易当场病倒',
+          vibeText: vibeText,
           rule: null,
           missing: [{ key: 'HLT', label: '体魄', min: 3, cur: stats.HLT, gap: 3 - stats.HLT }],
         };
@@ -6857,8 +7592,7 @@ return {
       return {
         tier: 'steady',
         pass: true,
-        badgeTone: 'risk-steady',
-        badgeText: '🛡 常规推演',
+        vibeText: vibeText,
         rule: null,
         missing: [],
       };
@@ -7267,8 +8001,122 @@ return {
       return null;
     }
 
+    function recordTwist(state, twistType, title, sourceTitle) {
+      if (!twistType) return;
+      const hc = ensureHardcoreBucket(state);
+      hc.twistHistory.push({
+        age: state.age,
+        type: twistType,
+        title: title,
+        sourceTitle: sourceTitle || title,
+      });
+      if (twistType === 'leji') hc.lejiCount += 1;
+      else if (twistType === 'fouji') hc.foujiCount += 1;
+    }
+
+    function runKarmaBoomerangIfAny(state) {
+      if (state.ended || state.activeChoice) return null;
+      const hc = ensureHardcoreBucket(state);
+      const dueIdx = hc.karmaQueue.findIndex(function (k) {
+        return k.triggerStep <= state.stepIndex;
+      });
+      if (dueIdx === -1) return null;
+
+      const item = hc.karmaQueue[dueIdx];
+      hc.karmaQueue.splice(dueIdx, 1);
+
+      const added = applyPatchDeltas(state, item.deltas);
+      const isLeji = item.twistType === 'leji';
+      const prefix = isLeji ? '💀 乐极生悲 · ' : '⚡ 否极泰来 · ';
+      recordTwist(state, item.twistType, item.title, item.sourceTitle);
+
+      if (isLeji) {
+        hc.backlashCount += 1;
+        hc.lastFatalMistake = {
+          source: 'choice',
+          age: state.age,
+          title: '乐极生悲 · ' + item.title,
+          optionLabel: item.sourceTitle || item.title,
+          detail: item.text,
+          shortGap: 3,
+        };
+      } else {
+        hc.highRiskWins += 1;
+      }
+
+      const entry = {
+        uid: state.age + '_karma_' + item.id + '_' + state.chronicle.length,
+        age: state.age,
+        title: prefix + item.title,
+        text: item.text,
+        reaction: item.reaction,
+        deltas: added,
+        kind: 'major',
+        boomerang: true,
+        twistType: item.twistType,
+        crisis: isLeji,
+        sceneTag: state.sceneTag,
+      };
+      state.chronicle = [entry].concat(state.chronicle);
+      state.lastTwistBanner = {
+        type: item.twistType,
+        age: state.age,
+        badge: isLeji ? '💀 乐极生悲 · 因果反噬' : '⚡ 否极泰来 · 柳暗花明',
+        title: item.title,
+        text: item.text,
+        reaction: item.reaction,
+        sourceTitle: item.sourceTitle || '',
+        deltas: added,
+      };
+      return state.lastTwistBanner;
+    }
+
+    function runSideQuestIfAny(state) {
+      if (state.ended || state.activeChoice) return null;
+      if (state.age < 14 || state.age > 48) return null;
+      const hc = ensureHardcoreBucket(state);
+      if (hc.firedSideQuests.length >= 5) return null;
+      if (state.stepIndex - hc.lastSideQuestStep < 2) return null;
+
+      const eligible = TANG_SIDE_QUESTS.filter(function (sq) {
+        if (hc.firedSideQuests.indexOf(sq.id) !== -1) return false;
+        return state.age >= sq.minAge && state.age <= sq.maxAge;
+      });
+      if (eligible.length === 0) return null;
+
+      // 优先穿插平衡「乐极生悲」与「否极泰来」支线，且保证 15 岁后极高概率遇上奇遇支线
+      const triggerChance = hc.firedSideQuests.length === 0 ? 0.92 : hc.firedSideQuests.length === 1 ? 0.78 : 0.68;
+      if (Math.random() >= triggerChance) return null;
+
+      const wantCat = hc.firedSideQuests.length % 2 === 0
+        ? (Math.random() < 0.5 ? 'leji' : 'fouji')
+        : (hc.firedSideQuests.some(function (id) { return id.indexOf('sq_leji_') === 0; }) &&
+           !hc.firedSideQuests.some(function (id) { return id.indexOf('sq_fouji_') === 0; }))
+            ? 'fouji'
+            : 'leji';
+      const preferred = eligible.filter(function (sq) { return sq.category === wantCat; });
+      const pool = preferred.length > 0 ? preferred : eligible;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+
+      hc.firedSideQuests.push(picked.id);
+      hc.lastSideQuestStep = state.stepIndex;
+
+      state.sceneTag = picked.sceneTag || state.sceneTag;
+      state.activeChoice = {
+        id: picked.id,
+        kind: 'choice',
+        isSideQuest: true,
+        category: picked.category,
+        title: picked.title,
+        text: picked.text,
+        sceneTag: picked.sceneTag,
+        choices: picked.choices,
+      };
+      return state.activeChoice;
+    }
+
     function stepNextAgeHardcore(prev, profile) {
-      const cleaned = Object.assign({}, prev, { lastCrisisBanner: null, lastGrowthBanner: null });
+      const cleaned = Object.assign({}, prev, { lastCrisisBanner: null, lastGrowthBanner: null, lastTwistBanner: null });
       ensureHardcoreBucket(cleaned);
       const res = E.stepNextAge(cleaned, profile);
       const st = Object.assign({}, res.state);
@@ -7277,23 +8125,41 @@ return {
       st.grassrootsOrigin = prev.grassrootsOrigin;
       st.lastCrisisBanner = null;
       st.lastGrowthBanner = null;
+      st.lastTwistBanner = null;
 
       let triggeredCrisis = false;
       let triggeredGrowth = false;
+      let triggeredTwist = null;
 
       if (!st.ended && !st.activeChoice) {
-        const lm = runCheckpointLandmineIfAny(st);
-        if (lm) {
-          triggeredCrisis = true;
+        const karma = runKarmaBoomerangIfAny(st);
+        if (karma) {
+          triggeredTwist = karma.type;
+          if (karma.type === 'leji') triggeredCrisis = true;
         } else {
-          const bite = runCurseBiteIfAny(st);
-          if (bite) triggeredCrisis = true;
+          const lm = runCheckpointLandmineIfAny(st);
+          if (lm) {
+            triggeredCrisis = true;
+          } else {
+            const sq = runSideQuestIfAny(st);
+            if (!sq) {
+              const bite = runCurseBiteIfAny(st);
+              if (bite) triggeredCrisis = true;
+            }
+          }
         }
       }
 
       const wipe = checkHardcoreWipeout(st, res.nextProfile || profile, triggeredCrisis);
       if (wipe) {
-        return { state: wipe.state, nextProfile: wipe.nextProfile, triggeredCrisis: true, triggeredGrowth: false, wipedOut: true };
+        return {
+          state: wipe.state,
+          nextProfile: wipe.nextProfile,
+          triggeredCrisis: true,
+          triggeredGrowth: false,
+          triggeredTwist: triggeredTwist,
+          wipedOut: true,
+        };
       }
 
       if (!st.ended) {
@@ -7304,17 +8170,154 @@ return {
         if (awakened) triggeredGrowth = true;
       }
 
-      return { state: st, nextProfile: res.nextProfile, triggeredCrisis: triggeredCrisis, triggeredGrowth: triggeredGrowth, wipedOut: false };
+      // 终局高光优先收入乐极生悲/否极泰来反转大事件
+      if (st.ended && st.chronicle && st.chronicle.length > 0) {
+        const twistMajors = st.chronicle.filter(function (c) {
+          return c.twistType || c.growth || c.crisis || c.kind === 'major' || c.boomerang || c.kind === 'choice';
+        });
+        st.highlights = (twistMajors.length >= 3 ? twistMajors : st.chronicle).slice(0, 3);
+      }
+
+      return {
+        state: st,
+        nextProfile: res.nextProfile,
+        triggeredCrisis: triggeredCrisis,
+        triggeredGrowth: triggeredGrowth,
+        triggeredTwist: triggeredTwist,
+        wipedOut: false,
+      };
     }
 
     function chooseOptionHardcore(prev, opt, profile) {
       const preStats = Object.assign({}, prev.stats);
-      const risk = evaluateChoiceRisk(opt, prev);
-      const activeTitle = (prev.activeChoice && prev.activeChoice.title) || '人生十字路口';
+      const activeChoice = prev.activeChoice;
+      const activeTitle = (activeChoice && activeChoice.title) || '人生十字路口';
 
-      const cleaned = Object.assign({}, prev, { lastCrisisBanner: null, lastGrowthBanner: null });
+      const cleaned = Object.assign({}, prev, { lastCrisisBanner: null, lastGrowthBanner: null, lastTwistBanner: null });
       ensureHardcoreBucket(cleaned);
 
+      // 分支一：大唐原创因果反转支线（不经过原引擎 chooseOption，直接本地落账并埋因果伏笔）
+      if (activeChoice && activeChoice.isSideQuest) {
+        const st = Object.assign({}, cleaned, {
+          activeChoice: null,
+          lastCrisisBanner: null,
+          lastGrowthBanner: null,
+          lastTwistBanner: null,
+        });
+        st.hardcore = cleaned.hardcore;
+        st.startStatsSnapshot = prev.startStatsSnapshot;
+        st.grassrootsOrigin = prev.grassrootsOrigin;
+
+        const added = applyPatchDeltas(st, opt.immediateEffect);
+        let triggeredCrisis = false;
+        let triggeredGrowth = false;
+        let triggeredTwist = opt.immediateTwist || null;
+
+        if (triggeredTwist === 'leji') {
+          triggeredCrisis = true;
+          recordTwist(st, 'leji', activeTitle, opt.label);
+          st.hardcore.backlashCount += 1;
+          st.hardcore.lastFatalMistake = {
+            source: 'choice',
+            age: st.age,
+            title: '乐极生悲 · ' + activeTitle,
+            optionLabel: opt.label,
+            detail: opt.immediateText,
+            shortGap: 3,
+          };
+          st.lastTwistBanner = {
+            type: 'leji',
+            age: st.age,
+            badge: '💀 乐极生悲 · 当场翻车',
+            title: activeTitle,
+            text: opt.immediateText,
+            reaction: opt.immediateReaction,
+            sourceTitle: opt.label,
+            deltas: added,
+          };
+        } else if (triggeredTwist === 'fouji') {
+          recordTwist(st, 'fouji', activeTitle, opt.label);
+          st.hardcore.highRiskWins += 1;
+          st.lastTwistBanner = {
+            type: 'fouji',
+            age: st.age,
+            badge: '⚡ 否极泰来 · 柳暗花明',
+            title: activeTitle,
+            text: opt.immediateText,
+            reaction: opt.immediateReaction,
+            sourceTitle: opt.label,
+            deltas: added,
+          };
+        }
+
+        if (opt.delayedKarma) {
+          st.hardcore.karmaQueue.push({
+            id: opt.id + '_karma_' + st.stepIndex,
+            triggerStep: st.stepIndex + (opt.delayedKarma.delaySteps || 2),
+            twistType: opt.delayedKarma.twistType,
+            title: opt.delayedKarma.title,
+            text: opt.delayedKarma.text,
+            reaction: opt.delayedKarma.reaction,
+            deltas: opt.delayedKarma.deltas,
+            sourceTitle: activeTitle + ' · ' + opt.label,
+          });
+        }
+
+        const entryPrefix = triggeredTwist === 'leji' ? '💀 乐极生悲 · ' : triggeredTwist === 'fouji' ? '⚡ 否极泰来 · ' : '';
+        const entry = {
+          uid: st.age + '_sq_' + opt.id + '_' + st.chronicle.length,
+          age: st.age,
+          title: entryPrefix + activeTitle + ' · ' + opt.label,
+          text: opt.immediateText,
+          reaction: opt.immediateReaction,
+          deltas: added,
+          kind: 'choice',
+          sideQuest: true,
+          twistType: triggeredTwist,
+          crisis: triggeredTwist === 'leji',
+          sceneTag: activeChoice.sceneTag || st.sceneTag,
+        };
+        st.chronicle = [entry].concat(st.chronicle);
+        st.lastReaction = {
+          optionLabel: opt.label,
+          reaction: opt.immediateReaction,
+          resultText: opt.immediateText,
+          deltas: added,
+          twistType: triggeredTwist,
+        };
+
+        const wipe = checkHardcoreWipeout(st, profile, true);
+        if (wipe) {
+          return {
+            state: wipe.state,
+            nextProfile: wipe.nextProfile,
+            triggeredCrisis: true,
+            triggeredGrowth: false,
+            triggeredTwist: triggeredTwist,
+            wipedOut: true,
+          };
+        }
+
+        if (!st.ended) {
+          if (triggeredCrisis) st.hardcore.survivedCrisis += 1;
+          const cleansed = checkCleanseCurse(st);
+          if (cleansed) triggeredGrowth = true;
+          const awakened = checkLateAwakening(st);
+          if (awakened) triggeredGrowth = true;
+        }
+
+        return {
+          state: st,
+          nextProfile: null,
+          triggeredCrisis: triggeredCrisis,
+          triggeredGrowth: triggeredGrowth,
+          triggeredTwist: triggeredTwist,
+          wipedOut: false,
+        };
+      }
+
+      // 分支二：原版大唐十字路口抉择（保留硬核生杀检定 + 叠加动态乐极生悲/否极泰来因果回旋镖）
+      const risk = evaluateChoiceRisk(opt, prev);
       const res = E.chooseOption(cleaned, opt, profile);
       const st = Object.assign({}, res.state);
       st.hardcore = cleaned.hardcore;
@@ -7322,8 +8325,10 @@ return {
       st.grassrootsOrigin = prev.grassrootsOrigin;
       st.lastCrisisBanner = null;
       st.lastGrowthBanner = null;
+      st.lastTwistBanner = null;
       let triggeredCrisis = false;
       let triggeredGrowth = false;
+      let triggeredTwist = null;
 
       function rollbackPositiveGains() {
         ['LIT', 'WLT', 'NET', 'HLT', 'MOOD'].forEach(function (k) {
@@ -7341,6 +8346,8 @@ return {
         rollbackPositiveGains();
         const extra = mergeDeltaList(applyPatchDeltas(st, risk.rule.backlash), cursePileOnPenalty());
         triggeredCrisis = true;
+        triggeredTwist = risk.rule.twistType || 'leji';
+        recordTwist(st, triggeredTwist, risk.rule.backlashTitle, activeTitle + ' · ' + opt.label);
         st.hardcore.backlashCount += 1;
         st.hardcore.lastFatalMistake = {
           source: 'choice',
@@ -7352,25 +8359,29 @@ return {
         };
         if (st.lastReaction) {
           st.lastReaction = Object.assign({}, st.lastReaction, {
-            reaction: '【☠ 昏招反噬 · ' + risk.rule.backlashTitle + '】' + risk.rule.backlashText,
-            resultText: st.lastReaction.resultText + ' —— 然而暗雷瞬间引爆，遭到朝野重罚！',
+            reaction: '【💀 乐极生悲 · ' + risk.rule.backlashTitle + '】' + risk.rule.backlashText,
+            resultText: st.lastReaction.resultText + ' —— 表面占尽便宜，转眼反遭朝野重罚！',
             deltas: extra,
+            twistType: triggeredTwist,
           });
         }
         if (st.chronicle[0]) {
           st.chronicle[0] = Object.assign({}, st.chronicle[0], {
             crisis: true,
-            title: '☠ ' + activeTitle + ' · ' + risk.rule.backlashTitle,
+            twistType: triggeredTwist,
+            title: '💀 乐极生悲 · ' + risk.rule.backlashTitle,
             reaction: risk.rule.backlashText,
             deltas: extra,
           });
         }
-        st.lastCrisisBanner = {
-          type: 'backlash',
+        st.lastTwistBanner = {
+          type: 'leji',
           age: st.age,
+          badge: '💀 乐极生悲 · 贪捷径翻车',
           title: risk.rule.backlashTitle,
           text: risk.rule.backlashText,
-          detail: '投机取巧触发铁血反噬 · 切勿心存侥幸',
+          reaction: '占便宜的捷径，往往早暗中标好了价码！',
+          sourceTitle: opt.label,
           deltas: extra,
         };
       } else if (risk.tier === 'high' && risk.rule) {
@@ -7380,7 +8391,7 @@ return {
           if (bonus.length > 0) {
             if (st.lastReaction) {
               st.lastReaction = Object.assign({}, st.lastReaction, {
-                resultText: st.lastReaction.resultText + ' 【底气过硬 · 高风险高回报额外加赏！】',
+                resultText: st.lastReaction.resultText + ' 【底气过硬 · 这一步押中了大运！】',
                 deltas: mergeDeltaList(st.lastReaction.deltas, bonus),
               });
             }
@@ -7396,7 +8407,7 @@ return {
           triggeredCrisis = true;
           const shortGap = risk.missing[0] ? risk.missing[0].gap : 2;
           const gapDesc = risk.missing.map(function (m) {
-            return m.label + '仅' + m.cur + '（需≥' + m.min + '，差' + m.gap + '点）';
+            return m.label + '仅' + m.cur + '（差' + m.gap + '点底气）';
           }).join('，');
           st.hardcore.backlashCount += 1;
           st.hardcore.lastFatalMistake = {
@@ -7409,8 +8420,8 @@ return {
           };
           if (st.lastReaction) {
             st.lastReaction = Object.assign({}, st.lastReaction, {
-              reaction: '【⚠ 强冲反噬 · ' + risk.rule.backlashTitle + '】' + risk.rule.backlashText,
-              resultText: '前置底气不足（' + gapDesc + '），盲目强冲惨遭反噬！',
+              reaction: '【⚠ 功亏一篑 · ' + risk.rule.backlashTitle + '】' + risk.rule.backlashText,
+              resultText: '底子还没攒够（' + gapDesc + '），贸然硬拼反吃了大亏！',
               deltas: extra,
             });
           }
@@ -7419,7 +8430,7 @@ return {
               crisis: true,
               title: '⚠ ' + activeTitle + ' · ' + risk.rule.backlashTitle,
               text: risk.rule.backlashText,
-              reaction: '未达检定门槛：' + gapDesc,
+              reaction: '底气不足硬冲吃亏：' + gapDesc,
               deltas: extra,
             });
           }
@@ -7428,7 +8439,7 @@ return {
             age: st.age,
             title: risk.rule.backlashTitle,
             text: risk.rule.backlashText,
-            detail: '前置属性不足强行硬冲：' + gapDesc,
+            detail: '底气不足强行硬拼：' + gapDesc,
             deltas: extra,
           };
         }
@@ -7485,9 +8496,35 @@ return {
         }
       }
 
+      // 挂接原版十字路口动态「乐极生悲 / 否极泰来」回旋镖
+      const legacyKarma = LEGACY_CHOICE_KARMA[opt.id];
+      if (legacyKarma && !st.ended) {
+        const allowByPass = !legacyKarma.onlyOnPass || risk.pass;
+        const allowByRoll = typeof legacyKarma.chance !== 'number' || Math.random() < legacyKarma.chance;
+        if (allowByPass && allowByRoll) {
+          st.hardcore.karmaQueue.push({
+            id: 'legacy_' + opt.id + '_' + st.stepIndex,
+            triggerStep: st.stepIndex + (legacyKarma.delaySteps || 2),
+            twistType: legacyKarma.twistType,
+            title: legacyKarma.title,
+            text: legacyKarma.text,
+            reaction: legacyKarma.reaction,
+            deltas: legacyKarma.deltas,
+            sourceTitle: activeTitle + ' · ' + opt.label,
+          });
+        }
+      }
+
       const wipe = checkHardcoreWipeout(st, res.nextProfile || profile, true);
       if (wipe) {
-        return { state: wipe.state, nextProfile: wipe.nextProfile, triggeredCrisis: true, triggeredGrowth: false, wipedOut: true };
+        return {
+          state: wipe.state,
+          nextProfile: wipe.nextProfile,
+          triggeredCrisis: true,
+          triggeredGrowth: false,
+          triggeredTwist: triggeredTwist,
+          wipedOut: true,
+        };
       }
 
       if (!st.ended) {
@@ -7498,12 +8535,20 @@ return {
         if (awakened) triggeredGrowth = true;
       }
 
-      return { state: st, nextProfile: res.nextProfile, triggeredCrisis: triggeredCrisis, triggeredGrowth: triggeredGrowth, wipedOut: false };
+      return {
+        state: st,
+        nextProfile: res.nextProfile,
+        triggeredCrisis: triggeredCrisis,
+        triggeredGrowth: triggeredGrowth,
+        triggeredTwist: triggeredTwist,
+        wipedOut: false,
+      };
     }
 
     return {
       DANGER_LIMITS,
       WIPEOUT_LIMITS,
+      TANG_SIDE_QUESTS,
       loadCrashCount,
       incrementCrashCount,
       getDangerSignals,
@@ -7928,11 +8973,20 @@ return {
         showToast(res.state.lastGrowthBanner.badge + '！');
       }
       syncDangerAlarm(res.state.stats);
-    } else if (res.triggeredCrisis) {
+    } else if (res.triggeredTwist === 'fouji') {
+      app.autoPlay = false;
+      clearAutoTimer();
+      TangAudio.playUnbox();
+      showToast('⚡ 否极泰来 · 旧年善果柳暗花明！');
+      syncDangerAlarm(res.state.stats);
+    } else if (res.triggeredTwist === 'leji' || res.triggeredCrisis) {
       app.autoPlay = false;
       clearAutoTimer();
       triggerShellShake();
       TangAudio.playCrisisBell();
+      if (res.triggeredTwist === 'leji') {
+        showToast('💀 乐极生悲 · 当年暗刀反噬而至！');
+      }
       app.prevDangerKeys = TangHardcore.getDangerSignals(res.state.stats).map(function (s) { return s.key; });
     } else if (res.state.activeChoice) {
       TangAudio.playStamp();
@@ -7991,7 +9045,10 @@ return {
       if (res.state.lastGrowthBanner) {
         showToast(res.state.lastGrowthBanner.badge + '！');
       }
-    } else if (res.triggeredCrisis) {
+    } else if (res.triggeredTwist === 'fouji') {
+      TangAudio.playUnbox();
+      showToast('⚡ 否极泰来 · 绝境逢生！');
+    } else if (res.triggeredTwist === 'leji' || res.triggeredCrisis) {
       triggerShellShake();
       TangAudio.playCrisisBell();
     } else {
@@ -8079,12 +9136,16 @@ return {
     const hc = st.hardcore || {};
     const cleansedNames = (hc.cleansedList || []).map(function (c) { return c.from + '→' + c.to; }).join('、');
     const awakenedNames = (hc.awakenedList || []).map(function (a) { return a.gradeLabel + '·' + a.name; }).join('、');
+    const twistLine = ((hc.foujiCount || 0) + (hc.lejiCount || 0)) > 0
+      ? '因果反转：⚡否极泰来 ×' + (hc.foujiCount || 0) + ' / 💀乐极生悲 ×' + (hc.lejiCount || 0)
+      : '';
     const text = [
       '【大唐浮生科举录 · 草根逆袭行状】',
       '开局投胎：' + st.origin.name + '（' + (st.origin.tierLabel || '底层起步') + '）',
       '朱砂篆印：' + end.sealTitle + '（' + end.subtitle + ' · ' + st.age + '岁）',
       cleansedNames ? '洗髓脱胎：' + cleansedNames : '',
       awakenedNames ? '后天觉醒：' + awakenedNames : '',
+      twistLine,
       '生涯总评：' + st.finalScore + '（' + getScoreGrade(st.finalScore) + '）',
       '五维峰值：才学' + st.peaks.LIT + ' / 资财' + st.peaks.WLT + ' / 清望' + st.peaks.NET + ' / 体魄' + st.peaks.HLT + ' / 心境' + st.peaks.MOOD,
       '判词：' + end.epitaph,
@@ -8157,8 +9218,8 @@ return {
       const neg = b.val <= 0;
       return (
         '<div class="origin-base-cell' + (b.val < 0 ? ' is-neg' : '') + '">' +
-          '<span style="font-size:10.5px;color:#c2aa8b">' + b.label + '</span>' +
-          '<span class="tang-serif" style="font-size:19px;font-weight:800;line-height:1.15;color:' + (b.val < 0 ? '#ff6f61' : neg ? '#d69d8a' : '#f2c464') + '">' + b.val + '</span>' +
+          '<span style="font-size:11px;color:#c2aa8b">' + b.label + '</span>' +
+          '<span class="tang-serif" style="font-size:22px;font-weight:800;line-height:1.15;color:' + (b.val < 0 ? '#ff6f61' : neg ? '#d69d8a' : '#f2c464') + '">' + b.val + '</span>' +
         '</div>'
       );
     }).join('');
@@ -8166,15 +9227,16 @@ return {
     const nextCtaLabel = org.tier === 'decent' ? '收下薄产！下一幕抽词条 →' : '认命！下一幕抽词条 →';
 
     return (
-      '<div style="padding-bottom:26px">' +
-        '<div class="setup-hero-compact">' +
-          '<div class="tang-hero-portrait-sm"><img src="' + MEDIA.scholar + '" alt="大唐书生立绘" /></div>' +
+      '<div class="setup-stage" data-setup-stage="1">' +
+        '<div class="setup-hero-stage1">' +
+          '<div class="tang-hero-portrait-md"><img src="' + MEDIA.scholar + '" alt="大唐书生立绘" /></div>' +
           '<div style="flex:1;min-width:0">' +
             '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
-              '<h1 class="tang-serif" style="margin:0;font-size:20px;font-weight:800;letter-spacing:1.4px;color:#faf0de;text-shadow:0 2px 10px rgba(0,0,0,0.9)">大唐浮生科举录</h1>' +
-              '<span class="tang-serif" style="font-size:11px;font-weight:700;color:#fae096;background:rgba(23,16,13,0.68);border:1px solid rgba(232,192,112,0.4);border-radius:4px;padding:1px 6px">第 ' + (app.profile.runs + 1) + ' 世</span>' +
+              '<h1 class="tang-serif" style="margin:0;font-size:21px;font-weight:800;letter-spacing:1.5px;color:#faf0de;text-shadow:0 2px 10px rgba(0,0,0,0.9)">大唐浮生科举录</h1>' +
+              '<span class="tang-serif" style="font-size:11px;font-weight:700;color:#fae096;background:rgba(23,16,13,0.72);border:1px solid rgba(232,192,112,0.45);border-radius:4px;padding:1px 6px">第 ' + (app.profile.runs + 1) + ' 世</span>' +
             '</div>' +
-            '<div style="margin-top:6px;display:flex;gap:7px;flex-wrap:wrap">' +
+            '<div style="margin-top:4px;font-size:11.5px;color:#e4cfa9;text-shadow:0 1px 6px rgba(0,0,0,0.85)">底层烂牌开局 · 步步因果暗藏反转</div>' +
+            '<div style="margin-top:7px;display:flex;gap:7px;flex-wrap:wrap">' +
               '<button type="button" class="mini-entry-chip tang-serif" data-action="open-drawer" data-tab="legacy">谱牒 · 家声 ' + app.profile.legacyPoints + '</button>' +
               '<button type="button" class="mini-entry-chip tang-serif" data-action="open-drawer" data-tab="endings">图鉴 · ' + app.profile.unlockedEndings.length + '/' + E.TANG_ENDINGS.length + ' 印</button>' +
             '</div>' +
@@ -8182,7 +9244,7 @@ return {
         '</div>' +
 
         (app.crashCount > 0
-          ? '<div class="crash-counter-banner tang-serif" style="margin-top:4px">' +
+          ? '<div class="crash-counter-banner tang-serif" style="margin-top:2px">' +
               '<span>🔥 已翻车 ' + app.crashCount + ' 世 · 烂牌也能逆袭封相！</span>' +
               '<span style="font-size:11px;color:#f2c464">无豪门顶配</span>' +
             '</div>'
@@ -8190,27 +9252,55 @@ return {
 
         renderSetupStepper() +
 
-        /* 随机投胎大签卡 */
-        '<div class="origin-lot-card ' + tierCls + (app.originRolling ? ' is-rolling' : '') + '">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-            '<span class="origin-tier-badge ' + tierCls + ' tang-serif">' + esc(org.tierLabel) + '</span>' +
-            '<span style="font-size:11px;color:#d6bea0">' + esc(org.district) + '</span>' +
+        '<div class="setup-stage-main">' +
+          /* 居中圆角命运签主卡 */
+          '<div class="origin-lot-card ' + tierCls + (app.originRolling ? ' is-rolling' : '') + '">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+              '<span class="origin-tier-badge ' + tierCls + ' tang-serif">' + esc(org.tierLabel) + '</span>' +
+              '<span style="font-size:11px;color:#d6bea0">' + esc(org.district) + '</span>' +
+            '</div>' +
+            '<div class="tang-serif" style="margin-top:13px;font-size:25px;font-weight:800;letter-spacing:1.3px;color:#fff6e4">' + esc(org.name) + '</div>' +
+            '<div style="margin-top:7px;font-size:13.5px;line-height:1.58;color:#ead7bc">' + esc(org.summary) + '</div>' +
+
+            '<div class="origin-omen-box">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px">' +
+                '<span class="tang-serif" style="font-size:11px;font-weight:700;color:#e8c070;letter-spacing:0.8px">本世气运签</span>' +
+                '<span class="origin-keepsake-pill tang-serif">风物 · ' + esc(org.keepsake || '粗布行囊') + '</span>' +
+              '</div>' +
+              '<div class="tang-serif" style="font-size:13px;line-height:1.5;color:#f7e8ca">「' + esc(org.omenVerse || org.summary) + '」</div>' +
+            '</div>' +
+
+            '<div class="origin-base-grid">' + baseGridHtml + '</div>' +
+            '<div style="margin-top:11px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#c2aa8b">' +
+              '<span>命途底色：' + esc(org.routeBias) + '</span>' +
+              '<span>初始心境 4</span>' +
+            '</div>' +
           '</div>' +
-          '<div class="tang-serif" style="margin-top:12px;font-size:23px;font-weight:800;letter-spacing:1.2px;color:#fff6e4">' + esc(org.name) + '</div>' +
-          '<div style="margin-top:7px;font-size:13.5px;line-height:1.58;color:#ead7bc">' + esc(org.summary) + '</div>' +
-          '<div class="origin-base-grid">' + baseGridHtml + '</div>' +
-          '<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#c2aa8b">' +
-            '<span>出身风味：' + esc(org.routeBias) + '</span>' +
-            '<span>心境起点 4</span>' +
+
+          /* 草根逆袭阶梯 preview */
+          '<div class="origin-ladder-strip">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between">' +
+              '<span class="tang-serif" style="font-size:11.5px;font-weight:700;color:#f2c464;letter-spacing:0.6px">草根逆袭阶梯</span>' +
+              '<span style="font-size:10.5px;color:#b89f80">善恶祸福皆有反转</span>' +
+            '</div>' +
+            '<div class="origin-ladder-row tang-serif">' +
+              '<div class="origin-ladder-node is-start">泥涂起步</div>' +
+              '<span class="origin-ladder-arrow">→</span>' +
+              '<div class="origin-ladder-node">洗髓改命</div>' +
+              '<span class="origin-ladder-arrow">→</span>' +
+              '<div class="origin-ladder-node">登科 / 巨贾</div>' +
+              '<span class="origin-ladder-arrow">→</span>' +
+              '<div class="origin-ladder-node is-peak">封侯拜相</div>' +
+            '</div>' +
           '</div>' +
         '</div>' +
 
-        /* 按钮区 */
-        '<div style="margin:14px 16px 0;display:flex;flex-direction:column;gap:9px">' +
-          '<button type="button" class="tang-btn-secondary tang-serif" data-action="reroll-origin"' + (app.originRerollsLeft <= 0 ? ' disabled' : '') + '>' +
+        /* 底部贴合安全区的稳稳双大按钮 */
+        '<div class="setup-stage-footer" style="display:flex;flex-direction:column;gap:10px">' +
+          '<button type="button" class="tang-btn-secondary tang-serif" style="height:46px" data-action="reroll-origin"' + (app.originRerollsLeft <= 0 ? ' disabled' : '') + '>' +
             '🔄 再投一胎（余 ' + app.originRerollsLeft + '/2）' +
           '</button>' +
-          '<button type="button" class="tang-cta-primary tang-serif" data-action="goto-step" data-step="2">' +
+          '<button type="button" class="tang-cta-primary tang-serif" style="height:52px" data-action="goto-step" data-step="2">' +
             esc(nextCtaLabel) +
           '</button>' +
         '</div>' +
@@ -8232,7 +9322,7 @@ return {
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
             '<div style="display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap">' +
               '<span class="tang-grade-seal ' + gm.sealClass + ' tang-serif">' + esc(gm.badge) + '</span>' +
-              '<span class="tang-serif" style="font-size:13.5px;font-weight:700;color:' + (picked ? '#f2c464' : '#faf0de') + '">' + esc(t.name) + '</span>' +
+              '<span class="tang-serif" style="font-size:14px;font-weight:700;color:' + (picked ? '#f2c464' : '#faf0de') + '">' + esc(t.name) + '</span>' +
               (isBad ? '<span class="cleanse-hint-pill">⚡可洗髓改命</span>' : '') +
             '</div>' +
             '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">' +
@@ -8242,20 +9332,20 @@ return {
                 : '<span class="tang-check-seal-empty"></span>') +
             '</div>' +
           '</div>' +
-          '<div style="font-size:11.5px;line-height:1.4;color:#d8c3a5">' + esc(t.description) + '</div>' +
+          '<div style="font-size:12px;line-height:1.45;color:#d8c3a5">' + esc(t.description) + '</div>' +
         '</button>'
       );
     }).join('');
 
     return (
-      '<div style="padding-bottom:24px">' +
+      '<div class="setup-stage" data-setup-stage="2">' +
         renderSetupStepper() +
 
-        '<div class="section-block" style="margin-top:11px">' +
-          '<div class="section-header" style="align-items:center;margin-bottom:7px">' +
+        '<div class="section-block" style="margin-top:12px;flex:1;display:flex;flex-direction:column">' +
+          '<div class="section-header" style="align-items:center;margin-bottom:9px">' +
             '<div>' +
-              '<div class="section-title tang-serif" style="font-size:15px">② 命格抽签 · 6 抽 3（已选 ' + pickedCount + '/3）</div>' +
-              '<div style="font-size:11px;color:#c2aa8b;margin-top:1px">出身：' + esc(app.rolledOrigin.name) + ' · 劣品居多，绝品极难出</div>' +
+              '<div class="section-title tang-serif" style="font-size:15.5px;text-shadow:0 1px 6px rgba(0,0,0,0.9)">② 命格抽签 · 6 抽 3（已选 ' + pickedCount + '/3）</div>' +
+              '<div style="font-size:11.5px;color:#ead7b7;margin-top:2px;text-shadow:0 1px 6px rgba(0,0,0,0.92)">出身：' + esc(app.rolledOrigin.shortLabel) + ' · 劣品熬出头可洗髓</div>' +
             '</div>' +
             '<button type="button" class="' + (app.rerollWarn ? 'tang-reroll-pill-warn' : 'tang-reroll-pill') + ' tang-serif" data-action="reroll-pool"' + (app.traitRerollsLeft <= 0 ? ' disabled style="opacity:0.42"' : '') + '>' +
               (app.rerollWarn ? '确认弃绝' : '🎲 换一签 · ' + app.traitRerollsLeft + '/1') +
@@ -8267,12 +9357,12 @@ return {
           (app.excludeWarn
             ? '<div class="tang-alert-box tang-alert-gold">' + esc(app.excludeWarn) + '</div>'
             : '') +
-          '<div class="traits-list-compact">' + traitsHtml + '</div>' +
+          '<div class="traits-list-spread">' + traitsHtml + '</div>' +
         '</div>' +
 
-        '<div style="margin:12px 16px 0;display:flex;gap:8px">' +
-          '<button type="button" class="tang-btn-secondary tang-serif" style="width:94px;flex-shrink:0;font-size:12.5px" data-action="goto-step" data-step="1">← 看出身</button>' +
-          '<button type="button" class="' + (ready ? 'tang-cta-primary' : 'tang-cta-disabled') + ' tang-serif" style="flex:1;height:44px;font-size:14.5px" data-action="goto-step" data-step="3"' + (!ready ? ' disabled' : '') + '>' +
+        '<div class="setup-stage-footer" style="display:flex;gap:9px">' +
+          '<button type="button" class="tang-btn-secondary tang-serif" style="width:96px;height:48px;flex-shrink:0;font-size:13px" data-action="goto-step" data-step="1">← 看出身</button>' +
+          '<button type="button" class="' + (ready ? 'tang-cta-primary' : 'tang-cta-disabled') + ' tang-serif" style="flex:1;height:48px;font-size:15px" data-action="goto-step" data-step="3"' + (!ready ? ' disabled' : '') + '>' +
             (ready ? '定格三签！进入第三幕 →' : '请再点选 ' + (3 - pickedCount) + ' 枚命格词条') +
           '</button>' +
         '</div>' +
@@ -8297,20 +9387,25 @@ return {
       const allocVal = app.allocated[row.key];
       const finalVal = preview.stats[row.key];
       const isDanger = (row.key === 'HLT' && finalVal <= 2) || (row.key !== 'HLT' && finalVal <= 0);
+      const pips = [1, 2, 3, 4, 5].map(function (n) {
+        const filled = finalVal >= n;
+        return '<span class="stat-pip' + (filled ? (isDanger ? ' is-low' : ' is-filled') : '') + '"></span>';
+      }).join('');
       return (
-        '<div class="stat-alloc-row" style="gap:8px">' +
+        '<div class="stat-alloc-row" style="gap:10px;padding:3px 0">' +
           '<div style="flex:1;min-width:0">' +
             '<div style="display:flex;align-items:center;gap:6px">' +
-              '<span class="tang-serif" style="font-size:14px;font-weight:700;color:#faf0de">' + esc(row.label) + '</span>' +
-              '<span class="tang-serif" style="font-size:13px;font-weight:800;color:' + (isDanger ? '#ff6f61' : '#f2c464') + '">开局 ' + finalVal + '</span>' +
-              (isDanger ? '<span style="font-size:10px;color:#ff9b8e">偏低</span>' : '') +
+              '<span class="tang-serif" style="font-size:15px;font-weight:700;color:#faf0de">' + esc(row.label) + '</span>' +
+              '<span class="tang-serif" style="font-size:14px;font-weight:800;color:' + (isDanger ? '#ff6f61' : '#f2c464') + '">开局 ' + finalVal + '</span>' +
+              (isDanger ? '<span style="font-size:10.5px;color:#ff9b8e">偏低</span>' : '') +
             '</div>' +
-            '<div style="font-size:10.5px;color:#b89f80">' + esc(row.hint) + '</div>' +
+            '<div style="font-size:11px;color:#b89f80;margin-top:1px">' + esc(row.hint) + '</div>' +
+            '<div class="stat-pip-track">' + pips + '</div>' +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:8px">' +
-            '<button type="button" class="stat-step-btn stat-step-minus" data-action="adj-stat" data-stat="' + row.key + '" data-delta="-1"' + (allocVal <= 0 ? ' disabled' : '') + '>' + ICONS.minus + '</button>' +
-            '<span class="tang-serif" style="width:24px;text-align:center;font-size:14px;font-weight:700;color:#e2ceb0">+' + allocVal + '</span>' +
-            '<button type="button" class="stat-step-btn stat-step-plus" data-action="adj-stat" data-stat="' + row.key + '" data-delta="1"' + (allocVal >= 3 || remainingPoints <= 0 ? ' disabled' : '') + '>' + ICONS.plus + '</button>' +
+            '<button type="button" class="stat-step-btn stat-step-minus" style="width:36px;height:36px" data-action="adj-stat" data-stat="' + row.key + '" data-delta="-1"' + (allocVal <= 0 ? ' disabled' : '') + '>' + ICONS.minus + '</button>' +
+            '<span class="tang-serif" style="width:26px;text-align:center;font-size:15px;font-weight:700;color:#e2ceb0">+' + allocVal + '</span>' +
+            '<button type="button" class="stat-step-btn stat-step-plus" style="width:36px;height:36px" data-action="adj-stat" data-stat="' + row.key + '" data-delta="1"' + (allocVal >= 3 || remainingPoints <= 0 ? ' disabled' : '') + '>' + ICONS.plus + '</button>' +
           '</div>' +
         '</div>'
       );
@@ -8319,34 +9414,38 @@ return {
     const startLabel = org.tier === 'rough' ? '🔥 烂牌开局，逆天改命！' : '🔥 寒门启程，逆天改命！';
 
     return (
-      '<div style="padding-bottom:26px">' +
+      '<div class="setup-stage" data-setup-stage="3">' +
         renderSetupStepper() +
 
-        '<div class="section-block" style="margin-top:11px">' +
-          '<div class="step3-summary-card">' +
+        '<div class="setup-stage-main" style="padding:12px 16px 4px;justify-content:space-evenly;gap:14px">' +
+          '<div class="step3-summary-card" style="padding:14px 14px">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-              '<span class="tang-serif" style="font-size:16px;font-weight:800;color:#fff4df">' + esc(org.name) + '</span>' +
-              '<span class="origin-tier-badge tier-' + org.tier + ' tang-serif" style="font-size:10.5px">' + esc(org.tierLabel) + '</span>' +
+              '<div>' +
+                '<div style="font-size:10.5px;color:#c2aa8b">本世命盘总览</div>' +
+                '<div class="tang-serif" style="margin-top:2px;font-size:18px;font-weight:800;color:#fff4df">' + esc(org.name) + '</div>' +
+              '</div>' +
+              '<span class="origin-tier-badge tier-' + org.tier + ' tang-serif" style="font-size:11px">' + esc(org.tierLabel) + '</span>' +
             '</div>' +
-            '<div class="live-traits-strip" style="margin-top:8px">' + traitPillsHtml + '</div>' +
-            '<div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#c2aa8b">' +
-              '<span>初始心境：<b style="color:#f2c464">' + preview.stats.MOOD + '</b>（单维封顶 5，绝无五信七望）</span>' +
-              '<span class="tang-points-pill tang-serif" style="font-size:11px;padding:1px 8px">微调余点 ' + remainingPoints + '/4</span>' +
+            '<div class="live-traits-strip" style="margin-top:10px">' + traitPillsHtml + '</div>' +
+            '<div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#c2aa8b">' +
+              '<span>初始心境：<b style="color:#f2c464">' + preview.stats.MOOD + '</b> · 单维封顶 5</span>' +
+              '<span class="tang-points-pill tang-serif" style="font-size:11.5px;padding:2px 9px">微调余点 ' + remainingPoints + '/4</span>' +
             '</div>' +
           '</div>' +
 
-          '<div class="tang-panel-box" style="margin-top:10px;padding:11px 12px;gap:9px">' +
+          '<div class="tang-panel-box" style="padding:14px 14px;gap:13px">' +
             statsRowsHtml +
           '</div>' +
 
-          '<div class="step3-tip-strip">' +
-            '💡 开局越烂越带劲：扛过劫难可<b>【洗髓脱胎】</b>洗掉负面词条，熬出头更可后天觉醒<b>【传世天命】</b>！' +
+          '<div class="step3-tip-strip" style="margin-top:0;padding:10px 12px;font-size:12px;line-height:1.58">' +
+            '<div>⚡ 扛过劫难可<b>【洗髓脱胎】</b>洗掉劣品，熬出头更可觉醒<b>【传世天命】</b>。</div>' +
+            '<div style="margin-top:4px;color:#f4d494">☯ 遇十字路口凭直觉破局：看似占便宜可能乐极生悲，吃点小亏反倒否极泰来！</div>' +
           '</div>' +
         '</div>' +
 
-        '<div style="margin:13px 16px 0;display:flex;gap:8px">' +
-          '<button type="button" class="tang-btn-secondary tang-serif" style="width:94px;flex-shrink:0;font-size:12.5px" data-action="goto-step" data-step="2">← 改词条</button>' +
-          '<button type="button" class="' + (canStart ? 'tang-cta-rebirth' : 'tang-cta-disabled') + ' tang-serif" style="flex:1;height:48px;font-size:15.5px" data-action="start-life"' + (!canStart ? ' disabled' : '') + '>' +
+        '<div class="setup-stage-footer" style="display:flex;gap:9px">' +
+          '<button type="button" class="tang-btn-secondary tang-serif" style="width:96px;height:52px;flex-shrink:0;font-size:13px" data-action="goto-step" data-step="2">← 改词条</button>' +
+          '<button type="button" class="' + (canStart ? 'tang-cta-rebirth' : 'tang-cta-disabled') + ' tang-serif" style="flex:1;height:52px;font-size:16px" data-action="start-life"' + (!canStart ? ' disabled' : '') + '>' +
             esc(canStart ? startLabel : '请分完剩余 ' + remainingPoints + ' 点微调') +
           '</button>' +
         '</div>' +
@@ -8472,6 +9571,30 @@ return {
         '</div>';
     }
 
+    // 乐极生悲 / 否极泰来 因果反转高光横幅
+    let twistBannerHtml = '';
+    if (st.lastTwistBanner) {
+      const tb = st.lastTwistBanner;
+      const isFouji = tb.type === 'fouji';
+      twistBannerHtml =
+        '<div class="twist-banner-card ' + (isFouji ? 'is-fouji' : 'is-leji') + '" id="tang-twist-banner">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+            '<span class="' + (isFouji ? 'fouji-stamp' : 'leji-stamp') + ' tang-serif">' + esc(tb.badge) + '</span>' +
+            '<span style="font-size:11px;font-weight:700;color:#fae096">' + tb.age + ' 岁 · 因果反转</span>' +
+          '</div>' +
+          '<div class="tang-serif" style="margin-top:8px;font-size:15.5px;font-weight:800;color:#fff6e2">' + esc(tb.title) + '</div>' +
+          '<div style="margin-top:4px;font-size:12.5px;line-height:1.58;color:#f6e6c8">' + esc(tb.text) + '</div>' +
+          (tb.reaction ? '<div style="margin-top:5px;font-size:11.5px;color:' + (isFouji ? '#bdefff' : '#ffc5bc') + '">' + esc(tb.reaction) + '</div>' : '') +
+          (tb.deltas && tb.deltas.length > 0
+            ? '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">' +
+                tb.deltas.map(function (d) {
+                  return '<span class="delta-pill ' + (d.delta > 0 ? 'pos' : 'neg') + '">' + esc(d.label) + ' ' + (d.delta > 0 ? '+' + d.delta : d.delta) + '</span>';
+                }).join('') +
+              '</div>'
+            : '') +
+        '</div>';
+    }
+
     // 暗红危局卡（天灾人祸暗雷 / 劣品咬人 / 盲目强冲反噬）
     let crisisCardHtml = '';
     if (st.lastCrisisBanner) {
@@ -8495,9 +9618,10 @@ return {
         '</div>';
     }
 
-    // 十字路口抉择卷轴
+    // 十字路口抉择卷轴（彻底隐藏明牌数值/门槛/稳赢剧透，仅呈现人味潜台词与统一氛围短签）
     let choiceHtml = '';
     if (st.activeChoice) {
+      const choiceScene = E.getSceneMeta(st.activeChoice.sceneTag || st.sceneTag);
       const optsHtml = (st.activeChoice.choices || []).map(function (opt) {
         const risk = TangHardcore.evaluateChoiceRisk(opt, st);
         return (
@@ -8505,7 +9629,7 @@ return {
             '<div style="flex:1">' +
               '<div class="tang-serif" style="font-size:14px;font-weight:700;color:#2a201b">' + esc(opt.label) + '</div>' +
               (opt.subHint ? '<div style="margin-top:2px;font-size:12px;color:#5c493d">' + esc(opt.subHint) + '</div>' : '') +
-              '<div class="choice-risk-chip ' + risk.badgeTone + ' tang-serif">' + esc(risk.badgeText) + '</div>' +
+              '<div class="choice-vibe-chip tang-serif">✦ ' + esc(risk.vibeText) + '</div>' +
             '</div>' +
             '<span style="flex-shrink:0">' + ICONS.chevRight + '</span>' +
           '</button>'
@@ -8518,7 +9642,7 @@ return {
             '<span class="tang-serif" style="border-radius:4px;background:#b8332a;border:1px solid rgba(242,196,100,0.65);padding:2px 8px;font-size:11px;font-weight:700;color:#faf0de">' +
               st.age + ' 岁 · ' + esc(st.activeChoice.title || '人生十字路口') +
             '</span>' +
-            '<span style="font-size:11px;font-weight:600;color:#f2c464">' + esc(scene.title) + '</span>' +
+            '<span style="font-size:11px;font-weight:600;color:#f2c464">' + esc(st.activeChoice.isSideQuest ? '坊间奇遇 · ' + choiceScene.title : choiceScene.title) + '</span>' +
           '</div>' +
           '<div style="font-size:14px;font-weight:500;line-height:1.65;color:#faf0de">' + esc(st.activeChoice.text) + '</div>' +
           '<div style="margin-top:13px;display:flex;flex-direction:column;gap:9px">' + optsHtml + '</div>' +
@@ -8528,18 +9652,24 @@ return {
     // 编年史列表
     const chronicleHtml = st.chronicle.map(function (entry, idx) {
       const isGrowth = Boolean(entry.growth);
-      const isCrisis = Boolean(entry.crisis);
+      const isFouji = entry.twistType === 'fouji';
+      const isLeji = entry.twistType === 'leji';
+      const isCrisis = Boolean(entry.crisis) && !isLeji;
       const isBoomerang = Boolean(entry.boomerang);
-      const isHighlight = !isCrisis && !isGrowth && (entry.kind === 'major' || isBoomerang || entry.kind === 'choice');
+      const isHighlight = !isCrisis && !isGrowth && !isFouji && !isLeji && (entry.kind === 'major' || isBoomerang || entry.kind === 'choice');
       const cardCls = isGrowth
         ? 'chronicle-entry chronicle-growth'
-        : isCrisis
-          ? 'chronicle-entry chronicle-crisis'
-          : isBoomerang
-            ? 'chronicle-entry chronicle-boomerang'
-            : isHighlight
-              ? 'chronicle-entry chronicle-highlight'
-              : 'chronicle-entry chronicle-minor';
+        : isFouji
+          ? 'chronicle-entry chronicle-fouji'
+          : isLeji
+            ? 'chronicle-entry chronicle-leji'
+            : isCrisis
+              ? 'chronicle-entry chronicle-crisis'
+              : isBoomerang
+                ? 'chronicle-entry chronicle-boomerang'
+                : isHighlight
+                  ? 'chronicle-entry chronicle-highlight'
+                  : 'chronicle-entry chronicle-minor';
 
       const hideDeltasTemporarily = idx === 0 && app.reactionStage === 'reaction_only';
 
@@ -8551,19 +9681,23 @@ return {
           '</div>'
         : '';
 
+      const darkSurface = isGrowth || isCrisis || isFouji || isLeji;
+
       return (
         '<div class="' + cardCls + (idx === 0 ? ' is-latest' : '') + '">' +
           '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px">' +
-            '<span class="tang-serif" style="font-size:12px;font-weight:700;color:' + (isGrowth ? '#fae096' : isCrisis ? '#ff8b7e' : isHighlight ? '#b8332a' : '#f2c464') + '">' +
+            '<span class="tang-serif" style="font-size:12px;font-weight:700;color:' + (isGrowth ? '#fae096' : isFouji ? '#9ee6ff' : (isLeji || isCrisis) ? '#ff8b7e' : isHighlight ? '#b8332a' : '#f2c464') + '">' +
               entry.age + ' 岁' + (entry.title ? ' · ' + esc(entry.title) : '') +
             '</span>' +
+            (isFouji ? '<span class="fouji-stamp tang-serif">⚡ 否极泰来</span>' : '') +
+            (isLeji ? '<span class="leji-stamp tang-serif">💀 乐极生悲</span>' : '') +
             (isGrowth ? '<span class="growth-stamp tang-serif">逆天改命</span>' : '') +
             (isCrisis ? '<span class="crisis-stamp tang-serif">铁血危局</span>' : '') +
-            (isBoomerang ? '<span class="boomerang-stamp tang-serif">旧年回旋镖</span>' : '') +
+            (isBoomerang && !isFouji && !isLeji ? '<span class="boomerang-stamp tang-serif">旧年回旋镖</span>' : '') +
           '</div>' +
-          '<div style="font-size:13.5px;line-height:1.62;color:' + (isGrowth || isCrisis ? '#fff4e0' : isHighlight ? '#2a201b' : '#e2ceb0') + '">' + esc(entry.text) + '</div>' +
+          '<div style="font-size:13.5px;line-height:1.62;color:' + (darkSurface ? '#fff4e0' : isHighlight ? '#2a201b' : '#e2ceb0') + '">' + esc(entry.text) + '</div>' +
           (entry.reaction
-            ? '<div style="margin-top:6px;border-radius:7px;background:' + (isGrowth ? 'rgba(20,10,6,0.52);color:#fae096;border:1px solid rgba(242,196,100,0.42)' : isCrisis ? 'rgba(20,8,7,0.62);color:#ffcbc2;border:1px solid rgba(230,69,56,0.38)' : '#efe0c1;color:#5c493d') + ';padding:6px 9px;font-size:12px;font-weight:500">' + esc(entry.reaction) + '</div>'
+            ? '<div style="margin-top:6px;border-radius:7px;background:' + (isGrowth ? 'rgba(20,10,6,0.52);color:#fae096;border:1px solid rgba(242,196,100,0.42)' : isFouji ? 'rgba(12,32,40,0.56);color:#c7f1ff;border:1px solid rgba(124,212,240,0.38)' : (isLeji || isCrisis) ? 'rgba(20,8,7,0.62);color:#ffcbc2;border:1px solid rgba(230,69,56,0.38)' : '#efe0c1;color:#5c493d') + ';padding:6px 9px;font-size:12px;font-weight:500">' + esc(entry.reaction) + '</div>'
             : '') +
           deltasHtml +
         '</div>'
@@ -8571,6 +9705,7 @@ return {
     }).join('');
 
     const canTapAdvance = !st.activeChoice && !st.ended;
+    const showOnboardTip = st.stepIndex < 2 && !st.ended;
 
     return (
       '<div style="display:flex;flex-direction:column;flex:1">' +
@@ -8597,12 +9732,13 @@ return {
         '</div>' +
 
         growthBannerHtml +
+        twistBannerHtml +
         crisisCardHtml +
         reactionHtml +
         choiceHtml +
 
         /* 编年史长卷 */
-        '<div class="chronicle-wrap"' + (canTapAdvance ? ' data-tap-advance="1" style="cursor:pointer"' : '') + '>' +
+        '<div class="chronicle-wrap" style="' + (showOnboardTip ? 'padding-bottom:148px;' : '') + (canTapAdvance ? 'cursor:pointer' : '') + '"' + (canTapAdvance ? ' data-tap-advance="1"' : '') + '>' +
           '<div style="display:flex;align-items:center;justify-content:space-between">' +
             '<span class="tang-serif" style="font-size:14px;font-weight:700;letter-spacing:0.6px;color:#f2c464">大唐浮生编年卷</span>' +
             '<span style="font-size:11px;color:#c2aa8b">已历 ' + st.chronicle.length + ' 节' + (canTapAdvance ? ' · 点卷轴步入下岁' : '') + '</span>' +
@@ -8610,22 +9746,27 @@ return {
           chronicleHtml +
         '</div>' +
 
-        /* 底部单手推演条 */
-        '<div class="playing-bottom-bar">' +
-          '<button type="button" class="bar-step-btn tang-serif" data-action="step-age"' + (st.activeChoice ? ' disabled' : '') + '>' +
-            (st.activeChoice ? '请先在上方落子抉择' : '步入下岁') +
-          '</button>' +
-          '<button type="button" class="bar-tool-btn' + (app.autoPlay ? ' active' : '') + '" data-action="toggle-auto">' +
-            (app.autoPlay ? ICONS.pause : ICONS.play) +
-            '<span>' + (app.autoPlay ? '暂停' : '自动') + '</span>' +
-          '</button>' +
-          '<button type="button" class="bar-tool-btn" data-action="toggle-speed">' +
-            ICONS.fast +
-            '<span style="color:#f2c464">' + (app.fastSpeed ? '2x' : '1x') + '</span>' +
-          '</button>' +
-          '<button type="button" class="bar-tool-btn" style="width:42px;padding:0" title="重新投胎" data-action="restart-life">' +
-            ICONS.rotate +
-          '</button>' +
+        /* 底部停靠区：开场 1 句话轻引导（走过 2 岁自动收起）+ 单手推演条 */
+        '<div class="playing-bottom-dock">' +
+          (showOnboardTip
+            ? '<div class="playing-onboard-tip tang-serif" id="tang-onboard-tip">👆 点「步入下岁」推进流年，遇十字路口凭直觉抉择，善恶祸福皆有反转！</div>'
+            : '') +
+          '<div class="playing-bottom-bar">' +
+            '<button type="button" class="bar-step-btn tang-serif" data-action="step-age"' + (st.activeChoice ? ' disabled' : '') + '>' +
+              (st.activeChoice ? '请先在上方落子抉择' : '步入下岁') +
+            '</button>' +
+            '<button type="button" class="bar-tool-btn' + (app.autoPlay ? ' active' : '') + '" data-action="toggle-auto">' +
+              (app.autoPlay ? ICONS.pause : ICONS.play) +
+              '<span>' + (app.autoPlay ? '暂停' : '自动') + '</span>' +
+            '</button>' +
+            '<button type="button" class="bar-tool-btn" data-action="toggle-speed">' +
+              ICONS.fast +
+              '<span style="color:#f2c464">' + (app.fastSpeed ? '2x' : '1x') + '</span>' +
+            '</button>' +
+            '<button type="button" class="bar-tool-btn" style="width:42px;padding:0" title="重新投胎" data-action="restart-life">' +
+              ICONS.rotate +
+            '</button>' +
+          '</div>' +
         '</div>' +
       '</div>'
     );
@@ -8691,6 +9832,32 @@ return {
     const nearMissGap = TangHardcore.computeNearestLegendGap(st);
     const cleansedList = hc.cleansedList || [];
     const awakenedList = hc.awakenedList || [];
+    const twistHistory = hc.twistHistory || [];
+    const foujiCount = hc.foujiCount || 0;
+    const lejiCount = hc.lejiCount || 0;
+
+    const endingKarmaHtml = twistHistory.length > 0
+      ? '<div class="ending-karma-strip" id="tang-ending-karma">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<span class="tang-serif" style="font-size:12.5px;font-weight:800;color:#f2c464">☯ 本世因果反转印签</span>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+              (foujiCount > 0 ? '<span class="fouji-stamp tang-serif">⚡ 否极泰来 ×' + foujiCount + '</span>' : '') +
+              (lejiCount > 0 ? '<span class="leji-stamp tang-serif">💀 乐极生悲 ×' + lejiCount + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="karma-seal-list">' +
+            twistHistory.slice(0, 4).map(function (tw) {
+              const isFj = tw.type === 'fouji';
+              return (
+                '<div class="karma-seal-row">' +
+                  '<span class="' + (isFj ? 'fouji-stamp' : 'leji-stamp') + ' tang-serif" style="flex-shrink:0">' + (isFj ? '⚡ 否极泰来' : '💀 乐极生悲') + '</span>' +
+                  '<span>' + tw.age + '岁 · ' + esc(tw.title) + '</span>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+        '</div>'
+      : '';
 
     // 强烈反差草根逆袭/翻车总结条
     const contrastText = wipeout
@@ -8732,6 +9899,7 @@ return {
         '</div>' +
 
         wipeoutPanelHtml +
+        endingKarmaHtml +
 
         /* 金榜主大牌 */
         '<div class="ending-scroll-card"' + (wipeout ? ' style="border-color:#eb4b3d"' : '') + '>' +

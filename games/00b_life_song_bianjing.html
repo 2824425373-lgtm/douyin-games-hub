@@ -55,6 +55,7 @@
     /* 桌面居中 9:16 竖屏宋版画卷壳（最大宽 430px），手机自适应满屏 */
     .scroll-stage {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: stretch;
@@ -66,6 +67,7 @@
       width: 100%;
       max-width: 430px;
       min-height: 100vh;
+      min-height: 100dvh;
       background-color: var(--xuan);
       color: var(--ink);
       box-shadow:
@@ -114,7 +116,8 @@
       transition: height 0.35s ease;
     }
 
-    .hero-backdrop.mode-setup { height: 158px; }
+    .hero-backdrop.mode-setup-s1 { height: 224px; }
+    .hero-backdrop.mode-setup { height: 146px; }
     .hero-backdrop.mode-playing { height: 158px; }
     .hero-backdrop.mode-ending { height: 212px; }
 
@@ -1441,41 +1444,121 @@
       letter-spacing: 0.4px;
     }
 
-    .choice-risk-tag {
+    .choice-flavor-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-family: var(--font-song);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.35;
+      background-color: #F4EDE0;
+      border: 1px solid #D3C5AD;
+      color: #5C4F3D;
+      letter-spacing: 0.4px;
+    }
+
+    .choice-flavor-tag::before {
+      content: "◆";
+      font-size: 8px;
+      color: #9C7E4C;
+    }
+
+    /* 局内开场极短轻引导浮带（2岁后自动收起） */
+    .play-guide-pill {
+      margin: 0 0 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #D4AD5B;
+      background: linear-gradient(90deg, #FDF6E2 0%, #F6E9C8 100%);
+      color: #6B4910;
+      font-family: var(--font-song);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 8px rgba(124, 88, 24, 0.12);
+      animation: cardEnter 0.22s ease;
+    }
+
+    /* ⚡ 否极泰来 / 💀 乐极生悲 反转印签与横幅 */
+    .twist-badge-good {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      margin-top: 5px;
-      border-radius: 4px;
-      padding: 1.5px 6px;
-      font-family: var(--font-song);
-      font-size: 10.5px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    .choice-risk-tag.risk-pass {
-      background-color: var(--celadon-soft);
-      border: 1px solid var(--celadon);
-      color: var(--celadon-deep);
-    }
-
-    .choice-risk-tag.risk-danger {
-      background-color: #FBE5DF;
-      border: 1px solid #C83628;
-      color: #8F1E14;
-    }
-
-    .choice-risk-tag.risk-trap {
-      background-color: #8F2217;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #1E5B52 0%, #2D7A6E 100%);
       border: 1px solid #E8C478;
-      color: #FFF4DF;
+      padding: 1.5px 7px;
+      font-family: var(--font-song);
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFF6DC;
+      letter-spacing: 0.5px;
     }
 
-    .choice-risk-tag.risk-steady {
-      background-color: var(--gold-soft);
-      border: 1px solid var(--gold-line);
-      color: var(--gold);
+    .twist-badge-bad {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #7C1E15 0%, #A92D20 100%);
+      border: 1px solid #E8C478;
+      padding: 1.5px 7px;
+      font-family: var(--font-song);
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFF3DC;
+      letter-spacing: 0.5px;
+    }
+
+    .twist-banner {
+      margin: 10px 16px 0;
+      padding: 13px 14px;
+      border-radius: 9px;
+      animation: choicePulseIn 0.3s ease;
+    }
+
+    .twist-banner.good {
+      border: 2px solid #2D7A6E;
+      background: linear-gradient(135deg, #EAF7F3 0%, #D9EFE8 100%);
+      box-shadow: 0 6px 18px rgba(45, 93, 86, 0.20), inset 0 0 0 1px rgba(232, 196, 120, 0.45);
+      color: #193D37;
+    }
+
+    .twist-banner.bad {
+      border: 2px solid #A92D20;
+      background: linear-gradient(135deg, #FCECE7 0%, #F5D5CC 100%);
+      box-shadow: 0 6px 18px rgba(168, 36, 26, 0.22), inset 0 0 0 1px rgba(232, 196, 120, 0.42);
+      color: #44130D;
+    }
+
+    .timeline-card.twist-good {
+      border: 1.5px solid #4E968B;
+      border-left: 5px solid #1E5B52;
+      background: linear-gradient(135deg, #F1FAF7 0%, #E4F3EE 100%);
+    }
+
+    .timeline-card.twist-bad {
+      border: 1.5px solid #C84A3B;
+      border-left: 5px solid #8E2218;
+      background: linear-gradient(135deg, #FDF1ED 0%, #F8DFD8 100%);
+    }
+
+    .twist-log-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--paper-line);
+      background: var(--xuan);
     }
 
     .crash-counter-strip {
@@ -1645,19 +1728,121 @@
       cursor: pointer;
     }
 
+    /* 三幕满屏均衡排版容器（消灭 390×844 底部空洞） */
+    .setup-screen {
+      flex: 1;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .setup-header-s1 {
+      display: flex;
+      align-items: flex-end;
+      gap: 13px;
+      padding: 36px 16px 16px;
+    }
+
+    .setup-portrait-s1 {
+      width: 66px;
+      height: 88px;
+    }
+
     .step-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
       margin: 12px 16px 0;
-      animation: cardEnter 0.22s ease;
+      animation: stepReveal 0.16s ease;
+    }
+
+    @keyframes stepReveal {
+      from { opacity: 0.92; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-body-grow {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 0 8px;
+    }
+
+    .step-body-spread {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0 8px;
+    }
+
+    .step-footer-dock {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .step-footer-row {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .origin-gacha-card {
       position: relative;
-      padding: 18px 16px 16px;
-      border-radius: 10px;
+      padding: 20px 16px 18px;
+      border-radius: 12px;
       border: 2px solid var(--paper-line);
       background: var(--xuan-paper);
-      box-shadow: 0 6px 20px rgba(36, 33, 28, 0.08);
+      box-shadow: 0 8px 24px rgba(36, 33, 28, 0.10), inset 0 0 0 1px rgba(232, 196, 120, 0.26);
       transition: transform 0.16s ease;
+    }
+
+    .origin-poem-strip {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px dashed rgba(180, 148, 92, 0.58);
+      background: rgba(255, 251, 240, 0.72);
+      text-align: center;
+    }
+
+    .origin-poem-text {
+      font-family: var(--font-song);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--celadon-deep);
+      line-height: 1.5;
+    }
+
+    .origin-route-pills {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .origin-route-pill {
+      font-family: var(--font-song);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: rgba(45, 93, 86, 0.08);
+      border: 1px solid rgba(45, 93, 86, 0.22);
+      color: #355852;
     }
 
     .origin-gacha-card.tier-poor {
@@ -1718,32 +1903,33 @@
     .origin-stat-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
-      margin-top: 14px;
+      gap: 8px;
+      margin-top: 16px;
     }
 
     .origin-stat-pill {
-      padding: 8px 4px;
-      border-radius: 7px;
+      padding: 11px 4px;
+      border-radius: 8px;
       border: 1px solid var(--paper-line);
-      background: rgba(255, 253, 248, 0.85);
+      background: rgba(255, 253, 248, 0.88);
       text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
 
     .origin-stat-pill .lbl {
       font-family: var(--font-song);
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--ink-muted);
       display: block;
     }
 
     .origin-stat-pill .val {
       font-family: var(--font-song);
-      font-size: 18px;
+      font-size: 21px;
       font-weight: 700;
       color: var(--ink);
       display: block;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .origin-stat-pill .val.neg { color: #B42B1E; }
@@ -1783,16 +1969,23 @@
       color: var(--celadon-deep);
     }
 
-    /* 第二幕：紧凑 6 抽 3 一屏展示 */
+    /* 第二幕：紧凑 6 抽 3 满屏均匀分布 */
     .trait-list-compact {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .trait-list-compact .song-trait-card {
+      flex: 1;
     }
 
     .trait-list-compact .trait-body {
-      padding: 7px 10px;
-      gap: 3px;
+      padding: 9px 11px;
+      gap: 4px;
+      justify-content: center;
     }
 
     .trait-list-compact .trait-name {
@@ -1801,7 +1994,7 @@
 
     .trait-list-compact .trait-desc {
       font-size: 11.5px;
-      line-height: 1.42;
+      line-height: 1.45;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -5593,6 +5786,8 @@ function resolveChoiceOption(
             engineOriginId: 'hanmen',
             baseStats: { LIT: 0, WLT: 0, NET: 0, HLT: 2 },
             blurb: '桥上车马喧嚣，桥底你揣着半个发硬胡饼发誓翻身。',
+            poem: '「莫笑桥底胡饼冷，他日樊楼醉春风」',
+            routeTags: ['寒门科举', '汴河商帮', '瓦舍成名'],
             initialRank: '虹桥桥洞讨饭郎',
           },
           {
@@ -5605,6 +5800,8 @@ function resolveChoiceOption(
             engineOriginId: 'washe',
             baseStats: { LIT: 1, WLT: 1, NET: 0, HLT: 2 },
             blurb: '天天挨掌柜踢屁股，倒偷听了一肚子说书门道与市井八卦。',
+            poem: '「刷罢油碗听醒木，一卷话本动京华」',
+            routeTags: ['瓦舍名家', '樊楼词客', '夜市掌柜'],
             initialRank: '瓦舍刷碗小厮',
           },
           {
@@ -5617,6 +5814,8 @@ function resolveChoiceOption(
             engineOriginId: 'shuxiang',
             baseStats: { LIT: 2, WLT: -1, NET: 0, HLT: 1 },
             blurb: '连考三次落榜还欠了赌坊印子钱，再考不中就得卖身抵债。',
+            poem: '「借契压身犹点灯，糊名榜下定乾坤」',
+            routeTags: ['春闱逆袭', '知州幕僚', '孤山山长'],
             initialRank: '背债穷酸童生',
           },
           {
@@ -5629,6 +5828,8 @@ function resolveChoiceOption(
             engineOriginId: 'caoyun',
             baseStats: { LIT: 0, WLT: 1, NET: 0, HLT: 3 },
             blurb: '挑子吱呀响，见了巡检就得挑担狂奔，最会看人脸色躲灾。',
+            poem: '「州桥残灯挑空担，敢凭铜板搏交子」',
+            routeTags: ['州桥起家', '汴河伞王', '交子东家'],
             initialRank: '州桥炊饼小贩',
           },
           {
@@ -5641,6 +5842,8 @@ function resolveChoiceOption(
             engineOriginId: 'washe',
             baseStats: { LIT: 0, WLT: 2, NET: -1, HLT: 2 },
             blurb: '蹭剩茶、倒卖假字画，街坊见你先捂荷包，命却硬得像小强。',
+            poem: '「相国寺前混迹久，浪子翻身惊满街」',
+            routeTags: ['鬼市捡漏', '商帮枭雄', '勾栏话事'],
             initialRank: '相国寺墙根混混',
           },
           {
@@ -5653,6 +5856,8 @@ function resolveChoiceOption(
             engineOriginId: 'hanmen',
             baseStats: { LIT: 1, WLT: 1, NET: 1, HLT: 3 },
             blurb: '爹娘烧了一辈子青砖，手上有老茧，肚里实诚不玩虚的。',
+            poem: '「青砖灰里炼铁肩，稳扎稳打登高楼」',
+            routeTags: ['治水实干', '科举正途', '汴河漕运'],
             initialRank: '城外砖窑学徒',
           },
           {
@@ -5665,6 +5870,8 @@ function resolveChoiceOption(
             engineOriginId: 'shuxiang',
             baseStats: { LIT: 2, WLT: 1, NET: 1, HLT: 2 },
             blurb: '每天替掌柜掸灰补页，蹭看半肚子残卷，勉强算半个读书人。',
+            poem: '「西廊残卷偷读遍，他年殿试动紫宸」',
+            routeTags: ['状元清流', '雕版书坊', '西湖讲学'],
             initialRank: '相国寺书摊帮工',
           },
           {
@@ -5677,6 +5884,8 @@ function resolveChoiceOption(
             engineOriginId: 'caoyun',
             baseStats: { LIT: 1, WLT: 2, NET: 0, HLT: 3 },
             blurb: '挑着两百斤茶包上下跳板，练出一副铁肩膀，也摸清了船帮行情。',
+            poem: '「虹桥百斤汗水浇，终掌汴河千帆船」',
+            routeTags: ['漕运大东家', '茶盐行市', '交子股东'],
             initialRank: '汴河码头力夫',
           },
           {
@@ -5689,6 +5898,8 @@ function resolveChoiceOption(
             engineOriginId: 'caoyun',
             baseStats: { LIT: 2, WLT: 3, NET: 1, HLT: 2 },
             blurb: '家里两间临街茶汤铺子，不愁饿肚子罢了，离朱门豪族差着十万八千里。',
+            poem: '「半间茶汤香满巷，商海宦途两相宜」',
+            routeTags: ['茶盐巨贾', '入仕清流', '归隐西湖'],
             initialRank: '茶汤铺小少东',
           },
         ];
@@ -6594,6 +6805,597 @@ function resolveChoiceOption(
           },
         ];
 
+        // 不剧透输赢与门槛的宋人氛围短签（绝不泄露 ≥N / 缺N点 / 达标 / 必死！）
+        const CHOICE_FLAVOR_MAP = {
+          c501_keju: '押上寒窗前程',
+          c501_trade: '早入市井试水',
+          c501_washe: '另辟勾栏奇径',
+          c502_refuse: '守拙按兵不动',
+          c502_buy: '暗藏捷径门道',
+          c502_report: '出头惹事生非',
+          c503_policy: '孤注一掷拼策',
+          c503_poem: '险中求胜搏名',
+          c503_warm: '先保性命要紧',
+          c504_retry: '死磕不服认输',
+          c504_mufu: '借势另谋出路',
+          c504_merchant: '弃文下海搏财',
+          c504_xihu: '暂避京华风头',
+          c505_river: '硬着头皮犯颜',
+          c505_farm: '顺势四平八稳',
+          c505_salt: '借势巧谈利禄',
+          c506_accept: '攀枝图个捷径',
+          c506_decline: '咬牙守住清骨',
+          c506_escape: '借故溜之大吉',
+          c507_clean: '硬碰硬立规矩',
+          c507_report: '暗藏官场门道',
+          c507_ignore: '睁眼闭眼缓行',
+          c508_umbrella: '重注赌个天时',
+          c508_jiaozi: '搏一把大富贵',
+          c508_teahouse: '细水长流守摊',
+          c509_woodblock: '押上身家单干',
+          c509_sell: '先赚快钱救急',
+          c509_fanlou: '借名楼分一杯',
+          c510_granary: '豁出性命先干',
+          c510_donate: '散财扛下大摊',
+          c510_boats: '借水势险中求',
+          c511_light_tax: '替市井硬顶撞',
+          c511_audit: '彻夜死磕旧账',
+          c511_jiangnan: '抽身暂避风头',
+          c512_refer: '搭人情走门路',
+          c512_buy: '咬牙出手捡漏',
+          c512_tea: '留半寸人情味',
+          c513_westlake: '急流勇退换地',
+          c513_stay: '留在京城再搏',
+          c513_semi: '半退半守观局',
+          c514_print: '倾囊留名身后',
+          c514_share: '散财买个人心',
+          c514_feast: '图个今朝痛快',
+        };
+
+        // 软化原版极少数过于像“稳赢攻略”的 subHint，保持宋人博弈悬念
+        const SOFT_SUBHINT_MAP = {
+          c505_river: '直指三司与汴河宿弊，御前喜怒实难预料',
+          c505_farm: '循规蹈矩谈劝农水利，成败全看主考眼缘',
+          c505_salt: '大谈茶盐交子新局，不知三司是否买账',
+          c506_accept: '豪门递来厚礼亲事，京中是非也随之而来',
+          c506_decline: '回绝朱门美意，前路只得凭自己硬闯',
+          c508_teahouse: '盘下相国寺旁茶寮，细水慢熬看天吃饭',
+          c510_granary: '先斩后奏开官仓放粮，吉凶全系上峰一念',
+        };
+
+        // 8 条高张力北宋原创反转支线（4条乐极生悲暗刀线 + 4条否极泰来逆袭线，14-48岁穿插触发）
+        const TWIST_SIDEQUESTS = [
+          // ===== 4 条「乐极生悲」暗刀线 =====
+          {
+            id: 'sb_fanlou_poem',
+            isTwistSidequest: true,
+            twistCategory: 'lejishengbei',
+            ageRange: [17, 29],
+            sceneKey: 'washe',
+            title: '樊楼夜宴斗词',
+            text: '春夜樊楼三层灯火通明，满座士子行令斗词。你微醺脱口一首《汴京春》技惊四座，歌姬捧酒相敬，旁人哄笑起哄，催你趁兴泼墨题壁并包场豪饮！',
+            choices: [
+              {
+                id: 'sb_fanlou_boast',
+                label: '趁醉泼墨题壁，大摆豪宴扬名',
+                subHint: '满楼喝彩声浪正高，正是名动汴京的好时机',
+                flavorText: '趁势扬名',
+                immediate: {
+                  npcName: '樊楼酒客',
+                  reaction: '“好字！好词！”满座举杯齐喝，你意气风发买下十坛眉寿酒，一时风头无两！',
+                  effect: { NET: 2, MOOD: 2, WLT: -1 },
+                  delayedHint: '席间一片叫好，角落里却有两个嫉恨的同窗悄悄抄走了你的题壁词……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_fanlou_disaster',
+                  polarity: 'bad',
+                  sceneKey: 'office',
+                  title: '樊楼词祸 · 乐极生悲',
+                  tag: '💀 乐极生悲',
+                  text: '昔日樊楼题壁终酿大祸！妒忌你的同僚把壁上狂词掐头去尾抄送台谏，罗织出“怨望讪谤时政”的黑状递进开封府！你百口莫辩，连罚俸带受申斥，满城看尽笑话！',
+                  postText: '当年风光豪饮几杯酒，反成政敌递刀的把柄！',
+                  effect: { NET: -4, MOOD: -3, WLT: -2 },
+                  highlightNote: '【乐极生悲】樊楼题壁出尽风头，反被政敌摘词罗织黑状！',
+                  summary: '樊楼高调题壁引来同僚构陷黑状',
+                },
+              },
+              {
+                id: 'sb_fanlou_humble',
+                label: '拱手称侥幸，拂衣藏拙离席',
+                subHint: '扫了众人兴致，白白放过扬名汴京的现成机会',
+                flavorText: '收手藏拙',
+                immediate: {
+                  npcName: '醉酒太学生',
+                  reaction: '“忒也扫兴！”几名纨绔撇嘴嘘声，你笑笑收笔下楼，只觉多少有些委屈可惜。',
+                  effect: { MOOD: -1 },
+                  delayedHint: '离席时，屏风后一位微服品茶的白须老者望着你的背影微微颔首……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_fanlou_scholar',
+                  polarity: 'good',
+                  sceneKey: 'academy',
+                  title: '翰林私赏 · 否极泰来',
+                  tag: '⚡ 否极泰来',
+                  text: '一封烫金小帖递进你的破门！原来那晚樊楼屏风后的白须老者竟是翰林学士，赞你“词锋锐而心能敛，不染轻浮气”，特邀你赴城西清流雅集并亲笔题赠序言！',
+                  postText: '当年藏拙退一步，反赢得清流泰斗青眼相加！',
+                  effect: { LIT: 2, NET: 3, MOOD: 2 },
+                  highlightNote: '【否极泰来】樊楼藏拙避祸，反获翰林学士私下赏识举荐！',
+                  summary: '樊楼谦退藏拙，反得翰林老学士青眼相看',
+                },
+              },
+              {
+                id: 'sb_fanlou_sell',
+                label: '不题壁不请客，顺手把词谱卖给乐师',
+                subHint: '少点虚名，先把实打实的碎银揣进袖口',
+                flavorText: '落袋为安',
+                immediate: {
+                  npcName: '樊楼乐师',
+                  reaction: '“官人爽快！这首曲子明晚就能唱红三层楼！”乐师当场数给你一串沉甸甸的铜钱。',
+                  effect: { WLT: 2, MOOD: 1 },
+                },
+              },
+            ],
+          },
+          {
+            id: 'sb_salt_share',
+            isTwistSidequest: true,
+            twistCategory: 'lejishengbei',
+            ageRange: [19, 34],
+            sceneKey: 'bianhe',
+            title: '汴河“爆款”盐茶干股',
+            text: '虹桥茶棚里，熟识的牙人压低嗓门把你拉到暗处：他手里攥着几份江南新茶盐的“内部低价干股”，半条州桥的富户都在抢，转手三月就能净翻一倍！',
+            choices: [
+              {
+                id: 'sb_salt_allin',
+                label: '重金抢盘干股，趁风口狠赚一笔',
+                subHint: '低价吃进热门盐茶股，街面价钱天天看涨',
+                flavorText: '搏一把富贵',
+                immediate: {
+                  npcName: '虹桥牙人',
+                  reaction: '“恭喜东家上船！”刚签完红契，市面行价果然连跳三成，账面红得晃眼！',
+                  effect: { WLT: 1, MOOD: 2 },
+                  delayedHint: '汴河码头人人都在议论盐茶暴利，转运司衙门却连夜亮起长灯……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_salt_crash',
+                  polarity: 'bad',
+                  sceneKey: 'bianhe',
+                  title: '茶盐改法套牢 · 乐极生悲',
+                  tag: '💀 乐极生悲',
+                  text: '转运司一纸新法突改茶盐旧引！你手里那批“爆款干股”一夜跌成废纸，牵头牙人卷走现银连夜南逃！账面彻底崩盘，债主堵门讨要连带赔款！',
+                  postText: '贪图快钱抢高息干股，转眼连本带利跌穿锅底！',
+                  effect: { WLT: -5, MOOD: -3, NET: -1 },
+                  highlightNote: '【乐极生悲】抢盘汴河盐茶干股，突逢转运司改法套牢巨亏！',
+                  summary: '抢盘爆款盐茶干股，突遇改法崩盘套牢',
+                },
+              },
+              {
+                id: 'sb_salt_cash',
+                label: '不沾虚头干股，只拿现钱倒腾几担粗茶',
+                subHint: '看着旁人日进斗金，自己只能挣点辛苦薄利',
+                flavorText: '咬牙赚慢钱',
+                immediate: {
+                  npcName: '邻摊茶客',
+                  reaction: '“胆子太小啦！这年月靠扛粗茶哪年才能发财？”你笑了笑，把现钱牢牢锁进铁盒。',
+                  effect: { WLT: 1 },
+                  delayedHint: '别人笑你土老帽不懂风口，你只顾守着实打实的现钱与老客……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_salt_survive',
+                  polarity: 'good',
+                  sceneKey: 'bianhe',
+                  title: '躲过崩盘反抄底 · 否极泰来',
+                  tag: '⚡ 否极泰来',
+                  text: '茶盐新法突降，抢干股的商户哀鸿遍野！满街唯独你手里攥着充裕现钱，不但毫发无损，还顺势低价接盘了两家急着脱手的旺铺茶行！',
+                  postText: '当年耐得住寂寞不贪暴利，今日反成汴河大赢家！',
+                  effect: { WLT: 3, NET: 2, MOOD: 2 },
+                  highlightNote: '【否极泰来】拒贪盐茶干股暴利，躲过改法崩盘反低价抄底！',
+                  summary: '不贪盐茶干股，躲过改法风暴抄底旺铺',
+                },
+              },
+              {
+                id: 'sb_salt_watch',
+                label: '借口筹钱先抽身，冷眼看行情走向',
+                subHint: '不进场也不得罪牙人，先摸摸汴河水深',
+                flavorText: '冷眼旁观',
+                immediate: {
+                  npcName: '虹桥牙人',
+                  reaction: '牙人见你滴水不漏只得干笑告辞，你倒借机摸透了茶盐行市的门道。',
+                  effect: { LIT: 1, MOOD: 1 },
+                },
+              },
+            ],
+          },
+          {
+            id: 'sb_noble_marriage',
+            isTwistSidequest: true,
+            twistCategory: 'lejishengbei',
+            ageRange: [22, 38],
+            sceneKey: 'courtyard',
+            title: '榜下捉婿 · 朱门递婚帖',
+            text: '州桥豪门郭府管家抬着两箱蜀锦登门：老爷极赏识你前途无量，愿把独女许配于你，另陪嫁城东两间临街大铺与百贯现钱——应下便少奋斗二十年！',
+            choices: [
+              {
+                id: 'sb_noble_accept',
+                label: '欣然接下红帖，一步跨进朱门',
+                subHint: '两间大铺外加豪门人脉，寒门翻身就在眼前',
+                flavorText: '顺势攀高枝',
+                immediate: {
+                  npcName: '郭府管家',
+                  reaction: '“姑爷爽快！”红绸挂满门楣，厚礼抬进院子，街坊无不艳羡你一步登天！',
+                  effect: { WLT: 3, MOOD: 2 },
+                  delayedHint: '喜宴散后，你却发现岳丈连夜烧了三本账册，频频派人打探御史台风声……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_noble_purge',
+                  polarity: 'bad',
+                  sceneKey: 'office',
+                  title: '岳家抄检险连坐 · 乐极生悲',
+                  tag: '💀 乐极生悲',
+                  text: '晴天霹雳！台谏突然联名弹劾郭府私通盐枭、亏空官仓！开封府连夜封门抄家，陪嫁铺面悉数充公，你还险些被岳家推出来当替罪羊，名声家财双双惨遭重创！',
+                  postText: '当年贪图少奋斗二十年的捷径，险些把命搭进豪门火坑！',
+                  effect: { NET: -5, WLT: -3, MOOD: -3 },
+                  highlightNote: '【乐极生悲】高攀郭府捉婿捷径，反卷入岳家贪墨抄家风波！',
+                  summary: '榜下高攀豪门捷径，岳家事发险遭连坐',
+                },
+              },
+              {
+                id: 'sb_noble_decline',
+                label: '守住寒门清骨，原礼奉还婉拒',
+                subHint: '放着泼天嫁妆不要，满街街坊准笑你傻气',
+                flavorText: '咬牙守清骨',
+                immediate: {
+                  npcName: '巷口街坊',
+                  reaction: '“疯了吧！两间大铺子说不要就不要？”众人的嗤笑声传进破院，你倒心里略有些不是滋味。',
+                  effect: { MOOD: -1 },
+                  delayedHint: '你把门闩插紧继续点灯看卷，静待汴京风浪……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_noble_clean',
+                  polarity: 'good',
+                  sceneKey: 'courtyard',
+                  title: '避祸反扬清名 · 否极泰来',
+                  tag: '⚡ 否极泰来',
+                  text: '郭府因私通盐枭一夜间被开封府抄没！全汴京士林哗然，人人都想起你当年断然拒婚的骨气，直赞你“眼毒心正、不贪豪门黑财”，清望声誉暴涨！',
+                  postText: '当年别人笑你太倔太傻，今日才知你救了自己一命！',
+                  effect: { NET: 4, MOOD: 2 },
+                  highlightNote: '【否极泰来】拒攀郭府豪门避开抄家大祸，清名响彻汴京！',
+                  summary: '婉拒豪门高攀躲过抄家大祸，清望大涨',
+                },
+              },
+              {
+                id: 'sb_noble_delay',
+                label: '托词专心读书立业，缓议婚期',
+                subHint: '既不得罪朱门，也给自己留出观望余地',
+                flavorText: '留条后路',
+                immediate: {
+                  npcName: '郭府管家',
+                  reaction: '管家皮笑肉不笑拱手告退，你稳住阵脚没有轻易入局。',
+                  effect: { NET: 1, MOOD: 1 },
+                },
+              },
+            ],
+          },
+          {
+            id: 'sb_fake_painting',
+            isTwistSidequest: true,
+            twistCategory: 'lejishengbei',
+            ageRange: [24, 44],
+            sceneKey: 'temple',
+            title: '相国寺鬼市“名家真迹”',
+            text: '相国寺西廊散集前，一个浑身发抖的落魄客商兜售落款“郭熙”的山水手卷，急用钱只肯卖半贯！你定睛一看笔墨神韵竟像极了真迹，街口就有王府管事高价收画！',
+            choices: [
+              {
+                id: 'sb_paint_flip',
+                label: '火速捡漏买下，转手高价卖给贵人',
+                subHint: '一进一出翻十倍，白捡的横财近在咫尺',
+                flavorText: '顺手捡大漏',
+                immediate: {
+                  npcName: '开封府衙役',
+                  reaction: '你刚喜滋滋数完转手银两，没走出两条街就被贵人府家丁堵死——秘阁画师一验竟是苏州新仿赝品！贵人怒报开封府拿问你合伙行骗，赔光老本还险吃板子！',
+                  effect: { WLT: -5, NET: -3, MOOD: -2 },
+                  instantTwist: {
+                    polarity: 'bad',
+                    title: '赝画惹官司 · 乐极生悲',
+                    tag: '💀 乐极生悲',
+                    summary: '鬼市贪便宜捡漏转卖名画，反中赝品局赔光老本',
+                  },
+                  highlightNote: '【乐极生悲】相国寺捡漏倒卖“名家真迹”，反遭赝品局官司赔光！',
+                },
+              },
+              {
+                id: 'sb_paint_expose',
+                label: '借光细验纸色印泥，识破破绽转身走人',
+                subHint: '不贪天上掉的馅饼，多留一双识货的眼',
+                flavorText: '暗藏门道',
+                immediate: {
+                  npcName: '秘阁老博士',
+                  reaction: '你指着卷尾发浮的朱砂印轻声一笑走开，身旁微服逛集的秘阁老博士眼睛一亮，追上来拉你进茶寮深谈鉴画之道，还替你在文士圈里扬了名！',
+                  effect: { LIT: 2, NET: 2, MOOD: 1 },
+                  instantTwist: {
+                    polarity: 'good',
+                    title: '火眼结雅缘 · 否极泰来',
+                    tag: '⚡ 否极泰来',
+                    summary: '不贪鬼市假漏，凭鉴画眼力获秘阁老博士赏识',
+                  },
+                  highlightNote: '【否极泰来】鬼市识破赝画不贪漏，反结识秘阁老博士！',
+                },
+              },
+              {
+                id: 'sb_paint_practice',
+                label: '只掏几十文买下，纯当自己临摹草稿',
+                subHint: '不当冤大头也不倒卖，买个乐子练笔法',
+                flavorText: '自留临摹',
+                immediate: {
+                  npcName: '落魄客商',
+                  reaction: '客商见瞒不过你只得苦笑贱卖，你拿回屋照着临摹数月，笔力倒精进不少。',
+                  effect: { WLT: -1, LIT: 2, MOOD: 1 },
+                },
+              },
+            ],
+          },
+
+          // ===== 4 条「否极泰来」逆袭线 =====
+          {
+            id: 'sb_rain_scholar',
+            isTwistSidequest: true,
+            twistCategory: 'fujitailai',
+            ageRange: [15, 31],
+            sceneKey: 'nightmarket',
+            title: '汴京秋雨 · 落难穷举子',
+            text: '瓢泼秋雨浇透州桥，客栈掌柜正揪着一个发烧咳嗽的川蜀穷举子往泥水里撵。你摸摸袖袋，里面只剩自己这个月买米买炭的最后几贯救命钱……',
+            choices: [
+              {
+                id: 'sb_rain_help',
+                label: '咬牙掏空米钱，替他垫付房钱抓药',
+                subHint: '帮了他，自己这半月就得挨饿啃冷胡饼',
+                flavorText: '咬牙认亏',
+                immediate: {
+                  npcName: '川蜀穷举子',
+                  reaction: '你把最后几贯铜钱全拍在柜台，自己顶着冷雨回家啃了半月硬胡饼，饿得眼前发黑。',
+                  effect: { WLT: -2, HLT: -1 },
+                  delayedHint: '退烧那日，那书生红着眼把你姓名住处抄在衣襟里，冒雨奔赴贡院去了……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_rain_tanhua',
+                  polarity: 'good',
+                  sceneKey: 'palace',
+                  title: '探花登门举荐 · 否极泰来',
+                  tag: '⚡ 否极泰来',
+                  text: '唢呐鸣锣堵满破巷口！当年雨夜被你救下的川蜀穷举子竟然金榜高中探花郎！他骑马亲登寒舍当街长揖叩谢，不仅奉还十倍谢礼，更亲手递荐书保你入馆阁幕府！',
+                  postText: '当年咬牙挨饿垫出的几贯房钱，换来一生泼天贵人缘！',
+                  effect: { NET: 3, LIT: 2, WLT: 2, MOOD: 2 },
+                  highlightNote: '【否极泰来】雨夜掏空米钱救穷举子，数岁后对方高中探花登门举荐！',
+                  summary: '雨夜断粮救穷举子，对方高中探花亲手举荐',
+                },
+              },
+              {
+                id: 'sb_rain_pass',
+                label: '泥菩萨过江，低头绕道回破屋',
+                subHint: '先把自己的饭钱攥牢，莫当冤大头',
+                flavorText: '先顾自己',
+                immediate: {
+                  npcName: '客栈掌柜',
+                  reaction: '你紧了紧衣领匆匆走开，保住了半月口粮，夜里听着雨打窗纸心里却堵得慌。',
+                  effect: { MOOD: -1 },
+                },
+              },
+              {
+                id: 'sb_rain_cake',
+                label: '掰半个胡饼给他，铜钱紧捂不松',
+                subHint: '尽一点微薄善意，也不伤自己筋骨',
+                flavorText: '量力而行',
+                immediate: {
+                  npcName: '川蜀穷举子',
+                  reaction: '举子连声道谢捧着半个冷饼啃下，你心里略微宽慰些许。',
+                  effect: { MOOD: 1 },
+                },
+              },
+            ],
+          },
+          {
+            id: 'sb_washe_flop',
+            isTwistSidequest: true,
+            twistCategory: 'fujitailai',
+            ageRange: [16, 33],
+            sceneKey: 'washe',
+            title: '桑家瓦子救场演砸',
+            text: '你替病倒的说书先生上桑家瓦子救场，不料一紧张当众忘词结巴，前排醉汉一把瓜子壳劈头盖脸砸过来，满棚哄堂倒彩，简直颜面扫地、社死当场！',
+            choices: [
+              {
+                id: 'sb_washe_laugh',
+                label: '不逃不恼，捡起瓜子壳拿自己编段子自嘲',
+                subHint: '硬扛满棚嘘声继续丢脸，也不知会被骂成啥样',
+                flavorText: '硬着头皮上',
+                immediate: {
+                  npcName: '州桥老茶商',
+                  reaction: '你抄起一把瓜子壳当醒木拍案自嘲“咱这穷书生脑袋比醒木还响”，嘘声一秒炸成满堂爆笑！角落里坐着的老茶商拍案叫绝，看中你临场不乱的机灵劲，散场直接聘你掌管州桥分号！',
+                  effect: { WLT: 4, MOOD: 2, NET: 1 },
+                  instantTwist: {
+                    polarity: 'good',
+                    title: '社死遇伯乐 · 否极泰来',
+                    tag: '⚡ 否极泰来',
+                    summary: '瓦子演砸临场自嘲化险为夷，被老茶商相中执掌分号',
+                  },
+                  highlightNote: '【否极泰来】桑家瓦子演砸靠自嘲翻盘，获老茶商聘掌州桥分号！',
+                },
+              },
+              {
+                id: 'sb_washe_flee',
+                label: '脸皮挂不住，扔下醒木钻后门逃跑',
+                subHint: '赶紧溜走躲开嘘声，省得越待越丢人',
+                flavorText: '暂避风头',
+                immediate: {
+                  npcName: '瓦舍看客',
+                  reaction: '你捂着脸钻出后巷，隔天“逃跑先生”的笑话传遍三条街，连茶博士见你都偷笑。',
+                  effect: { NET: -2, MOOD: -2 },
+                },
+              },
+              {
+                id: 'sb_washe_bow',
+                label: '满脸通红向醉汉赔笑作揖，默默下台',
+                subHint: '忍口气把场子让出来，拿份微薄替工钱',
+                flavorText: '忍气吞声',
+                immediate: {
+                  npcName: '瓦子班主',
+                  reaction: '班主塞给你几文散钱叹口气，你憋着一肚子火慢慢走回住处。',
+                  effect: { WLT: 1, MOOD: -1 },
+                },
+              },
+            ],
+          },
+          {
+            id: 'sb_exile_county',
+            isTwistSidequest: true,
+            twistCategory: 'fujitailai',
+            ageRange: [26, 46],
+            sceneKey: 'office',
+            title: '夜送贿银 · 江南烂摊子',
+            text: '三司胥吏趁夜拎来一匣雪花银，暗示你在河工虚报折子上画个押。拒收这匣银子，上官明早就能找个由头把你踢去连年发水的江南穷县背黑锅！',
+            choices: [
+              {
+                id: 'sb_exile_refuse',
+                label: '原封退回银匣，甘愿被踢去江南穷县',
+                subHint: '仕途看着彻底凉透，要去偏远烂摊子喝西北风',
+                flavorText: '认栽赴穷县',
+                immediate: {
+                  npcName: '三司胥吏',
+                  reaction: '“大人好大的清高，江南湿泥地可别后悔！”三日后一纸调令下来，你背着行李冷清离京。',
+                  effect: { WLT: -1, MOOD: -1 },
+                  delayedHint: '同僚们笑你死脑筋把前程葬送在穷水沟里，却不知京中党争暗潮已起……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_exile_recall',
+                  polarity: 'good',
+                  sceneKey: 'palace',
+                  title: '避党争获圣眷 · 否极泰来',
+                  tag: '⚡ 否极泰来',
+                  text: '汴京党争风暴骤起，当年画押的那批同僚被御史台一锅端！唯独你在江南穷县埋头修堤通航、三年治水政绩炸裂，官家亲览奏折龙颜大悦，特旨急召你回垂拱殿重用！',
+                  postText: '当年被排挤离京反避开灭顶风暴，烂摊子干成通天政绩！',
+                  effect: { NET: 4, LIT: 2, MOOD: 2 },
+                  highlightNote: '【否极泰来】拒贿被排挤赴江南穷县，反避京城党争凭治水政绩直入垂拱殿！',
+                  summary: '拒贿贬赴江南烂摊子，反避党争政绩炸裂调回垂拱殿',
+                },
+              },
+              {
+                id: 'sb_exile_take',
+                label: '半推半就收下银匣，先保住汴京官位',
+                subHint: '白得雪花银又不用离京吃苦，何乐而不为',
+                flavorText: '顺势保京位',
+                immediate: {
+                  npcName: '三司胥吏',
+                  reaction: '“大人通透！”白花花的银子进了箱笼，你的京官差事看着稳如泰山。',
+                  effect: { WLT: 3, MOOD: 1 },
+                  delayedHint: '银子虽暖手，那份虚报河工折子上的亲笔花押却再也擦不掉了……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_exile_busted',
+                  polarity: 'bad',
+                  sceneKey: 'office',
+                  title: '河工贪墨东窗事发 · 乐极生悲',
+                  tag: '💀 乐极生悲',
+                  text: '党争掀翻三司旧账！御史台从积灰卷宗里翻出当年那份你亲笔画押的虚报河工折子，铁证如山！你遭追缴赃银并降级斥责，多年清望毁于一旦！',
+                  postText: '一时贪图留在京城收下黑银，终成致命催命符！',
+                  effect: { NET: -5, WLT: -3, MOOD: -2 },
+                  highlightNote: '【乐极生悲】收贿画押保京官位，终遭党争查账东窗事发！',
+                  summary: '贪图京官收下河工贿银，党争查账东窗事发',
+                },
+              },
+              {
+                id: 'sb_exile_sick',
+                label: '称病告假避开画押，两头不沾边',
+                subHint: '装病躺几天躲过差事，虽难升迁倒也清静',
+                flavorText: '暂避风头',
+                immediate: {
+                  npcName: '同僚书吏',
+                  reaction: '上官冷哼一声换了旁人签字，你虽遭冷落，倒也没踩进泥潭。',
+                  effect: { HLT: 1, NET: -1 },
+                },
+              },
+            ],
+          },
+          {
+            id: 'sb_old_boatman',
+            isTwistSidequest: true,
+            twistCategory: 'fujitailai',
+            ageRange: [18, 40],
+            sceneKey: 'bianhe',
+            title: '虹桥暴雨 · 断腿老船夫',
+            text: '汴河码头暴雨如注，一位独居老船夫踩滑跳板摔断了腿，货主正拿契约逼他赔干家产。若你留下免费替他扛半月茶包，眼前的州学大考/商帮招徒铁定赶不上了！',
+            choices: [
+              {
+                id: 'sb_boat_carry',
+                label: '扔下包袱，替老船夫免费扛包半月',
+                subHint: '白累半个月还误了自家大事，看着血亏到底',
+                flavorText: '甘心吃大亏',
+                immediate: {
+                  npcName: '断腿老船夫',
+                  reaction: '你顶着暴雨扛了半月两百斤货包，肩膀磨掉一层皮，考期也彻底错过了。',
+                  effect: { HLT: -1, LIT: -1 },
+                  delayedHint: '临别时老船夫红着眼眶，把半块磨得锃亮的铜鱼牌塞进你掌心……',
+                },
+                boomerang: {
+                  delaySteps: 2,
+                  id: 'bm_boat_manual',
+                  polarity: 'good',
+                  sceneKey: 'bianhe',
+                  title: '船帮密册相传 · 否极泰来',
+                  tag: '⚡ 否极泰来',
+                  text: '老船夫拄杖找上门来竟带了七名大掌柜齐齐抱拳！原来老人是隐退的汴河船帮老把头！感念你雪中送炭不计得失，亲手把整条南北水路行市密册与七处码头暗桩悉数传给了你！',
+                  postText: '当年甘心吃亏扛了半月货包，扛出整条汴河商路！',
+                  effect: { WLT: 4, HLT: 2, NET: 2, MOOD: 1 },
+                  highlightNote: '【否极泰来】免费替断腿老船夫扛包误考，反获船帮老把头亲传水路密册！',
+                  summary: '替断腿老船夫免费扛包半月，反获船帮老把头亲传水路密册',
+                },
+              },
+              {
+                id: 'sb_boat_rush',
+                label: '塞几文碎钱安慰两句，紧赶自己正事',
+                subHint: '自家前程要紧，莫因陌生人耽误大事',
+                flavorText: '紧赶正事',
+                immediate: {
+                  npcName: '码头工友',
+                  reaction: '你准时赶上了正事，表现中规中矩，回头望一眼雨雾里的虹桥心里微微一动。',
+                  effect: { LIT: 1 },
+                },
+              },
+              {
+                id: 'sb_boat_mediate',
+                label: '停半个时辰帮他写张缓期借据再走',
+                subHint: '能搭把手就搭把手，自家事也不误',
+                flavorText: '搭把手就行',
+                immediate: {
+                  npcName: '断腿老船夫',
+                  reaction: '老船夫握着缓期契约连声道谢，货主见你字迹端方也给足了面子。',
+                  effect: { NET: 1, MOOD: 1 },
+                },
+              },
+            ],
+          },
+        ];
+
+        function getChoiceFlavorTag(opt) {
+          if (!opt) return '落子无悔';
+          if (opt.flavorText) return opt.flavorText;
+          if (CHOICE_FLAVOR_MAP[opt.id]) return CHOICE_FLAVOR_MAP[opt.id];
+          return '审时度势';
+        }
+
+        function getDisplaySubHint(opt) {
+          if (!opt) return '';
+          if (SOFT_SUBHINT_MAP[opt.id]) return SOFT_SUBHINT_MAP[opt.id];
+          return opt.subHint || '';
+        }
+
         function ensureBucket(state) {
           if (!state.hardcore) {
             state.hardcore = {
@@ -6602,7 +7404,16 @@ function resolveChoiceOption(
               backlashCount: 0,
               landmineCount: 0,
               curseBiteCount: 0,
+              firedTwistIds: [],
+              twistQueue: [],
+              twistLogs: [],
+              lastTwistChoiceAgeIndex: -99,
             };
+          } else {
+            if (!Array.isArray(state.hardcore.firedTwistIds)) state.hardcore.firedTwistIds = [];
+            if (!Array.isArray(state.hardcore.twistQueue)) state.hardcore.twistQueue = [];
+            if (!Array.isArray(state.hardcore.twistLogs)) state.hardcore.twistLogs = [];
+            if (typeof state.hardcore.lastTwistChoiceAgeIndex !== 'number') state.hardcore.lastTwistChoiceAgeIndex = -99;
           }
           return state.hardcore;
         }
@@ -6654,14 +7465,23 @@ function resolveChoiceOption(
         }
 
         function evaluateChoiceRisk(opt, state) {
+          const flavorText = getChoiceFlavorTag(opt);
+          if (opt && opt.immediate) {
+            return {
+              tier: 'twist',
+              pass: true,
+              flavorText,
+              rule: null,
+              missing: [],
+            };
+          }
           const rule = CHOICE_RULES[opt.id];
           const stats = state.stats;
           if (rule && rule.tier === 'trap') {
             return {
               tier: 'trap',
               pass: false,
-              badgeTone: 'risk-trap',
-              badgeText: rule.trapLabel || '☠ 投机暗雷 · 极易重罚反噬',
+              flavorText,
               rule,
               missing: [],
             };
@@ -6675,23 +7495,10 @@ function resolveChoiceOption(
               }
             }
             const pass = missing.length === 0;
-            const reqStr = (rule.reqs || []).map((r) => STAT_NAMES[r.key] + '≥' + r.min).join(' 且 ');
-            if (pass) {
-              return {
-                tier: 'high',
-                pass: true,
-                badgeTone: 'risk-pass',
-                badgeText: '⚡ 高回报达标（' + reqStr + '）',
-                rule,
-                missing: [],
-              };
-            }
-            const shortStr = missing.map((m) => '缺' + m.gap + '点' + m.label).join('、');
             return {
               tier: 'high',
-              pass: false,
-              badgeTone: 'risk-danger',
-              badgeText: '⚠ 强冲极危（需' + reqStr + ' · ' + shortStr + '）',
+              pass,
+              flavorText,
               rule,
               missing,
             };
@@ -6700,8 +7507,7 @@ function resolveChoiceOption(
             return {
               tier: 'steady',
               pass: true,
-              badgeTone: 'risk-steady',
-              badgeText: '🛡 稳健守成 · 低风险',
+              flavorText,
               rule,
               missing: [],
             };
@@ -6711,8 +7517,7 @@ function resolveChoiceOption(
             return {
               tier: 'overdraft_wlt',
               pass: false,
-              badgeTone: 'risk-danger',
-              badgeText: '⚠ 囊空举债 · 极易封门破产',
+              flavorText,
               rule: null,
               missing: [{ key: 'WLT', label: '资财', min: 1, cur: stats.WLT, gap: 1 - stats.WLT }],
             };
@@ -6721,8 +7526,7 @@ function resolveChoiceOption(
             return {
               tier: 'overdraft_hlt',
               pass: false,
-              badgeTone: 'risk-danger',
-              badgeText: '⚠ 病体硬撑 · 极易积劳夭折',
+              flavorText,
               rule: null,
               missing: [{ key: 'HLT', label: '体魄', min: 4, cur: stats.HLT, gap: 4 - stats.HLT }],
             };
@@ -6730,8 +7534,7 @@ function resolveChoiceOption(
           return {
             tier: 'steady',
             pass: true,
-            badgeTone: 'risk-steady',
-            badgeText: '🛡 常规推演',
+            flavorText,
             rule: null,
             missing: [],
           };
@@ -7147,11 +7950,117 @@ function resolveChoiceOption(
           return banner;
         }
 
+        // 延迟因果回旋镖出队触发（⚡ 否极泰来 / 💀 乐极生悲）
+        function runTwistBoomerangIfAny(state) {
+          if (state.ended || state.activeChoice) return null;
+          const hc = ensureBucket(state);
+          const idx = hc.twistQueue.findIndex((item) => state.ageIndex >= item.triggerAgeIndex);
+          if (idx === -1) return null;
+
+          const bm = hc.twistQueue[idx];
+          hc.twistQueue = hc.twistQueue.filter((_, i) => i !== idx);
+
+          const added = applyPatchDeltas(state, bm.effect);
+          const sceneMeta = SongEngine.getSceneMeta(bm.sceneKey || state.sceneKey);
+          const isBad = bm.polarity === 'bad';
+          const badgeLabel = isBad ? '💀 乐极生悲' : '⚡ 否极泰来';
+
+          if (isBad) {
+            hc.backlashCount += 1;
+            hc.lastFatalMistake = {
+              source: 'choice',
+              age: state.age,
+              title: bm.title,
+              optionLabel: bm.originOptionLabel || bm.title,
+              detail: bm.summary || '乐极生悲延迟反噬',
+              shortGap: 2,
+            };
+          }
+
+          hc.twistLogs.push({
+            age: state.age,
+            polarity: bm.polarity,
+            tag: badgeLabel,
+            title: bm.title,
+            summary: bm.summary || bm.title,
+          });
+
+          const entry = {
+            uid: state.age + '_twist_bm_' + bm.id + '_' + state.history.length,
+            age: state.age,
+            eventId: -500,
+            kind: 'boomerang',
+            crisis: isBad,
+            twistPolarity: bm.polarity,
+            sceneTitle: sceneMeta.title,
+            text: bm.text,
+            postText: bm.postText,
+            deltas: added,
+            tag: badgeLabel,
+          };
+          state.history = [entry, ...state.history];
+          if (bm.highlightNote) {
+            state.highlights = [...state.highlights, state.age + '岁：' + bm.highlightNote];
+          }
+          state.lastTwistBanner = {
+            polarity: bm.polarity,
+            age: state.age,
+            tag: badgeLabel,
+            title: bm.title,
+            text: bm.text,
+            postText: bm.postText,
+            deltas: added,
+          };
+          return state.lastTwistBanner;
+        }
+
+        // 14–48 岁之间穿插注入 8 条北宋原创反转支线（绝不覆盖原版 activeChoice）
+        function tryInjectTwistSidequest(state) {
+          if (state.ended || state.activeChoice) return null;
+          if (state.age < 14 || state.age > 48) return null;
+          const hc = ensureBucket(state);
+          if (hc.firedTwistIds.length >= 4) return null;
+          if (state.ageIndex - hc.lastTwistChoiceAgeIndex < 2) return null;
+
+          const eligible = TWIST_SIDEQUESTS.filter(
+            (q) => !hc.firedTwistIds.includes(q.id) && state.age >= q.ageRange[0] && state.age <= q.ageRange[1],
+          );
+          if (eligible.length === 0) return null;
+
+          // 高频且有呼吸感地穿插：常规 78% 触发，24 岁后若尚未遇过反转支线则 100% 保底触发
+          const prob = state.age >= 24 && hc.firedTwistIds.length === 0 ? 1.0 : 0.78;
+          if (Math.random() > prob) return null;
+
+          // 尽量让「乐极生悲」与「否极泰来」交替出现，拉满戏剧张力
+          const lastCat = hc.lastTwistCategory || '';
+          const altPool = eligible.filter((q) => q.twistCategory !== lastCat);
+          const pickFrom = altPool.length > 0 ? altPool : eligible;
+          const picked = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+
+          hc.firedTwistIds.push(picked.id);
+          hc.lastTwistChoiceAgeIndex = state.ageIndex;
+          hc.lastTwistCategory = picked.twistCategory;
+
+          state.sceneKey = picked.sceneKey || state.sceneKey;
+          state.activeChoice = {
+            id: picked.id,
+            isTwistSidequest: true,
+            twistCategory: picked.twistCategory,
+            kind: 'choice',
+            sceneKey: picked.sceneKey,
+            title: picked.title,
+            text: picked.text,
+            choices: picked.choices,
+          };
+          return state.activeChoice;
+        }
+
         function advanceOneYearHardcore(prevState, profile) {
           const prevGr = ensureGrassroots(prevState);
           const cleaned = {
             ...prevState,
             lastCrisisBanner: null,
+            lastTwistBanner: null,
             grassroots: { ...prevGr, lastGrowthBanner: null },
           };
           ensureBucket(cleaned);
@@ -7161,10 +8070,23 @@ function resolveChoiceOption(
             hardcore: cleaned.hardcore,
             grassroots: cleaned.grassroots,
             lastCrisisBanner: null,
+            lastTwistBanner: null,
           };
 
           let triggeredCrisis = false;
+          let triggeredTwist = null;
+
+          // 1. 优先结算到期的「乐极生悲 / 否极泰来」延迟因果回旋镖
           if (!st.ended && !st.activeChoice) {
+            const bm = runTwistBoomerangIfAny(st);
+            if (bm) {
+              triggeredTwist = bm;
+              if (bm.polarity === 'bad') triggeredCrisis = true;
+            }
+          }
+
+          // 2. 未触发回旋镖时，检测暗雷 / 厄运咬人
+          if (!st.ended && !st.activeChoice && !triggeredTwist) {
             const lm = runCheckpointLandmineIfAny(st);
             if (lm) {
               triggeredCrisis = true;
@@ -7180,6 +8102,7 @@ function resolveChoiceOption(
               state: wipe.state,
               nextProfile: wipe.nextProfile,
               triggeredCrisis: true,
+              triggeredTwist,
               triggeredGrowth: null,
               wipedOut: true,
             };
@@ -7187,6 +8110,11 @@ function resolveChoiceOption(
 
           if (triggeredCrisis && !st.ended) {
             st.grassroots.survivedCrisis += 1;
+          }
+
+          // 3. 在 14–48 岁平稳节点穿插北宋原创反转支线
+          if (!st.ended && !st.activeChoice && !triggeredCrisis && !triggeredTwist) {
+            tryInjectTwistSidequest(st);
           }
 
           let triggeredGrowth = null;
@@ -7204,6 +8132,7 @@ function resolveChoiceOption(
             state: st,
             nextProfile: res.nextProfile,
             triggeredCrisis,
+            triggeredTwist,
             triggeredGrowth,
             wipedOut: false,
           };
@@ -7211,14 +8140,167 @@ function resolveChoiceOption(
 
         function resolveChoiceHardcore(prevState, option, profile) {
           const preStats = { ...prevState.stats };
+          const prevGr = ensureGrassroots(prevState);
+
+          // ===== 分支 A：北宋原创反转支线（乐极生悲 / 否极泰来）专属结算 =====
+          if (prevState.activeChoice && prevState.activeChoice.isTwistSidequest && option && option.immediate) {
+            const ac = prevState.activeChoice;
+            const imm = option.immediate;
+            const st = {
+              ...prevState,
+              stats: { ...prevState.stats },
+              peaks: { ...prevState.peaks },
+              flags: [...(prevState.flags || [])],
+              history: [...(prevState.history || [])],
+              highlights: [...(prevState.highlights || [])],
+              activeChoice: null,
+              lastCrisisBanner: null,
+              lastTwistBanner: null,
+              grassroots: { ...prevGr, lastGrowthBanner: null },
+            };
+            const hc = ensureBucket(st);
+            const added = applyPatchDeltas(st, imm.effect);
+            if (Array.isArray(imm.flagsSet)) {
+              for (const f of imm.flagsSet) {
+                if (!st.flags.includes(f)) st.flags.push(f);
+              }
+            }
+
+            let triggeredCrisis = false;
+            let triggeredTwist = null;
+            const sceneMeta = SongEngine.getSceneMeta(ac.sceneKey || st.sceneKey);
+            let entryTag = ac.title || '汴京风云';
+            let entryTwistPolarity = null;
+
+            if (imm.instantTwist) {
+              const tw = imm.instantTwist;
+              const isBad = tw.polarity === 'bad';
+              const badgeLabel = isBad ? '💀 乐极生悲' : '⚡ 否极泰来';
+              entryTag = badgeLabel;
+              entryTwistPolarity = tw.polarity;
+              if (isBad) {
+                triggeredCrisis = true;
+                hc.backlashCount += 1;
+                hc.lastFatalMistake = {
+                  source: 'choice',
+                  age: st.age,
+                  title: tw.title,
+                  optionLabel: option.label,
+                  detail: tw.summary,
+                  shortGap: 2,
+                };
+              } else {
+                st.grassroots.passedHighChoices += 1;
+              }
+              hc.twistLogs.push({
+                age: st.age,
+                polarity: tw.polarity,
+                tag: badgeLabel,
+                title: tw.title,
+                summary: tw.summary,
+              });
+              st.lastTwistBanner = {
+                polarity: tw.polarity,
+                age: st.age,
+                tag: badgeLabel,
+                title: tw.title,
+                text: imm.reaction,
+                postText: tw.summary,
+                deltas: added,
+              };
+              triggeredTwist = st.lastTwistBanner;
+            }
+
+            // 若带有延迟因果回旋镖，压入队列 2–3 节后精准引爆！
+            if (option.boomerang) {
+              const bm = option.boomerang;
+              hc.twistQueue = [
+                ...hc.twistQueue,
+                {
+                  ...bm,
+                  originAge: st.age,
+                  originOptionLabel: option.label,
+                  triggerAgeIndex: st.ageIndex + (bm.delaySteps || 2),
+                },
+              ];
+            }
+
+            if (imm.highlightNote) {
+              st.highlights = [...st.highlights, st.age + '岁：' + imm.highlightNote];
+            }
+
+            st.lastReaction = {
+              npcName: imm.npcName || '汴京旁人',
+              reaction: imm.reaction,
+              optionLabel: option.label,
+              deltas: added,
+              delayedHint: imm.delayedHint || '',
+            };
+
+            const entry = {
+              uid: st.age + '_twist_ch_' + option.id + '_' + st.history.length,
+              age: st.age,
+              eventId: -510,
+              kind: 'choice',
+              crisis: triggeredCrisis,
+              twistPolarity: entryTwistPolarity,
+              sceneTitle: sceneMeta.title,
+              text: ac.text,
+              optionLabel: option.label,
+              npcName: imm.npcName || '汴京旁人',
+              reaction: imm.reaction,
+              postText: imm.delayedHint || undefined,
+              deltas: added,
+              tag: entryTag,
+            };
+            st.history = [entry, ...st.history];
+
+            const wipe = checkHardcoreWipeout(st, profile, true);
+            if (wipe) {
+              return {
+                state: wipe.state,
+                nextProfile: wipe.nextProfile,
+                triggeredCrisis: true,
+                triggeredTwist,
+                triggeredGrowth: null,
+                wipedOut: true,
+              };
+            }
+
+            if (triggeredCrisis && !st.ended) {
+              st.grassroots.survivedCrisis += 1;
+            }
+
+            let triggeredGrowth = null;
+            if (!st.ended) {
+              const aw = checkAwakenLegend(st);
+              if (aw) {
+                triggeredGrowth = aw;
+              } else {
+                const pu = checkPurifyCurse(st);
+                if (pu) triggeredGrowth = pu;
+              }
+            }
+
+            return {
+              state: st,
+              nextProfile: null,
+              triggeredCrisis,
+              triggeredTwist,
+              triggeredGrowth,
+              wipedOut: false,
+            };
+          }
+
+          // ===== 分支 B：原版主线十字路口铁血结算 =====
           const risk = evaluateChoiceRisk(option, prevState);
           const sceneMeta = SongEngine.getSceneMeta(prevState.sceneKey);
           const activeTitle = sceneMeta ? sceneMeta.title + '抉择' : '人生十字路口';
 
-          const prevGr = ensureGrassroots(prevState);
           const cleaned = {
             ...prevState,
             lastCrisisBanner: null,
+            lastTwistBanner: null,
             grassroots: { ...prevGr, lastGrowthBanner: null },
           };
           ensureBucket(cleaned);
@@ -7228,6 +8310,7 @@ function resolveChoiceOption(
             hardcore: cleaned.hardcore,
             grassroots: cleaned.grassroots,
             lastCrisisBanner: null,
+            lastTwistBanner: null,
           };
           let triggeredCrisis = false;
 
@@ -7434,9 +8517,12 @@ function resolveChoiceOption(
         return {
           DANGER_LIMITS,
           WIPEOUT_LIMITS,
+          TWIST_SIDEQUESTS,
           loadCrashCount,
           incrementCrashCount,
           getDangerSignals,
+          getChoiceFlavorTag,
+          getDisplaySubHint,
           evaluateChoiceRisk,
           computeNearestLegendGap,
           advanceOneYear: advanceOneYearHardcore,
@@ -7827,6 +8913,18 @@ function resolveChoiceOption(
           SongAudio.blindBox();
           showToast(result.triggeredGrowth.title);
           syncDangerAlarm(result.state.stats);
+        } else if (result.triggeredTwist) {
+          app.autoPlay = false;
+          clearAutoTimer();
+          if (result.triggeredTwist.polarity === 'bad') {
+            triggerShellShake();
+            SongAudio.crisisAlarm();
+            app.prevDangerKeys = SongHardcore.getDangerSignals(result.state.stats).map((s) => s.key);
+          } else {
+            SongAudio.blindBox();
+            showToast(result.triggeredTwist.tag + ' · ' + result.triggeredTwist.title);
+            syncDangerAlarm(result.state.stats);
+          }
         } else if (result.triggeredCrisis) {
           app.autoPlay = false;
           clearAutoTimer();
@@ -7885,7 +8983,10 @@ function resolveChoiceOption(
           return;
         }
 
-        if (result.triggeredCrisis) {
+        if (result.triggeredTwist && result.triggeredTwist.polarity === 'good') {
+          SongAudio.blindBox();
+          showToast(result.triggeredTwist.tag + ' · ' + result.triggeredTwist.title);
+        } else if (result.triggeredCrisis) {
           triggerShellShake();
           SongAudio.crisisAlarm();
         } else if (result.triggeredGrowth) {
@@ -7998,35 +9099,64 @@ function resolveChoiceOption(
         const step = app.setupStep || 1;
         const origin = app.rolledOrigin;
 
-        let html = '<div style="padding-bottom:28px">';
+        let html = '<div class="setup-screen">';
         html += renderTopAudioBtn();
 
-        // 精简顶部封面（宋画立绘 + 标题 + 第N世 + 紧凑谱牒/图鉴入口）
-        html += '<div class="setup-header-compact">';
-        html +=
-          '<div class="song-portrait-box portrait-sm">' +
-          '<img src="' + SONG_MEDIA.scholarPortrait + '" alt="青衣宋代文人立绘" />' +
-          '</div>';
-        html += '<div style="flex:1;min-width:0">';
-        html += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">';
-        html += '<h1 class="song-hero-title" style="font-size:20px;line-height:1.2">大宋汴京浮生记</h1>';
-        html += '<span class="song-run-pill">第 ' + (app.profile.runs + 1) + ' 世</span>';
-        html += '</div>';
-        html += '<div class="setup-mini-links">';
-        html +=
-          '<button type="button" class="mini-pill-btn" data-action="open-modal" data-tab="legacy">' +
-          iconSvg('book', 11, '#E8C478') +
-          '<span>谱牒 · 家声' + app.profile.legacyPoints + '</span>' +
-          '</button>';
-        html +=
-          '<button type="button" class="mini-pill-btn" data-action="open-modal" data-tab="endings">' +
-          iconSvg('award', 11, '#E8C478') +
-          '<span>图鉴 ' + app.profile.unlockedEndings.length + '/18</span>' +
-          '</button>';
-        if (app.crashCount > 0) {
-          html += '<span class="mini-pill-btn" style="background:rgba(156,36,26,0.85);cursor:default">🔥 翻车' + app.crashCount + '世</span>';
+        // 顶部封面（第一幕舒展宋画意境，二三幕紧凑省高）
+        if (step === 1) {
+          html += '<div class="setup-header-s1">';
+          html +=
+            '<div class="song-portrait-box setup-portrait-s1">' +
+            '<img src="' + SONG_MEDIA.scholarPortrait + '" alt="青衣宋代文人立绘" />' +
+            '</div>';
+          html += '<div style="flex:1;min-width:0;padding-bottom:2px">';
+          html += '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">';
+          html += '<h1 class="song-hero-title" style="font-size:23px;line-height:1.2">大宋汴京浮生记</h1>';
+          html += '<span class="song-run-pill">第 ' + (app.profile.runs + 1) + ' 世</span>';
+          html += '</div>';
+          html += '<p class="song-hero-subtitle" style="font-size:12px;margin-top:5px;letter-spacing:0.6px">一卷宣纸烟火，草根硬闯北宋汴京</p>';
+          html += '<div class="setup-mini-links" style="margin-top:8px">';
+          html +=
+            '<button type="button" class="mini-pill-btn" data-action="open-modal" data-tab="legacy">' +
+            iconSvg('book', 11, '#E8C478') +
+            '<span>谱牒 · 家声' + app.profile.legacyPoints + '</span>' +
+            '</button>';
+          html +=
+            '<button type="button" class="mini-pill-btn" data-action="open-modal" data-tab="endings">' +
+            iconSvg('award', 11, '#E8C478') +
+            '<span>图鉴 ' + app.profile.unlockedEndings.length + '/18</span>' +
+            '</button>';
+          if (app.crashCount > 0) {
+            html += '<span class="mini-pill-btn" style="background:rgba(156,36,26,0.85);cursor:default">🔥 翻车' + app.crashCount + '世</span>';
+          }
+          html += '</div></div></div>';
+        } else {
+          html += '<div class="setup-header-compact">';
+          html +=
+            '<div class="song-portrait-box portrait-sm">' +
+            '<img src="' + SONG_MEDIA.scholarPortrait + '" alt="青衣宋代文人立绘" />' +
+            '</div>';
+          html += '<div style="flex:1;min-width:0">';
+          html += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">';
+          html += '<h1 class="song-hero-title" style="font-size:20px;line-height:1.2">大宋汴京浮生记</h1>';
+          html += '<span class="song-run-pill">第 ' + (app.profile.runs + 1) + ' 世</span>';
+          html += '</div>';
+          html += '<div class="setup-mini-links">';
+          html +=
+            '<button type="button" class="mini-pill-btn" data-action="open-modal" data-tab="legacy">' +
+            iconSvg('book', 11, '#E8C478') +
+            '<span>谱牒 · 家声' + app.profile.legacyPoints + '</span>' +
+            '</button>';
+          html +=
+            '<button type="button" class="mini-pill-btn" data-action="open-modal" data-tab="endings">' +
+            iconSvg('award', 11, '#E8C478') +
+            '<span>图鉴 ' + app.profile.unlockedEndings.length + '/18</span>' +
+            '</button>';
+          if (app.crashCount > 0) {
+            html += '<span class="mini-pill-btn" style="background:rgba(156,36,26,0.85);cursor:default">🔥 翻车' + app.crashCount + '世</span>';
+          }
+          html += '</div></div></div>';
         }
-        html += '</div></div></div>';
 
         // 顶部醒目 3 步递进条
         html += '<div class="step-bar">';
@@ -8049,15 +9179,23 @@ function resolveChoiceOption(
         // ======================== 第一幕：随机投胎抽身世 ========================
         if (step === 1) {
           const tierCls = origin.tier === 'poor' ? 'tier-poor' : origin.tier === 'decent' ? 'tier-decent' : 'tier-common';
+          const routeTags = origin.routeTags || ['寒门科举', '汴河商帮', '瓦舍成名'];
           html += '<section class="step-stage">';
+          html += '<div class="step-body-grow">';
           html +=
             '<div id="origin-gacha-card" class="origin-gacha-card ' + tierCls + (app.originRolling ? ' is-rolling' : '') + '">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
             '<span class="origin-tier-seal ' + origin.tier + '">' + esc(origin.tierLabel) + '</span>' +
-            '<span class="font-song" style="font-size:11.5px;color:var(--ink-muted)">' + esc(origin.place) + '</span>' +
+            '<span class="font-song" style="font-size:12px;color:var(--ink-muted)">' + esc(origin.place) + '</span>' +
             '</div>' +
-            '<div class="font-song" style="margin-top:12px;font-size:22px;font-weight:700;letter-spacing:1px;color:var(--ink)">' + esc(origin.name) + '</div>' +
-            '<div style="margin-top:7px;font-size:13px;line-height:1.58;color:var(--ink-sub)">' + esc(origin.blurb) + '</div>' +
+            '<div class="font-song" style="margin-top:14px;font-size:24px;font-weight:700;letter-spacing:1.2px;color:var(--ink)">' + esc(origin.name) + '</div>' +
+            '<div style="margin-top:8px;font-size:13.5px;line-height:1.62;color:var(--ink-sub)">' + esc(origin.blurb) + '</div>' +
+            '<div class="origin-poem-strip">' +
+            '<div class="origin-poem-text">' + esc(origin.poem || '「浮生汴京烟火里，草根亦敢争上游」') + '</div>' +
+            '<div class="origin-route-pills">' +
+            routeTags.map((t) => '<span class="origin-route-pill">' + esc(t) + '</span>').join('') +
+            '</div>' +
+            '</div>' +
             '<div class="origin-stat-strip">';
           for (const st of CORE_STAT_ITEMS) {
             const v = origin.baseStats[st.key];
@@ -8070,20 +9208,21 @@ function resolveChoiceOption(
           }
           html += '</div>';
           html +=
-            '<div style="margin-top:11px;font-size:11px;color:var(--ink-muted);text-align:center">' +
-            '大宋底层随机投胎 · 无豪门无皇亲 · 靠自己硬拼改命' +
+            '<div style="margin-top:13px;font-size:11.5px;color:var(--ink-muted);text-align:center;letter-spacing:0.4px">' +
+            '大宋底层随机投胎 · 无豪门无皇亲 · 靠抉择硬拼改命' +
             '</div>';
           html += '</div>';
+          html += '</div>';
 
-          html += '<div class="step-action-stack">';
+          html += '<div class="step-footer-dock">';
           html +=
-            '<button type="button" class="secondary-btn" data-action="reroll-origin"' +
+            '<button type="button" class="secondary-btn" style="height:46px" data-action="reroll-origin"' +
             (app.originRerollsLeft > 0 ? '' : ' disabled') + '>' +
             iconSvg('refresh', 14, app.originRerollsLeft > 0 ? '#2D5D56' : '#847C6E') +
-            '<span>' + (app.originRerollsLeft > 0 ? '🔄 再投一胎（余 ' + app.originRerollsLeft + '/2）' : '已用完投胎次数') + '</span>' +
+            '<span>' + (app.originRerollsLeft > 0 ? '再投一胎（余 ' + app.originRerollsLeft + '/2）' : '已用完投胎次数') + '</span>' +
             '</button>';
           html +=
-            '<button type="button" id="step1-next-btn" class="song-cta-btn" data-action="go-step" data-step="2">' +
+            '<button type="button" id="step1-next-btn" class="song-cta-btn" style="height:50px" data-action="go-step" data-step="2">' +
             '<span>认命！下一幕抽词条 →</span>' +
             '</button>';
           html += '</div></section>';
@@ -8110,6 +9249,7 @@ function resolveChoiceOption(
             html += '<div class="alert-banner gold" style="padding:6px 10px;margin-bottom:7px">' + esc(app.excludeWarn) + '</div>';
           }
 
+          html += '<div class="step-body-spread">';
           html += '<div class="trait-list-compact">';
           for (const trait of app.traitPool) {
             const selected = app.selectedTraitIds.includes(trait.id);
@@ -8136,12 +9276,12 @@ function resolveChoiceOption(
               '<div class="trait-desc">' + esc(trait.description) + '</div>' +
               '</div></div>';
           }
-          html += '</div>';
+          html += '</div></div>';
 
-          html += '<div class="step-action-row">';
-          html += '<button type="button" class="back-mini-btn" data-action="go-step" data-step="1">← 身世</button>';
+          html += '<div class="step-footer-row">';
+          html += '<button type="button" class="back-mini-btn" style="height:48px" data-action="go-step" data-step="1">← 身世</button>';
           html +=
-            '<button type="button" id="step2-next-btn" class="song-cta-btn" style="flex:1;height:46px" data-action="go-step" data-step="3"' +
+            '<button type="button" id="step2-next-btn" class="song-cta-btn" style="flex:1;height:48px" data-action="go-step" data-step="3"' +
             (pickedCount === 3 ? '' : ' disabled') + '>' +
             (pickedCount === 3
               ? '定格三签！进入第三幕 →'
@@ -8159,6 +9299,7 @@ function resolveChoiceOption(
           const isPoor = origin.tier === 'poor';
 
           html += '<section class="step-stage">';
+          html += '<div class="step-body-grow">';
 
           // 总览卡：出身 + 3 枚已选词条 + 实时寒酸四维预览
           html += '<div class="summary-overview-card">';
@@ -8166,7 +9307,7 @@ function resolveChoiceOption(
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
             '<div style="display:flex;align-items:center;gap:6px">' +
             '<span class="origin-tier-seal ' + origin.tier + '" style="padding:1px 7px;font-size:11px">' + esc(origin.tierLabel) + '</span>' +
-            '<span class="font-song" style="font-size:15px;font-weight:700;color:var(--ink)">' + esc(origin.name) + '</span>' +
+            '<span class="font-song" style="font-size:15.5px;font-weight:700;color:var(--ink)">' + esc(origin.name) + '</span>' +
             '</div>' +
             '<span class="font-song" style="font-size:11.5px;color:var(--ink-muted)">初始心境 ' + preview.MOOD + '</span>' +
             '</div>';
@@ -8178,23 +9319,23 @@ function resolveChoiceOption(
           }
           html += '</div>';
 
-          html += '<div class="origin-stat-strip" style="margin-top:10px">';
+          html += '<div class="origin-stat-strip" style="margin-top:12px">';
           for (const st of CORE_STAT_ITEMS) {
             const v = preview[st.key];
             const vCls = v < 0 ? 'neg' : v === 0 ? 'zero' : v >= 3 ? 'good' : '';
             html +=
-              '<div class="origin-stat-pill" style="padding:6px 4px">' +
+              '<div class="origin-stat-pill" style="padding:8px 4px">' +
               '<span class="lbl">' + st.label + '</span>' +
-              '<span class="val ' + vCls + '" style="font-size:17px">' + v + '</span>' +
+              '<span class="val ' + vCls + '" style="font-size:19px">' + v + '</span>' +
               '</div>';
           }
           html += '</div></div>';
 
           // 仅 4 点自由气运微调
-          html += '<div class="alloc-compact-card">';
+          html += '<div class="alloc-compact-card" style="margin-top:0">';
           html +=
-            '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 6px;border-bottom:1px solid var(--paper-line)">' +
-            '<span class="font-song" style="font-size:13px;font-weight:700;color:var(--ink)">自由气运微调（仅 4 点，已默认配满可直接开局）</span>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0 7px;border-bottom:1px solid var(--paper-line)">' +
+            '<span class="font-song" style="font-size:13px;font-weight:700;color:var(--ink)">自由气运微调（4 点已配满，可直接开局）</span>' +
             '<span class="font-song" style="font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:3px;' +
             (rem === 0
               ? 'border:1px solid var(--celadon);background:var(--celadon-soft);color:var(--celadon-deep)'
@@ -8208,28 +9349,29 @@ function resolveChoiceOption(
             const canInc = rem > 0 && finalVal < 5;
             const canDec = allocVal > 0;
             html +=
-              '<div class="alloc-compact-row">' +
+              '<div class="alloc-compact-row" style="padding:9px 0">' +
               '<div style="flex:1;min-width:0">' +
-              '<span class="font-song" style="font-size:13.5px;font-weight:700">' + st.label + '</span>' +
-              '<span style="font-size:11px;color:var(--ink-muted);margin-left:6px">总值 ' + finalVal + (finalVal >= 5 ? '（开局封顶）' : '') + '</span>' +
+              '<span class="font-song" style="font-size:14px;font-weight:700">' + st.label + '</span>' +
+              '<span style="font-size:11.5px;color:var(--ink-muted);margin-left:6px">总值 ' + finalVal + (finalVal >= 5 ? '（开局封顶）' : '') + '</span>' +
               '</div>' +
               '<div style="display:flex;align-items:center;gap:8px">' +
-              '<button type="button" class="alloc-step-btn" style="width:29px;height:29px" data-action="adjust-stat" data-stat="' + st.key + '" data-delta="-1"' + (canDec ? '' : ' disabled') + '>' + iconSvg('minus', 13, '#2D5D56') + '</button>' +
-              '<span class="font-song" style="width:28px;text-align:center;font-size:14px;font-weight:700;color:var(--celadon-deep)">+' + allocVal + '</span>' +
-              '<button type="button" class="alloc-step-btn' + (canInc ? ' plus-active' : '') + '" style="width:29px;height:29px" data-action="adjust-stat" data-stat="' + st.key + '" data-delta="1"' + (canInc ? '' : ' disabled') + '>' + iconSvg('plus', 13, canInc ? '#FBF8F0' : '#2D5D56') + '</button>' +
+              '<button type="button" class="alloc-step-btn" style="width:31px;height:31px" data-action="adjust-stat" data-stat="' + st.key + '" data-delta="-1"' + (canDec ? '' : ' disabled') + '>' + iconSvg('minus', 13, '#2D5D56') + '</button>' +
+              '<span class="font-song" style="width:28px;text-align:center;font-size:14.5px;font-weight:700;color:var(--celadon-deep)">+' + allocVal + '</span>' +
+              '<button type="button" class="alloc-step-btn' + (canInc ? ' plus-active' : '') + '" style="width:31px;height:31px" data-action="adjust-stat" data-stat="' + st.key + '" data-delta="1"' + (canInc ? '' : ' disabled') + '>' + iconSvg('plus', 13, canInc ? '#FBF8F0' : '#2D5D56') + '</button>' +
               '</div></div>';
           }
           html += '</div>';
 
           html +=
-            '<div class="motivate-tip-box">' +
-            '💡 开局越烂越带劲：扛过劫难可【洗髓脱胎】洗掉负面词条，熬出头更可后天觉醒【传世天命】！' +
+            '<div class="motivate-tip-box" style="margin-top:0;padding:10px 12px">' +
+            '💡 浮生多变数：好选择可能乐极生悲，吃亏选择反可能否极泰来；扛过劫难更能【洗髓脱胎】、后天觉醒【传世天命】！' +
             '</div>';
+          html += '</div>';
 
-          html += '<div class="step-action-row">';
-          html += '<button type="button" class="back-mini-btn" data-action="go-step" data-step="2">← 词条</button>';
+          html += '<div class="step-footer-row">';
+          html += '<button type="button" class="back-mini-btn" style="height:50px" data-action="go-step" data-step="2">← 词条</button>';
           html +=
-            '<button type="button" id="start-life-btn" class="song-cta-btn" style="flex:1;height:48px" data-action="start-life"' +
+            '<button type="button" id="start-life-btn" class="song-cta-btn" style="flex:1;height:50px" data-action="start-life"' +
             (canStart ? '' : ' disabled') + '>' +
             (canStart
               ? (isPoor ? '🔥 烂牌开局，逆天改命！' : '🔥 寒门启程，逆天改命！')
@@ -8377,6 +9519,30 @@ function resolveChoiceOption(
           html += '</div>';
         }
 
+        // ⚡ 否极泰来 / 💀 乐极生悲 反转大事件高光横幅
+        if (st.lastTwistBanner) {
+          const tb = st.lastTwistBanner;
+          const isGood = tb.polarity === 'good';
+          html += '<div class="twist-banner ' + (isGood ? 'good' : 'bad') + '" id="song-twist-banner">';
+          html +=
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<span class="' + (isGood ? 'twist-badge-good' : 'twist-badge-bad') + '">' + esc(tb.tag) + '</span>' +
+            '<span class="font-song" style="font-size:12px;font-weight:700;color:' + (isGood ? '#1E5B52' : '#8F1E14') + '">' + tb.age + ' 岁 · ' + esc(tb.title) + '</span>' +
+            '</div>';
+          html += '<div class="font-song" style="margin-top:8px;font-size:13.5px;font-weight:700;line-height:1.62">' + esc(tb.text) + '</div>';
+          if (tb.postText) {
+            html += '<div style="margin-top:4px;font-size:12px;opacity:0.88">' + esc(tb.postText) + '</div>';
+          }
+          if (tb.deltas && tb.deltas.length > 0 && app.reactionRevealed) {
+            html += '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">';
+            for (const d of tb.deltas) {
+              html += '<span class="delta-pill ' + (d.value > 0 ? 'pos' : 'neg') + '">' + esc(d.label) + ' ' + (d.value > 0 ? '+' + d.value : d.value) + '</span>';
+            }
+            html += '</div>';
+          }
+          html += '</div>';
+        }
+
         // 暗红危局卡（天灾人祸暗雷 / 厄运反噬 / 盲目强冲反噬）
         if (st.lastCrisisBanner) {
           const cb = st.lastCrisisBanner;
@@ -8429,25 +9595,27 @@ function resolveChoiceOption(
           html += '</div></div>';
         }
 
-        // 十字路口急刹抉择卡
+        // 十字路口急刹抉择卡（彻底隐藏明牌数值门槛与必赢/必死剧透，改为宋人氛围短签）
         if (st.activeChoice) {
           const ac = st.activeChoice;
+          const isSideTwist = Boolean(ac.isTwistSidequest);
           html += '<div class="choice-card" id="active-choice-card">';
           html +=
-            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
-            '<span class="song-seal-picked" style="padding:2px 8px;font-size:12px">' + st.age + ' 岁 · 人生十字路口</span>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:6px;flex-wrap:wrap">' +
+            '<span class="song-seal-picked" style="padding:2px 8px;font-size:12px">' + st.age + ' 岁 · ' + (isSideTwist ? esc(ac.title || '汴京际遇') : '人生十字路口') + '</span>' +
             '<span class="font-song" style="font-size:12px;font-weight:700;color:var(--seal)">' + esc(scene.title) + '</span>' +
             '</div>';
           html += '<div style="font-size:14px;font-weight:500;line-height:1.68;color:var(--ink)">' + esc(ac.text) + '</div>';
           html += '<div style="margin-top:12px;display:flex;flex-direction:column;gap:9px">';
           for (const opt of ac.choices || []) {
-            const risk = SongHardcore.evaluateChoiceRisk(opt, st);
+            const flavor = SongHardcore.getChoiceFlavorTag(opt);
+            const hint = SongHardcore.getDisplaySubHint(opt);
             html +=
               '<button type="button" class="choice-option-btn" data-action="choose-option" data-id="' + esc(opt.id) + '">' +
               '<div style="flex:1;min-width:0">' +
               '<div class="font-song" style="font-size:14px;font-weight:700;color:var(--ink)">' + esc(opt.label) + '</div>' +
-              '<div style="font-size:12px;color:var(--ink-muted);margin-top:2px">' + esc(opt.subHint) + '</div>' +
-              '<div class="choice-risk-tag ' + risk.badgeTone + '">' + esc(risk.badgeText) + '</div>' +
+              (hint ? '<div style="font-size:12px;color:var(--ink-muted);margin-top:2px">' + esc(hint) + '</div>' : '') +
+              '<div class="choice-flavor-tag">' + esc(flavor) + '</div>' +
               '</div>' +
               iconSvg('chevron', 16, '#2D5D56') +
               '</button>';
@@ -8468,18 +9636,37 @@ function resolveChoiceOption(
           const isCrisis = Boolean(entry.crisis);
           const isPurify = entry.growthType === 'purify';
           const isAwaken = entry.growthType === 'awaken';
+          const twistPol = entry.twistPolarity || null;
           const isMajor = entry.kind === 'major' || entry.kind === 'choice';
           const cls =
             'timeline-card' +
             (idx === 0 ? ' newest' : '') +
-            (isAwaken ? ' awaken' : isPurify ? ' purify' : isCrisis ? ' crisis' : entry.kind === 'boomerang' ? ' boomerang' : isMajor ? ' major' : '');
+            (twistPol === 'good'
+              ? ' twist-good'
+              : twistPol === 'bad'
+                ? ' twist-bad'
+                : isAwaken
+                  ? ' awaken'
+                  : isPurify
+                    ? ' purify'
+                    : isCrisis
+                      ? ' crisis'
+                      : entry.kind === 'boomerang'
+                        ? ' boomerang'
+                        : isMajor
+                          ? ' major'
+                          : '');
           html += '<article class="' + cls + '">';
           html += '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px">';
-          html += '<span class="font-song" style="font-size:12px;font-weight:700;color:' + (isCrisis ? '#9C241A' : isAwaken ? '#8F2217' : 'var(--celadon-deep)') + '">' + entry.age + ' 岁 · ' + esc(entry.sceneTitle) + '</span>';
-          if (isCrisis) {
+          html += '<span class="font-song" style="font-size:12px;font-weight:700;color:' + (twistPol === 'bad' || isCrisis ? '#9C241A' : isAwaken ? '#8F2217' : 'var(--celadon-deep)') + '">' + entry.age + ' 岁 · ' + esc(entry.sceneTitle) + '</span>';
+          if (twistPol === 'good') {
+            html += '<span class="twist-badge-good">⚡ 否极泰来</span>';
+          } else if (twistPol === 'bad') {
+            html += '<span class="twist-badge-bad">💀 乐极生悲</span>';
+          } else if (isCrisis) {
             html += '<span class="crisis-seal-tag">铁血危局</span>';
           }
-          if (entry.tag) {
+          if (entry.tag && !twistPol) {
             html +=
               '<span class="font-song" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:3px;' +
               (isAwaken
@@ -8513,12 +9700,20 @@ function resolveChoiceOption(
         });
         html += '</div>';
 
-        // 底部单手推演控制栏
-        html += '<div class="play-dock"><div class="dock-row">';
+        // 底部单手推演控制栏（首局前两步显示极短清晰引导，走过2岁自动收起）
+        const showOpeningGuide = st.ageIndex <= 1 && !st.activeChoice;
+        html += '<div class="play-dock">';
+        if (showOpeningGuide) {
+          html +=
+            '<div class="play-guide-pill" id="song-opening-guide">' +
+            '👆 点「翻过一年」推演浮生，抉择暗藏乐极生悲与否极泰来！' +
+            '</div>';
+        }
+        html += '<div class="dock-row">';
         html +=
           '<button type="button" id="step-year-btn" class="dock-primary-btn" data-action="step-year"' +
           (st.activeChoice ? ' disabled' : '') + '>' +
-          (st.activeChoice ? '请先在上方落子抉择' : '步入下岁') +
+          (st.activeChoice ? '请先在上方落子抉择' : '翻过一年') +
           '</button>';
         html +=
           '<button type="button" class="dock-tool-btn' + (app.autoPlay ? ' active-seal' : '') + '" data-action="toggle-auto">' +
@@ -8594,6 +9789,9 @@ function resolveChoiceOption(
         html += '</div>';
 
         // 强烈反差战绩条（从【某底层出身】拼到几岁翻车/逆袭封神）
+        const twistLogsSummary = (st.hardcore && Array.isArray(st.hardcore.twistLogs)) ? st.hardcore.twistLogs : [];
+        const twistGoodN = twistLogsSummary.filter((x) => x.polarity === 'good').length;
+        const twistBadN = twistLogsSummary.filter((x) => x.polarity === 'bad').length;
         const growthParts = [];
         if (gr.purifiedLogs && gr.purifiedLogs.length > 0) {
           growthParts.push('⚡ 洗髓洗掉 ' + gr.purifiedLogs.length + ' 条厄运');
@@ -8601,6 +9799,8 @@ function resolveChoiceOption(
         if (gr.awakenedLogs && gr.awakenedLogs.length > 0) {
           growthParts.push('👑 后天觉醒【' + gr.awakenedLogs.map((a) => a.trait.name).join(' / ') + '】');
         }
+        if (twistGoodN > 0) growthParts.push('⚡ 否极泰来 ' + twistGoodN + ' 次');
+        if (twistBadN > 0) growthParts.push('💀 乐极生悲 ' + twistBadN + ' 次');
         if (!wipeout) {
           html +=
             '<div class="origin-contrast-strip">' +
@@ -8659,6 +9859,24 @@ function resolveChoiceOption(
             '</div>';
         }
         html += '</div></div>';
+
+        // 因果反转录（本世亲历的 ⚡ 否极泰来 与 💀 乐极生悲）
+        const twistLogs = (st.hardcore && Array.isArray(st.hardcore.twistLogs)) ? st.hardcore.twistLogs : [];
+        if (twistLogs.length > 0) {
+          html += '<div style="padding:14px 16px;border-bottom:1px solid var(--paper-line)">';
+          html += '<div class="font-song" style="font-size:12px;font-weight:700;letter-spacing:1px;color:var(--seal);margin-bottom:8px">汴京因果反转录</div>';
+          html += '<div style="display:flex;flex-direction:column;gap:7px">';
+          for (const item of twistLogs) {
+            const isGood = item.polarity === 'good';
+            html +=
+              '<div class="twist-log-item">' +
+              '<span class="' + (isGood ? 'twist-badge-good' : 'twist-badge-bad') + '" style="flex-shrink:0">' + esc(item.tag) + '</span>' +
+              '<div style="flex:1;min-width:0;font-size:12px;line-height:1.5;color:var(--ink)">' +
+              '<strong class="font-song">' + item.age + '岁 · ' + esc(item.title) + '</strong>：' + esc(item.summary) +
+              '</div></div>';
+          }
+          html += '</div></div>';
+        }
 
         // 三条生平高光
         html += '<div style="padding:14px 16px;border-bottom:1px solid var(--paper-line)">';
@@ -8820,7 +10038,13 @@ function resolveChoiceOption(
 
       function render() {
         const heroMode =
-          app.phase === 'playing' ? 'mode-playing' : app.phase === 'ending' ? 'mode-ending' : 'mode-setup';
+          app.phase === 'playing'
+            ? 'mode-playing'
+            : app.phase === 'ending'
+              ? 'mode-ending'
+              : app.setupStep === 1
+                ? 'mode-setup-s1'
+                : 'mode-setup';
         const veilClass =
           app.phase === 'playing'
             ? 'song-scroll-play-veil'
