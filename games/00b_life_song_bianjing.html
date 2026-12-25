@@ -114,7 +114,7 @@
       transition: height 0.35s ease;
     }
 
-    .hero-backdrop.mode-setup { height: 222px; }
+    .hero-backdrop.mode-setup { height: 158px; }
     .hero-backdrop.mode-playing { height: 158px; }
     .hero-backdrop.mode-ending { height: 212px; }
 
@@ -641,22 +641,25 @@
       color: var(--ink-sub);
     }
 
-    /* 品阶全链路色彩（1:1 对齐原版 app.css） */
-    .rarity-tag-0 { background-color: #EBE4D6; color: #655F55; border: 1px solid #CFC6B4; }
+    /* 品阶全链路色彩（含 ☠ 劣品 / 凡 / 良天青 / 珍绛紫 / 绝泥金 / 传世朱金） */
+    .rarity-tag-curse { background-color: #F2E2E0; color: #7C221B; border: 1px solid #C6837D; }
+    .rarity-tag-0 { background-color: #EBE4D6; color: #5E584E; border: 1px solid #CFC6B4; }
     .rarity-tag-1 { background-color: #E3F1ED; color: #2D5D56; border: 1px solid #7EC0B7; }
-    .rarity-tag-2 { background-color: #FBECE8; color: #6E2318; border: 1px solid #D65C43; }
+    .rarity-tag-2 { background-color: #F3E8F6; color: #6B2D78; border: 1px solid #BA88C7; }
     .rarity-tag-3 { background-color: #F9F1DD; color: #7C5818; border: 1px solid #C9A04A; }
     .rarity-tag-4 { background-color: #8C271A; color: #F6DC9B; border: 1px solid #E8C478; }
 
+    .rarity-bar-curse { background-color: #9E342B; }
     .rarity-bar-0 { background-color: #A8A091; }
-    .rarity-bar-1 { background-color: #7EC0B7; }
-    .rarity-bar-2 { background-color: #D65C43; }
+    .rarity-bar-1 { background-color: #5DA99F; }
+    .rarity-bar-2 { background-color: #8E469E; }
     .rarity-bar-3 { background-color: #D4AD5B; }
     .rarity-bar-4 { background-color: #8C271A; }
 
+    .rarity-card-curse { border-color: #D7ACA7; background-color: #FAF3F1; }
     .rarity-card-0 { border-color: #D8CEBC; background-color: #FBF8F0; }
     .rarity-card-1 { border-color: #BDD7D1; background-color: #FBF8F0; }
-    .rarity-card-2 { border-color: #E2B4A6; background-color: #FCF7F3; }
+    .rarity-card-2 { border-color: #D6B7DF; background-color: #FAF5FC; }
     .rarity-card-3 { border-color: #DEC282; background-color: #FCF9EF; }
     .rarity-card-4 { border-color: #D65C43; background-color: #FCF6EF; }
 
@@ -1561,6 +1564,413 @@
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
       pointer-events: none;
       animation: fadeIn 0.18s ease;
+    }
+
+    /* ======================== 三幕递进开局 · 草根投胎 · 成长改命 ======================== */
+    .setup-header-compact {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 6px 16px 14px;
+    }
+
+    .setup-mini-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 196, 120, 0.45);
+      background: rgba(20, 34, 38, 0.68);
+      color: #FBF8F0;
+      font-family: var(--font-song);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .mini-pill-btn:hover {
+      background: rgba(20, 34, 38, 0.88);
+    }
+
+    .step-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 16px 0;
+      padding: 5px;
+      border-radius: 9px;
+      background: var(--xuan-warm);
+      border: 1px solid var(--paper-line);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-family: var(--font-song);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: default;
+      transition: all 0.16s ease;
+    }
+
+    .step-item.active {
+      background: var(--xuan-paper);
+      border-color: var(--seal);
+      color: var(--seal-deep);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(185, 60, 44, 0.12);
+    }
+
+    .step-item.done {
+      background: var(--celadon-soft);
+      border-color: var(--celadon-line);
+      color: var(--celadon-deep);
+      cursor: pointer;
+    }
+
+    .step-stage {
+      margin: 12px 16px 0;
+      animation: cardEnter 0.22s ease;
+    }
+
+    .origin-gacha-card {
+      position: relative;
+      padding: 18px 16px 16px;
+      border-radius: 10px;
+      border: 2px solid var(--paper-line);
+      background: var(--xuan-paper);
+      box-shadow: 0 6px 20px rgba(36, 33, 28, 0.08);
+      transition: transform 0.16s ease;
+    }
+
+    .origin-gacha-card.tier-poor {
+      border-color: #B44B41;
+      background: linear-gradient(180deg, #FBF4F1 0%, #F5E6E1 100%);
+    }
+
+    .origin-gacha-card.tier-common {
+      border-color: #A79D8B;
+      background: linear-gradient(180deg, #FBF8F0 0%, #F2ECDF 100%);
+    }
+
+    .origin-gacha-card.tier-decent {
+      border-color: #4D8F86;
+      background: linear-gradient(180deg, #F4FAF8 0%, #E7F3EF 100%);
+    }
+
+    .origin-gacha-card.is-rolling {
+      animation: gachaShake 0.34s ease;
+    }
+
+    @keyframes gachaShake {
+      0% { transform: scale(0.97) rotate(-1.2deg); opacity: 0.7; }
+      45% { transform: scale(1.02) rotate(1deg); opacity: 0.95; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .origin-tier-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-family: var(--font-song);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .origin-tier-seal.poor {
+      background: #8E251C;
+      color: #FFF4E4;
+      border: 1px solid #E8C478;
+    }
+
+    .origin-tier-seal.common {
+      background: #EAE2D2;
+      color: #4A443B;
+      border: 1px solid #BDB29F;
+    }
+
+    .origin-tier-seal.decent {
+      background: #2D5D56;
+      color: #FBF8F0;
+      border: 1px solid #96CEC6;
+    }
+
+    .origin-stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 14px;
+    }
+
+    .origin-stat-pill {
+      padding: 8px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--paper-line);
+      background: rgba(255, 253, 248, 0.85);
+      text-align: center;
+    }
+
+    .origin-stat-pill .lbl {
+      font-family: var(--font-song);
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .origin-stat-pill .val {
+      font-family: var(--font-song);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .origin-stat-pill .val.neg { color: #B42B1E; }
+    .origin-stat-pill .val.zero { color: #8C8272; }
+    .origin-stat-pill .val.good { color: var(--celadon-deep); }
+
+    .step-action-stack {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .step-action-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-mini-btn {
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--paper-line);
+      background: var(--xuan-paper);
+      color: var(--ink-sub);
+      font-family: var(--font-song);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .back-mini-btn:hover {
+      border-color: var(--celadon-deep);
+      color: var(--celadon-deep);
+    }
+
+    /* 第二幕：紧凑 6 抽 3 一屏展示 */
+    .trait-list-compact {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trait-list-compact .trait-body {
+      padding: 7px 10px;
+      gap: 3px;
+    }
+
+    .trait-list-compact .trait-name {
+      font-size: 13.5px;
+    }
+
+    .trait-list-compact .trait-desc {
+      font-size: 11.5px;
+      line-height: 1.42;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trait-curse-hint {
+      font-family: var(--font-song);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0.5px 5px;
+      border-radius: 3px;
+      background: #FFF6E0;
+      border: 1px solid #D4AD5B;
+      color: #855A10;
+      flex-shrink: 0;
+    }
+
+    .trait-bonus.curse {
+      color: #A62B20;
+    }
+
+    /* 第三幕：命盘总览 + 4 点微调 */
+    .summary-overview-card {
+      padding: 12px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--paper-line);
+      background: var(--xuan-paper);
+    }
+
+    .trait-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .mini-trait-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: var(--font-song);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .alloc-compact-card {
+      margin-top: 10px;
+      background: var(--xuan-paper);
+      border: 1px solid var(--paper-line);
+      border-radius: 9px;
+      padding: 2px 12px;
+    }
+
+    .alloc-compact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--paper-line);
+    }
+
+    .alloc-compact-row:last-child { border-bottom: none; }
+
+    .motivate-tip-box {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-line);
+      background: linear-gradient(135deg, #FBF4DF 0%, #F5E8C8 100%);
+      color: #6B4910;
+      font-family: var(--font-song);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    /* 局内实时词条条 + 洗髓脱胎/后天觉醒高光横幅 */
+    .active-trait-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 9px;
+      border-top: 1px solid var(--paper-line);
+      background: #F8F3E8;
+    }
+
+    .live-trait-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      font-family: var(--font-song);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .live-trait-chip.chip-curse {
+      background: #FCE6E2;
+      border: 1px solid #C94D40;
+      color: #8F1E14;
+    }
+
+    .live-trait-chip.chip-purified {
+      background: #E2F3EE;
+      border: 1px solid #4E968B;
+      color: #1F514A;
+    }
+
+    .live-trait-chip.chip-awakened {
+      background: linear-gradient(90deg, #8F2217 0%, #B83D28 100%);
+      border: 1px solid #F0C76B;
+      color: #FFF2C9;
+      box-shadow: 0 1px 6px rgba(168, 42, 26, 0.28);
+    }
+
+    .live-trait-chip.chip-normal {
+      background: var(--xuan-paper);
+      border: 1px solid var(--paper-line);
+      color: var(--ink-sub);
+    }
+
+    .growth-banner {
+      margin: 10px 16px 0;
+      padding: 12px 14px;
+      border-radius: 9px;
+      animation: choicePulseIn 0.3s ease;
+    }
+
+    .growth-banner.purify {
+      border: 2px solid #2D7A6E;
+      background: linear-gradient(135deg, #E8F7F3 0%, #D9EFE9 100%);
+      box-shadow: 0 5px 16px rgba(45, 93, 86, 0.18);
+      color: #1A403A;
+    }
+
+    .growth-banner.awaken {
+      border: 2px solid #E8C478;
+      background: linear-gradient(135deg, #6E1C14 0%, #3E120E 100%);
+      box-shadow: 0 6px 22px rgba(140, 30, 20, 0.34), inset 0 0 0 1px rgba(246, 220, 155, 0.32);
+      color: #FFF4DC;
+    }
+
+    .timeline-card.purify {
+      border: 1.5px solid #4E968B;
+      border-left: 5px solid #2D5D56;
+      background: linear-gradient(135deg, #F0FAF7 0%, #E5F4EF 100%);
+    }
+
+    .timeline-card.awaken {
+      border: 1.5px solid #D4AD5B;
+      border-left: 5px solid #9C241A;
+      background: linear-gradient(135deg, #FFF8E6 0%, #F9ECCD 100%);
+    }
+
+    .origin-contrast-strip {
+      margin: 0 16px 12px;
+      padding: 10px 13px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold-line);
+      background: linear-gradient(135deg, #FDF6E3 0%, #F5E7C4 100%);
+      color: #5C3D0E;
+      font-family: var(--font-song);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.55;
     }
   </style>
 </head>
@@ -5036,7 +5446,7 @@ function resolveChoiceOption(
     (function () {
       'use strict';
 
-      const TOTAL_ALLOC_POINTS = 20;
+      const TOTAL_ALLOC_POINTS = 4;
       const AUDIO_MUTE_KEY = 'song_bianjing_muted_v1';
 
       const CORE_STAT_ITEMS = [
@@ -5061,10 +5471,10 @@ function resolveChoiceOption(
       };
 
       const UPGRADE_ITEMS = [
-        { key: 'library', name: '藏书楼', desc: '积攒宋版孤本，每级令开局才学永久加一' },
-        { key: 'estate', name: '祖产田庄', desc: '汴河沿线薄产收租，每级令开局资财永久加一' },
-        { key: 'reputation', name: '清望家风', desc: '累世读书清誉，开局清望加一且抉择顺遂率递增' },
-        { key: 'sealSlot', name: '旧世锁印', desc: '解锁局末词条锁印位，可带走一枚珍稀词条赴下世' },
+        { key: 'library', name: '藏书楼', desc: '积攒宋版孤本，令开局才学微增（仍受草根上限约束）' },
+        { key: 'estate', name: '祖产田庄', desc: '汴河沿线薄产收租，令开局资财微增（仍受草根上限约束）' },
+        { key: 'reputation', name: '清望家风', desc: '累世读书清誉，微增清望且抉择顺遂率递增' },
+        { key: 'sealSlot', name: '旧世锁印', desc: '解锁局末词条锁印位，可带走一枚非传世词条赴下世' },
       ];
 
       /* ======================== 轻量 Web Audio 玉磬/古琴/落印音效 ======================== */
@@ -5160,11 +5570,581 @@ function resolveChoiceOption(
         };
       })();
 
-      /* ======================== 铁血浮生运行时引擎补丁层（保留全部原版105事件与18枚结局） ======================== */
+      /* ======================== 北宋草根投胎 · 6抽3好坏掺半词条 · 发展式逆天改命系统 ======================== */
+      const SongGrassroots = (function () {
+        const RARITY_META = {
+          [-1]: { label: '☠ 劣品', shortLabel: '劣', tagClass: 'rarity-tag-curse', barClass: 'rarity-bar-curse', cardClass: 'rarity-card-curse' },
+          0: { label: '凡', shortLabel: '凡', tagClass: 'rarity-tag-0', barClass: 'rarity-bar-0', cardClass: 'rarity-card-0' },
+          1: { label: '良', shortLabel: '良', tagClass: 'rarity-tag-1', barClass: 'rarity-bar-1', cardClass: 'rarity-card-1' },
+          2: { label: '珍', shortLabel: '珍', tagClass: 'rarity-tag-2', barClass: 'rarity-bar-2', cardClass: 'rarity-card-2' },
+          3: { label: '绝', shortLabel: '绝', tagClass: 'rarity-tag-3', barClass: 'rarity-bar-3', cardClass: 'rarity-card-3' },
+          4: { label: '👑 传世', shortLabel: '传世', tagClass: 'rarity-tag-4', barClass: 'rarity-bar-4', cardClass: 'rarity-card-4' },
+        };
+
+        // 9 个北宋汴京草根出身（☠破落苦命 58% / 凡寻常平民 36% / 良难得小康 6% / 皇亲国戚 0%）
+        const GRASSROOTS_ORIGINS = [
+          {
+            id: 'bridge_beggar',
+            name: '汴河桥洞讨饭郎',
+            place: '虹桥桥底 · 啃冷胡饼',
+            tier: 'poor',
+            tierLabel: '☠ 破落苦命',
+            weight: 12,
+            engineOriginId: 'hanmen',
+            baseStats: { LIT: 0, WLT: 0, NET: 0, HLT: 2 },
+            blurb: '桥上车马喧嚣，桥底你揣着半个发硬胡饼发誓翻身。',
+            initialRank: '虹桥桥洞讨饭郎',
+          },
+          {
+            id: 'washe_busboy',
+            name: '瓦舍刷碗受气小厮',
+            place: '桑家瓦子 · 挨骂擦桌',
+            tier: 'poor',
+            tierLabel: '☠ 破落苦命',
+            weight: 12,
+            engineOriginId: 'washe',
+            baseStats: { LIT: 1, WLT: 1, NET: 0, HLT: 2 },
+            blurb: '天天挨掌柜踢屁股，倒偷听了一肚子说书门道与市井八卦。',
+            initialRank: '瓦舍刷碗小厮',
+          },
+          {
+            id: 'debt_scholar',
+            name: '背印子钱的穷酸童生',
+            place: '城南漏雨棚 · 债主堵门',
+            tier: 'poor',
+            tierLabel: '☠ 破落苦命',
+            weight: 12,
+            engineOriginId: 'shuxiang',
+            baseStats: { LIT: 2, WLT: -1, NET: 0, HLT: 1 },
+            blurb: '连考三次落榜还欠了赌坊印子钱，再考不中就得卖身抵债。',
+            initialRank: '背债穷酸童生',
+          },
+          {
+            id: 'stale_pancake',
+            name: '卖馊炊饼倒霉小贩',
+            place: '州桥夜市尾 · 满身油烟',
+            tier: 'poor',
+            tierLabel: '☠ 破落苦命',
+            weight: 11,
+            engineOriginId: 'caoyun',
+            baseStats: { LIT: 0, WLT: 1, NET: 0, HLT: 3 },
+            blurb: '挑子吱呀响，见了巡检就得挑担狂奔，最会看人脸色躲灾。',
+            initialRank: '州桥炊饼小贩',
+          },
+          {
+            id: 'temple_rascal',
+            name: '贼眉鼠眼茶摊混混',
+            place: '相国寺墙根 · 街头油子',
+            tier: 'poor',
+            tierLabel: '☠ 破落苦命',
+            weight: 11,
+            engineOriginId: 'washe',
+            baseStats: { LIT: 0, WLT: 2, NET: -1, HLT: 2 },
+            blurb: '蹭剩茶、倒卖假字画，街坊见你先捂荷包，命却硬得像小强。',
+            initialRank: '相国寺墙根混混',
+          },
+          {
+            id: 'kiln_kid',
+            name: '汴京砖窑泥瓦匠娃',
+            place: '城外窑口 · 老实苦力',
+            tier: 'common',
+            tierLabel: '凡 寻常平民',
+            weight: 12,
+            engineOriginId: 'hanmen',
+            baseStats: { LIT: 1, WLT: 1, NET: 1, HLT: 3 },
+            blurb: '爹娘烧了一辈子青砖，手上有老茧，肚里实诚不玩虚的。',
+            initialRank: '城外砖窑学徒',
+          },
+          {
+            id: 'bookstall_boy',
+            name: '相国寺旧书摊帮工',
+            place: '相国寺西廊 · 抄书糊口',
+            tier: 'common',
+            tierLabel: '凡 寻常平民',
+            weight: 12,
+            engineOriginId: 'shuxiang',
+            baseStats: { LIT: 2, WLT: 1, NET: 1, HLT: 2 },
+            blurb: '每天替掌柜掸灰补页，蹭看半肚子残卷，勉强算半个读书人。',
+            initialRank: '相国寺书摊帮工',
+          },
+          {
+            id: 'dock_porter',
+            name: '汴河码头扛包力夫',
+            place: '虹桥南岸 · 汗水换饭',
+            tier: 'common',
+            tierLabel: '凡 寻常平民',
+            weight: 12,
+            engineOriginId: 'caoyun',
+            baseStats: { LIT: 1, WLT: 2, NET: 0, HLT: 3 },
+            blurb: '挑着两百斤茶包上下跳板，练出一副铁肩膀，也摸清了船帮行情。',
+            initialRank: '汴河码头力夫',
+          },
+          {
+            id: 'teashop_heir',
+            name: '州桥茶汤铺小少东',
+            place: '州桥南街 · 薄产小康',
+            tier: 'decent',
+            tierLabel: '良 难得小康',
+            weight: 6,
+            engineOriginId: 'caoyun',
+            baseStats: { LIT: 2, WLT: 3, NET: 1, HLT: 2 },
+            blurb: '家里两间临街茶汤铺子，不愁饿肚子罢了，离朱门豪族差着十万八千里。',
+            initialRank: '茶汤铺小少东',
+          },
+        ];
+
+        // 洗髓脱胎后的 10 枚「良」级励志词条（401-410）
+        const PURIFIED_TRAITS = [
+          { id: 401, fromCurseId: 301, name: '汴京硬骨头', rarity: 1, purified: true, shortBonus: '清望+2 体魄+1', effect: { NET: 2, HLT: 1 }, description: '昔日讨饭碗摔了个粉碎，满街街坊如今见你先拱手叫爷。' },
+          { id: 402, fromCurseId: 302, name: '药罐熬成铁身', rarity: 1, purified: true, shortBonus: '体魄+3', effect: { HLT: 3 }, description: '十年老痨病竟硬生生熬过来了，如今冬夜熬灯连个喷嚏都不打。' },
+          { id: 403, fromCurseId: 303, name: '债清账明精算手', rarity: 1, purified: true, shortBonus: '资财+2 清望+1', effect: { WLT: 2, NET: 1 }, description: '连本带利拍在赌坊柜台那一刻，全汴京再没人敢坑你一文钱。' },
+          { id: 404, fromCurseId: 304, name: '沉声一字千钧', rarity: 1, purified: true, shortBonus: '才学+2 清望+1', effect: { LIT: 2, NET: 1 }, description: '废话全戒了，张嘴只戳要害，听得老夫子连连点头。' },
+          { id: 405, fromCurseId: 305, name: '见微知著商眼', rarity: 1, purified: true, shortBonus: '资财+2 才学+1', effect: { WLT: 2, LIT: 1 }, description: '吃够了贪小便宜的暗亏，如今一眼就能识破假契和烂货。' },
+          { id: 406, fromCurseId: 306, name: '百折不弯冷面心', rarity: 1, purified: true, shortBonus: '心境+2 才学+1', effect: { MOOD: 2, LIT: 1 }, description: '脸皮和心肠一块被汴京风雪搓厚了，谁再挖苦只当耳旁风。' },
+          { id: 407, fromCurseId: 307, name: '闻风辨雨活罗盘', rarity: 1, purified: true, shortBonus: '资财+2 体魄+1', effect: { WLT: 2, HLT: 1 }, description: '旧风湿竟练成了活天气签，哪天落暴雨你比老船夫早知三天。' },
+          { id: 408, fromCurseId: 308, name: '瓦舍人脉通天手', rarity: 1, purified: true, shortBonus: '清望+2 资财+1', effect: { NET: 2, WLT: 1 }, description: '当年瞎花出去的听曲钱，如今全换成了满城说书人和掌柜的交情。' },
+          { id: 409, fromCurseId: 309, name: '滴水不漏老江湖', rarity: 1, purified: true, shortBonus: '清望+2 心境+1', effect: { NET: 2, MOOD: 1 }, description: '背过的黑锅全成了护身铠甲，如今谁想栽赃先得掂量自己。' },
+          { id: 410, fromCurseId: 310, name: '痛定思痛策论手', rarity: 1, purified: true, shortBonus: '才学+3', effect: { LIT: 3 }, description: '把落榜烂卷贴墙头狠啃三年，如今落笔句句切中盐法河工实务。' },
+        ];
+
+        // 32 枚开局草根命格词条池（10劣品 / 10凡 / 6良 / 4珍 / 2绝；传世严格 0%）
+        const GRASSROOTS_TRAITS = [
+          // ☠ 劣品 / 厄运 (10 条，全部带 curse: true, canTransform: true)
+          {
+            id: 301, name: '破碗讨饭相', rarity: -1, curse: true, canTransform: true, transformId: 401,
+            shortBonus: '清望-2', effect: { NET: -2 },
+            description: '进正店先被小二拿扫帚轰，连看门狗都冲你龇牙。',
+            biteTitle: '讨饭相遭人驱赶',
+            biteText: '你穿着补丁衫进州桥茶坊递帖子，小二一眼把你当乞丐拿扫帚赶出门，满街茶客哄笑！',
+            biteEffect: { NET: -2, MOOD: -1 },
+          },
+          {
+            id: 302, name: '湿寒痨病根', rarity: -1, curse: true, canTransform: true, transformId: 402,
+            shortBonus: '体魄-2', effect: { HLT: -2 },
+            description: '考棚吹点穿堂风就咳得停不住，抓药钱比饭钱还贵。',
+            biteTitle: '老痨病夜半发作',
+            biteText: '汴京秋风一刮，旧痨病半夜咳得撕心裂肺，硬扛到天明又去药铺花掉半吊救命钱！',
+            biteEffect: { HLT: -2, WLT: -1 },
+          },
+          {
+            id: 303, name: '赌坊印子钱', rarity: -1, curse: true, canTransform: true, transformId: 403,
+            shortBonus: '资财-2', effect: { WLT: -2 },
+            description: '开局就欠一屁股九出十三归高利贷，催债的天天拍门板。',
+            biteTitle: '印子钱上门逼债',
+            biteText: '赌坊打手拎着借契堵住破门，把你刚攒的一串铜板连米缸一块端走抵利钱！',
+            biteEffect: { WLT: -2, MOOD: -1 },
+          },
+          {
+            id: 304, name: '口吃认死理', rarity: -1, curse: true, canTransform: true, transformId: 404,
+            shortBonus: '才学-1 清望-1', effect: { LIT: -1, NET: -1 },
+            description: '上堂答话越急越结巴，明明有理硬是吵不过茶摊大婶。',
+            biteTitle: '当众结巴闹笑话',
+            biteText: '堂上辩理一急又结巴得憋红脸，明明占理却被泼皮倒打一耙羞得无地自容！',
+            biteEffect: { NET: -2, MOOD: -1 },
+          },
+          {
+            id: 305, name: '贪小失大眼', rarity: -1, curse: true, canTransform: true, transformId: 405,
+            shortBonus: '才学-1 清望-1', effect: { LIT: -1, NET: -1 },
+            description: '见着地上铜板就移不开眼，捡了芝麻丢了整筐烧饼。',
+            biteTitle: '贪便宜反踩大坑',
+            biteText: '在相国寺鬼市贪便宜买了一袋贱米，扛回家倒进盆里半袋全是掺水的细砂！',
+            biteEffect: { WLT: -2, MOOD: -1 },
+          },
+          {
+            id: 306, name: '玻璃心书呆', rarity: -1, curse: true, canTransform: true, transformId: 406,
+            shortBonus: '心境-2', effect: { MOOD: -2 },
+            description: '受半句挤兑就躲破被窝偷偷掉眼泪，气性比瓷碗还脆。',
+            biteTitle: '受挤兑郁结失眠',
+            biteText: '茶肆听见旁人随口挖苦两句寒酸，你憋在屋里三宿睡不着觉，精神差点垮掉！',
+            biteEffect: { MOOD: -2, HLT: -1 },
+          },
+          {
+            id: 307, name: '汴河老风湿', rarity: -1, curse: true, canTransform: true, transformId: 407,
+            shortBonus: '体魄-1 资财-1', effect: { HLT: -1, WLT: -1 },
+            description: '梅雨季膝盖发软走不动道，还得咬牙去药铺抓膏药。',
+            biteTitle: '梅雨风湿痛卧床',
+            biteText: '汴京连下七天梅雨，两膝肿得像发面馒头动弹不得，贴膏药又掏空半个荷包！',
+            biteEffect: { HLT: -2, WLT: -1 },
+          },
+          {
+            id: 308, name: '勾栏败家瘾', rarity: -1, curse: true, canTransform: true, transformId: 408,
+            shortBonus: '资财-2 心境+1', effect: { WLT: -2, MOOD: 1 },
+            description: '兜里刚攒俩铜板就钻瓦舍听小曲，转眼花得精光。',
+            biteTitle: '听曲上头花光老本',
+            biteText: '路过桑家瓦子脚底抹油又钻进勾栏听曲赏茶，散场摸兜连明早炊饼钱都没剩！',
+            biteEffect: { WLT: -2, NET: -1 },
+          },
+          {
+            id: 309, name: '倒霉背锅侠', rarity: -1, curse: true, canTransform: true, transformId: 409,
+            shortBonus: '清望-1 心境-1', effect: { NET: -1, MOOD: -1 },
+            description: '巷口猫打翻酱油瓶都能赖到你头上，浑身长嘴说不清。',
+            biteTitle: '飞来横祸替人背锅',
+            biteText: '巷口货郎翻了担子偏赖你绊的脚，赔完铜钱还挨整条街街坊一顿白眼！',
+            biteEffect: { NET: -2, WLT: -1 },
+          },
+          {
+            id: 310, name: '糊名都救不了的烂文', rarity: -1, curse: true, canTransform: true, transformId: 410,
+            shortBonus: '才学-2', effect: { LIT: -2 }, flagsSet: ['tlt_crab_hand'],
+            description: '文理不通字还像鬼画符，连贡院誊录官抄完都憋不住笑。',
+            biteTitle: '写错告示遭扣工钱',
+            biteText: '替书铺抄张告示写错五个字，掌柜气得当场撕稿扣光你半个月饭钱！',
+            biteEffect: { LIT: -1, WLT: -1, MOOD: -1 },
+          },
+
+          // 凡 · 庸常 / 双刃剑 (10 条)
+          { id: 311, name: '厚脸皮摊贩', rarity: 0, shortBonus: '资财+2 清望-1', effect: { WLT: 2, NET: -1 }, description: '扯嗓门吆喝从不脸红，被巡检追三条街照样笑着摆摊。' },
+          { id: 312, name: '啃冷饼练胃', rarity: 0, shortBonus: '体魄+1', effect: { HLT: 1 }, description: '冷胡饼配井水照啃不误，别人闹肚子你照常搬砖。' },
+          { id: 313, name: '偷听州学墙根', rarity: 0, shortBonus: '才学+1', effect: { LIT: 1 }, description: '交不起束脩就趴墙头偷背《论语》，倒蹭会几篇策论。' },
+          { id: 314, name: '抠门铁公鸡', rarity: 0, shortBonus: '资财+1 清望-1', effect: { WLT: 1, NET: -1 }, description: '一文钱恨不得掰成两半花，街坊笑你抠，兜里却能剩钱。' },
+          { id: 315, name: '逃巡检飞毛腿', rarity: 0, shortBonus: '体魄+2 才学-1', effect: { HLT: 2, LIT: -1 }, description: '书没读两页，躲巡检官差练出一双跑过快马的腿。' },
+          { id: 316, name: '挨打练出厚皮', rarity: 0, shortBonus: '心境+2 清望-1', effect: { MOOD: 2, NET: -1 }, description: '从小挨掌柜鸡毛掸子长大，现在天塌下来也先吃饱饭。' },
+          { id: 317, name: '瓦舍百事通', rarity: 0, shortBonus: '清望+1', effect: { NET: 1 }, description: '哪家酒楼换厨子、谁家斗茶输了钱，你比衙役还门儿清。' },
+          { id: 318, name: '码头摔跤手', rarity: 0, shortBonus: '体魄+1 清望-1', effect: { HLT: 1, NET: -1 }, description: '在虹桥泥地里靠蛮力摔赢过赌局，名声糙了点，身板硬。' },
+          { id: 319, name: '捡残卷当宝', rarity: 0, shortBonus: '才学+1 资财-1', effect: { LIT: 1, WLT: -1 }, description: '饿着肚子也要拿仅有铜板去废纸堆淘残缺策论抄本。' },
+          { id: 320, name: '市井滑头', rarity: 0, shortBonus: '资财+1 清望+1 心境-1', effect: { WLT: 1, NET: 1, MOOD: -1 }, description: '见人说人话嘴甜能捞好处，夜里自己躺着倒嫌累得慌。' },
+
+          // 良 · 难得好苗子 (6 条)
+          { id: 321, name: '抄书练硬功', rarity: 1, shortBonus: '才学+2', effect: { LIT: 2 }, description: '替相国寺旧书铺抄了三年策论，笔杆子快得飞起。' },
+          { id: 322, name: '算盘鬼才', rarity: 1, shortBonus: '资财+2', effect: { WLT: 2 }, description: '瞄一眼秤砣就能报出斤两，茶行老掌柜都拿你当宝。' },
+          { id: 323, name: '街坊好口碑', rarity: 1, shortBonus: '清望+2', effect: { NET: 2 }, description: '借盐还米从不短斤少两，整条巷子遇事都肯替你作保。' },
+          { id: 324, name: '铜筋铁骨', rarity: 1, shortBonus: '体魄+2', effect: { HLT: 2 }, description: '淋三天汴京秋雨连个鼻涕都不流，熬夜抗冻全靠这副底子。' },
+          { id: 325, name: '稳如老狗', rarity: 1, shortBonus: '心境+2', effect: { MOOD: 2 }, description: '考棚漏雨不慌、债主骂街不急，这股定力救你十条命。' },
+          { id: 326, name: '茶坊耳目灵', rarity: 1, shortBonus: '资财+1 清望+1', effect: { WLT: 1, NET: 1 }, description: '端茶倒水耳朵贼尖，米价涨跌与官场风声永远先听半拍。' },
+
+          // 珍 · 稀世良才 (4 条)
+          { id: 327, name: '过目不忘抄书童', rarity: 2, shortBonus: '才学+2 心境+1', effect: { LIT: 2, MOOD: 1 }, description: '旧书摊蹭翻两眼就能背下大半卷，掌柜拿扫帚都赶不走。' },
+          { id: 328, name: '汴河识货鬼手', rarity: 2, shortBonus: '资财+2 清望+1', effect: { WLT: 2, NET: 1 }, description: '废瓷堆里一眼挑出汝窑残片，在相国寺鬼市少走十年弯路。' },
+          { id: 329, name: '瓦舍金句王', rarity: 2, shortBonus: '才学+1 清望+2', effect: { LIT: 1, NET: 2 }, description: '随手写的段子被茶客传遍州桥，连酒楼东家都高价买词。' },
+          { id: 330, name: '泥腿子铁血脉', rarity: 2, shortBonus: '体魄+2 心境+1', effect: { HLT: 2, MOOD: 1 }, description: '饿不垮打不服，越是寒冬烂牌局，越能咬牙熬出头。' },
+
+          // 绝 · 凤毛麟角 (2 条，极难抽且绝无皇亲国戚)
+          { id: 331, name: '天生寒门奇骨', rarity: 3, shortBonus: '才学+2 体魄+1 心境+1', effect: { LIT: 2, HLT: 1, MOOD: 1 }, description: '生在漏雨棚却天生过人悟性与铁打精神，注定不甘做泥腿子。' },
+          { id: 332, name: '白手起家商圣胚', rarity: 3, shortBonus: '资财+2 清望+1 心境+1', effect: { WLT: 2, NET: 1, MOOD: 1 }, description: '一文钱没继承，却天生摸透了货流价差与人心算盘。' },
+        ];
+
+        // 后天觉醒顶级「传世/绝品」词条（开局出率严格 = 0%，仅限 22 岁以后凭真本事觉醒！）
+        const AWAKENED_TRAITS = [
+          {
+            id: 501,
+            name: '糊名状元郎',
+            rarity: 4,
+            awakened: true,
+            statKey: 'LIT',
+            threshold: 10,
+            shortBonus: '才学+2 清望+2 心境+2',
+            effect: { LIT: 2, NET: 2, MOOD: 2 },
+            title: '👑 传世觉醒 · 糊名状元郎',
+            description: '昔日烂牌寒门硬啃出惊世实策，大宋糊名之下再无门第之别，满城士子尽皆折服！',
+          },
+          {
+            id: 502,
+            name: '汴河交子王',
+            rarity: 4,
+            awakened: true,
+            statKey: 'WLT',
+            threshold: 10,
+            shortBonus: '资财+2 清望+2 心境+2',
+            effect: { WLT: 2, NET: 2, MOOD: 2 },
+            title: '👑 传世觉醒 · 汴河交子王',
+            description: '从一文不名熬成汴河商帮话事人，一纸商契通行川汴两浙，半城铜钱听你调度！',
+          },
+          {
+            id: 503,
+            name: '垂拱殿清流',
+            rarity: 4,
+            awakened: true,
+            statKey: 'NET',
+            threshold: 10,
+            shortBonus: '清望+2 才学+2 心境+2',
+            effect: { NET: 2, LIT: 2, MOOD: 2 },
+            title: '👑 传世觉醒 · 垂拱殿清流',
+            description: '从市井泥腿子熬成朝野交口称赞的铁骨清流，百官见你皆先整衣敛容！',
+          },
+          {
+            id: 504,
+            name: '铁肩漕运枭雄',
+            rarity: 3,
+            awakened: true,
+            statKey: 'HLT',
+            threshold: 10,
+            shortBonus: '体魄+2 资财+2 清望+1',
+            effect: { HLT: 2, WLT: 2, NET: 1 },
+            title: '👑 绝品觉醒 · 铁肩漕运枭雄',
+            description: '凭一副铁打身板硬抗汴京风雪大汛，虹桥上下百条漕船无人不服！',
+          },
+        ];
+
+        const ALL_TRAIT_MAP = Object.create(null);
+        for (const t of GRASSROOTS_TRAITS.concat(PURIFIED_TRAITS).concat(AWAKENED_TRAITS)) {
+          ALL_TRAIT_MAP[t.id] = t;
+        }
+
+        function getTraitById(id) {
+          return ALL_TRAIT_MAP[id] || SongEngine.getTraitById(id);
+        }
+
+        function getPurifiedTraitFor(curseId) {
+          return PURIFIED_TRAITS.find((t) => t.fromCurseId === curseId) || null;
+        }
+
+        function getOriginById(id) {
+          return GRASSROOTS_ORIGINS.find((o) => o.id === id) || GRASSROOTS_ORIGINS[0];
+        }
+
+        function rollGrassrootsOrigin(excludeId) {
+          const totalW = GRASSROOTS_ORIGINS.reduce((s, o) => s + o.weight, 0);
+          function rollOnce() {
+            let r = Math.random() * totalW;
+            for (const o of GRASSROOTS_ORIGINS) {
+              r -= o.weight;
+              if (r <= 0) return o;
+            }
+            return GRASSROOTS_ORIGINS[0];
+          }
+          let picked = rollOnce();
+          if (excludeId) {
+            for (let i = 0; i < 4 && picked.id === excludeId; i++) {
+              picked = rollOnce();
+            }
+          }
+          return picked;
+        }
+
+        // 6 抽 3 命格池（☠劣品单槽~42% 且每池必含 ≥2 枚，绝品 ≤1 枚且占比 ~1.5%，传世严格 0%）
+        function drawSixGrassrootsTraits(profile) {
+          const buckets = {
+            [-1]: GRASSROOTS_TRAITS.filter((t) => t.rarity === -1),
+            0: GRASSROOTS_TRAITS.filter((t) => t.rarity === 0),
+            1: GRASSROOTS_TRAITS.filter((t) => t.rarity === 1),
+            2: GRASSROOTS_TRAITS.filter((t) => t.rarity === 2),
+            3: GRASSROOTS_TRAITS.filter((t) => t.rarity === 3),
+          };
+          const chosen = [];
+          const usedIds = new Set();
+
+          // 旧世锁印仅允许锁非传世开局词条（rarity <= 3）
+          if (profile && profile.lockedTraitId != null) {
+            const locked = GRASSROOTS_TRAITS.find((t) => t.id === profile.lockedTraitId && t.rarity <= 3);
+            if (locked) {
+              chosen.push(locked);
+              usedIds.add(locked.id);
+            }
+          }
+
+          function pickFromTier(tier) {
+            const avail = (buckets[tier] || []).filter((t) => !usedIds.has(t.id));
+            if (avail.length === 0) return null;
+            return avail[Math.floor(Math.random() * avail.length)];
+          }
+
+          function rollTier(hasEpic) {
+            // 原始权重：劣品 38 / 凡 42 / 良 15 / 珍 3.5 / 绝 1.5（配合必含≥2劣品底线，实际劣品占比精准落在 ~43%）
+            const tiers = hasEpic
+              ? [
+                  { r: -1, w: 38.5 },
+                  { r: 0, w: 42.5 },
+                  { r: 1, w: 15.5 },
+                  { r: 2, w: 3.5 },
+                ]
+              : [
+                  { r: -1, w: 38.0 },
+                  { r: 0, w: 42.0 },
+                  { r: 1, w: 15.0 },
+                  { r: 2, w: 3.5 },
+                  { r: 3, w: 1.5 },
+                ];
+            const total = tiers.reduce((s, x) => s + x.w, 0);
+            let roll = Math.random() * total;
+            for (const item of tiers) {
+              roll -= item.w;
+              if (roll <= 0) return item.r;
+            }
+            return 0;
+          }
+
+          while (chosen.length < 6) {
+            const hasEpic = chosen.some((t) => t.rarity === 3);
+            const tier = rollTier(hasEpic);
+            let picked = pickFromTier(tier);
+            if (!picked) {
+              for (const fb of [0, -1, 1, 2]) {
+                picked = pickFromTier(fb);
+                if (picked) break;
+              }
+            }
+            if (!picked) break;
+            chosen.push(picked);
+            usedIds.add(picked.id);
+          }
+
+          // 硬保底：每池必含至少 2 枚 ☠ 劣品
+          while (chosen.filter((t) => t.rarity === -1).length < 2) {
+            const replacement = pickFromTier(-1);
+            if (!replacement) break;
+            // 优先替换普通凡/良且非锁印的槽位
+            let idx = chosen.findIndex(
+              (t) => t.rarity === 0 && (!profile || t.id !== profile.lockedTraitId),
+            );
+            if (idx === -1) {
+              idx = chosen.findIndex(
+                (t) => t.rarity >= 0 && (!profile || t.id !== profile.lockedTraitId),
+              );
+            }
+            if (idx === -1) idx = chosen.length - 1;
+            usedIds.delete(chosen[idx].id);
+            chosen[idx] = replacement;
+            usedIds.add(replacement.id);
+          }
+
+          // Fisher-Yates 洗牌让红灰劣品与好签自然交错
+          for (let i = chosen.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = chosen[i];
+            chosen[i] = chosen[j];
+            chosen[j] = tmp;
+          }
+          return chosen;
+        }
+
+        function computeDefaultAlloc(origin, selectedTraits) {
+          const alloc = { LIT: 0, WLT: 0, NET: 0, HLT: 0 };
+          const cur = {
+            LIT: origin.baseStats.LIT,
+            WLT: origin.baseStats.WLT,
+            NET: origin.baseStats.NET,
+            HLT: origin.baseStats.HLT,
+          };
+          for (const t of selectedTraits || []) {
+            if (!t || !t.effect) continue;
+            for (const k of ['LIT', 'WLT', 'NET', 'HLT']) {
+              if (typeof t.effect[k] === 'number') cur[k] += t.effect[k];
+            }
+          }
+          let left = TOTAL_ALLOC_POINTS;
+          function addOne(k) {
+            if (left <= 0) return false;
+            if (cur[k] + alloc[k] >= 5) return false;
+            alloc[k] += 1;
+            left -= 1;
+            return true;
+          }
+          // 优先救负资财与极低体魄，同时均衡分布避免单维虚高
+          while (left > 0 && cur.HLT + alloc.HLT < 2) {
+            if (!addOne('HLT')) break;
+          }
+          while (left > 0 && cur.WLT + alloc.WLT < 1) {
+            if (!addOne('WLT')) break;
+          }
+          // 剩余气运按出身优势补强（确保单维均摊不虚高）
+          const focusOrder =
+            origin.engineOriginId === 'shuxiang'
+              ? ['LIT', 'NET', 'WLT', 'HLT']
+              : origin.engineOriginId === 'caoyun'
+                ? ['WLT', 'NET', 'LIT', 'HLT']
+                : origin.engineOriginId === 'washe'
+                  ? ['NET', 'WLT', 'LIT', 'HLT']
+                  : ['LIT', 'WLT', 'NET', 'HLT'];
+          let safety = 0;
+          while (left > 0 && safety < 16) {
+            const k = focusOrder[safety % focusOrder.length];
+            addOne(k);
+            safety++;
+          }
+          while (left > 0) {
+            alloc.LIT += 1;
+            left -= 1;
+          }
+          return alloc;
+        }
+
+        function computeStartingStats(origin, allocated, selectedTraits, profile) {
+          const traitSum = { LIT: 0, WLT: 0, NET: 0, HLT: 0, MOOD: 0 };
+          for (const t of selectedTraits || []) {
+            if (!t || !t.effect) continue;
+            for (const k of ['LIT', 'WLT', 'NET', 'HLT', 'MOOD']) {
+              if (typeof t.effect[k] === 'number') traitSum[k] += t.effect[k];
+            }
+          }
+          const up = (profile && profile.upgrades) || { library: 0, estate: 0, reputation: 0 };
+          const legLit = up.library > 0 ? Math.min(1, up.library) : 0;
+          const legWlt = up.estate > 0 ? Math.min(1, up.estate) : 0;
+          const legNet = up.reputation > 0 ? Math.min(1, up.reputation) : 0;
+
+          const LIT = Math.max(-1, Math.min(5, origin.baseStats.LIT + (allocated.LIT || 0) + traitSum.LIT + legLit));
+          const WLT = Math.max(-3, Math.min(5, origin.baseStats.WLT + (allocated.WLT || 0) + traitSum.WLT + legWlt));
+          const NET = Math.max(-2, Math.min(5, origin.baseStats.NET + (allocated.NET || 0) + traitSum.NET + legNet));
+          const HLT = Math.max(2, Math.min(5, origin.baseStats.HLT + (allocated.HLT || 0) + traitSum.HLT));
+          const MOOD = Math.max(3, Math.min(6, 4 + traitSum.MOOD));
+          return { LIT, WLT, NET, HLT, MOOD, LIF: 1 };
+        }
+
+        function createGrassrootsLifeState(params) {
+          const rolledOrigin = params.rolledOrigin || rollGrassrootsOrigin();
+          const traits = (params.traitIds || []).map((id) => getTraitById(id)).filter(Boolean);
+          const allocated = params.allocated || computeDefaultAlloc(rolledOrigin, traits);
+          const profile = params.profile || SongEngine.loadLegacyProfile();
+
+          // 调用原版引擎初始化壳，再彻底覆写为草根面板（绝不沿用原版 20 点五信七望！）
+          const baseState = SongEngine.createInitialLifeState({
+            originId: rolledOrigin.engineOriginId,
+            allocated: { LIT: 0, WLT: 0, NET: 0, HLT: 0 },
+            traitIds: [],
+            profile,
+          });
+
+          const startStats = computeStartingStats(rolledOrigin, allocated, traits, profile);
+          const flagSet = new Set(baseState.flags || []);
+          flagSet.add('grassroots_' + rolledOrigin.id);
+          for (const t of traits) {
+            if (t.flagsSet) {
+              for (const f of t.flagsSet) flagSet.add(f);
+            }
+          }
+
+          return {
+            ...baseState,
+            stats: { ...startStats },
+            peaks: { ...startStats },
+            traitIds: traits.map((t) => t.id),
+            flags: Array.from(flagSet),
+            titleRank: rolledOrigin.initialRank,
+            grassroots: {
+              origin: rolledOrigin,
+              initialStats: { ...startStats },
+              activeTraits: traits.map((t) => ({ ...t })),
+              purifiedLogs: [],
+              awakenedLogs: [],
+              passedHighChoices: 0,
+              survivedCrisis: 0,
+              lastCurseBiteAgeIndex: -99,
+              lastPurifyAgeIndex: -99,
+              lastGrowthBanner: null,
+            },
+          };
+        }
+
+        return {
+          RARITY_META,
+          GRASSROOTS_ORIGINS,
+          GRASSROOTS_TRAITS,
+          PURIFIED_TRAITS,
+          AWAKENED_TRAITS,
+          getTraitById,
+          getPurifiedTraitFor,
+          getOriginById,
+          rollGrassrootsOrigin,
+          drawSixGrassrootsTraits,
+          computeDefaultAlloc,
+          computeStartingStats,
+          createGrassrootsLifeState,
+        };
+      })();
+
+      /* ======================== 铁血浮生运行时引擎补丁层（高难度 + 厄运咬人 + 洗髓脱胎 + 后天觉醒传世） ======================== */
       const SongHardcore = (function () {
         const CRASH_KEY = 'song_bianjing_crash_v1';
-        const DANGER_LIMITS = { HLT: 3, WLT: -2, NET: -1, MOOD: 3 };
-        const WIPEOUT_LIMITS = { HLT: 0, WLT: -6, NET: -5, MOOD: 0 };
+        const DANGER_LIMITS = { HLT: 2, WLT: -2, NET: -1, MOOD: 2 };
+        const WIPEOUT_LIMITS = { HLT: 0, WLT: -5, NET: -4, MOOD: 0 };
         const STAT_NAMES = { LIT: '才学', WLT: '资财', NET: '清望', HLT: '体魄', MOOD: '心境' };
 
         function loadCrashCount() {
@@ -5201,7 +6181,7 @@ function resolveChoiceOption(
               label: '资财',
               value: stats.WLT,
               gap,
-              bannerTip: '资财爆雷（' + stats.WLT + '，≤-6即债主封门破产）',
+              bannerTip: '资财爆雷（' + stats.WLT + '，≤-5即债主封门破产）',
             });
           }
           if (stats.NET <= DANGER_LIMITS.NET) {
@@ -5211,7 +6191,7 @@ function resolveChoiceOption(
               label: '清望',
               value: stats.NET,
               gap,
-              bannerTip: '清望危险（' + stats.NET + '，≤-5即御史弹劾削籍流放）',
+              bannerTip: '清望危险（' + stats.NET + '，≤-4即御史弹劾削籍流放）',
             });
           }
           if (stats.MOOD <= DANGER_LIMITS.MOOD) {
@@ -5227,51 +6207,51 @@ function resolveChoiceOption(
           return list;
         }
 
-        // 14处十字路口高危生杀检定表（高回报 vs 盲目强冲/投机昏招严厉反噬）
+        // 14处十字路口高危生杀检定表（按草根低开曲线严密校准：稳健可过、盲冲必死！）
         const CHOICE_RULES = {
           c501_keju: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 6 }],
+            reqs: [{ key: 'LIT', min: 3 }],
             reward: { LIT: 2, NET: 1 },
-            backlash: { NET: -3, MOOD: -3, WLT: -2 },
+            backlash: { NET: -3, MOOD: -3, WLT: -3 },
             backlashTitle: '州学考校垫底',
             backlashText: '才学根基太浅便硬挤开封州学，首次月考文理不通遭学正公开训斥！',
           },
           c501_trade: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 5 }],
+            reqs: [{ key: 'WLT', min: 3 }],
             reward: { WLT: 2, NET: 1 },
-            backlash: { WLT: -5, MOOD: -2 },
+            backlash: { WLT: -5, MOOD: -3 },
             backlashTitle: '夜市首批吃亏',
             backlashText: '本钱捉襟见肘便硬去州桥赊账进货，头一笔就被茶贩掺假坑掉老本！',
           },
           c501_washe: {
             tier: 'high',
-            reqs: [{ key: 'NET', min: 5 }],
+            reqs: [{ key: 'NET', min: 3 }],
             reward: { NET: 2, MOOD: 1 },
-            backlash: { NET: -3, MOOD: -3 },
+            backlash: { NET: -4, MOOD: -3 },
             backlashTitle: '瓦子哄堂喝倒彩',
             backlashText: '不懂市井人情硬上台拍醒木，满座茶客拿瓜子壳把你轰下瓦子棚！',
           },
-          c502_refuse: { tier: 'steady', reward: { LIT: 1 } },
+          c502_refuse: { tier: 'steady', reward: { LIT: 1, MOOD: 1 } },
           c502_buy: {
             tier: 'trap',
             trapLabel: '☠ 科场舞弊暗雷 · 极易遭学正与御史严查',
-            backlash: { WLT: -5, NET: -6, MOOD: -3 },
+            backlash: { WLT: -4, NET: -5, MOOD: -3 },
             backlashTitle: '押题假卷东窗事发',
             backlashText: '尖嘴书商当晚落网招出买家花名册，开封府查到你头上！重罚银两并通报全州学，清望断崖暴跌！',
           },
           c502_report: {
             tier: 'high',
-            reqs: [{ key: 'NET', min: 6 }],
+            reqs: [{ key: 'NET', min: 4 }],
             reward: { NET: 2, MOOD: 1 },
-            backlash: { HLT: -4, WLT: -3, MOOD: -2 },
+            backlash: { HLT: -4, WLT: -2, MOOD: -2 },
             backlashTitle: '黑市书贩报复',
             backlashText: '清望威慑不够便独身告发黑市，夜归巷口遭书贩打手套麻袋闷棍伺候！',
           },
           c503_policy: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 10 }, { key: 'HLT', min: 5 }],
+            reqs: [{ key: 'LIT', min: 7 }, { key: 'HLT', min: 4 }],
             reward: { LIT: 3, NET: 2 },
             backlash: { HLT: -5, MOOD: -4, NET: -2 },
             backlashTitle: '锁院冻雨晕厥',
@@ -5279,24 +6259,24 @@ function resolveChoiceOption(
           },
           c503_poem: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 9 }],
+            reqs: [{ key: 'LIT', min: 6 }],
             reward: { NET: 3, MOOD: 2 },
             backlash: { NET: -5, MOOD: -4 },
             backlashTitle: '浮夸偏题遭朱笔斥责',
             backlashText: '功底未足偏要堆砌辞藻博出位，主考怒批“浮滑误国、当黜”，榜外沦为笑柄！',
           },
-          c503_warm: { tier: 'steady', reward: { HLT: 1 } },
+          c503_warm: { tier: 'steady', reward: { HLT: 2, MOOD: 1 } },
           c504_retry: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 9 }, { key: 'HLT', min: 5 }, { key: 'WLT', min: 3 }],
+            reqs: [{ key: 'LIT', min: 7 }, { key: 'HLT', min: 4 }, { key: 'WLT', min: 2 }],
             reward: { LIT: 2, NET: 2 },
-            backlash: { WLT: -6, HLT: -4, MOOD: -3 },
+            backlash: { WLT: -5, HLT: -4, MOOD: -3 },
             backlashTitle: '寒冬复读彻底崩盘',
             backlashText: '资财体魄双双见底偏要死磕复读，债主上门搬空书案，饥寒交迫身心重创！',
           },
           c504_mufu: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 7 }],
+            reqs: [{ key: 'LIT', min: 5 }],
             reward: { NET: 2, WLT: 1 },
             backlash: { NET: -4, MOOD: -2 },
             backlashTitle: '案卷算错挨罚',
@@ -5304,25 +6284,25 @@ function resolveChoiceOption(
           },
           c504_merchant: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 4 }],
+            reqs: [{ key: 'WLT', min: 3 }],
             reward: { WLT: 2 },
             backlash: { WLT: -5, MOOD: -2 },
             backlashTitle: '空手下海欠巨债',
             backlashText: '口袋空空就想当二掌柜，被迫签下苛刻借契赔得底朝天！',
           },
-          c504_xihu: { tier: 'steady', reward: { MOOD: 1 } },
+          c504_xihu: { tier: 'steady', reward: { MOOD: 2, HLT: 1 } },
           c505_river: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 12 }, { key: 'NET', min: 8 }],
+            reqs: [{ key: 'LIT', min: 9 }, { key: 'NET', min: 6 }],
             reward: { LIT: 3, NET: 3, MOOD: 2 },
-            backlash: { NET: -7, MOOD: -4 },
+            backlash: { NET: -6, MOOD: -4 },
             backlashTitle: '崇政殿狂言触怒御前',
             backlashText: '才学清望尚不足服众便在崇政殿猛批三司积弊，读卷大臣连声弹劾“狂生妄议”，当庭清望暴跌！',
           },
           c505_farm: { tier: 'steady', reward: { NET: 1, LIT: 1 } },
           c505_salt: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 6 }, { key: 'LIT', min: 10 }],
+            reqs: [{ key: 'WLT', min: 4 }, { key: 'LIT', min: 8 }],
             reward: { WLT: 3, NET: 2 },
             backlash: { WLT: -4, NET: -4, MOOD: -2 },
             backlashTitle: '茶盐策论露怯',
@@ -5330,16 +6310,16 @@ function resolveChoiceOption(
           },
           c506_accept: {
             tier: 'high',
-            reqs: [{ key: 'NET', min: 7 }],
+            reqs: [{ key: 'NET', min: 5 }],
             reward: { WLT: 2, NET: 1 },
-            backlash: { NET: -6, MOOD: -3 },
+            backlash: { NET: -5, MOOD: -3 },
             backlashTitle: '贪财赘婿遭清流排挤',
             backlashText: '素日清望本就不高又急吼吼接下豪门茶铺嫁妆，遭太学生写打油诗贴满州桥！',
           },
-          c506_decline: { tier: 'steady', reward: { NET: 1 } },
+          c506_decline: { tier: 'steady', reward: { NET: 1, MOOD: 1 } },
           c506_escape: {
             tier: 'high',
-            reqs: [{ key: 'HLT', min: 5 }],
+            reqs: [{ key: 'HLT', min: 4 }],
             reward: { MOOD: 1 },
             backlash: { HLT: -3, MOOD: -2 },
             backlashTitle: '躲亲摔进水沟',
@@ -5347,24 +6327,24 @@ function resolveChoiceOption(
           },
           c507_clean: {
             tier: 'high',
-            reqs: [{ key: 'NET', min: 9 }],
+            reqs: [{ key: 'NET', min: 7 }],
             reward: { NET: 3, MOOD: 2 },
-            backlash: { NET: -5, WLT: -5, MOOD: -2 },
+            backlash: { NET: -5, WLT: -4, MOOD: -2 },
             backlashTitle: '清流孤掌遭暗算',
             backlashText: '根基清望不足便把暗账扔进炭盆，地头蛇书吏联手在夏税里做手脚反咬你亏空！',
           },
           c507_report: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 10 }, { key: 'NET', min: 8 }],
+            reqs: [{ key: 'LIT', min: 8 }, { key: 'NET', min: 6 }],
             reward: { NET: 3, WLT: 2 },
-            backlash: { NET: -7, MOOD: -3 },
+            backlash: { NET: -6, MOOD: -3 },
             backlashTitle: '密折泄密反遭参劾',
             backlashText: '手腕火候未够导致密折走漏，贪墨同党抢先反咬你构陷上司，御史台立案严查！',
           },
           c507_ignore: {
             tier: 'trap',
             trapLabel: '☠ 包庇暗账暗雷 · 审计必查连坐重罚',
-            backlash: { NET: -6, WLT: -4, MOOD: -3 },
+            backlash: { NET: -5, WLT: -4, MOOD: -3 },
             backlashTitle: '纵容暗账东窗事发',
             backlashText: '转运司秋末突击核账查出私分黑钱，你因签字纵容被定为同谋，罚俸削望！',
           },
@@ -5378,16 +6358,16 @@ function resolveChoiceOption(
           },
           c508_jiaozi: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 8 }, { key: 'NET', min: 8 }],
+            reqs: [{ key: 'WLT', min: 8 }, { key: 'NET', min: 7 }],
             reward: { WLT: 4, NET: 3 },
             backlash: { WLT: -9, NET: -5, MOOD: -3 },
             backlashTitle: '交子挤兑彻底崩盘',
             backlashText: '底金与商帮信誉双双不足便硬开交子铺，假券风波一起挤兑如潮，一夜爆仓身败名裂！',
           },
-          c508_teahouse: { tier: 'steady', reward: { WLT: 1 } },
+          c508_teahouse: { tier: 'steady', reward: { WLT: 2, NET: 1 } },
           c509_woodblock: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 7 }, { key: 'LIT', min: 9 }],
+            reqs: [{ key: 'WLT', min: 6 }, { key: 'LIT', min: 7 }],
             reward: { WLT: 3, NET: 2 },
             backlash: { WLT: -8, MOOD: -3 },
             backlashTitle: '盗版围剿书铺倒闭',
@@ -5402,7 +6382,7 @@ function resolveChoiceOption(
           },
           c509_fanlou: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 8 }],
+            reqs: [{ key: 'LIT', min: 6 }],
             reward: { NET: 2, WLT: 2 },
             backlash: { NET: -4, MOOD: -2 },
             backlashTitle: '樊楼冷场退单',
@@ -5410,7 +6390,7 @@ function resolveChoiceOption(
           },
           c510_granary: {
             tier: 'high',
-            reqs: [{ key: 'NET', min: 11 }],
+            reqs: [{ key: 'NET', min: 9 }],
             reward: { NET: 4, MOOD: 3 },
             backlash: { NET: -7, HLT: -3, MOOD: -3 },
             backlashTitle: '擅开官仓遭扣罪名',
@@ -5418,15 +6398,15 @@ function resolveChoiceOption(
           },
           c510_donate: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 6 }],
-            reward: { NET: 2 },
+            reqs: [{ key: 'WLT', min: 5 }],
+            reward: { NET: 2, MOOD: 1 },
             backlash: { WLT: -7, HLT: -3, MOOD: -2 },
             backlashTitle: '借债固堤倾家荡产',
             backlashText: '家资微薄还硬扛三千麻袋木桩费用，举债垫资瞬间掏空家底！',
           },
           c510_boats: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 7 }, { key: 'HLT', min: 6 }],
+            reqs: [{ key: 'WLT', min: 6 }, { key: 'HLT', min: 5 }],
             reward: { WLT: 3, NET: 2 },
             backlash: { WLT: -7, HLT: -5, MOOD: -2 },
             backlashTitle: '急流翻船人货俱损',
@@ -5434,7 +6414,7 @@ function resolveChoiceOption(
           },
           c511_light_tax: {
             tier: 'high',
-            reqs: [{ key: 'NET', min: 10 }],
+            reqs: [{ key: 'NET', min: 8 }],
             reward: { NET: 3, WLT: 2 },
             backlash: { NET: -6, MOOD: -2 },
             backlashTitle: '触怒税监遭穿小鞋',
@@ -5442,16 +6422,16 @@ function resolveChoiceOption(
           },
           c511_audit: {
             tier: 'high',
-            reqs: [{ key: 'LIT', min: 11 }, { key: 'HLT', min: 6 }],
+            reqs: [{ key: 'LIT', min: 9 }, { key: 'HLT', min: 5 }],
             reward: { LIT: 2, NET: 3 },
             backlash: { HLT: -5, NET: -4, MOOD: -2 },
             backlashTitle: '查账过劳兼遭暗算',
             backlashText: '通宵查漕账累倒案头，偏又漏掉一处暗亏遭同僚落井下石！',
           },
-          c511_jiangnan: { tier: 'steady', reward: { MOOD: 1, HLT: 1 } },
+          c511_jiangnan: { tier: 'steady', reward: { MOOD: 2, HLT: 1 } },
           c512_buy: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 6 }],
+            reqs: [{ key: 'WLT', min: 5 }],
             reward: { LIT: 2, NET: 2 },
             backlash: { WLT: -7, MOOD: -3 },
             backlashTitle: '借钱买画中赝品局',
@@ -5459,16 +6439,16 @@ function resolveChoiceOption(
           },
           c512_refer: {
             tier: 'high',
-            reqs: [{ key: 'NET', min: 7 }],
+            reqs: [{ key: 'NET', min: 6 }],
             reward: { NET: 2 },
             backlash: { WLT: -3, NET: -3 },
             backlashTitle: '牙行放鸽子受损',
             backlashText: '人脉不够硬引荐不成，反白白搭进去药钱还遭老画师埋怨。',
           },
-          c512_tea: { tier: 'steady', reward: { MOOD: 1 } },
+          c512_tea: { tier: 'steady', reward: { MOOD: 1, HLT: 1 } },
           c513_stay: {
             tier: 'high',
-            reqs: [{ key: 'HLT', min: 6 }, { key: 'NET', min: 10 }],
+            reqs: [{ key: 'HLT', min: 5 }, { key: 'NET', min: 8 }],
             reward: { NET: 3, WLT: 2 },
             backlash: { HLT: -5, MOOD: -3 },
             backlashTitle: '知命硬拼积劳中风',
@@ -5478,7 +6458,7 @@ function resolveChoiceOption(
           c513_semi: { tier: 'steady', reward: { HLT: 1, MOOD: 1 } },
           c514_print: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 5 }, { key: 'LIT', min: 10 }],
+            reqs: [{ key: 'WLT', min: 4 }, { key: 'LIT', min: 8 }],
             reward: { LIT: 2, NET: 2 },
             backlash: { WLT: -6, MOOD: -2 },
             backlashTitle: '刻书资金断链',
@@ -5486,66 +6466,98 @@ function resolveChoiceOption(
           },
           c514_feast: {
             tier: 'high',
-            reqs: [{ key: 'WLT', min: 5 }],
+            reqs: [{ key: 'WLT', min: 4 }],
             reward: { MOOD: 2 },
             backlash: { WLT: -6, NET: -3 },
             backlashTitle: '樊楼欠账丢尽老脸',
             backlashText: '口袋见底还打肿脸充胖子包十桌流水席，结账掏不出钱被扣押玉佩！',
           },
-          c514_share: { tier: 'steady', reward: { NET: 2 } },
+          c514_share: { tier: 'steady', reward: { NET: 2, MOOD: 1 } },
         };
 
-        // 大宋官场科场天灾人祸暗雷节点（属性低于门槛立即触发暗红危局卡）
+        // 5 处北宋铁血暗雷节点（17/19/26/34/41 岁，属性短板直接爆雷！）
         const CHECKPOINTS = [
+          {
+            id: 'cp_song_17_winter',
+            minAge: 17,
+            checkFail(st) { return st.stats.HLT < 2 || st.stats.WLT < -2 || st.stats.MOOD < 2; },
+            build(st) {
+              if (st.stats.WLT < -2) {
+                return {
+                  title: '寒冬逼租 · 驱赶暗雷',
+                  text: '腊月大雪封路，你债台高筑（资财仅 ' + st.stats.WLT + ' 点，及格线 -2），房东领着泼皮把破被褥扔出大街！',
+                  needText: '过关门槛：资财 ≥ -2（你差 ' + (-2 - st.stats.WLT) + ' 点）',
+                  deltas: { WLT: -3, MOOD: -2, HLT: -1 },
+                  gap: -2 - st.stats.WLT,
+                };
+              }
+              if (st.stats.HLT < 2) {
+                return {
+                  title: '汴京苦寒 · 染疾暗雷',
+                  text: '冬夜破窗透风，你身子单薄（体魄仅 ' + st.stats.HLT + ' 点，及格线 2）一场急寒烧得人事不省！',
+                  needText: '过关门槛：体魄 ≥ 2（你差 ' + (2 - st.stats.HLT) + ' 点）',
+                  deltas: { HLT: -3, WLT: -1, MOOD: -2 },
+                  gap: 2 - st.stats.HLT,
+                };
+              }
+              return {
+                title: '孤苦无依 · 崩心暗雷',
+                text: '十七岁在汴京街头四顾无亲，心境早跌到谷底（仅 ' + st.stats.MOOD + ' 点，及格线 2），差一点就要撒手认命！',
+                needText: '过关门槛：心境 ≥ 2（你差 ' + (2 - st.stats.MOOD) + ' 点）',
+                deltas: { MOOD: -3, HLT: -1 },
+                gap: 2 - st.stats.MOOD,
+              };
+            },
+          },
           {
             id: 'cp_song_19_exam',
             minAge: 19,
-            checkFail(st) { return st.stats.HLT < 3 || st.stats.WLT < 2; },
+            checkFail(st) { return st.stats.HLT < 3 || st.stats.WLT < 1; },
             build(st) {
               if (st.stats.HLT < 3) {
                 return {
                   title: '锁院冻雨 · 染疾暗雷',
-                  text: '东京贡院春闱连降冻雨，你体魄亏虚（仅 ' + st.stats.HLT + ' 点，及格线 3）染上风寒高热卧床，药费几乎掏空行囊！',
+                  text: '东京春闱连降冻雨，你体魄亏虚（仅 ' + st.stats.HLT + ' 点，及格线 3）染上风寒高热卧床，药费几乎掏空行囊！',
                   needText: '过关门槛：体魄 ≥ 3（你差 ' + (3 - st.stats.HLT) + ' 点）',
-                  deltas: { HLT: -4, WLT: -2, MOOD: -2 },
+                  deltas: { HLT: -3, WLT: -2, MOOD: -2 },
                   gap: 3 - st.stats.HLT,
                 };
               }
               return {
                 title: '汴京居大不易 · 催债暗雷',
-                text: '春闱前后汴京房钱米价暴涨，你资财告急（仅 ' + st.stats.WLT + ' 点，及格线 2），被迫典当衣箱向印子钱庄借债度日！',
-                needText: '过关门槛：资财 ≥ 2（你差 ' + (2 - st.stats.WLT) + ' 点）',
+                text: '春闱前后汴京房钱米价暴涨，你资财告急（仅 ' + st.stats.WLT + ' 点，及格线 1），被迫向印子钱庄借债度日！',
+                needText: '过关门槛：资财 ≥ 1（你差 ' + (1 - st.stats.WLT) + ' 点）',
                 deltas: { WLT: -4, MOOD: -2 },
-                gap: 2 - st.stats.WLT,
+                gap: 1 - st.stats.WLT,
               };
             },
           },
           {
             id: 'cp_song_26_censor',
             minAge: 26,
-            checkFail(st) { return st.stats.NET < 5; },
+            checkFail(st) { return st.stats.NET < 4; },
             build(st) {
               return {
                 title: '台谏风闻 · 御史核查暗雷',
-                text: '大宋御史台风闻奏事不留情面！你清望单薄（仅 ' + st.stats.NET + ' 点，及格线 5）被巡城御史点名核查，声誉与银钱双双受创！',
-                needText: '过关门槛：清望 ≥ 5（你差 ' + (5 - st.stats.NET) + ' 点）',
+                text: '大宋御史台风闻奏事不留情面！你清望单薄（仅 ' + st.stats.NET + ' 点，及格线 4）被巡城御史点名核查，声誉与银钱双双受创！',
+                needText: '过关门槛：清望 ≥ 4（你差 ' + (4 - st.stats.NET) + ' 点）',
                 deltas: { NET: -5, WLT: -2, MOOD: -2 },
-                gap: 5 - st.stats.NET,
+                gap: 4 - st.stats.NET,
               };
             },
           },
           {
             id: 'cp_song_34_flood',
             minAge: 34,
-            checkFail(st) { return st.stats.WLT < 3 || st.stats.HLT < 3; },
+            checkFail(st) { return st.stats.WLT < 2 || st.stats.HLT < 3; },
             build(st) {
-              if (st.stats.WLT < 3) {
+              if (st.stats.WLT < 2) {
                 return {
                   title: '汴河洪水 · 岁荒米涨暗雷',
-                  text: '夏汛冲断漕道，汴京米价一日三涨！你平日资财薄弱（仅 ' + st.stats.WLT + ' 点，及格线 3），家计瞬间崩盘负债累累！',
-                  needText: '过关门槛：资财 ≥ 3（你差 ' + (3 - st.stats.WLT) + ' 点）',
+                  text: '夏汛冲断漕道，汴京米价一日三涨！你平日资财薄弱（仅 ' + st.stats.WLT + ' 点，及格线 2），家计瞬间崩盘负债累累！',
+                  needText: '过关门槛：资财 ≥ 2（你差 ' + (2 - st.stats.WLT) + ' 点）',
                   deltas: { WLT: -5, MOOD: -2 },
-                  gap: 3 - st.stats.WLT,
+                  gap: 2 - st.stats.WLT,
                 };
               }
               return {
@@ -5560,23 +6572,23 @@ function resolveChoiceOption(
           {
             id: 'cp_song_41_faction',
             minAge: 41,
-            checkFail(st) { return st.stats.NET < 7 || st.stats.MOOD < 4; },
+            checkFail(st) { return st.stats.NET < 6 || st.stats.MOOD < 3; },
             build(st) {
-              if (st.stats.NET < 7) {
+              if (st.stats.NET < 6) {
                 return {
                   title: '政敌构陷 · 党争暗雷',
-                  text: '汴京新旧党争风浪骤起，政敌寻机构陷异己！你清望不够硬（仅 ' + st.stats.NET + ' 点，及格线 7）沦为替罪羊，名声骤跌！',
-                  needText: '过关门槛：清望 ≥ 7（你差 ' + (7 - st.stats.NET) + ' 点）',
+                  text: '汴京党争风浪骤起，政敌寻机构陷异己！你清望不够硬（仅 ' + st.stats.NET + ' 点，及格线 6）沦为替罪羊，名声骤跌！',
+                  needText: '过关门槛：清望 ≥ 6（你差 ' + (6 - st.stats.NET) + ' 点）',
                   deltas: { NET: -5, WLT: -2, MOOD: -3 },
-                  gap: 7 - st.stats.NET,
+                  gap: 6 - st.stats.NET,
                 };
               }
               return {
                 title: '宦海郁结 · 心力枯竭暗雷',
-                text: '长年卷入是非心境低迷（仅 ' + st.stats.MOOD + ' 点，及格线 4），彻夜难眠萌生退意！',
-                needText: '过关门槛：心境 ≥ 4（你差 ' + (4 - st.stats.MOOD) + ' 点）',
+                text: '长年卷入是非心境低迷（仅 ' + st.stats.MOOD + ' 点，及格线 3），彻夜难眠萌生退意！',
+                needText: '过关门槛：心境 ≥ 3（你差 ' + (3 - st.stats.MOOD) + ' 点）',
                 deltas: { MOOD: -4, HLT: -2 },
-                gap: 4 - st.stats.MOOD,
+                gap: 3 - st.stats.MOOD,
               };
             },
           },
@@ -5589,9 +6601,28 @@ function resolveChoiceOption(
               lastFatalMistake: null,
               backlashCount: 0,
               landmineCount: 0,
+              curseBiteCount: 0,
             };
           }
           return state.hardcore;
+        }
+
+        function ensureGrassroots(state) {
+          if (!state.grassroots) {
+            state.grassroots = {
+              origin: SongGrassroots.GRASSROOTS_ORIGINS[0],
+              initialStats: { ...state.stats },
+              activeTraits: (state.traitIds || []).map((id) => SongGrassroots.getTraitById(id)).filter(Boolean),
+              purifiedLogs: [],
+              awakenedLogs: [],
+              passedHighChoices: 0,
+              survivedCrisis: 0,
+              lastCurseBiteAgeIndex: -99,
+              lastPurifyAgeIndex: -99,
+              lastGrowthBanner: null,
+            };
+          }
+          return state.grassroots;
         }
 
         function applyPatchDeltas(state, patchObj) {
@@ -5751,9 +6782,11 @@ function resolveChoiceOption(
 
         function buildStingingPostmortem(state, cause) {
           const hc = ensureBucket(state);
+          const gr = ensureGrassroots(state);
+          const originName = (gr.origin && gr.origin.name) || '汴京草根';
           const fm = hc.lastFatalMistake;
           const age = state.age;
-          const litGap = Math.max(1, 11 - state.peaks.LIT);
+          const litGap = Math.max(1, 10 - state.peaks.LIT);
           const nearestGap = computeNearestLegendGap(state);
 
           let sealText = '';
@@ -5761,44 +6794,42 @@ function resolveChoiceOption(
           let headline = '';
           let roast = '';
 
-          const isLandmine = Boolean(fm && fm.source === 'landmine');
+          const isLandmine = Boolean(fm && (fm.source === 'landmine' || fm.source === 'curse'));
 
           if (cause === 'HLT') {
             sealText = '积劳夭折';
             title = '锁院染寒 · 中途夭折';
-            headline = age + ' 岁就在「' + (fm ? fm.title : '汴京寒夜') + '」直接病倒夭折！';
+            headline = '从【' + originName + '】拼到 ' + age + ' 岁，在「' + (fm ? fm.title : '汴京寒夜') + '」直接病倒夭折！';
             roast = fm
               ? (isLandmine
-                  ? age + ' 岁一头撞上「' + fm.title + '」直接呕血病倒！体魄只差 ' + fm.shortGap + ' 点就能扛过这一关，' + (state.peaks.LIT >= 8 ? '才学都已经熬到 ' + state.peaks.LIT + ' 点了，再多留两口元气早进崇政殿唱名了！' : '只差 ' + litGap + ' 点才学就能叩开殿试大门，连榜下捉婿的边都没摸着就提前散场！')
-                  : age + ' 岁就在「' + fm.title + '」耗尽元气呕血病倒！刚才偏要强撑「' + fm.optionLabel + '」（' + fm.detail + '），体魄只差 ' + fm.shortGap + ' 点就能扛过这一关！' + (state.peaks.LIT >= 8 ? '才学都熬到 ' + state.peaks.LIT + ' 点了，再多留两口底气早进崇政殿唱名了！' : '只差 ' + litGap + ' 点才学就能叩开殿试大门，连榜下捉婿的边都没摸着就提前散场！'))
-              : age + ' 岁体魄跌穿底线当场病倒夭折！连夜熬灯不顾身板，满腹经纶全留在了药铺抓药单上！';
+                  ? '当年从【' + originName + '】烂牌起手，好不容易熬到 ' + age + ' 岁却撞上「' + fm.title + '」直接呕血病倒！体魄只差 ' + fm.shortGap + ' 点就能挺过去，' + (state.peaks.LIT >= 8 ? '才学都熬到 ' + state.peaks.LIT + ' 点了，再多留两口底气早杀进崇政殿了！' : '只差 ' + litGap + ' 点才学就能摸到逆袭门槛！')
+                  : '当年从【' + originName + '】起手，' + age + ' 岁在「' + fm.title + '」强冲「' + fm.optionLabel + '」（' + fm.detail + '），耗尽元气直接病倒！明明稳一手就能活到洗髓改命！')
+              : '从【' + originName + '】挣扎到 ' + age + ' 岁，体魄跌穿底线当场病倒夭折！';
           } else if (cause === 'WLT') {
             sealText = '封门破产';
             title = '债主封门 · 破产除籍';
-            headline = age + ' 岁亏空爆仓，开封府偕债主封门除籍！';
+            headline = '从【' + originName + '】拼到 ' + age + ' 岁亏空爆仓，债主贴条封门除籍！';
             roast = fm
               ? (isLandmine
-                  ? age + ' 岁一头撞上「' + fm.title + '」彻底亏空爆仓，铺面宅院清晨被债主贴条封门除籍！资财只差 ' + fm.shortGap + ' 点就能跨过及格线（跌至 ' + state.stats.WLT + '）！早点留足现钱防灾，汴河交子大东家早就姓你了！'
-                  : age + ' 岁就在「' + fm.title + '」亏空爆仓，铺面宅院清晨被债主贴条封门除籍！本钱还差 ' + fm.shortGap + ' 点就敢满仓硬冲「' + fm.optionLabel + '」，直接扣穿资财红线（跌至 ' + state.stats.WLT + '）！刚才要是稳一手先攒本金，汴河交子大东家早就姓你了！')
-              : age + ' 岁资财跌至 ' + state.stats.WLT + ' 彻底爆仓！债主封门抄家，一世汴京梦碎成满地欠条！';
+                  ? '【' + originName + '】好不容易攒点家底，' + age + ' 岁撞上「' + fm.title + '」彻底亏穿（资财跌至 ' + state.stats.WLT + '）！早留两文现钱防灾，汴河交子王早就姓你了！'
+                  : '【' + originName + '】本钱还差 ' + fm.shortGap + ' 点就敢在 ' + age + ' 岁满仓强冲「' + fm.optionLabel + '」，资财跌至 ' + state.stats.WLT + ' 直接被债主抄家封门！')
+              : '从【' + originName + '】混到 ' + age + ' 岁，资财跌至 ' + state.stats.WLT + ' 彻底爆仓破产！';
           } else if (cause === 'NET') {
             sealText = '削籍流放';
             title = '御史弹劾 · 削籍流放崖州';
-            headline = age + ' 岁惨遭御史台弹劾，当场削去功名流放崖州！';
+            headline = '从【' + originName + '】熬到 ' + age + ' 岁惨遭御史弹劾，削籍流放崖州！';
             roast = fm
               ? (isLandmine
-                  ? age + ' 岁迎面撞上「' + fm.title + '」，被铁面御史连参三本削籍流放崖州！清望只差 ' + fm.shortGap + ' 点就能过台谏那一关（跌至 ' + state.stats.NET + '）！要是前面少冒险多攒清誉，早赐绯鱼袋进政事堂了！'
-                  : age + ' 岁就在「' + fm.title + '」选错致命一步，被铁面御史连参三本削籍流放崖州！刚才偏要选「' + fm.optionLabel + '」直接引爆清望重罚（跌至 ' + state.stats.NET + '），只差 ' + fm.shortGap + ' 点就能挺过台谏那一关！要是刚才忍住不手贱，早赐绯鱼袋进政事堂了！')
-              : age + ' 岁清望跌至 ' + state.stats.NET + ' 触碰台谏弹劾红线！一纸奏折剥尽体面，直接打包流放琼海崖州！';
+                  ? '【' + originName + '】拼到 ' + age + ' 岁迎面撞上「' + fm.title + '」，清望跌至 ' + state.stats.NET + ' 被铁面御史连参三本流放崖州！'
+                  : '【' + originName + '】在 ' + age + ' 岁选错「' + fm.optionLabel + '」，引爆清望重罚跌至 ' + state.stats.NET + '，一纸奏折打回原形流放崖州！')
+              : '从【' + originName + '】爬到 ' + age + ' 岁，清望跌至 ' + state.stats.NET + ' 遭御史台直接弹劾流放！';
           } else {
             sealText = '看破红尘';
-            title = '道心崩毁 · 黯然归隐';
-            headline = age + ' 岁道心彻底崩毁，烧尽书稿看破红尘出局！';
+            title = '道心崩毁 · 黯然出局';
+            headline = '从【' + originName + '】撑到 ' + age + ' 岁道心崩毁，烧稿遁入空门！';
             roast = fm
-              ? (isLandmine
-                  ? age + ' 岁在「' + fm.title + '」惨遭闷棍，心境归零道心彻底崩塌！只差 ' + fm.shortGap + ' 点就能扛过这一道暗雷，白白断送半生基业！' + nearestGap
-                  : age + ' 岁在「' + fm.title + '」连遭闷棍，心境归零道心彻底崩塌！刚才盲目硬顶「' + fm.optionLabel + '」（' + fm.detail + '），白白断送了半生基业！' + nearestGap)
-              : age + ' 岁心境归零、万念俱灰，锁起笔砚躲进空门早早结束浮生！明明离封侯只剩几步之遥，偏倒在黎明前！';
+              ? '【' + originName + '】好不容易熬到 ' + age + ' 岁，在「' + fm.title + '」连吃闷棍心境归零！' + nearestGap
+              : '从【' + originName + '】硬撑到 ' + age + ' 岁心境归零、万念俱灰，偏倒在逆天改命前夜！';
           }
 
           return {
@@ -5863,7 +6894,7 @@ function resolveChoiceOption(
               : [
                   ...state.highlights,
                   ...state.history
-                    .filter((entry) => entry.crisis || entry.kind === 'major' || entry.kind === 'choice')
+                    .filter((entry) => entry.crisis || entry.growthType || entry.kind === 'major' || entry.kind === 'choice')
                     .map((entry) => entry.age + '岁：' + entry.text.slice(0, 28)),
                 ].slice(0, 3);
 
@@ -5881,6 +6912,56 @@ function resolveChoiceOption(
           };
 
           return { state: finalState, nextProfile, wipedOut: true };
+        }
+
+        // ☠ 负面词条真实咬人（未洗髓前随时反噬扣属性，前期步步惊心！）
+        function runCurseBiteIfAny(state) {
+          if (state.ended || state.activeChoice || state.age < 9) return null;
+          const gr = ensureGrassroots(state);
+          const hc = ensureBucket(state);
+          const curses = gr.activeTraits.filter((t) => t.curse);
+          if (curses.length === 0) return null;
+          if (state.ageIndex - gr.lastCurseBiteAgeIndex < 2) return null;
+
+          const triggerProb = curses.length >= 2 ? 0.78 : 0.60;
+          if (Math.random() > triggerProb) return null;
+
+          const curse = curses[Math.floor(Math.random() * curses.length)];
+          const added = applyPatchDeltas(state, curse.biteEffect || { MOOD: -2 });
+          gr.lastCurseBiteAgeIndex = state.ageIndex;
+          hc.curseBiteCount = (hc.curseBiteCount || 0) + 1;
+          hc.lastFatalMistake = {
+            source: 'curse',
+            age: state.age,
+            title: '厄运反噬 · ' + curse.name,
+            optionLabel: '未及洗髓遭【' + curse.name + '】拖累',
+            detail: curse.biteTitle || curse.name,
+            shortGap: 2,
+          };
+
+          const sceneMeta = SongEngine.getSceneMeta(state.sceneKey);
+          const entry = {
+            uid: state.age + '_curse_' + curse.id + '_' + state.history.length,
+            age: state.age,
+            eventId: -850,
+            kind: 'major',
+            crisis: true,
+            sceneTitle: sceneMeta.title,
+            text: curse.biteText || '身上的厄运词条「' + curse.name + '」发作，令你雪上加霜！',
+            postText: '☠ 劣品词条【' + curse.name + '】咬人发作（撑过18岁提升实力即可洗髓洗掉！）',
+            deltas: added,
+            tag: '☠ ' + (curse.biteTitle || curse.name),
+          };
+          state.history = [entry, ...state.history];
+          state.lastCrisisBanner = {
+            type: 'curse',
+            age: state.age,
+            title: '厄运发作 · ' + curse.name,
+            text: entry.text,
+            detail: '背负 ☠ 劣品【' + curse.name + '】触发反噬 · 扛过劫难可【洗髓脱胎】洗掉它！',
+            deltas: added,
+          };
+          return state.lastCrisisBanner;
         }
 
         function runCheckpointLandmineIfAny(state) {
@@ -5930,23 +7011,202 @@ function resolveChoiceOption(
           return null;
         }
 
+        // 阶段一 · ⚡ 洗髓脱胎（18 岁后撑过劫难或核心属性提升 ≥3，彻底洗掉一条 ☠ 劣品蜕变为 良 级励志词条！）
+        function checkPurifyCurse(state) {
+          if (state.ended || state.age < 18) return null;
+          const gr = ensureGrassroots(state);
+          if (state.ageIndex - gr.lastPurifyAgeIndex < 2) return null;
+
+          const curseIdx = gr.activeTraits.findIndex((t) => t.curse && t.canTransform);
+          if (curseIdx === -1) return null;
+
+          let maxCoreGain = 0;
+          for (const k of ['LIT', 'WLT', 'NET', 'HLT']) {
+            const gain = (state.stats[k] || 0) - (gr.initialStats[k] || 0);
+            if (gain > maxCoreGain) maxCoreGain = gain;
+          }
+
+          const firstTime = gr.purifiedLogs.length === 0;
+          const qualified = firstTime
+            ? (maxCoreGain >= 3 || gr.passedHighChoices >= 1 || gr.survivedCrisis >= 1)
+            : (state.age >= 24 && (maxCoreGain >= 5 || gr.passedHighChoices >= 2));
+          if (!qualified) return null;
+
+          const oldCurse = gr.activeTraits[curseIdx];
+          const newTrait = SongGrassroots.getPurifiedTraitFor(oldCurse.id);
+          if (!newTrait) return null;
+
+          const replaced = { ...newTrait, purifiedFrom: oldCurse.name };
+          gr.activeTraits = gr.activeTraits.map((t, idx) => (idx === curseIdx ? replaced : t));
+          state.traitIds = state.traitIds.map((id) => (id === oldCurse.id ? replaced.id : id));
+          gr.lastPurifyAgeIndex = state.ageIndex;
+
+          const added = applyPatchDeltas(state, replaced.effect);
+          const logItem = {
+            age: state.age,
+            fromName: oldCurse.name,
+            toName: replaced.name,
+            toTrait: replaced,
+            deltas: added,
+          };
+          gr.purifiedLogs.push(logItem);
+
+          const sceneMeta = SongEngine.getSceneMeta(state.sceneKey);
+          const banner = {
+            kind: 'purify',
+            age: state.age,
+            title: '⚡ 洗髓脱胎 · 厄运彻底洗净！',
+            subtitle: '☠ ' + oldCurse.name + '  →  良 · ' + replaced.name,
+            text: replaced.description,
+            fromName: oldCurse.name,
+            toName: replaced.name,
+            deltas: added,
+          };
+          gr.lastGrowthBanner = banner;
+
+          const entry = {
+            uid: state.age + '_purify_' + replaced.id + '_' + state.history.length,
+            age: state.age,
+            eventId: -700,
+            kind: 'major',
+            growthType: 'purify',
+            sceneTitle: sceneMeta.title,
+            text: '熬过早年坎坷，你硬生生洗掉了身上的【' + oldCurse.name + '】！蜕变为良品命格【' + replaced.name + '】——' + replaced.description,
+            postText: '⚡ 洗髓改命：旧日烂牌彻底翻篇！',
+            deltas: added,
+            tag: '⚡ 洗髓脱胎',
+          };
+          state.history = [entry, ...state.history];
+          state.highlights = [
+            ...state.highlights,
+            state.age + '岁：洗髓脱胎！【' + oldCurse.name + '】蜕变为【' + replaced.name + '】',
+          ];
+          return banner;
+        }
+
+        // 阶段二 · 👑 逆天改命 · 后天觉醒（22 岁后核心属性拼到高门槛，后天觉醒顶级传世/绝品词条！）
+        function checkAwakenLegend(state) {
+          if (state.ended || state.age < 22) return null;
+          const gr = ensureGrassroots(state);
+          if (gr.awakenedLogs.length >= 2) return null;
+
+          const needThreshold = gr.awakenedLogs.length === 0 ? 10 : 14;
+          if (gr.awakenedLogs.length === 1 && state.age < 40) return null;
+
+          const ownedIds = new Set(gr.activeTraits.map((t) => t.id));
+          let candidate = null;
+          let bestVal = -99;
+          for (const aw of SongGrassroots.AWAKENED_TRAITS) {
+            if (ownedIds.has(aw.id)) continue;
+            const curVal = state.stats[aw.statKey] || 0;
+            if (curVal >= needThreshold && curVal > bestVal) {
+              bestVal = curVal;
+              candidate = aw;
+            }
+          }
+          if (!candidate) return null;
+
+          const awakened = { ...candidate };
+          gr.activeTraits = [...gr.activeTraits, awakened];
+          state.traitIds = [...state.traitIds, awakened.id];
+
+          const added = applyPatchDeltas(state, awakened.effect);
+          gr.awakenedLogs.push({ age: state.age, trait: awakened, deltas: added });
+
+          const sceneMeta = SongEngine.getSceneMeta(state.sceneKey);
+          const originName = (gr.origin && gr.origin.name) || '寒门草根';
+          const tierWord = awakened.rarity === 4 ? '传世' : '绝品';
+          const banner = {
+            kind: 'awaken',
+            age: state.age,
+            title: '👑 逆天改命 · 后天觉醒【' + tierWord + '】天命！',
+            subtitle: '【' + originName + '】拼出【' + awakened.name + '】',
+            text: awakened.description,
+            toName: awakened.name,
+            deltas: added,
+          };
+          gr.lastGrowthBanner = banner;
+
+          const entry = {
+            uid: state.age + '_awaken_' + awakened.id + '_' + state.history.length,
+            age: state.age,
+            eventId: -600,
+            kind: 'major',
+            growthType: 'awaken',
+            sceneTitle: sceneMeta.title,
+            text: '谁说【' + originName + '】永无出头日？' + state.age + '岁这年你凭真本事后天觉醒' + tierWord + '词条【' + awakened.name + '】！' + awakened.description,
+            postText: '👑 后天觉醒天命 · 全汴京刮目相看！',
+            deltas: added,
+            tag: '👑 ' + tierWord + '觉醒',
+          };
+          state.history = [entry, ...state.history];
+          state.highlights = [
+            ...state.highlights,
+            state.age + '岁：后天觉醒' + tierWord + '天命【' + awakened.name + '】',
+          ];
+          return banner;
+        }
+
         function advanceOneYearHardcore(prevState, profile) {
-          const cleaned = { ...prevState, lastCrisisBanner: null };
+          const prevGr = ensureGrassroots(prevState);
+          const cleaned = {
+            ...prevState,
+            lastCrisisBanner: null,
+            grassroots: { ...prevGr, lastGrowthBanner: null },
+          };
           ensureBucket(cleaned);
           const res = SongEngine.advanceOneYear(cleaned, profile);
-          const st = { ...res.state, hardcore: cleaned.hardcore, lastCrisisBanner: null };
+          const st = {
+            ...res.state,
+            hardcore: cleaned.hardcore,
+            grassroots: cleaned.grassroots,
+            lastCrisisBanner: null,
+          };
 
           let triggeredCrisis = false;
           if (!st.ended && !st.activeChoice) {
             const lm = runCheckpointLandmineIfAny(st);
-            if (lm) triggeredCrisis = true;
+            if (lm) {
+              triggeredCrisis = true;
+            } else {
+              const bite = runCurseBiteIfAny(st);
+              if (bite) triggeredCrisis = true;
+            }
           }
 
           const wipe = checkHardcoreWipeout(st, res.nextProfile || profile, triggeredCrisis);
           if (wipe) {
-            return { state: wipe.state, nextProfile: wipe.nextProfile, triggeredCrisis: true, wipedOut: true };
+            return {
+              state: wipe.state,
+              nextProfile: wipe.nextProfile,
+              triggeredCrisis: true,
+              triggeredGrowth: null,
+              wipedOut: true,
+            };
           }
-          return { state: st, nextProfile: res.nextProfile, triggeredCrisis, wipedOut: false };
+
+          if (triggeredCrisis && !st.ended) {
+            st.grassroots.survivedCrisis += 1;
+          }
+
+          let triggeredGrowth = null;
+          if (!st.ended && !st.activeChoice) {
+            const aw = checkAwakenLegend(st);
+            if (aw) {
+              triggeredGrowth = aw;
+            } else {
+              const pu = checkPurifyCurse(st);
+              if (pu) triggeredGrowth = pu;
+            }
+          }
+
+          return {
+            state: st,
+            nextProfile: res.nextProfile,
+            triggeredCrisis,
+            triggeredGrowth,
+            wipedOut: false,
+          };
         }
 
         function resolveChoiceHardcore(prevState, option, profile) {
@@ -5955,10 +7215,20 @@ function resolveChoiceOption(
           const sceneMeta = SongEngine.getSceneMeta(prevState.sceneKey);
           const activeTitle = sceneMeta ? sceneMeta.title + '抉择' : '人生十字路口';
 
-          const cleaned = { ...prevState, lastCrisisBanner: null };
+          const prevGr = ensureGrassroots(prevState);
+          const cleaned = {
+            ...prevState,
+            lastCrisisBanner: null,
+            grassroots: { ...prevGr, lastGrowthBanner: null },
+          };
           ensureBucket(cleaned);
           const res = SongEngine.resolveChoiceOption(cleaned, option, profile);
-          const st = { ...res.state, hardcore: cleaned.hardcore, lastCrisisBanner: null };
+          const st = {
+            ...res.state,
+            hardcore: cleaned.hardcore,
+            grassroots: cleaned.grassroots,
+            lastCrisisBanner: null,
+          };
           let triggeredCrisis = false;
 
           function rollbackPositiveGains() {
@@ -6008,6 +7278,7 @@ function resolveChoiceOption(
             };
           } else if (risk.tier === 'high' && risk.rule) {
             if (risk.pass) {
+              st.grassroots.passedHighChoices += 1;
               const bonus = applyPatchDeltas(st, risk.rule.reward);
               if (bonus.length > 0) {
                 if (st.lastReaction) {
@@ -6068,6 +7339,22 @@ function resolveChoiceOption(
                 deltas: extra,
               };
             }
+          } else if (risk.tier === 'steady' && risk.rule && risk.rule.reward) {
+            const steadyBonus = applyPatchDeltas(st, risk.rule.reward);
+            if (steadyBonus.length > 0) {
+              if (st.lastReaction) {
+                st.lastReaction = {
+                  ...st.lastReaction,
+                  deltas: mergeDeltas(st.lastReaction.deltas, steadyBonus),
+                };
+              }
+              if (st.history[0]) {
+                st.history[0] = {
+                  ...st.history[0],
+                  deltas: mergeDeltas(st.history[0].deltas, steadyBonus),
+                };
+              }
+            }
           } else if (risk.tier === 'overdraft_wlt' || risk.tier === 'overdraft_hlt') {
             const isWlt = risk.tier === 'overdraft_wlt';
             const pen = isWlt ? { WLT: -4, MOOD: -2 } : { HLT: -3, MOOD: -2 };
@@ -6079,6 +7366,7 @@ function resolveChoiceOption(
               : '体魄早已亮红灯（原体魄 ' + preStats.HLT + '）仍强撑劳碌，旧疾当场爆发！';
             st.hardcore.backlashCount += 1;
             st.hardcore.lastFatalMistake = {
+              source: 'choice',
               age: st.age,
               title: activeTitle,
               optionLabel: option.label,
@@ -6110,9 +7398,37 @@ function resolveChoiceOption(
 
           const wipe = checkHardcoreWipeout(st, res.nextProfile || profile, true);
           if (wipe) {
-            return { state: wipe.state, nextProfile: wipe.nextProfile, triggeredCrisis: true, wipedOut: true };
+            return {
+              state: wipe.state,
+              nextProfile: wipe.nextProfile,
+              triggeredCrisis: true,
+              triggeredGrowth: null,
+              wipedOut: true,
+            };
           }
-          return { state: st, nextProfile: res.nextProfile, triggeredCrisis, wipedOut: false };
+
+          if (triggeredCrisis && !st.ended) {
+            st.grassroots.survivedCrisis += 1;
+          }
+
+          let triggeredGrowth = null;
+          if (!st.ended) {
+            const aw = checkAwakenLegend(st);
+            if (aw) {
+              triggeredGrowth = aw;
+            } else {
+              const pu = checkPurifyCurse(st);
+              if (pu) triggeredGrowth = pu;
+            }
+          }
+
+          return {
+            state: st,
+            nextProfile: res.nextProfile,
+            triggeredCrisis,
+            triggeredGrowth,
+            wipedOut: false,
+          };
         }
 
         return {
@@ -6171,41 +7487,31 @@ function resolveChoiceOption(
         return esc(s);
       }
 
-      function pickNonConflictingInitialTraits(pool, lockedId) {
-        const picked = [];
-        const canAdd = (trait) => {
-          for (const id of picked) {
-            const other = SongEngine.getTraitById(id);
-            if (trait.exclude && trait.exclude.includes(id)) return false;
-            if (other && other.exclude && other.exclude.includes(trait.id)) return false;
-          }
-          return true;
-        };
-        if (lockedId != null) {
-          const locked = pool.find((t) => t.id === lockedId);
-          if (locked) picked.push(locked.id);
+      function getInitialLockedSelection(pool, lockedId) {
+        if (lockedId != null && pool.some((t) => t.id === lockedId && t.rarity <= 3)) {
+          return [lockedId];
         }
-        for (const t of pool) {
-          if (picked.length >= 3) break;
-          if (!picked.includes(t.id) && canAdd(t)) {
-            picked.push(t.id);
-          }
-        }
-        return picked;
+        return [];
       }
 
       /* ======================== 全局应用状态 ======================== */
       const initialProfile = SongEngine.loadLegacyProfile();
-      const initialPool = SongEngine.drawTenTraits(initialProfile);
+      const initialOrigin = SongGrassroots.rollGrassrootsOrigin();
+      const initialPool = SongGrassroots.drawSixGrassrootsTraits(initialProfile);
+      const initialSelected = getInitialLockedSelection(initialPool, initialProfile.lockedTraitId);
 
       const app = {
         phase: 'setup', // 'setup' | 'playing' | 'ending'
+        setupStep: 1,   // 1: 投胎抽身世 | 2: 6抽3选词条 | 3: 命盘确认·4点微调
         profile: initialProfile,
-        originId: 'shuxiang',
+        rolledOrigin: initialOrigin,
+        originRerollsLeft: 2,
+        originRolling: false,
+        originRollTimer: null,
         traitPool: initialPool,
-        selectedTraitIds: pickNonConflictingInitialTraits(initialPool, initialProfile.lockedTraitId),
-        allocated: { ...SongEngine.getOriginById('shuxiang').baseStats },
-        rerollWarn: false,
+        traitRerollsLeft: 1,
+        selectedTraitIds: initialSelected,
+        allocated: SongGrassroots.computeDefaultAlloc(initialOrigin, []),
         excludeWarn: null,
 
         lifeState: null,
@@ -6213,7 +7519,6 @@ function resolveChoiceOption(
         statDeltasFlash: {}, // { LIT: +2, ... }
         reactionRevealed: true,
         reactionTimer: null,
-        blindBoxNotices: [],
         autoPlay: false,
         fastSpeed: false,
         autoTimer: null,
@@ -6309,6 +7614,12 @@ function resolveChoiceOption(
         return Math.max(0, TOTAL_ALLOC_POINTS - (a.LIT + a.WLT + a.NET + a.HLT));
       }
 
+      function getSelectedTraitObjects() {
+        return app.selectedTraitIds
+          .map((id) => SongGrassroots.getTraitById(id))
+          .filter(Boolean);
+      }
+
       function flashStatDeltas(deltas) {
         const map = {};
         if (Array.isArray(deltas)) {
@@ -6319,21 +7630,59 @@ function resolveChoiceOption(
         app.statDeltasFlash = map;
       }
 
-      /* ======================== 核心动作 ======================== */
-      function selectOrigin(id) {
-        const origin = SongEngine.getOriginById(id);
-        app.originId = origin.id;
-        app.allocated = { ...origin.baseStats };
-        app.excludeWarn = null;
-        SongAudio.pluck(1);
+      /* ======================== 核心动作（三幕递进 + 铁血推演） ======================== */
+      function rerollOrigin() {
+        if (app.originRerollsLeft <= 0) return;
+        app.originRerollsLeft -= 1;
+        app.rolledOrigin = SongGrassroots.rollGrassrootsOrigin(app.rolledOrigin.id);
+        app.originRolling = true;
+        clearTimeout(app.originRollTimer);
+        SongAudio.pluck(3);
         render();
+        app.originRollTimer = setTimeout(() => {
+          app.originRolling = false;
+          const card = document.getElementById('origin-gacha-card');
+          if (card) card.classList.remove('is-rolling');
+        }, 360);
+      }
+
+      function goSetupStep(step) {
+        const target = Number(step);
+        if (target === 1) {
+          app.setupStep = 1;
+          app.excludeWarn = null;
+          SongAudio.pageTurn();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        if (target === 2) {
+          app.setupStep = 2;
+          app.excludeWarn = null;
+          SongAudio.pageTurn();
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        if (target === 3) {
+          if (app.selectedTraitIds.length !== 3) {
+            app.excludeWarn = '请先亲手点选满 3 枚词条再进入第三幕！';
+            render();
+            return;
+          }
+          app.allocated = SongGrassroots.computeDefaultAlloc(app.rolledOrigin, getSelectedTraitObjects());
+          app.setupStep = 3;
+          app.excludeWarn = null;
+          SongAudio.pluck(4);
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
 
       function toggleTrait(traitId) {
         const trait = app.traitPool.find((t) => t.id === traitId);
         if (!trait) return;
         app.excludeWarn = null;
-        app.rerollWarn = false;
 
         if (app.selectedTraitIds.includes(traitId)) {
           app.selectedTraitIds = app.selectedTraitIds.filter((id) => id !== traitId);
@@ -6342,40 +7691,20 @@ function resolveChoiceOption(
           return;
         }
         if (app.selectedTraitIds.length >= 3) {
-          app.excludeWarn = '最多选取 3 枚才性词条，请先取消一枚再换选。';
+          app.excludeWarn = '已选满 3 枚词条，点掉一枚即可换选。';
           render();
           return;
         }
-        for (const chosenId of app.selectedTraitIds) {
-          const chosen = SongEngine.getTraitById(chosenId);
-          const conflict =
-            (trait.exclude && trait.exclude.includes(chosenId)) ||
-            (chosen && chosen.exclude && chosen.exclude.includes(trait.id));
-          if (conflict && chosen) {
-            app.excludeWarn = '「' + trait.name + '」与已选的「' + chosen.name + '」性情互斥，无法同选。';
-            render();
-            return;
-          }
-        }
         app.selectedTraitIds = [...app.selectedTraitIds, traitId];
-        SongAudio.pluck(2 + trait.rarity);
+        SongAudio.pluck(Math.max(0, 2 + trait.rarity));
         render();
       }
 
       function rerollTraitPool() {
-        const hasHigh = app.traitPool.some((t) => t.rarity >= 3);
-        if (hasHigh && !app.rerollWarn) {
-          app.rerollWarn = true;
-          SongAudio.pluck(0);
-          render();
-          return;
-        }
-        app.traitPool = SongEngine.drawTenTraits(app.profile);
-        app.selectedTraitIds =
-          app.profile.lockedTraitId != null && app.traitPool.some((t) => t.id === app.profile.lockedTraitId)
-            ? [app.profile.lockedTraitId]
-            : [];
-        app.rerollWarn = false;
+        if (app.traitRerollsLeft <= 0) return;
+        app.traitRerollsLeft -= 1;
+        app.traitPool = SongGrassroots.drawSixGrassrootsTraits(app.profile);
+        app.selectedTraitIds = getInitialLockedSelection(app.traitPool, app.profile.lockedTraitId);
         app.excludeWarn = null;
         SongAudio.pageTurn();
         render();
@@ -6384,22 +7713,19 @@ function resolveChoiceOption(
       function adjustStat(key, delta) {
         const cur = app.allocated[key];
         const nextVal = cur + delta;
-        if (nextVal < 0 || nextVal > 10) return;
+        if (nextVal < 0 || nextVal > TOTAL_ALLOC_POINTS) return;
         if (delta > 0 && remainingPoints() <= 0) return;
+        if (delta > 0) {
+          const preview = SongGrassroots.computeStartingStats(
+            app.rolledOrigin,
+            app.allocated,
+            getSelectedTraitObjects(),
+            app.profile,
+          );
+          if (preview[key] >= 5) return;
+        }
         app.allocated = { ...app.allocated, [key]: nextVal };
         SongAudio.pluck(delta > 0 ? 4 : 1);
-        render();
-      }
-
-      function applyPreset(preset) {
-        if (preset === 'keju') {
-          app.allocated = { LIT: 8, WLT: 3, NET: 5, HLT: 4 };
-        } else if (preset === 'trade') {
-          app.allocated = { LIT: 3, WLT: 8, NET: 5, HLT: 4 };
-        } else {
-          app.allocated = { ...SongEngine.getOriginById(app.originId).baseStats };
-        }
-        SongAudio.pluck(3);
         render();
       }
 
@@ -6408,13 +7734,10 @@ function resolveChoiceOption(
         clearAutoTimer();
         clearReactionTimer(false);
 
-        const resolved = SongEngine.resolveBlindBoxTraits(app.selectedTraitIds);
-        app.blindBoxNotices = resolved.revealedPairs;
-
-        const initial = SongEngine.createInitialLifeState({
-          originId: app.originId,
+        const initial = SongGrassroots.createGrassrootsLifeState({
+          rolledOrigin: app.rolledOrigin,
           allocated: app.allocated,
-          traitIds: resolved.finalIds,
+          traitIds: app.selectedTraitIds,
           profile: app.profile,
         });
 
@@ -6429,11 +7752,7 @@ function resolveChoiceOption(
         app.autoPlay = false;
         app.phase = first.state.ended ? 'ending' : 'playing';
 
-        if (app.blindBoxNotices.length > 0 && !instantMode) {
-          SongAudio.blindBox();
-        } else {
-          SongAudio.sealStamp();
-        }
+        SongAudio.sealStamp();
         if (!first.state.ended) {
           syncDangerAlarm(first.state.stats);
         }
@@ -6441,7 +7760,7 @@ function resolveChoiceOption(
         render();
         if (instantMode) {
           window.scrollTo(0, 0);
-          showToast('🔥 第 ' + (app.profile.runs + 1) + ' 世极速重开！这一世绝不翻车！');
+          showToast('🔥 第 ' + (app.profile.runs + 1) + ' 世【' + app.rolledOrigin.name + '】极速开局！');
         } else {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -6450,16 +7769,27 @@ function resolveChoiceOption(
       function instantRebirth() {
         clearAutoTimer();
         clearReactionTimer(false);
-        const fresh = SongEngine.drawTenTraits(app.profile);
-        app.traitPool = fresh;
-        const sorted = [...fresh].sort((a, b) => b.rarity - a.rarity);
-        app.selectedTraitIds = pickNonConflictingInitialTraits(sorted, app.profile.lockedTraitId);
-        if (remainingPoints() !== 0) {
-          const base = { ...SongEngine.getOriginById(app.originId).baseStats };
-          const sum = base.LIT + base.WLT + base.NET + base.HLT;
-          if (sum < TOTAL_ALLOC_POINTS) base.LIT += TOTAL_ALLOC_POINTS - sum;
-          app.allocated = base;
+        const freshOrigin = SongGrassroots.rollGrassrootsOrigin();
+        const freshPool = SongGrassroots.drawSixGrassrootsTraits(app.profile);
+        // 极速重开自动择 3 枚（含锁印，优先避开最差厄运但仍保持草根烂牌本色）
+        const sorted = [...freshPool].sort((a, b) => b.rarity - a.rarity);
+        const picked = [];
+        if (app.profile.lockedTraitId != null && freshPool.some((t) => t.id === app.profile.lockedTraitId && t.rarity <= 3)) {
+          picked.push(app.profile.lockedTraitId);
         }
+        for (const t of sorted) {
+          if (picked.length >= 3) break;
+          if (!picked.includes(t.id)) picked.push(t.id);
+        }
+        app.rolledOrigin = freshOrigin;
+        app.traitPool = freshPool;
+        app.selectedTraitIds = picked;
+        app.originRerollsLeft = 2;
+        app.traitRerollsLeft = 1;
+        app.allocated = SongGrassroots.computeDefaultAlloc(
+          freshOrigin,
+          picked.map((id) => SongGrassroots.getTraitById(id)).filter(Boolean),
+        );
         startLife(true);
       }
 
@@ -6491,7 +7821,13 @@ function resolveChoiceOption(
           return;
         }
 
-        if (result.triggeredCrisis) {
+        if (result.triggeredGrowth) {
+          app.autoPlay = false;
+          clearAutoTimer();
+          SongAudio.blindBox();
+          showToast(result.triggeredGrowth.title);
+          syncDangerAlarm(result.state.stats);
+        } else if (result.triggeredCrisis) {
           app.autoPlay = false;
           clearAutoTimer();
           triggerShellShake();
@@ -6552,6 +7888,9 @@ function resolveChoiceOption(
         if (result.triggeredCrisis) {
           triggerShellShake();
           SongAudio.crisisAlarm();
+        } else if (result.triggeredGrowth) {
+          SongAudio.blindBox();
+          showToast(result.triggeredGrowth.title);
         } else {
           SongAudio.pluck(4);
         }
@@ -6572,7 +7911,7 @@ function resolveChoiceOption(
             app.prevDangerKeys = SongHardcore.getDangerSignals(app.lifeState.stats).map((s) => s.key);
           } else {
             syncDangerAlarm(app.lifeState.stats);
-            SongAudio.reactionChime();
+            if (!result.triggeredGrowth) SongAudio.reactionChime();
           }
           render();
         }, 420);
@@ -6585,15 +7924,14 @@ function resolveChoiceOption(
         app.lifeState = null;
         app.displayedStats = null;
         app.statDeltasFlash = {};
-        app.blindBoxNotices = [];
-        app.traitPool = SongEngine.drawTenTraits(app.profile);
-        app.selectedTraitIds = pickNonConflictingInitialTraits(
-          app.traitPool,
-          app.profile.lockedTraitId,
-        );
-        app.allocated = { ...SongEngine.getOriginById(app.originId).baseStats };
-        app.rerollWarn = false;
+        app.rolledOrigin = SongGrassroots.rollGrassrootsOrigin();
+        app.originRerollsLeft = 2;
+        app.traitPool = SongGrassroots.drawSixGrassrootsTraits(app.profile);
+        app.traitRerollsLeft = 1;
+        app.selectedTraitIds = getInitialLockedSelection(app.traitPool, app.profile.lockedTraitId);
+        app.allocated = SongGrassroots.computeDefaultAlloc(app.rolledOrigin, []);
         app.excludeWarn = null;
+        app.setupStep = 1;
         app.phase = 'setup';
         SongAudio.pageTurn();
         render();
@@ -6619,6 +7957,11 @@ function resolveChoiceOption(
       }
 
       function lockTrait(traitId) {
+        const t = SongGrassroots.getTraitById(traitId);
+        if (t && t.rarity >= 4) {
+          showToast('传世天命须凭本世拼搏后天觉醒，不可带入开局！');
+          return;
+        }
         const nextLocked = app.profile.lockedTraitId === traitId ? null : traitId;
         app.profile = { ...app.profile, lockedTraitId: nextLocked };
         SongEngine.saveLegacyProfile(app.profile);
@@ -6652,189 +7995,248 @@ function resolveChoiceOption(
       }
 
       function renderSetupPhase() {
-        const origin = SongEngine.getOriginById(app.originId);
-        const rem = remainingPoints();
-        const canStart = app.selectedTraitIds.length === 3 && rem === 0;
+        const step = app.setupStep || 1;
+        const origin = app.rolledOrigin;
 
-        let html = '<div style="padding-bottom:44px">';
+        let html = '<div style="padding-bottom:28px">';
         html += renderTopAudioBtn();
 
-        // 开卷画轴前景区
-        html += '<div style="display:flex;align-items:flex-end;gap:14px;padding:12px 16px 34px">';
+        // 精简顶部封面（宋画立绘 + 标题 + 第N世 + 紧凑谱牒/图鉴入口）
+        html += '<div class="setup-header-compact">';
         html +=
-          '<div class="song-portrait-box portrait-lg">' +
+          '<div class="song-portrait-box portrait-sm">' +
           '<img src="' + SONG_MEDIA.scholarPortrait + '" alt="青衣宋代文人立绘" />' +
           '</div>';
-
-        html += '<div style="flex:1;display:flex;flex-direction:column;gap:6px;padding-bottom:2px;min-width:0">';
-        html += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">';
-        html += '<span class="song-seal-square" style="padding:2px 7px;font-size:11.5px;letter-spacing:1px">北宋汴京卷</span>';
-        html += '<span class="song-run-pill">第 ' + (app.profile.runs + 1) + ' 世浮生</span>';
+        html += '<div style="flex:1;min-width:0">';
+        html += '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">';
+        html += '<h1 class="song-hero-title" style="font-size:20px;line-height:1.2">大宋汴京浮生记</h1>';
+        html += '<span class="song-run-pill">第 ' + (app.profile.runs + 1) + ' 世</span>';
         html += '</div>';
-        html += '<h1 class="song-hero-title" style="font-size:24px;line-height:1.25">大宋汴京浮生记</h1>';
-        html += '<p class="song-hero-subtitle" style="font-size:12px;line-height:1.6">糊名科举、榜下捉婿、汴河交子与西湖书院，亲笔写就你的宋版行状。</p>';
-        html += '</div></div>';
-
-        html += '<div class="song-scroll-divider"></div>';
-
+        html += '<div class="setup-mini-links">';
+        html +=
+          '<button type="button" class="mini-pill-btn" data-action="open-modal" data-tab="legacy">' +
+          iconSvg('book', 11, '#E8C478') +
+          '<span>谱牒 · 家声' + app.profile.legacyPoints + '</span>' +
+          '</button>';
+        html +=
+          '<button type="button" class="mini-pill-btn" data-action="open-modal" data-tab="endings">' +
+          iconSvg('award', 11, '#E8C478') +
+          '<span>图鉴 ' + app.profile.unlockedEndings.length + '/18</span>' +
+          '</button>';
         if (app.crashCount > 0) {
-          html +=
-            '<div class="crash-counter-strip">' +
-            '<span>🔥 已惨遭革职/翻车 ' + app.crashCount + ' 世 · 我就不信当不上宰执！</span>' +
-            '<span style="font-size:11px;color:#F6DC9B;flex-shrink:0">第 ' + (app.profile.runs + 1) + ' 世再战</span>' +
-            '</div>';
+          html += '<span class="mini-pill-btn" style="background:rgba(156,36,26,0.85);cursor:default">🔥 翻车' + app.crashCount + '世</span>';
         }
+        html += '</div></div></div>';
 
-        // 门风谱牒 + 朱印图鉴双入口
-        html += '<div class="top-entry-row">';
-        html +=
-          '<button type="button" class="entry-btn" data-action="open-modal" data-tab="legacy">' +
-          '<span class="entry-left">' + iconSvg('book', 15, '#2D5D56') + '门风谱牒</span>' +
-          '<span class="font-song" style="font-size:12px;font-weight:700;color:var(--seal)">家声 ' + app.profile.legacyPoints + '</span>' +
-          '</button>';
-        html +=
-          '<button type="button" class="entry-btn" data-action="open-modal" data-tab="endings">' +
-          '<span class="entry-left">' + iconSvg('award', 15, '#B93C2C') + '朱印图鉴</span>' +
-          '<span class="font-song" style="font-size:12px;font-weight:700;color:var(--celadon-deep)">' + app.profile.unlockedEndings.length + '/18 枚</span>' +
-          '</button>';
-        html += '</div>';
-
-        // 一 · 择定大宋门第出身
-        html += '<section class="section-wrap">';
-        html +=
-          '<div class="song-section-head">' +
-          '<h2 class="song-section-title">一 · 择定大宋门第出身</h2>' +
-          '<span class="font-song" style="font-size:12px;color:var(--ink-muted)">' + esc(origin.subtitle) + '</span>' +
-          '</div>';
-        html += '<div class="origin-grid">';
-        for (const item of SongEngine.SONG_ORIGINS) {
-          const active = item.id === app.originId;
+        // 顶部醒目 3 步递进条
+        html += '<div class="step-bar">';
+        const steps = [
+          { num: 1, label: '① 投胎抽身世' },
+          { num: 2, label: '② 抽签选词条' },
+          { num: 3, label: '③ 启程改命' },
+        ];
+        for (const s of steps) {
+          const isActive = step === s.num;
+          const isDone = step > s.num;
           html +=
-            '<button type="button" class="song-origin-card' + (active ? ' active' : '') + '" data-action="select-origin" data-id="' + item.id + '">' +
-            '<div class="origin-head">' +
-            '<span class="origin-name">' + esc(item.name) + '</span>' +
-            (active
-              ? '<span class="song-seal-picked origin-picked-seal">已择</span>'
-              : '<span class="origin-tag">' + esc(item.shortTag) + '</span>') +
-            '</div>' +
-            (active ? '<div class="origin-active-sub">家风 · ' + esc(item.shortTag) + '</div>' : '') +
-            '<div class="origin-perk">' + esc(item.perk) + '</div>' +
+            '<button type="button" class="step-item' + (isActive ? ' active' : isDone ? ' done' : '') + '"' +
+            (isDone ? ' data-action="go-step" data-step="' + s.num + '"' : ' disabled') + '>' +
+            '<span>' + (isDone ? '✓ ' + s.label.slice(2) : s.label) + '</span>' +
             '</button>';
         }
-        html += '</div></section>';
+        html += '</div>';
 
-        // 二 · 才性际遇（十抽三）
-        html += '<section class="section-wrap">';
-        html +=
-          '<div class="song-section-head" style="align-items:center">' +
-          '<div>' +
-          '<h2 class="song-section-title">二 · 才性际遇（十抽三 · ' + app.selectedTraitIds.length + '/3）</h2>' +
-          '<div style="font-size:11.5px;color:var(--ink-muted);margin-top:3px">' +
-          (app.profile.runs > 0
-            ? '已历 ' + app.profile.runs + ' 世，珍品与绝品入池权重已自动放大'
-            : '盖朱砂印择三枚词条定开局，祖传书箱含开卷盲盒') +
-          '</div></div>' +
-          '<button type="button" class="reroll-btn' + (app.rerollWarn ? ' warn' : '') + '" data-action="reroll">' +
-          iconSvg('refresh', 12, app.rerollWarn ? '#B93C2C' : '#2D5D56') +
-          '<span>' + (app.rerollWarn ? '确认重抽' : '换一批') + '</span>' +
-          '</button></div>';
-
-        if (app.rerollWarn) {
-          html += '<div class="alert-banner seal">此卷藏有绝品或传世词条，真要拂袖弃之？再点右上角「确认重抽」更换整批。</div>';
-        }
-        if (app.excludeWarn) {
-          html += '<div class="alert-banner gold">' + esc(app.excludeWarn) + '</div>';
-        }
-
-        html += '<div class="trait-list">';
-        for (const trait of app.traitPool) {
-          const selected = app.selectedTraitIds.includes(trait.id);
-          const meta = SongEngine.RARITY_META[trait.rarity];
-          const isLocked = app.profile.lockedTraitId === trait.id;
-          const isMystery = Boolean(trait.chainReplace && trait.chainReplace.length > 0);
+        // ======================== 第一幕：随机投胎抽身世 ========================
+        if (step === 1) {
+          const tierCls = origin.tier === 'poor' ? 'tier-poor' : origin.tier === 'decent' ? 'tier-decent' : 'tier-common';
+          html += '<section class="step-stage">';
           html +=
-            '<div class="song-trait-card ' + meta.cardClass + (selected ? ' active' : '') + '" role="button" tabindex="0" data-action="toggle-trait" data-id="' + trait.id + '">' +
-            '<div class="trait-bar ' + meta.barClass + '"></div>' +
-            '<div class="trait-body">' +
-            '<div class="trait-top">' +
-            '<div class="trait-title-group">' +
-            '<span class="rarity-badge ' + meta.tagClass + '">' + esc(meta.label) + '</span>' +
-            '<span class="trait-name">' + esc(trait.name) + '</span>' +
-            (isLocked ? '<span class="lock-pill">' + iconSvg('lock', 10, '#B93C2C') + '锁印</span>' : '') +
+            '<div id="origin-gacha-card" class="origin-gacha-card ' + tierCls + (app.originRolling ? ' is-rolling' : '') + '">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<span class="origin-tier-seal ' + origin.tier + '">' + esc(origin.tierLabel) + '</span>' +
+            '<span class="font-song" style="font-size:11.5px;color:var(--ink-muted)">' + esc(origin.place) + '</span>' +
             '</div>' +
-            '<div class="trait-right">' +
-            '<span class="trait-bonus' + (isMystery ? ' mystery' : '') + '">' + esc(trait.shortBonus) + '</span>' +
-            (selected
-              ? '<div class="song-trait-stamp-on">择</div>'
-              : '<div class="song-trait-stamp-off"></div>') +
-            '</div></div>' +
-            '<div class="trait-desc">' + esc(trait.description) + '</div>' +
-            '</div></div>';
-        }
-        html += '</div></section>';
-
-        // 三 · 廿点四维立身
-        html += '<section class="section-wrap">';
-        html +=
-          '<div class="song-section-head" style="align-items:center">' +
-          '<h2 class="song-section-title">三 · 廿点四维立身</h2>' +
-          '<span class="font-song" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px;' +
-          (rem === 0
-            ? 'border:1px solid var(--celadon);background:var(--celadon-soft);color:var(--celadon-deep)'
-            : 'border:1px solid var(--seal-bright);background:var(--seal-soft);color:var(--seal)') +
-          '">余点 ' + rem + ' / 20</span>' +
-          '</div>';
-
-        html +=
-          '<div class="preset-row">' +
-          '<button type="button" class="preset-btn" data-action="preset" data-preset="keju">糊名科举向</button>' +
-          '<button type="button" class="preset-btn" data-action="preset" data-preset="trade">汴河商帮向</button>' +
-          '<button type="button" class="preset-btn" data-action="preset" data-preset="balanced">出身默认配</button>' +
-          '</div>';
-
-        html += '<div class="alloc-card">';
-        for (const stat of CORE_STAT_ITEMS) {
-          const val = app.allocated[stat.key];
-          const legacyBonus =
-            stat.key === 'LIT'
-              ? app.profile.upgrades.library
-              : stat.key === 'WLT'
-                ? app.profile.upgrades.estate
-                : stat.key === 'NET'
-                  ? app.profile.upgrades.reputation
-                  : 0;
-          const canInc = val < 10 && rem > 0;
-          const canDec = val > 0;
+            '<div class="font-song" style="margin-top:12px;font-size:22px;font-weight:700;letter-spacing:1px;color:var(--ink)">' + esc(origin.name) + '</div>' +
+            '<div style="margin-top:7px;font-size:13px;line-height:1.58;color:var(--ink-sub)">' + esc(origin.blurb) + '</div>' +
+            '<div class="origin-stat-strip">';
+          for (const st of CORE_STAT_ITEMS) {
+            const v = origin.baseStats[st.key];
+            const vCls = v < 0 ? 'neg' : v === 0 ? 'zero' : v >= 2 ? 'good' : '';
+            html +=
+              '<div class="origin-stat-pill">' +
+              '<span class="lbl">' + st.label + '</span>' +
+              '<span class="val ' + vCls + '">' + v + '</span>' +
+              '</div>';
+          }
+          html += '</div>';
           html +=
-            '<div class="alloc-row">' +
-            '<div style="flex:1;min-width:0">' +
+            '<div style="margin-top:11px;font-size:11px;color:var(--ink-muted);text-align:center">' +
+            '大宋底层随机投胎 · 无豪门无皇亲 · 靠自己硬拼改命' +
+            '</div>';
+          html += '</div>';
+
+          html += '<div class="step-action-stack">';
+          html +=
+            '<button type="button" class="secondary-btn" data-action="reroll-origin"' +
+            (app.originRerollsLeft > 0 ? '' : ' disabled') + '>' +
+            iconSvg('refresh', 14, app.originRerollsLeft > 0 ? '#2D5D56' : '#847C6E') +
+            '<span>' + (app.originRerollsLeft > 0 ? '🔄 再投一胎（余 ' + app.originRerollsLeft + '/2）' : '已用完投胎次数') + '</span>' +
+            '</button>';
+          html +=
+            '<button type="button" id="step1-next-btn" class="song-cta-btn" data-action="go-step" data-step="2">' +
+            '<span>认命！下一幕抽词条 →</span>' +
+            '</button>';
+          html += '</div></section>';
+        }
+
+        // ======================== 第二幕：6 抽 3 好坏掺半命格词条 ========================
+        if (step === 2) {
+          const pickedCount = app.selectedTraitIds.length;
+          html += '<section class="step-stage">';
+          html +=
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">' +
+            '<div>' +
+            '<span class="font-song" style="font-size:15px;font-weight:700;color:var(--ink)">命格六抽三 · 已选 ' + pickedCount + '/3</span>' +
+            '<div style="font-size:11px;color:var(--ink-muted)">好坏掺半必含劣品 · 绝品极罕 · 传世须后天觉醒</div>' +
+            '</div>' +
+            '<button type="button" class="reroll-btn" data-action="reroll-traits"' +
+            (app.traitRerollsLeft > 0 ? '' : ' disabled style="opacity:0.45;cursor:not-allowed"') + '>' +
+            iconSvg('refresh', 12, '#2D5D56') +
+            '<span>' + (app.traitRerollsLeft > 0 ? '🎲 换一签（余 ' + app.traitRerollsLeft + '/1）' : '换签已用尽') + '</span>' +
+            '</button>' +
+            '</div>';
+
+          if (app.excludeWarn) {
+            html += '<div class="alert-banner gold" style="padding:6px 10px;margin-bottom:7px">' + esc(app.excludeWarn) + '</div>';
+          }
+
+          html += '<div class="trait-list-compact">';
+          for (const trait of app.traitPool) {
+            const selected = app.selectedTraitIds.includes(trait.id);
+            const meta = SongGrassroots.RARITY_META[trait.rarity] || SongGrassroots.RARITY_META[0];
+            const isLocked = app.profile.lockedTraitId === trait.id;
+            const isCurse = Boolean(trait.curse);
+            html +=
+              '<div class="song-trait-card ' + meta.cardClass + (selected ? ' active' : '') + '" role="button" tabindex="0" data-action="toggle-trait" data-id="' + trait.id + '">' +
+              '<div class="trait-bar ' + meta.barClass + '"></div>' +
+              '<div class="trait-body">' +
+              '<div class="trait-top">' +
+              '<div class="trait-title-group">' +
+              '<span class="rarity-badge ' + meta.tagClass + '">' + esc(meta.label) + '</span>' +
+              '<span class="trait-name">' + esc(trait.name) + '</span>' +
+              (isCurse ? '<span class="trait-curse-hint">可洗髓改命</span>' : '') +
+              (isLocked ? '<span class="lock-pill">' + iconSvg('lock', 9, '#B93C2C') + '锁</span>' : '') +
+              '</div>' +
+              '<div class="trait-right">' +
+              '<span class="trait-bonus' + (isCurse ? ' curse' : '') + '">' + esc(trait.shortBonus) + '</span>' +
+              (selected
+                ? '<div class="song-trait-stamp-on">择</div>'
+                : '<div class="song-trait-stamp-off"></div>') +
+              '</div></div>' +
+              '<div class="trait-desc">' + esc(trait.description) + '</div>' +
+              '</div></div>';
+          }
+          html += '</div>';
+
+          html += '<div class="step-action-row">';
+          html += '<button type="button" class="back-mini-btn" data-action="go-step" data-step="1">← 身世</button>';
+          html +=
+            '<button type="button" id="step2-next-btn" class="song-cta-btn" style="flex:1;height:46px" data-action="go-step" data-step="3"' +
+            (pickedCount === 3 ? '' : ' disabled') + '>' +
+            (pickedCount === 3
+              ? '定格三签！进入第三幕 →'
+              : '请亲手选满 3 枚词条（还差 ' + (3 - pickedCount) + ' 枚）') +
+            '</button>';
+          html += '</div></section>';
+        }
+
+        // ======================== 第三幕：命盘确认 · 4 点微调启程 ========================
+        if (step === 3) {
+          const pickedTraits = getSelectedTraitObjects();
+          const preview = SongGrassroots.computeStartingStats(origin, app.allocated, pickedTraits, app.profile);
+          const rem = remainingPoints();
+          const canStart = app.selectedTraitIds.length === 3 && rem === 0;
+          const isPoor = origin.tier === 'poor';
+
+          html += '<section class="step-stage">';
+
+          // 总览卡：出身 + 3 枚已选词条 + 实时寒酸四维预览
+          html += '<div class="summary-overview-card">';
+          html +=
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
             '<div style="display:flex;align-items:center;gap:6px">' +
-            '<span class="font-song" style="font-size:14px;font-weight:700;letter-spacing:0.8px">' + stat.label + '</span>' +
-            (legacyBonus > 0
-              ? '<span class="font-song" style="font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid var(--gold-line);background:var(--gold-soft);color:var(--gold)">门风 +' + legacyBonus + '</span>'
-              : '') +
+            '<span class="origin-tier-seal ' + origin.tier + '" style="padding:1px 7px;font-size:11px">' + esc(origin.tierLabel) + '</span>' +
+            '<span class="font-song" style="font-size:15px;font-weight:700;color:var(--ink)">' + esc(origin.name) + '</span>' +
             '</div>' +
-            '<div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px">' + stat.hint + '</div>' +
-            '</div>' +
-            '<div style="display:flex;align-items:center;gap:10px">' +
-            '<button type="button" class="alloc-step-btn" data-action="adjust-stat" data-stat="' + stat.key + '" data-delta="-1"' + (canDec ? '' : ' disabled') + '>' + iconSvg('minus', 14, '#2D5D56') + '</button>' +
-            '<span class="font-song" style="width:26px;text-align:center;font-size:16px;font-weight:700">' + val + '</span>' +
-            '<button type="button" class="alloc-step-btn' + (canInc ? ' plus-active' : '') + '" data-action="adjust-stat" data-stat="' + stat.key + '" data-delta="1"' + (canInc ? '' : ' disabled') + '>' + iconSvg('plus', 14, canInc ? '#FBF8F0' : '#2D5D56') + '</button>' +
-            '</div></div>';
-        }
-        html += '</div></section>';
+            '<span class="font-song" style="font-size:11.5px;color:var(--ink-muted)">初始心境 ' + preview.MOOD + '</span>' +
+            '</div>';
 
-        // 宋版朱砂烫金开卷按钮
-        html += '<div style="margin:24px 16px 0">';
-        html +=
-          '<button type="button" id="start-life-btn" class="song-cta-btn" data-action="start-life"' +
-          (canStart ? '' : ' disabled') + '>' +
-          (canStart
-            ? '研墨开卷 · 步入北宋汴京'
-            : app.selectedTraitIds.length < 3
-              ? '请先选满 3 枚词条（还差 ' + (3 - app.selectedTraitIds.length) + ' 枚）'
-              : '请分配完剩余 ' + rem + ' 点四维') +
-          '</button></div>';
+          html += '<div class="trait-chip-row">';
+          for (const t of pickedTraits) {
+            const meta = SongGrassroots.RARITY_META[t.rarity] || SongGrassroots.RARITY_META[0];
+            html += '<span class="mini-trait-chip ' + meta.tagClass + '">' + esc(meta.shortLabel + '·' + t.name) + '</span>';
+          }
+          html += '</div>';
+
+          html += '<div class="origin-stat-strip" style="margin-top:10px">';
+          for (const st of CORE_STAT_ITEMS) {
+            const v = preview[st.key];
+            const vCls = v < 0 ? 'neg' : v === 0 ? 'zero' : v >= 3 ? 'good' : '';
+            html +=
+              '<div class="origin-stat-pill" style="padding:6px 4px">' +
+              '<span class="lbl">' + st.label + '</span>' +
+              '<span class="val ' + vCls + '" style="font-size:17px">' + v + '</span>' +
+              '</div>';
+          }
+          html += '</div></div>';
+
+          // 仅 4 点自由气运微调
+          html += '<div class="alloc-compact-card">';
+          html +=
+            '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 6px;border-bottom:1px solid var(--paper-line)">' +
+            '<span class="font-song" style="font-size:13px;font-weight:700;color:var(--ink)">自由气运微调（仅 4 点，已默认配满可直接开局）</span>' +
+            '<span class="font-song" style="font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:3px;' +
+            (rem === 0
+              ? 'border:1px solid var(--celadon);background:var(--celadon-soft);color:var(--celadon-deep)'
+              : 'border:1px solid var(--seal-bright);background:var(--seal-soft);color:var(--seal)') +
+            '">余 ' + rem + '/4</span>' +
+            '</div>';
+
+          for (const st of CORE_STAT_ITEMS) {
+            const allocVal = app.allocated[st.key];
+            const finalVal = preview[st.key];
+            const canInc = rem > 0 && finalVal < 5;
+            const canDec = allocVal > 0;
+            html +=
+              '<div class="alloc-compact-row">' +
+              '<div style="flex:1;min-width:0">' +
+              '<span class="font-song" style="font-size:13.5px;font-weight:700">' + st.label + '</span>' +
+              '<span style="font-size:11px;color:var(--ink-muted);margin-left:6px">总值 ' + finalVal + (finalVal >= 5 ? '（开局封顶）' : '') + '</span>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:8px">' +
+              '<button type="button" class="alloc-step-btn" style="width:29px;height:29px" data-action="adjust-stat" data-stat="' + st.key + '" data-delta="-1"' + (canDec ? '' : ' disabled') + '>' + iconSvg('minus', 13, '#2D5D56') + '</button>' +
+              '<span class="font-song" style="width:28px;text-align:center;font-size:14px;font-weight:700;color:var(--celadon-deep)">+' + allocVal + '</span>' +
+              '<button type="button" class="alloc-step-btn' + (canInc ? ' plus-active' : '') + '" style="width:29px;height:29px" data-action="adjust-stat" data-stat="' + st.key + '" data-delta="1"' + (canInc ? '' : ' disabled') + '>' + iconSvg('plus', 13, canInc ? '#FBF8F0' : '#2D5D56') + '</button>' +
+              '</div></div>';
+          }
+          html += '</div>';
+
+          html +=
+            '<div class="motivate-tip-box">' +
+            '💡 开局越烂越带劲：扛过劫难可【洗髓脱胎】洗掉负面词条，熬出头更可后天觉醒【传世天命】！' +
+            '</div>';
+
+          html += '<div class="step-action-row">';
+          html += '<button type="button" class="back-mini-btn" data-action="go-step" data-step="2">← 词条</button>';
+          html +=
+            '<button type="button" id="start-life-btn" class="song-cta-btn" style="flex:1;height:48px" data-action="start-life"' +
+            (canStart ? '' : ' disabled') + '>' +
+            (canStart
+              ? (isPoor ? '🔥 烂牌开局，逆天改命！' : '🔥 寒门启程，逆天改命！')
+              : '请先分配完剩余 ' + rem + ' 点气运') +
+            '</button>';
+          html += '</div></section>';
+        }
 
         html += '</div>';
         return html;
@@ -6844,6 +8246,7 @@ function resolveChoiceOption(
         const st = app.lifeState;
         const shown = app.displayedStats || st.stats;
         const scene = SongEngine.getSceneMeta(st.sceneKey);
+        const gr = st.grassroots || { origin: app.rolledOrigin, activeTraits: [], lastGrowthBanner: null };
         const visibleBadges = st.flags
           .map((f) => FLAG_BADGES[f])
           .filter(Boolean)
@@ -6865,25 +8268,25 @@ function resolveChoiceOption(
         let html = '<div>';
         html += renderTopAudioBtn();
 
-        // 紧凑型汴京虹桥卷首
-        html += '<div style="display:flex;align-items:center;gap:12px;padding:6px 16px 18px">';
+        // 紧凑型汴京虹桥卷首（含草根出身标）
+        html += '<div style="display:flex;align-items:center;gap:12px;padding:6px 16px 16px">';
         html +=
           '<div class="song-portrait-box portrait-sm">' +
           '<img src="' + SONG_MEDIA.scholarPortrait + '" alt="文人立绘" />' +
           '</div>';
-        html += '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">';
-        html += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">';
+        html += '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">';
+        html += '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">';
         html += '<span class="song-seal-square" style="padding:1px 7px;font-size:12px">' + st.age + ' 岁</span>';
-        html += '<span class="song-hero-title" style="font-size:16px;letter-spacing:1px">' + esc(st.titleRank) + '</span>';
+        html += '<span class="song-hero-title" style="font-size:15.5px;letter-spacing:0.8px">' + esc(st.titleRank) + '</span>';
         html += '</div>';
         html +=
-          '<div style="display:flex;align-items:center;gap:5px">' +
-          iconSvg('compass', 12, '#E8C478') +
-          '<span class="song-hero-subtitle" style="font-size:12px">' + esc(scene.title) + ' · ' + esc(scene.subtitle) + '</span>' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
+          '<span class="song-run-pill" style="padding:1px 6px;font-size:10.5px">出身：' + esc(gr.origin ? gr.origin.name : '汴京草根') + '</span>' +
+          '<span class="song-hero-subtitle" style="font-size:11.5px">' + esc(scene.title) + '</span>' +
           '</div>';
         html += '</div></div>';
 
-        // 顶部吸顶五维宣纸状态条（精准对齐 simulator.ts 字段 + 实时红脉冲危局心跳）
+        // 顶部吸顶五维宣纸状态条 + 实时红脉冲危局心跳 + 实时词条徽章
         const dangerSignals = SongHardcore.getDangerSignals(shown);
         const dangerMap = Object.create(null);
         for (const s of dangerSignals) dangerMap[s.key] = s;
@@ -6918,6 +8321,23 @@ function resolveChoiceOption(
 
         html += '<div class="life-progress-track"><div class="life-progress-fill" style="width:' + progressPct + '%"></div></div>';
 
+        // 实时词条徽章（红标负面 / 青标已洗髓 / 金红标已觉醒）
+        if (gr.activeTraits && gr.activeTraits.length > 0) {
+          html += '<div class="active-trait-strip">';
+          for (const t of gr.activeTraits) {
+            const chipCls = t.awakened
+              ? 'chip-awakened'
+              : t.purified
+                ? 'chip-purified'
+                : t.curse
+                  ? 'chip-curse'
+                  : 'chip-normal';
+            const prefix = t.awakened ? '👑 ' : t.purified ? '⚡ ' : t.curse ? '☠ ' : '';
+            html += '<span class="live-trait-chip ' + chipCls + '">' + prefix + esc(t.name) + '</span>';
+          }
+          html += '</div>';
+        }
+
         if (dangerSignals.length > 0) {
           html +=
             '<div class="crisis-heartbeat-strip">' +
@@ -6935,13 +8355,41 @@ function resolveChoiceOption(
         }
         html += '</div></div>';
 
-        // 暗红危局卡（天灾人祸暗雷 / 盲目强冲反噬）
+        // ⚡ 洗髓脱胎 / 👑 后天觉醒传世高光横幅
+        if (gr.lastGrowthBanner) {
+          const gb = gr.lastGrowthBanner;
+          const isAwaken = gb.kind === 'awaken';
+          html += '<div class="growth-banner ' + (isAwaken ? 'awaken' : 'purify') + '" id="song-growth-banner">';
+          html +=
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<span class="font-song" style="font-size:13.5px;font-weight:700;color:' + (isAwaken ? '#F7D488' : '#1E5B52') + '">' + esc(gb.title) + '</span>' +
+            '<span class="font-song" style="font-size:11px;font-weight:700;opacity:0.85">' + gb.age + ' 岁</span>' +
+            '</div>';
+          html += '<div class="font-song" style="margin-top:5px;font-size:13px;font-weight:700">' + esc(gb.subtitle) + '</div>';
+          html += '<div style="margin-top:4px;font-size:12px;line-height:1.55;opacity:0.94">' + esc(gb.text) + '</div>';
+          if (gb.deltas && gb.deltas.length > 0) {
+            html += '<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:5px">';
+            for (const d of gb.deltas) {
+              html += '<span class="delta-pill pos">' + esc(d.label) + ' +' + d.value + '</span>';
+            }
+            html += '</div>';
+          }
+          html += '</div>';
+        }
+
+        // 暗红危局卡（天灾人祸暗雷 / 厄运反噬 / 盲目强冲反噬）
         if (st.lastCrisisBanner) {
           const cb = st.lastCrisisBanner;
+          const badgeTxt =
+            cb.type === 'curse'
+              ? '☠ 厄运词条咬人'
+              : cb.type === 'landmine'
+                ? '⚠ 天灾人祸暗雷'
+                : '☠ 抉择反噬重罚';
           html += '<div class="crisis-alert-card" id="song-crisis-alert">';
           html +=
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-            '<span class="crisis-seal-tag">' + (cb.type === 'landmine' ? '⚠ 天灾人祸暗雷' : '☠ 抉择反噬重罚') + '</span>' +
+            '<span class="crisis-seal-tag">' + badgeTxt + '</span>' +
             '<span class="font-song" style="font-size:11.5px;font-weight:700;color:#8F1E14">' + cb.age + ' 岁 · ' + esc(cb.title) + '</span>' +
             '</div>';
           html += '<div class="font-song" style="margin-top:8px;font-size:13.5px;font-weight:700;line-height:1.6;color:#47140E">' + esc(cb.text) + '</div>';
@@ -6952,20 +8400,6 @@ function resolveChoiceOption(
               html += '<span class="delta-pill neg">' + esc(d.label) + ' ' + d.value + '</span>';
             }
             html += '</div>';
-          }
-          html += '</div>';
-        }
-
-        // 祖传发黄书箱盲盒拆箱喜报
-        if (app.blindBoxNotices.length > 0 && st.history.length <= 3) {
-          html += '<div class="blindbox-banner">';
-          for (const pair of app.blindBoxNotices) {
-            html +=
-              '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">' +
-              iconSvg('sparkles', 14, '#7C5818') +
-              '<span class="font-song" style="font-size:13px;font-weight:700;color:var(--gold)">旧箱启封：「' + esc(pair.fromName) + '」拆出「' + esc(pair.toName) + '」</span>' +
-              '</div>' +
-              '<div style="font-size:12px;line-height:1.55;color:var(--ink-sub)">' + esc(pair.toDesc) + '</div>';
           }
           html += '</div>';
         }
@@ -7027,28 +8461,32 @@ function resolveChoiceOption(
           '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--paper-line);padding-bottom:6px">' +
           '<span class="font-song" style="font-size:14px;font-weight:700;letter-spacing:1px">汴京浮生纪年卷</span>' +
           '<span style="font-size:11.5px;color:var(--ink-muted)">' +
-          (st.activeChoice ? '待落子抉择' : '已历 ' + st.history.length + ' 节 · 点卷面可续行') +
+          (st.activeChoice ? '待落子抉择' : '已历 ' + st.history.length + ' 节 · 点卷面续行') +
           '</span></div>';
 
         st.history.forEach((entry, idx) => {
           const isCrisis = Boolean(entry.crisis);
+          const isPurify = entry.growthType === 'purify';
+          const isAwaken = entry.growthType === 'awaken';
           const isMajor = entry.kind === 'major' || entry.kind === 'choice';
           const cls =
             'timeline-card' +
             (idx === 0 ? ' newest' : '') +
-            (isCrisis ? ' crisis' : entry.kind === 'boomerang' ? ' boomerang' : isMajor ? ' major' : '');
+            (isAwaken ? ' awaken' : isPurify ? ' purify' : isCrisis ? ' crisis' : entry.kind === 'boomerang' ? ' boomerang' : isMajor ? ' major' : '');
           html += '<article class="' + cls + '">';
           html += '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px">';
-          html += '<span class="font-song" style="font-size:12px;font-weight:700;color:' + (isCrisis ? '#9C241A' : 'var(--celadon-deep)') + '">' + entry.age + ' 岁 · ' + esc(entry.sceneTitle) + '</span>';
+          html += '<span class="font-song" style="font-size:12px;font-weight:700;color:' + (isCrisis ? '#9C241A' : isAwaken ? '#8F2217' : 'var(--celadon-deep)') + '">' + entry.age + ' 岁 · ' + esc(entry.sceneTitle) + '</span>';
           if (isCrisis) {
             html += '<span class="crisis-seal-tag">铁血危局</span>';
           }
           if (entry.tag) {
             html +=
               '<span class="font-song" style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:3px;' +
-              (isCrisis || entry.kind === 'boomerang'
-                ? 'border:1px solid var(--seal-bright);background:var(--seal-soft);color:var(--seal-deep)'
-                : 'border:1px solid var(--celadon);background:var(--celadon-soft);color:var(--celadon-deep)') +
+              (isAwaken
+                ? 'border:1px solid #E8C478;background:#8C271A;color:#F6DC9B'
+                : isCrisis || entry.kind === 'boomerang'
+                  ? 'border:1px solid var(--seal-bright);background:var(--seal-soft);color:var(--seal-deep)'
+                  : 'border:1px solid var(--celadon);background:var(--celadon-soft);color:var(--celadon-deep)') +
               '">' + esc(entry.tag) + '</span>';
           }
           html += '</div>';
@@ -7093,7 +8531,7 @@ function resolveChoiceOption(
           '<span>' + (app.fastSpeed ? '2x' : '1x') + '</span>' +
           '</button>';
         html +=
-          '<button type="button" class="dock-tool-btn" style="padding:0 11px" data-action="restart-setup" title="返回择世开卷">' +
+          '<button type="button" class="dock-tool-btn" style="padding:0 11px" data-action="restart-setup" title="回第一幕重新投胎">' +
           iconSvg('reset', 15, '#575147') +
           '</button>';
         html += '</div></div>';
@@ -7107,6 +8545,9 @@ function resolveChoiceOption(
         const ending = st && st.ending;
         if (!ending) return '';
 
+        const gr = st.grassroots || { origin: app.rolledOrigin, activeTraits: [], purifiedLogs: [], awakenedLogs: [] };
+        const originName = (gr.origin && gr.origin.name) || '汴京草根';
+
         const peakStats = [
           { key: 'LIT', label: '才学峰值', value: st.peaks.LIT },
           { key: 'WLT', label: '资财峰值', value: st.peaks.WLT },
@@ -7115,9 +8556,10 @@ function resolveChoiceOption(
           { key: 'MOOD', label: '心境峰值', value: st.peaks.MOOD },
         ];
 
-        const runTraits = st.traitIds
-          .map((id) => SongEngine.getTraitById(id))
-          .filter(Boolean);
+        const activeTraits = (gr.activeTraits && gr.activeTraits.length > 0)
+          ? gr.activeTraits
+          : st.traitIds.map((id) => SongGrassroots.getTraitById(id)).filter(Boolean);
+        const lockableTraits = activeTraits.filter((t) => t.rarity <= 3 && !t.purified && !t.awakened);
 
         const wipeout = st.earlyWipeout || null;
         const topEndings = ['end_palace_chancellor', 'end_jiaozi_tycoon', 'end_westlake_academy', 'end_son_in_law_double'];
@@ -7144,13 +8586,28 @@ function resolveChoiceOption(
         }
         html += '</div>';
         html += '<h1 class="song-hero-title" style="font-size:19px;line-height:1.3">' + esc(ending.title) + '</h1>';
-        html += '<div class="song-hero-subtitle" style="font-size:11.5px">' + esc(ending.routeLabel) + ' · ' + (wipeout ? '止步 ' : '享年 ') + st.age + ' 岁 · ' + esc(st.titleRank) + '</div>';
+        html += '<div class="song-hero-subtitle" style="font-size:11.5px">' + esc(originName) + '出身 · ' + (wipeout ? '止步 ' : '享年 ') + st.age + ' 岁 · ' + esc(st.titleRank) + '</div>';
         html += '<div class="font-song" style="font-size:12.5px;font-weight:700;color:var(--gold-bright);text-shadow:0 1px 6px rgba(10,18,20,0.85)">生涯总评 ' + st.score + '（' + esc(st.gradeLabel) + '等）</div>';
         html += '</div></div>';
 
-        // 宋版方形朱砂篆印（经典 2×2 四字方印）
         html += '<div class="song-seal-square ending-seal-big">' + formatSealHtml(ending.sealText) + '</div>';
         html += '</div>';
+
+        // 强烈反差战绩条（从【某底层出身】拼到几岁翻车/逆袭封神）
+        const growthParts = [];
+        if (gr.purifiedLogs && gr.purifiedLogs.length > 0) {
+          growthParts.push('⚡ 洗髓洗掉 ' + gr.purifiedLogs.length + ' 条厄运');
+        }
+        if (gr.awakenedLogs && gr.awakenedLogs.length > 0) {
+          growthParts.push('👑 后天觉醒【' + gr.awakenedLogs.map((a) => a.trait.name).join(' / ') + '】');
+        }
+        if (!wipeout) {
+          html +=
+            '<div class="origin-contrast-strip">' +
+            '<div>🔥 从【' + esc(originName) + '】烂牌起手，硬生生拼到 ' + st.age + ' 岁铸就【' + esc(ending.title) + '】！</div>' +
+            (growthParts.length > 0 ? '<div style="margin-top:4px;font-size:11.5px;color:#8F2217">' + esc(growthParts.join(' · ')) + '</div>' : '') +
+            '</div>';
+        }
 
         // 扎心败北复盘 / 差一点封侯嘲讽卡
         if (wipeout) {
@@ -7158,22 +8615,35 @@ function resolveChoiceOption(
             '<div class="wipeout-roast-card" id="song-wipeout-panel">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
             '<span class="crisis-seal-tag">☠ 中途翻车 · 扎心复盘</span>' +
-            '<span class="font-song" style="font-size:11.5px;font-weight:700;color:#F6DC9B">已惨遭革职/翻车 ' + wipeout.crashNumber + ' 世 · 我就不信当不上宰执！</span>' +
+            '<span class="font-song" style="font-size:11.5px;font-weight:700;color:#F6DC9B">已翻车 ' + wipeout.crashNumber + ' 世 · 我就不信翻不了身！</span>' +
             '</div>' +
-            '<div class="font-song" style="margin-top:9px;font-size:16.5px;font-weight:700;line-height:1.4;color:#FFABA0">' + esc(wipeout.headline) + '</div>' +
+            '<div class="font-song" style="margin-top:9px;font-size:16px;font-weight:700;line-height:1.4;color:#FFABA0">' + esc(wipeout.headline) + '</div>' +
             '<div style="margin-top:7px;font-size:13px;line-height:1.68;color:#FFF1DA">' + esc(wipeout.roastText) + '</div>' +
             '<div style="margin-top:9px;padding:7px 10px;border-radius:6px;border:1px solid rgba(232,196,120,0.48);background:rgba(18,8,7,0.58);font-family:var(--font-song);font-size:12px;font-weight:700;color:#F7D488">🎯 ' + esc(wipeout.nearestGap) + '</div>' +
             '</div>';
         } else if (!isTopEnding) {
           html +=
-            '<div class="nearmiss-roast-box">' +
+            '<div class="nearmiss-roast-box" style="margin-top:0;margin-bottom:12px">' +
             '<div class="font-song" style="font-weight:700;color:#9C241A;margin-bottom:3px">⚡ 差一点封侯 · 不甘复盘' + (app.crashCount > 0 ? '（累计翻车 ' + app.crashCount + ' 世）' : '') + '</div>' +
-            '<div>' + esc(nearMissGap) + ' 再开一世调好四维，把【治水名臣 / 交子东家】稳稳收进图鉴！</div>' +
+            '<div>' + esc(nearMissGap) + ' 再投一胎把【治水名臣 / 交子东家】稳稳收进图鉴！</div>' +
             '</div>';
         }
 
         // 《汴京浮生志》宣纸行状卡
-        html += '<div class="song-paper-card" style="margin:' + (wipeout ? '0 16px' : '12px 16px 0') + ';overflow:hidden' + (wipeout ? ';border-color:#C83628' : '') + '">';
+        html += '<div class="song-paper-card" style="margin:0 16px;overflow:hidden' + (wipeout ? ';border-color:#C83628' : '') + '">';
+
+        // 本世最终命格（含洗髓 & 觉醒标）
+        if (activeTraits.length > 0) {
+          html += '<div style="padding:11px 16px;border-bottom:1px solid var(--paper-line);background:#FAF6EB">';
+          html += '<div class="font-song" style="font-size:11.5px;font-weight:700;color:var(--celadon-deep);margin-bottom:6px">本世终局命格</div>';
+          html += '<div style="display:flex;flex-wrap:wrap;gap:5px">';
+          for (const t of activeTraits) {
+            const chipCls = t.awakened ? 'chip-awakened' : t.purified ? 'chip-purified' : t.curse ? 'chip-curse' : 'chip-normal';
+            const prefix = t.awakened ? '👑 ' : t.purified ? '⚡ ' : t.curse ? '☠ ' : '';
+            html += '<span class="live-trait-chip ' + chipCls + '">' + prefix + esc(t.name) + '</span>';
+          }
+          html += '</div></div>';
+        }
 
         // 五维峰值录
         html += '<div style="padding:14px 16px;border-bottom:1px solid var(--paper-line)">';
@@ -7203,14 +8673,17 @@ function resolveChoiceOption(
         });
         html += '</div></div>';
 
-        // 毒舌人味宋版墓志铭
+        // 毒舌人味宋版墓志铭（融入草根逆袭/翻车反差）
+        const epitaphPrefix = wipeout
+          ? ''
+          : '【' + originName + '出身】';
         html += '<div style="padding:15px 16px;background:var(--xuan-warm)">';
         html +=
           '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">' +
           '<span class="font-song" style="font-size:12px;font-weight:700;letter-spacing:1px;color:var(--seal)">宋版朱批墓志铭</span>' +
           '<span class="font-song" style="font-size:11.5px;color:var(--ink-muted)">汴京行状馆录</span>' +
           '</div>';
-        html += '<p class="font-song" style="margin:0;font-size:14px;line-height:1.72;color:var(--ink)">' + esc(ending.epitaph) + '</p>';
+        html += '<p class="font-song" style="margin:0;font-size:14px;line-height:1.72;color:var(--ink)">' + esc(epitaphPrefix + ending.epitaph) + '</p>';
         html += '</div></div>';
 
         // 门风家声结算与旧世锁印
@@ -7221,34 +8694,34 @@ function resolveChoiceOption(
           '<span class="font-song" style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:3px;border:1px solid var(--seal-bright);background:var(--seal-soft);color:var(--seal-deep)">家声 +' + st.earnedLegacy + '（现有 ' + app.profile.legacyPoints + '）</span>' +
           '</div>';
 
-        if (app.profile.upgrades.sealSlot > 0) {
-          html += '<div style="margin-top:10px;font-size:12px;color:var(--ink-sub);margin-bottom:8px">旧世锁印已启：点选一枚本世词条锁入谱牒，下世必进十抽池</div>';
+        if (app.profile.upgrades.sealSlot > 0 && lockableTraits.length > 0) {
+          html += '<div style="margin-top:10px;font-size:12px;color:var(--ink-sub);margin-bottom:8px">旧世锁印已启：点选一枚开局词条锁入谱牒（传世天命须后天觉醒，不可锁印）</div>';
           html += '<div style="display:flex;flex-wrap:wrap;gap:8px">';
-          for (const t of runTraits) {
+          for (const t of lockableTraits) {
             const locked = app.profile.lockedTraitId === t.id;
-            const meta = SongEngine.RARITY_META[t.rarity];
+            const meta = SongGrassroots.RARITY_META[t.rarity] || SongGrassroots.RARITY_META[0];
             html +=
               '<button type="button" class="seal-slot-chip' + (locked ? ' locked' : '') + '" data-action="lock-trait" data-id="' + t.id + '">' +
               iconSvg('lock', 12, locked ? '#B93C2C' : '#575147') +
-              '<span>' + esc(meta.label + '·' + t.name) + '</span>' +
+              '<span>' + esc(meta.shortLabel + '·' + t.name) + '</span>' +
               '</button>';
           }
           html += '</div>';
         } else {
-          html += '<div style="margin-top:8px;font-size:12px;line-height:1.55;color:var(--ink-muted)">前往「门风谱牒」升级藏书楼、祖产田庄或点亮「旧世锁印」，令下一世出金与开局更从容。</div>';
+          html += '<div style="margin-top:8px;font-size:12px;line-height:1.55;color:var(--ink-muted)">前往「门风谱牒」升级藏书楼、祖产田庄或点亮「旧世锁印」，令下一世逆袭更从容。</div>';
         }
         html += '</div>';
 
-        // 终局操作区：0.1 秒红金不服重开 + 改命重配
+        // 终局操作区：0.1 秒极速重开 + 回第一幕重新投胎
         html += '<div style="margin:16px 16px 0;display:flex;flex-direction:column;gap:10px">';
         html +=
           '<button type="button" id="song-instant-rebirth-btn" class="song-rebirth-btn" data-action="instant-rebirth">' +
-          '<span>🔥 不服！0.1秒重开下一世</span>' +
+          '<span>🔥 不服！0.1秒极速重开</span>' +
           '</button>';
         html +=
           '<button type="button" class="secondary-btn" data-action="restart-setup">' +
           iconSvg('reset', 15, '#2D5D56') +
-          '<span>改命重配（换门第 / 挑词条 / 调四维）</span>' +
+          '<span>🎲 回第一幕重新投胎</span>' +
           '</button>';
         html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">';
         html +=
@@ -7403,20 +8876,20 @@ function resolveChoiceOption(
             SongAudio.toggleMute();
             render();
             break;
-          case 'select-origin':
-            selectOrigin(btn.getAttribute('data-id'));
+          case 'reroll-origin':
+            rerollOrigin();
+            break;
+          case 'go-step':
+            goSetupStep(btn.getAttribute('data-step'));
             break;
           case 'toggle-trait':
             toggleTrait(Number(btn.getAttribute('data-id')));
             break;
-          case 'reroll':
+          case 'reroll-traits':
             rerollTraitPool();
             break;
           case 'adjust-stat':
             adjustStat(btn.getAttribute('data-stat'), Number(btn.getAttribute('data-delta')));
-            break;
-          case 'preset':
-            applyPreset(btn.getAttribute('data-preset'));
             break;
           case 'start-life':
             startLife(false);
@@ -7488,6 +8961,7 @@ function resolveChoiceOption(
       });
 
       window.SongEngine = SongEngine;
+      window.__SONG_GRASSROOTS__ = SongGrassroots;
       window.__SONG_APP__ = app;
       window.__SONG_HARDCORE__ = SongHardcore;
 
