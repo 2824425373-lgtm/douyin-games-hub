@@ -34,12 +34,12 @@
   --danger-grad: linear-gradient(135deg, #ff5b73 0%, #ef3b5b 56%, #ff7a45 100%);
   --success: #34e8b4;
   --success-soft: rgba(52, 232, 180, 0.16);
-  --pill-bg: rgba(16, 44, 92, 0.58);
-  --pill-bg-hover: rgba(28, 66, 128, 0.76);
-  --pill-border: rgba(142, 216, 255, 0.26);
-  --pill-highlight: inset 0 1px 0 rgba(218, 245, 255, 0.24);
-  --bar-bg: rgba(13, 36, 78, 0.64);
-  --dock-bg: rgba(10, 28, 64, 0.72);
+  --pill-bg: linear-gradient(180deg, rgba(22, 58, 118, 0.86) 0%, rgba(12, 34, 76, 0.90) 100%);
+  --pill-bg-hover: linear-gradient(180deg, rgba(32, 78, 150, 0.92) 0%, rgba(18, 48, 102, 0.95) 100%);
+  --pill-border: rgba(148, 222, 255, 0.34);
+  --pill-highlight: inset 0 1px 0 rgba(224, 248, 255, 0.30);
+  --bar-bg: linear-gradient(180deg, rgba(18, 48, 102, 0.88) 0%, rgba(10, 29, 68, 0.92) 100%);
+  --dock-bg: linear-gradient(180deg, rgba(16, 42, 92, 0.90) 0%, rgba(8, 22, 54, 0.94) 100%);
   --card-bg: linear-gradient(165deg, rgba(20, 48, 98, 0.95) 0%, rgba(11, 27, 60, 0.97) 100%);
   --card-border: rgba(126, 212, 255, 0.34);
   --overlay-bg: rgba(4, 11, 26, 0.64);
@@ -71,12 +71,12 @@
   --danger-grad: linear-gradient(135deg, #ff6347 0%, #e53e30 58%, #f5821f 100%);
   --success: #16a34a;
   --success-soft: rgba(22, 163, 74, 0.14);
-  --pill-bg: rgba(255, 255, 255, 0.84);
-  --pill-bg-hover: rgba(255, 255, 255, 0.96);
-  --pill-border: rgba(236, 174, 52, 0.40);
-  --pill-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  --bar-bg: rgba(255, 253, 245, 0.86);
-  --dock-bg: rgba(255, 252, 242, 0.90);
+  --pill-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 249, 226, 0.92) 100%);
+  --pill-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 252, 238, 0.98) 100%);
+  --pill-border: rgba(236, 174, 52, 0.48);
+  --pill-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --bar-bg: linear-gradient(180deg, rgba(255, 255, 250, 0.94) 0%, rgba(255, 248, 224, 0.92) 100%);
+  --dock-bg: linear-gradient(180deg, rgba(255, 254, 246, 0.95) 0%, rgba(255, 246, 214, 0.94) 100%);
   --card-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 249, 230, 0.97) 100%);
   --card-border: rgba(245, 178, 48, 0.48);
   --overlay-bg: rgba(74, 45, 18, 0.40);
@@ -108,12 +108,12 @@
   --danger-grad: linear-gradient(135deg, #eb5a46 0%, #d43c32 58%, #e87a38 100%);
   --success: #2a9d6f;
   --success-soft: rgba(42, 157, 111, 0.14);
-  --pill-bg: rgba(255, 252, 248, 0.86);
-  --pill-bg-hover: rgba(255, 254, 251, 0.97);
-  --pill-border: rgba(214, 154, 108, 0.38);
-  --pill-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.94);
-  --bar-bg: rgba(255, 251, 245, 0.88);
-  --dock-bg: rgba(255, 250, 244, 0.90);
+  --pill-bg: linear-gradient(180deg, rgba(255, 253, 250, 0.94) 0%, rgba(252, 242, 231, 0.92) 100%);
+  --pill-bg-hover: linear-gradient(180deg, rgba(255, 255, 253, 0.99) 0%, rgba(255, 247, 238, 0.98) 100%);
+  --pill-border: rgba(214, 154, 108, 0.46);
+  --pill-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --bar-bg: linear-gradient(180deg, rgba(255, 252, 247, 0.94) 0%, rgba(250, 238, 224, 0.92) 100%);
+  --dock-bg: linear-gradient(180deg, rgba(255, 251, 245, 0.95) 0%, rgba(248, 232, 214, 0.94) 100%);
   --card-bg: linear-gradient(165deg, rgba(255, 253, 249, 0.97) 0%, rgba(252, 240, 228, 0.97) 100%);
   --card-border: rgba(220, 152, 102, 0.44);
   --overlay-bg: rgba(54, 30, 18, 0.42);
@@ -127,6 +127,7 @@
 *::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -163,6 +164,8 @@ button:active:not(:disabled) {
 /* ===== Stage & Canvas Shell ===== */
 #app {
   width: 100%;
+  height: 100%;
+  height: 100vh;
   height: 100dvh;
   display: flex;
   align-items: center;
@@ -194,6 +197,7 @@ button:active:not(:disabled) {
 
 @media (min-width: 500px) {
   #stage-wrap {
+    height: min(96vh, 880px);
     height: min(96dvh, 880px);
     border-radius: 28px;
     border: 1.5px solid var(--pill-border);
@@ -222,13 +226,13 @@ button:active:not(:disabled) {
   padding: calc(8px + var(--safe-top)) 10px calc(10px + var(--safe-bot));
 }
 
-/* Strict compact top HUD stack: 8px pad + 34px top row + 6px gap + 42px mascot bar = 90px (<= 118px) */
+/* Strict compact top HUD stack: 8px pad + 32px top row + 6px gap + 40px mascot bar = 86px (<= 118px) */
+.hud-header,
 .hud-head,
 #hud > div:first-child {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 110px;
 }
 
 /* ===== Top Row 1: Level Selector + Theme Switcher + Utility Icons ===== */
@@ -236,9 +240,10 @@ button:active:not(:disabled) {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: 6px;
-  height: 34px;
-  min-height: 34px;
+  height: 32px;
+  min-height: 32px;
 }
 
 .hud-top > * {
@@ -249,20 +254,17 @@ button:active:not(:disabled) {
 .level-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 34px;
+  gap: 4px;
+  height: 32px;
   min-width: 0;
   flex: 1 1 auto;
-  max-width: 186px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--pill-border);
   background: var(--pill-bg);
   color: var(--ink);
   cursor: pointer;
   overflow: hidden;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--shadow-pill), var(--pill-highlight);
   transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
 }
@@ -275,10 +277,10 @@ button:active:not(:disabled) {
 #hud-lvl-num,
 .level-num {
   font-family: var(--font-display);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--accent);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
   white-space: nowrap;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
@@ -286,7 +288,7 @@ button:active:not(:disabled) {
 
 #hud-lvl-name,
 .level-name {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--ink);
   white-space: nowrap;
@@ -296,14 +298,16 @@ button:active:not(:disabled) {
 }
 
 #hud-tag,
-.hud-tag {
+.hud-tag,
+.level-tag {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
+  padding: 1px 5px;
   border-radius: 999px;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.3px;
+  line-height: 1.25;
+  letter-spacing: 0.2px;
   color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid var(--accent-glow);
@@ -311,23 +315,35 @@ button:active:not(:disabled) {
   flex-shrink: 0;
 }
 
-#hud-tag:empty {
+.level-caret {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+#hud-tag:empty,
+.level-tag:empty {
   display: none;
 }
 
 #hud-tag.hard,
-#hud-tag.danger {
+#hud-tag.danger,
+.level-tag.hard,
+.level-tag.danger {
   color: var(--danger);
   background: var(--danger-soft);
   border-color: var(--danger-glow);
 }
 
+.hud-right-group,
 .hud-right,
 .hud-actions {
   display: flex;
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+  flex-wrap: nowrap;
 }
 
 /* 3-Protagonist Instant Theme Switcher Capsule */
@@ -335,49 +351,51 @@ button:active:not(:disabled) {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  height: 34px;
+  height: 32px;
   padding: 2px;
   border-radius: 999px;
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--shadow-pill), var(--pill-highlight);
   flex-shrink: 0;
 }
 
+.theme-chip,
 .theme-btn,
 #btn-theme-whale,
 #btn-theme-dino,
 #btn-theme-cat {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border-radius: 50%;
   border: 1.5px solid transparent;
   background: transparent;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
   opacity: 0.72;
   transition: transform 0.16s ease, opacity 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.theme-chip img,
 .theme-btn img,
 #btn-theme-whale img,
 #btn-theme-dino img,
 #btn-theme-cat img {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
   display: block;
   pointer-events: none;
 }
 
+.theme-chip:hover,
 .theme-btn:hover,
 #btn-theme-whale:hover,
 #btn-theme-dino:hover,
@@ -385,6 +403,8 @@ button:active:not(:disabled) {
   opacity: 1;
 }
 
+.theme-chip.active,
+.theme-chip[aria-pressed="true"],
 .theme-btn.active,
 .theme-btn[aria-pressed="true"],
 #btn-theme-whale.active,
@@ -420,14 +440,14 @@ button:active:not(:disabled) {
 #btn-hard-mode,
 #btn-icons,
 #btn-mute {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border-radius: 50%;
   border: 1px solid var(--pill-border);
   background: var(--pill-bg);
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   display: inline-flex;
@@ -435,8 +455,6 @@ button:active:not(:disabled) {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--shadow-pill), var(--pill-highlight);
   transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -471,15 +489,14 @@ button:active:not(:disabled) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  height: 42px;
-  min-height: 42px;
-  padding: 3px 10px 3px 5px;
-  border-radius: 16px;
+  flex-wrap: nowrap;
+  gap: 6px;
+  height: 40px;
+  min-height: 40px;
+  padding: 3px 9px 3px 5px;
+  border-radius: 15px;
   background: var(--bar-bg);
   border: 1px solid var(--pill-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow-pill), var(--pill-highlight);
   overflow: hidden;
 }
@@ -487,14 +504,15 @@ button:active:not(:disabled) {
 .mascot-left {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
   flex: 1 1 auto;
 }
 
-#mascot-img {
-  width: 34px;
-  height: 34px;
+#mascot-img,
+.mascot-img {
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   object-fit: contain;
   border-radius: 10px;
@@ -520,10 +538,11 @@ button:active:not(:disabled) {
   animation: mascotCheer 0.72s ease-in-out infinite;
 }
 
-#mascot-msg {
+#mascot-msg,
+.mascot-msg {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   line-height: 1.25;
   color: var(--ink);
@@ -532,12 +551,14 @@ button:active:not(:disabled) {
   text-overflow: ellipsis;
 }
 
+.hud-metrics,
 .mascot-stats,
 .hud-stats {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -613,9 +634,7 @@ button:active:not(:disabled) {
   font-weight: 600;
   letter-spacing: 0.3px;
   text-align: center;
-  box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-soft), var(--pill-highlight);
   opacity: 0;
   transform: translateY(8px) scale(0.96);
   pointer-events: none;
@@ -671,8 +690,6 @@ button:active:not(:disabled) {
   border-radius: 20px;
   background: var(--dock-bg);
   border: 1px solid var(--pill-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--shadow-soft), var(--pill-highlight);
 }
 
@@ -1034,8 +1051,12 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 7px;
+  max-height: 50vh;
   max-height: 50dvh;
   overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 4px 2px 12px;
   margin-bottom: 10px;
   scrollbar-width: thin;
@@ -1086,7 +1107,7 @@ button:disabled {
 
 .lvl-cell.cleared {
   border-color: var(--success);
-  background: linear-gradient(155deg, var(--pill-bg), var(--success-soft));
+  background: linear-gradient(155deg, transparent 20%, var(--success-soft) 100%), var(--pill-bg);
 }
 
 .lvl-cell.has-mech {
@@ -1259,25 +1280,39 @@ button:disabled {
     padding-left: 8px;
     padding-right: 8px;
   }
+  .hud-right-group,
+  .hud-right,
+  .hud-actions {
+    gap: 3px;
+  }
+  .theme-chip,
   .theme-btn,
   #btn-theme-whale,
   #btn-theme-dino,
   #btn-theme-cat {
-    width: 25px;
-    height: 25px;
-    font-size: 13px;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .theme-chip img,
+  .theme-btn img,
+  #btn-theme-whale img,
+  #btn-theme-dino img,
+  #btn-theme-cat img {
+    width: 16px;
+    height: 16px;
   }
   .icon-btn,
   #btn-hard-mode,
   #btn-icons,
   #btn-mute {
-    width: 28px;
-    height: 28px;
-    font-size: 12px;
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
   }
   #btn-levels,
   .level-pill {
-    padding: 0 8px;
+    padding: 0 7px;
   }
 }
 
@@ -1480,6 +1515,14 @@ function topRunLength(b) {
   return run;
 }
 
+function normalizeHiddenCount(bottle, rawHidden, cap = CAPACITY) {
+  if (!bottle || bottle.length <= 1) return 0;
+  if (isBottleSolved(bottle, cap)) return 0;
+  let h = Math.max(0, Math.min(rawHidden | 0, bottle.length - 1));
+  while (h > 0 && bottle[h - 1] === bottle[h]) h--;
+  return h;
+}
+
 function canPourState(state, from, to) {
   if (!state || !state.bottles) return false;
   const bs = state.bottles;
@@ -1523,14 +1566,17 @@ function applyMoveState(state, from, to) {
   const color = src[src.length - 1];
   for (let k = 0; k < amount; k++) dst.push(src.pop());
 
-  let revealedFrom = false;
-  const prevHidden = next.hidden[from];
-  if (prevHidden > 0 && prevHidden >= src.length) {
-    next.hidden[from] = Math.max(0, src.length - 1);
-    revealedFrom = src.length > 0;
-  }
+  const prevHiddenFrom = next.hidden[from] | 0;
+  const nextHiddenFrom = normalizeHiddenCount(src, prevHiddenFrom, cap);
+  next.hidden[from] = nextHiddenFrom;
+  const revealedFrom = nextHiddenFrom < prevHiddenFrom;
 
   const sealedTarget = isBottleSolved(dst, cap);
+  if (sealedTarget) {
+    next.hidden[to] = 0;
+  } else {
+    next.hidden[to] = normalizeHiddenCount(dst, next.hidden[to], cap);
+  }
   const unlockedIndices = [];
   if (sealedTarget) {
     const locks = next.locks;
@@ -1718,10 +1764,67 @@ function canonicalKey(state) {
 }
 
 // Reusable scratch buffers for solver heuristic & lock-deadlock detection
-const _coreSegs = new Uint8Array(32);
-const _coreHome = new Uint8Array(32);
-const _coreInLocked = new Uint8Array(32);
-const _coreUnlockedCnt = new Uint8Array(32);
+let _coreSegs = new Uint8Array(32);
+let _coreHome = new Uint8Array(32);
+let _coreLockCnt = new Uint16Array(32);
+
+function _coreIsLockDeadlockedRaw(bs, cap, locks) {
+  if (!bs || !locks || cap <= 0) return false;
+  const n = bs.length;
+  let minLock = 0x7fffffff;
+  for (let i = 0; i < n; i++) {
+    const lk = locks[i] || 0;
+    if (lk > 0 && bs[i] && bs[i].length > 0 && lk < minLock) {
+      minLock = lk;
+    }
+  }
+  if (minLock === 0x7fffffff) return false;
+
+  let maxColor = -1;
+  for (let i = 0; i < n; i++) {
+    if ((locks[i] || 0) > 0) continue;
+    const b = bs[i];
+    if (!b) continue;
+    const len = b.length;
+    if (len === 0) continue;
+    if (len === cap) {
+      const c0 = b[0];
+      let pure = true;
+      for (let k = 1; k < cap; k++) {
+        if (b[k] !== c0) { pure = false; break; }
+      }
+      if (pure) continue;
+    }
+    for (let k = 0; k < len; k++) {
+      const c = b[k];
+      if (c < 0) continue;
+      if (c >= _coreLockCnt.length) {
+        let size = _coreLockCnt.length;
+        while (size <= c) size <<= 1;
+        const grown = new Uint16Array(size);
+        grown.set(_coreLockCnt);
+        _coreLockCnt = grown;
+      }
+      _coreLockCnt[c]++;
+      if (c > maxColor) maxColor = c;
+    }
+  }
+
+  let sealableNow = 0;
+  for (let c = 0; c <= maxColor; c++) {
+    const cnt = _coreLockCnt[c];
+    if (cnt > 0) {
+      if (cnt >= cap) sealableNow += (cnt / cap) | 0;
+      _coreLockCnt[c] = 0;
+    }
+  }
+  return sealableNow < minLock;
+}
+
+function isLockDeadlocked(state) {
+  if (!state || !state.bottles || !state.locks) return false;
+  return _coreIsLockDeadlockedRaw(state.bottles, state.capacity || CAPACITY, state.locks);
+}
 
 function _coreNowMs() {
   return (typeof performance !== 'undefined' && typeof performance.now === 'function')
@@ -1730,19 +1833,23 @@ function _coreNowMs() {
 }
 
 function _coreEvalHeuristic(bs, cap, filters, locks, maxColorId) {
+  if (_coreIsLockDeadlockedRaw(bs, cap, locks)) return -1;
+
   const span = maxColorId + 1;
+  if (span > _coreSegs.length) {
+    let size = _coreSegs.length;
+    while (size < span) size <<= 1;
+    _coreSegs = new Uint8Array(size);
+    _coreHome = new Uint8Array(size);
+  }
   for (let c = 0; c < span; c++) {
     _coreSegs[c] = 0;
     _coreHome[c] = 0;
-    _coreInLocked[c] = 0;
-    _coreUnlockedCnt[c] = 0;
   }
 
   let sealed = 0;
   let freeEmpty = 0;
   let lockPen = 0;
-  let minLock = 999;
-  let hasLockedNonEmpty = false;
   let filterHomeBonus = 0;
 
   const n = bs.length;
@@ -1754,8 +1861,6 @@ function _coreEvalHeuristic(bs, cap, filters, locks, maxColorId) {
 
     if (lk > 0) {
       lockPen += lk;
-      if (lk < minLock) minLock = lk;
-      if (len > 0) hasLockedNonEmpty = true;
     }
 
     if (len === 0) {
@@ -1788,21 +1893,7 @@ function _coreEvalHeuristic(bs, cap, filters, locks, maxColorId) {
         _coreSegs[c]++;
         prev = c;
       }
-      if (lk > 0) _coreInLocked[c] = 1;
-      else _coreUnlockedCnt[c]++;
     }
-  }
-
-  // Necessary unlockability prune: if a locked non-empty bottle exists, we must have
-  // at least minLock colors with full capacity outside locked bottles.
-  if (hasLockedNonEmpty) {
-    let sealableNow = 0;
-    for (let c = 0; c < span; c++) {
-      if (_coreInLocked[c] === 0 && _coreUnlockedCnt[c] >= cap) {
-        sealableNow += Math.floor(_coreUnlockedCnt[c] / cap);
-      }
-    }
-    if (sealableNow < minLock) return -1;
   }
 
   let h = lockPen;
@@ -2341,7 +2432,7 @@ function _lvlBuildCandidate(spec, colors, attemptSeed, relaxLevel) {
     }
     for (let m = 0; m < hideCount && m < unlockedFilled.length; m++) {
       const idx = unlockedFilled[m];
-      hidden[idx] = Math.min(bottles[idx].length - 1, hideDepth);
+      hidden[idx] = normalizeHiddenCount(bottles[idx], hideDepth, CAPACITY);
     }
   }
 
@@ -2398,7 +2489,7 @@ function _lvlBuildReverseFallback(spec, colors, seed) {
   }
   if ((spec.mystery || 0) > 0) {
     for (let i = 0; i < n; i++) {
-      if (locks[i] === 0) hidden[i] = CAPACITY - 1;
+      if (locks[i] === 0) hidden[i] = normalizeHiddenCount(reordered[i], CAPACITY - 1, CAPACITY);
     }
   }
 
@@ -2815,7 +2906,8 @@ function buildBottlePolys(w, h, shapeName) {
     wallThickness: wallT,
     w: rw,
     h: rh,
-    shapeName: keyShape
+    shapeName: keyShape,
+    _uprightCache: new Map()
   };
 
   if (_BOTTLE_POLY_CACHE.size >= 160) {
@@ -3107,6 +3199,52 @@ function computePourKinematics(srcSlot, dstSlot, polys, fromUnits, pourAmt, capa
   };
 }
 
+// Fast cached waterline + span lookup in bottle-local coordinates for upright seated bottles (angle === 0)
+function uprightWaterlineLocal(polys, units, capacity) {
+  const cap = capacity || (typeof CAPACITY !== 'undefined' ? CAPACITY : 4);
+  const clamped = _clamp(units, 0, cap);
+  const qKey = Math.round(clamped * 200);
+  const cache = polys._uprightCache;
+  if (cache) {
+    const hit = cache.get(qKey);
+    if (hit) return hit;
+  }
+  const targetArea = (qKey / 200) * (polys.usableArea / cap);
+  const yLocal = waterlineY(polys.interior, targetArea, 24);
+  const span = computeSurfaceSpan(polys.interior, yLocal);
+  const entry = {
+    yLocal,
+    xMin: span ? span.xMin : -polys.w * 0.3,
+    xMax: span ? span.xMax : polys.w * 0.3
+  };
+  if (cache) {
+    if (cache.size >= 400) cache.clear();
+    cache.set(qKey, entry);
+  }
+  return entry;
+}
+
+// Exact rotated outer-polygon horizontal fit check for double-pour mirror placement
+function pourPoseFitsStage(polys, lipTargetX, lipTargetY, lipLocal, dockAngle, endAngle, stageW, margin = 6) {
+  if (!polys || !polys.outer || !lipLocal) return false;
+  const wStage = stageW || 390;
+  const pad = margin >= 0 ? margin : 6;
+  const outer = polys.outer;
+  const angles = [dockAngle, endAngle];
+  for (let ai = 0; ai < angles.length; ai++) {
+    const a = angles[ai];
+    if (typeof a !== 'number' || !Number.isFinite(a)) continue;
+    const center = centerForLip(lipTargetX, lipTargetY, lipLocal, a);
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    for (let i = 0; i < outer.length; i++) {
+      const wx = center.x + outer[i].x * c - outer[i].y * s;
+      if (wx < pad || wx > wStage - pad) return false;
+    }
+  }
+  return true;
+}
+
 
 /**
  * WaterSortAudio — Pure Web Audio API Procedural Synthesizer & Tactile Haptics
@@ -3150,7 +3288,7 @@ class WaterSortAudio {
       this.noiseBuf = this._buildPinkWaterBuffer(this.ctx, 2.0);
     }
 
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state !== 'running') {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -3659,7 +3797,8 @@ class WaterSortRenderer {
     const w = Math.max(260, width || 390);
     const h = Math.max(420, height || 760);
     const usableH = Math.max(210, h - topSafe - botSafe);
-    const ASPECT = 2.48;
+    const ASPECT = 2.44;
+    const SHELF_DROP = 9;
 
     const distributeRows = (numRows) => {
       const base = Math.floor(n / numRows);
@@ -3667,6 +3806,14 @@ class WaterSortRenderer {
       const arr = [];
       for (let r = 0; r < numRows; r++) arr.push(base + (r < rem ? 1 : 0));
       return arr;
+    };
+
+    const capProtrudeForBw = (bwVal) => {
+      const capSz = Math.max(22, Math.min(bwVal * 0.64, 38));
+      const filterR = Math.max(10.5, Math.min(14, bwVal * 0.225));
+      const capTop = bwVal * ASPECT * 0.02 + capSz * 0.88;
+      const filterTop = filterR * 2.18 + 6;
+      return Math.max(capTop, filterTop);
     };
 
     const canonicalRows = n <= 5 ? 1 : (n <= 12 ? 2 : 3);
@@ -3683,16 +3830,16 @@ class WaterSortRenderer {
       const minGapX = maxCols >= 6 ? 8 : (maxCols >= 5 ? 10 : 14);
       const maxBwByW = (w - padX * 2 - minGapX * (maxCols - 1)) / maxCols;
 
-      // Reserve vertical headroom for selected lift, filter bubble, 3D mascot cap, and pouring arc
-      const rowGapMin = numRows === 1 ? 0 : (numRows === 2 ? 32 : 24);
-      const topExtra = numRows === 1 ? 20 : 18;
-      const maxBhByH = (usableH - topExtra - rowGapMin * (numRows - 1)) / numRows;
-      const maxBwByH = maxBhByH / ASPECT;
+      // Exact closed-form vertical bound guaranteeing zero overlap between upper shelf and lower cap/filter
+      const topExtra = numRows === 1 ? 26 : 28;
+      const fixedGapPerInterval = SHELF_DROP + 6;
+      const propGapFactor = numRows === 1 ? 0 : 0.66;
+      const denom = numRows * ASPECT + (numRows - 1) * propGapFactor;
+      const maxBwByH = (usableH - topExtra - (numRows - 1) * fixedGapPerInterval) / denom;
 
       const rawBw = Math.min(maxBwByW, maxBwByH);
-      const bw = rawBw >= 42 ? Math.min(72, rawBw) : Math.max(32, rawBw);
-      // Strongly prefer canonical row count unless it drops below 42px
-      const score = bw + (numRows === canonicalRows && rawBw >= 41.5 ? 24 : 0);
+      const bw = rawBw >= 34 ? Math.min(72, rawBw) : Math.max(30, rawBw);
+      const score = bw + (numRows === canonicalRows && rawBw >= 39 ? 24 : 0);
 
       if (!best || score > best.score) {
         best = { score, numRows, rowCounts, maxCols, bw, padX, minGapX };
@@ -3701,16 +3848,21 @@ class WaterSortRenderer {
 
     const bw = Math.round(best.bw * 2) / 2;
     const bh = Math.round(bw * ASPECT);
-    const liftH = Math.round(bh * 0.11);
+    const liftH = Math.round(bh * 0.105);
     const numRows = best.numRows;
     const rowCounts = best.rowCounts;
 
+    const minSafeRowGap = numRows === 1 ? 0 : Math.ceil(capProtrudeForBw(bw) + SHELF_DROP + 5);
     const freeH = Math.max(0, usableH - numRows * bh);
+    const idealRowGap = numRows === 1 ? 0 : freeH / (numRows + 0.45);
+    const maxFittingGap = numRows === 1 ? 0 : Math.max(minSafeRowGap, (usableH - 22 - numRows * bh) / (numRows - 1));
     const rowGap = numRows === 1
       ? 0
-      : Math.max(22, Math.min(54, freeH / (numRows + 0.55)));
+      : Math.min(Math.max(minSafeRowGap, Math.min(58, idealRowGap)), maxFittingGap);
+
     const blockH = numRows * bh + (numRows - 1) * rowGap;
-    const startY = topSafe + Math.max(18, (usableH - blockH) * 0.55) + bh * 0.5;
+    const topRoom = Math.max(22, (usableH - blockH) * 0.56);
+    const startY = topSafe + topRoom + bh * 0.5;
 
     const slots = [];
     const shelves = [];
@@ -3730,13 +3882,16 @@ class WaterSortRenderer {
 
       shelves.push({
         x: w * 0.5,
-        y: cy + bh * 0.5 + 3,
-        w: Math.min(w - 20, totalW + Math.max(34, bw * 0.68)),
+        y: cy + bh * 0.5 + 2,
+        w: Math.min(w - 20, totalW + Math.max(32, bw * 0.64)),
         row: r
       });
 
-      const cellTop = cy - bh * 0.5 - Math.max(18, rowGap * 0.48);
-      const cellBot = cy + bh * 0.5 + Math.max(14, rowGap * 0.44);
+      // Strictly disjoint hit boxes between adjacent rows (vPadTop + vPadBot <= 0.90 * rowGap)
+      const vPadTop = numRows === 1 ? 22 : Math.min(16, rowGap * 0.46);
+      const vPadBot = numRows === 1 ? 18 : Math.min(13, rowGap * 0.42);
+      const cellTop = cy - bh * 0.5 - vPadTop;
+      const cellBot = cy + bh * 0.5 + vPadBot;
 
       for (let c = 0; c < cols; c++) {
         const cx = startX + c * stepX;
@@ -3753,7 +3908,7 @@ class WaterSortRenderer {
       }
     }
 
-    return { slots, shelves, bw, bh, liftH, rows: rowCounts };
+    return { slots, shelves, bw, bh, liftH, rows: rowCounts, rowGap };
   }
 
   hitTest(layout, px, py) {
@@ -4100,10 +4255,10 @@ class WaterSortRenderer {
     for (let r = 0; r < layout.shelves.length; r++) {
       const sh = layout.shelves[r];
       const left = sh.x - sh.w * 0.5;
-      const top = sh.y - 3;
-      const shH = 11;
+      const top = sh.y - 2;
+      const shH = 8;
 
-      const sg = ctx.createLinearGradient(0, top, 0, top + shH + 5);
+      const sg = ctx.createLinearGradient(0, top, 0, top + shH + 4);
       if (theme.id === 'whale' || isDark) {
         sg.addColorStop(0, 'rgba(135,218,255,0.28)');
         sg.addColorStop(0.45, 'rgba(30,72,126,0.52)');
@@ -4330,29 +4485,50 @@ class WaterSortRenderer {
 
     // ------------------------------------------------------------------------
     // 3. World-Space Gravity-Leveled Liquid Layers
+    //    Fast-path for upright seated bottles (cached waterline LUT, zero per-frame bisection/clip poly)
+    //    Full world-space Sutherland-Hodgman clip when bottle is tilted!
     // ------------------------------------------------------------------------
     const bands = this._buildLiquidBands(bottle, hiddenCount, fillOverride, fallbackTopColor, capacity);
     if (bands.length > 0) {
-      const worldInterior = polyToWorld(polys.interior, cx, cy, angle);
-      let maxY = worldInterior[0].y;
-      for (let i = 1; i < worldInterior.length; i++) {
-        if (worldInterior[i].y > maxY) maxY = worldInterior[i].y;
-      }
-
-      const unitArea = polys.usableArea / capacity;
+      const isUpright = Math.abs(angle) < 1e-4 && typeof uprightWaterlineLocal === 'function';
+      const worldInterior = isUpright ? null : polyToWorld(polys.interior, cx, cy, angle);
+      let maxY;
       const yEdges = new Array(bands.length + 1);
-      yEdges[0] = maxY;
-      for (let k = 0; k < bands.length; k++) {
-        yEdges[k + 1] = waterlineY(worldInterior, bands[k].endUnits * unitArea, 24);
+      const spanEdges = isUpright ? new Array(bands.length + 1) : null;
+
+      if (isUpright) {
+        maxY = cy + polys.innerBotY;
+        yEdges[0] = maxY;
+        spanEdges[0] = { xMin: cx - effW * 0.35, xMax: cx + effW * 0.35 };
+        for (let k = 0; k < bands.length; k++) {
+          const lut = uprightWaterlineLocal(polys, bands[k].endUnits, capacity);
+          yEdges[k + 1] = cy + lut.yLocal;
+          spanEdges[k + 1] = { xMin: cx + lut.xMin, xMax: cx + lut.xMax };
+        }
+      } else {
+        maxY = worldInterior[0].y;
+        for (let i = 1; i < worldInterior.length; i++) {
+          if (worldInterior[i].y > maxY) maxY = worldInterior[i].y;
+        }
+        const unitArea = polys.usableArea / capacity;
+        yEdges[0] = maxY;
+        for (let k = 0; k < bands.length; k++) {
+          yEdges[k + 1] = waterlineY(worldInterior, bands[k].endUnits * unitArea, 24);
+        }
       }
 
-      // Cylindrical lighting axis rotated with bottle so liquid looks 3D cylindrical
-      const axisX = Math.cos(angle);
-      const axisY = Math.sin(angle);
+      const axisX = isUpright ? 1 : Math.cos(angle);
+      const axisY = isUpright ? 0 : Math.sin(angle);
       const halfSpan = effW * 0.48;
 
       ctx.save();
-      _tracePoly(ctx, worldInterior);
+      if (isUpright) {
+        ctx.translate(cx, cy);
+        _tracePoly(ctx, polys.interior);
+        ctx.translate(-cx, -cy);
+      } else {
+        _tracePoly(ctx, worldInterior);
+      }
       ctx.clip();
 
       for (let k = 0; k < bands.length; k++) {
@@ -4361,14 +4537,33 @@ class WaterSortRenderer {
         const yTop = yEdges[k + 1];
         if (yBot - yTop < 0.25) continue;
 
-        let slice = clipHorizontal(worldInterior, yTop, true);
-        if (k > 0 && slice.length >= 3) {
-          slice = clipHorizontal(slice, yBot + 0.65, false);
+        let slice = null;
+        if (!isUpright) {
+          slice = clipHorizontal(worldInterior, yTop, true);
+          if (k > 0 && slice.length >= 3) {
+            slice = clipHorizontal(slice, yBot + 0.65, false);
+          }
+          if (slice.length < 3) continue;
         }
-        if (slice.length < 3) continue;
+
+        const fillBandRegion = () => {
+          if (isUpright) {
+            ctx.fillRect(cx - effW * 0.56, yTop, effW * 1.12, (yBot - yTop) + 0.7);
+          } else {
+            _tracePoly(ctx, slice);
+            ctx.fill();
+          }
+        };
+
+        const getBandSpan = (yProbe) => {
+          if (isUpright) {
+            const topSp = spanEdges[k + 1];
+            return { xMin: topSp.xMin, xMax: topSp.xMax };
+          }
+          return computeSurfaceSpan(worldInterior, yProbe);
+        };
 
         if (band.veiled) {
-          // Frosted mystery haze + crisp `?` glyph
           const fg = ctx.createLinearGradient(
             cx - axisX * halfSpan, cy - axisY * halfSpan,
             cx + axisX * halfSpan, cy + axisY * halfSpan
@@ -4384,12 +4579,10 @@ class WaterSortRenderer {
             fg.addColorStop(0.70, '#bcc5d4');
             fg.addColorStop(1, '#8f99ad');
           }
-          _tracePoly(ctx, slice);
           ctx.fillStyle = fg;
-          ctx.fill();
+          fillBandRegion();
 
-          // Subtle band divider
-          const botSpan = computeSurfaceSpan(worldInterior, yTop + 0.5);
+          const botSpan = isUpright ? spanEdges[k + 1] : computeSurfaceSpan(worldInterior, yTop + 0.5);
           if (botSpan) {
             ctx.strokeStyle = isDark ? 'rgba(210,230,255,0.22)' : 'rgba(255,255,255,0.48)';
             ctx.lineWidth = 1;
@@ -4400,7 +4593,7 @@ class WaterSortRenderer {
           }
 
           const midY = (yTop + yBot) * 0.5;
-          const midSpan = computeSurfaceSpan(worldInterior, midY);
+          const midSpan = getBandSpan(midY);
           const mx = midSpan ? (midSpan.xMin + midSpan.xMax) * 0.5 : cx;
           const qSize = Math.max(10, Math.min((yBot - yTop) * 0.68, effW * 0.34));
           ctx.fillStyle = isDark ? 'rgba(225,240,255,0.72)' : 'rgba(56,64,82,0.68)';
@@ -4420,73 +4613,73 @@ class WaterSortRenderer {
           lg.addColorStop(0.64, pal.body);
           lg.addColorStop(1, pal.dark);
 
-          _tracePoly(ctx, slice);
           ctx.fillStyle = lg;
-          ctx.fill();
+          fillBandRegion();
 
-          // Offscreen cached colorblind texture pattern (anchored to bottle pose)
           if (showPatterns) {
             const pat = this._getPattern(ctx, pal.pattern, _isBrightHex(pal.body));
             if (pat) {
               ctx.save();
               ctx.translate(cx, cy);
               if (angle) ctx.rotate(angle);
-              const cosA = angle ? Math.cos(-angle) : 1;
-              const sinA = angle ? Math.sin(-angle) : 0;
-              ctx.beginPath();
-              for (let si = 0; si < slice.length; si++) {
-                const dx = slice[si].x - cx;
-                const dy = slice[si].y - cy;
-                const lx = dx * cosA - dy * sinA;
-                const ly = dx * sinA + dy * cosA;
-                if (si === 0) ctx.moveTo(lx, ly);
-                else ctx.lineTo(lx, ly);
-              }
-              ctx.closePath();
               ctx.fillStyle = pat;
-              ctx.fill();
+              if (isUpright) {
+                ctx.fillRect(-effW * 0.56, yTop - cy, effW * 1.12, (yBot - yTop) + 0.7);
+              } else {
+                const cosA = Math.cos(-angle);
+                const sinA = Math.sin(-angle);
+                ctx.beginPath();
+                for (let si = 0; si < slice.length; si++) {
+                  const dx = slice[si].x - cx;
+                  const dy = slice[si].y - cy;
+                  const lx = dx * cosA - dy * sinA;
+                  const ly = dx * sinA + dy * cosA;
+                  if (si === 0) ctx.moveTo(lx, ly);
+                  else ctx.lineTo(lx, ly);
+                }
+                ctx.closePath();
+                ctx.fill();
+              }
               ctx.restore();
             }
           }
 
-          // Mini 3D character sprite inside visible liquid band for instant recognition
           if (showIcons) {
             const midY = (yTop + yBot) * 0.5;
-            const midSpan = computeSurfaceSpan(worldInterior, midY);
-            if (midSpan) {
-              const spanW = midSpan.xMax - midSpan.xMin;
-              const bandH = yBot - yTop;
-              const iconSize = Math.min(spanW * 0.64, bandH * 0.80, effW * 0.52);
-              if (iconSize >= 11) {
-                const mx = (midSpan.xMin + midSpan.xMax) * 0.5;
-                const sprite = this._getSprite(band.color);
-                if (sprite) {
-                  ctx.save();
-                  ctx.globalAlpha = 0.22;
-                  ctx.fillStyle = '#ffffff';
-                  ctx.beginPath();
-                  ctx.arc(mx, midY, iconSize * 0.48, 0, Math.PI * 2);
-                  ctx.fill();
-                  ctx.globalAlpha = 0.64;
-                  ctx.drawImage(sprite, mx - iconSize * 0.5, midY - iconSize * 0.5, iconSize, iconSize);
-                  ctx.restore();
-                } else {
-                  ctx.save();
-                  ctx.globalAlpha = 0.56;
-                  ctx.fillStyle = _isBrightHex(pal.body) ? '#4a2b04' : '#ffffff';
-                  ctx.font = `700 ${Math.round(iconSize * 0.66)}px system-ui, sans-serif`;
-                  ctx.textAlign = 'center';
-                  ctx.textBaseline = 'middle';
-                  ctx.fillText(pal.glyph, mx, midY + 0.5);
-                  ctx.restore();
-                }
+            const midSpan = isUpright ? uprightWaterlineLocal(polys, (band.startUnits + band.endUnits) * 0.5, capacity) : computeSurfaceSpan(worldInterior, midY);
+            const xMinM = midSpan ? (isUpright ? cx + midSpan.xMin : midSpan.xMin) : cx - effW * 0.35;
+            const xMaxM = midSpan ? (isUpright ? cx + midSpan.xMax : midSpan.xMax) : cx + effW * 0.35;
+            const spanW = xMaxM - xMinM;
+            const bandH = yBot - yTop;
+            const iconSize = Math.min(spanW * 0.64, bandH * 0.80, effW * 0.52);
+            if (iconSize >= 11) {
+              const mx = (xMinM + xMaxM) * 0.5;
+              const sprite = this._getSprite(band.color);
+              if (sprite) {
+                ctx.save();
+                ctx.globalAlpha = 0.22;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(mx, midY, iconSize * 0.48, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 0.64;
+                ctx.drawImage(sprite, mx - iconSize * 0.5, midY - iconSize * 0.5, iconSize, iconSize);
+                ctx.restore();
+              } else {
+                ctx.save();
+                ctx.globalAlpha = 0.56;
+                ctx.fillStyle = _isBrightHex(pal.body) ? '#4a2b04' : '#ffffff';
+                ctx.font = `700 ${Math.round(iconSize * 0.66)}px system-ui, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(pal.glyph, mx, midY + 0.5);
+                ctx.restore();
               }
             }
           }
 
-          // Subtle glossy layer boundary between distinct colors
           if (k < bands.length - 1) {
-            const sepSpan = computeSurfaceSpan(worldInterior, yTop);
+            const sepSpan = isUpright ? spanEdges[k + 1] : computeSurfaceSpan(worldInterior, yTop);
             if (sepSpan && sepSpan.xMax - sepSpan.xMin > 4) {
               ctx.strokeStyle = 'rgba(255,255,255,0.26)';
               ctx.lineWidth = 1.0;
@@ -4502,7 +4695,7 @@ class WaterSortRenderer {
       // Top liquid concave meniscus + dynamic slosh spring curve + bright surface highlight
       const topBand = bands[bands.length - 1];
       const topY = yEdges[bands.length];
-      const topSpan = computeSurfaceSpan(worldInterior, topY);
+      const topSpan = isUpright ? spanEdges[bands.length] : computeSurfaceSpan(worldInterior, topY);
       if (topSpan && topSpan.xMax - topSpan.xMin > 4 && !topBand.veiled) {
         const pal = _getPal(topBand.color);
         const sVal = Math.max(-0.48, Math.min(0.48, slosh || 0));
@@ -4513,7 +4706,6 @@ class WaterSortRenderer {
         const wave = Math.sin(time * 5.0 + idx * 1.9) * Math.min(2.0, 0.5 + Math.abs(sVal) * 5.0);
         const dip = Math.min(4.0, spanW * 0.085);
 
-        // Volumetric bright meniscus wedge so sloshing tilts feel physically wet
         ctx.beginPath();
         ctx.moveTo(topSpan.xMin - 2, yL - 1.4);
         ctx.quadraticCurveTo(midX, topY + dip + wave, topSpan.xMax + 2, yR - 1.4);
@@ -4526,7 +4718,6 @@ class WaterSortRenderer {
         ctx.fillStyle = menGrad;
         ctx.fill();
 
-        // Colored bright meniscus ribbon
         ctx.strokeStyle = _hexToRgba(pal.light, 0.88);
         ctx.lineWidth = 2.6;
         ctx.lineCap = 'round';
@@ -4535,7 +4726,6 @@ class WaterSortRenderer {
         ctx.quadraticCurveTo(midX, topY + dip + wave, topSpan.xMax, yR);
         ctx.stroke();
 
-        // Crisp white specular meniscus catchlight
         const inset = spanW * 0.11;
         ctx.strokeStyle = 'rgba(255,255,255,0.88)';
         ctx.lineWidth = 1.3;
@@ -4549,17 +4739,22 @@ class WaterSortRenderer {
       const totalFill = topBand.endUnits;
       if (totalFill > 0.25 && maxY - topY > 14) {
         ctx.fillStyle = 'rgba(255,255,255,0.38)';
+        const bubbleSpan = isUpright ? (topSpan ? (topSpan.xMax - topSpan.xMin) * 0.24 : effW * 0.22) : 0;
         for (let b = 0; b < 3; b++) {
           const prog = (time * (0.20 + b * 0.065) + idx * 0.39 + b * 0.31) % 1;
           const by = maxY - 4 - prog * (maxY - topY - 9);
           if (by > topY + 3 && by < maxY - 3) {
-            const sp = computeSurfaceSpan(worldInterior, by);
-            if (sp && sp.xMax - sp.xMin > 8) {
-              const bx = (sp.xMin + sp.xMax) * 0.5 + Math.sin(time * 2.1 + b * 2.4 + idx) * (sp.xMax - sp.xMin) * 0.24;
-              ctx.beginPath();
-              ctx.arc(bx, by, 1.15 + (b % 2) * 0.75, 0, Math.PI * 2);
-              ctx.fill();
+            let bx = cx;
+            if (isUpright) {
+              bx = cx + Math.sin(time * 2.1 + b * 2.4 + idx) * bubbleSpan;
+            } else {
+              const sp = computeSurfaceSpan(worldInterior, by);
+              if (!sp || sp.xMax - sp.xMin <= 8) continue;
+              bx = (sp.xMin + sp.xMax) * 0.5 + Math.sin(time * 2.1 + b * 2.4 + idx) * (sp.xMax - sp.xMin) * 0.24;
             }
+            ctx.beginPath();
+            ctx.arc(bx, by, 1.15 + (b % 2) * 0.75, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
       }
@@ -4741,9 +4936,9 @@ class WaterSortRenderer {
 
   _drawFilterBadge(ctx, polys, w, filterColor, isDark, time, idx) {
     const pal = _getPal(filterColor);
-    const r = Math.max(12.5, w * 0.255);
-    const bob = Math.sin(time * 3.2 + idx * 1.3) * 2.1;
-    const by = polys.lipY - r - 9 + bob;
+    const r = Math.max(10.5, Math.min(14, w * 0.225));
+    const bob = Math.sin(time * 3.2 + idx * 1.3) * 1.6;
+    const by = polys.lipY - r - 6 + bob;
 
     ctx.save();
     // Soft concentric color aura (no shadowBlur)
@@ -4832,20 +5027,20 @@ class WaterSortRenderer {
     ctx.ellipse(0, -plugH * 0.32, plugW * 0.62, 3.4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Golden starburst aura ring behind 3D mascot cap (zero shadowBlur)
-    const capSize = Math.max(26, Math.min(w * 0.78, 48));
-    const mascotY = -plugH * 0.35 - capSize * 0.36;
+    // 2. Golden starburst aura ring behind 3D mascot cap (tight headroom prevents multi-row overlap)
+    const capSize = Math.max(22, Math.min(w * 0.64, 38));
+    const mascotY = -plugH * 0.24 - capSize * 0.34;
 
-    const ringPulse = 0.88 + 0.14 * Math.sin(time * 4.2 + idx);
+    const ringPulse = 0.88 + 0.12 * Math.sin(time * 4.2 + idx);
     ctx.strokeStyle = `rgba(255,216,104,${0.55 * ringPulse})`;
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.arc(0, mascotY, capSize * 0.54 * ringPulse, 0, Math.PI * 2);
+    ctx.arc(0, mascotY, capSize * 0.50 * ringPulse, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.fillStyle = _hexToRgba('#ffe07a', 0.18 * ringPulse);
     ctx.beginPath();
-    ctx.arc(0, mascotY, capSize * 0.64 * ringPulse, 0, Math.PI * 2);
+    ctx.arc(0, mascotY, capSize * 0.56 * ringPulse, 0, Math.PI * 2);
     ctx.fill();
 
     // 4 tiny orbiting star glints
@@ -4956,22 +5151,32 @@ class WaterSortRenderer {
     if (!dstSlot) return;
     const pal = _getPal(p.color !== undefined ? p.color : 0);
     const dstPolys = buildBottlePolys(dstSlot.w, dstSlot.h, shapeName);
-    const dstWorldInt = polyToWorld(dstPolys.interior, dstSlot.x, dstSlot.y, 0);
-
-    // Real-time destination surface Y via area-conserving waterlineY
-    let dstUnits = dstBottle ? dstBottle.length : 0;
     const pourT = p.pourT !== undefined ? p.pourT : (p.progress !== undefined ? p.progress : 0.5);
-    if (typeof dstFillOverride === 'number') {
-      dstUnits = dstFillOverride;
-    } else if (dstFillOverride && typeof dstFillOverride === 'object') {
-      dstUnits = dstFillOverride.units ?? dstFillOverride.total ?? dstFillOverride.fill ?? (dstUnits + (dstFillOverride.delta || 0));
-    } else if (typeof p.dstUnits === 'number') {
-      dstUnits = p.dstUnits;
-    } else {
-      dstUnits = dstUnits + (p.amount || 1) * pourT;
-    }
 
-    const surfY = waterlineY(dstWorldInt, Math.max(0.04, Math.min(capacity, dstUnits)) * (dstPolys.usableArea / capacity), 24);
+    let surfY;
+    let ripSpanW = dstSlot.w * 0.72;
+    if (typeof p.targetSurfY === 'number' && Number.isFinite(p.targetSurfY)) {
+      surfY = p.targetSurfY;
+    } else {
+      let dstUnits = dstBottle ? dstBottle.length : 0;
+      if (typeof dstFillOverride === 'number') {
+        dstUnits = dstFillOverride;
+      } else if (dstFillOverride && typeof dstFillOverride === 'object') {
+        dstUnits = dstFillOverride.units ?? dstFillOverride.total ?? dstFillOverride.fill ?? (dstUnits + (dstFillOverride.delta || 0));
+      } else if (typeof p.dstUnits === 'number') {
+        dstUnits = p.dstUnits;
+      } else {
+        dstUnits = dstUnits + (p.amount || 1) * pourT;
+      }
+      if (typeof uprightWaterlineLocal === 'function') {
+        const lut = uprightWaterlineLocal(dstPolys, Math.max(0.04, Math.min(capacity, dstUnits)), capacity);
+        surfY = dstSlot.y + lut.yLocal;
+        ripSpanW = Math.max(8, lut.xMax - lut.xMin);
+      } else {
+        const dstWorldInt = polyToWorld(dstPolys.interior, dstSlot.x, dstSlot.y, 0);
+        surfY = waterlineY(dstWorldInt, Math.max(0.04, Math.min(capacity, dstUnits)) * (dstPolys.usableArea / capacity), 24);
+      }
+    }
     const dir = p.dir || (p.angle >= 0 ? 1 : -1);
 
     let sx = p.lipX !== undefined ? p.lipX : p.lipTargetX;
@@ -5027,8 +5232,7 @@ class WaterSortRenderer {
     ctx.stroke();
 
     // Expanding surface impact ripples at exact waterlineY
-    const ripSpan = computeSurfaceSpan(dstWorldInt, surfY);
-    const maxRipR = ripSpan ? Math.min(14, (ripSpan.xMax - ripSpan.xMin) * 0.42) : 11;
+    const maxRipR = Math.min(14, ripSpanW * 0.42);
     for (let k = 0; k < 2; k++) {
       const rp = ((time * 2.6 + k * 0.5) % 1);
       const rr = 3.2 + rp * Math.max(4, maxRipR - 3);
@@ -5352,7 +5556,7 @@ class WaterSortRenderer {
         showPatterns,
         hiddenCount: hidden[p.from] || 0,
         filterColor: filters[p.from] !== undefined ? filters[p.from] : -1,
-        lockCount: 0,
+        lockCount: locks[p.from] || 0,
         sealProg: 0,
         slosh: pourSlosh,
         fillOverride: srcOverride
@@ -5396,7 +5600,7 @@ class WaterSortRenderer {
         showPatterns,
         hiddenCount: hidden[dragIdx] || 0,
         filterColor: filters[dragIdx] !== undefined ? filters[dragIdx] : -1,
-        lockCount: 0,
+        lockCount: locks[dragIdx] || 0,
         sealProg: 0,
         slosh: sloshes[dragIdx] || (tilt * 1.2),
         fillOverride: _readOverride(fillOverrides, dragIdx)
@@ -5404,12 +5608,42 @@ class WaterSortRenderer {
     }
 
     // ------------------------------------------------------------------------
-    // Layer 5: Hint Flowing Dashed Arc Arrow + Splash & Confetti Particles
+    // Layer 5: Hint Flowing Dashed Arc Arrow + Particles + Floating Callout Texts
     // ------------------------------------------------------------------------
     if (hint) {
       this._drawHintArc(ctx, hint, layout, theme, time);
     }
     this._drawParticles(ctx, particles);
+    if (frameState.floatingTexts && frameState.floatingTexts.length) {
+      this._drawFloatingTexts(ctx, frameState.floatingTexts, !!theme.dark);
+    }
+  }
+
+  _drawFloatingTexts(ctx, list, isDark) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < list.length; i++) {
+      const ft = list[i];
+      if (!ft || !ft.text || ft.life <= 0) continue;
+      const maxL = ft.maxLife || 1;
+      const u = Math.max(0, Math.min(1, ft.life / maxL));
+      const alpha = u < 0.3 ? u / 0.3 : 1;
+      const scale = (ft.scale || 1) * (u > 0.82 ? 0.85 + (1 - u) * 1.1 : 1);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(ft.x, ft.y);
+      ctx.scale(scale, scale);
+      ctx.font = '800 14px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.strokeStyle = isDark ? 'rgba(6,16,34,0.85)' : 'rgba(58,34,10,0.72)';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(ft.text, 0, 0);
+      ctx.fillStyle = ft.color || '#ffe57f';
+      ctx.fillText(ft.text, 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
   }
 }
 
@@ -5427,21 +5661,21 @@ const ENGINE_THEME_FALLBACKS = {
     name: '大肥鱼',
     sprite: 'whale',
     shape: 'classic',
-    greet: '大肥鱼就位！点瓶子或直接拖过去倒，支持多瓶同时倒'
+    greet: '点或拖瓶子倒水，支持同时倒'
   },
   dino: {
     id: 'dino',
     name: '奶龙',
     sprite: 'dino',
     shape: 'pear',
-    greet: '奶龙来啦！双击瓶子能自动找目标快倒'
+    greet: '双击瓶子自动找目标快倒'
   },
   cat: {
     id: 'cat',
     name: '哈基米',
     sprite: 'cat',
     shape: 'cylinder',
-    greet: '哈基米上线！瓶子倒着不用等，能直接点下一组'
+    greet: '倒水中直接点下一组不用等'
   }
 };
 
@@ -5564,7 +5798,7 @@ class WaterSortEngine {
   _createNullRenderer() {
     return {
       setSprites: () => {},
-      computeLayout: (count, width, height, shape) => {
+      computeLayout: (count, width, height, topSafe, botSafe) => {
         const slots = [];
         const bw = 54, bh = 142;
         const rows = count <= 5 ? [count] : [Math.ceil(count / 2), Math.floor(count / 2)];
@@ -5579,7 +5813,7 @@ class WaterSortEngine {
             slots.push({ x: startX + c * (bw + gap), y: cy, w: bw, h: bh, index: idx++ });
           }
         }
-        return { slots, shelves: [], bw, bh, shape: shape || 'classic' };
+        return { slots, shelves: [], bw, bh, topSafe: topSafe || 118, botSafe: botSafe || 110, shape: this.bottleShape || 'classic' };
       },
       render: () => {}
     };
@@ -5668,6 +5902,9 @@ class WaterSortEngine {
   }
 
   applyTheme(themeId, opts = {}) {
+    if (this.activePours.length > 0) {
+      this.flushAllActivePours({ silent: true });
+    }
     const id = (themeId === 'whale' || themeId === 'dino' || themeId === 'cat') ? themeId : 'whale';
     this.themeId = id;
     const cfg = this.getThemeConfig(id);
@@ -5760,6 +5997,9 @@ class WaterSortEngine {
 
   resize() {
     if (!this.canvas || !this.canvas.parentElement) return;
+    if (this.activePours.length > 0) {
+      this.flushAllActivePours({ silent: true });
+    }
     const rect = this.canvas.parentElement.getBoundingClientRect();
     const dpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
     this.w = Math.max(300, rect.width || 390);
@@ -5777,9 +6017,27 @@ class WaterSortEngine {
 
   _recomputeLayout() {
     const count = (this.state && this.state.bottles && this.state.bottles.length) || 5;
+    let topSafe = 118;
+    let botSafe = 110;
+    if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+      const headerEl = document.querySelector('#hud .hud-header');
+      const bottomEl = document.querySelector('#hud .hud-bottom');
+      if (headerEl && typeof headerEl.getBoundingClientRect === 'function') {
+        const headerH = headerEl.getBoundingClientRect().height;
+        if (Number.isFinite(headerH) && headerH > 0) {
+          topSafe = Math.max(118, Math.ceil(headerH) + 28);
+        }
+      }
+      if (bottomEl && typeof bottomEl.getBoundingClientRect === 'function') {
+        const bottomH = bottomEl.getBoundingClientRect().height;
+        if (Number.isFinite(bottomH) && bottomH > 0) {
+          botSafe = Math.max(108, Math.ceil(bottomH) + 10);
+        }
+      }
+    }
     if (this.renderer && typeof this.renderer.computeLayout === 'function') {
       // WaterSortRenderer.computeLayout(count, width, height, topSafe, botSafe)
-      this.layout = this.renderer.computeLayout(count, this.w, this.h, 118, 110);
+      this.layout = this.renderer.computeLayout(count, this.w, this.h, topSafe, botSafe);
     }
   }
 
@@ -5844,21 +6102,21 @@ class WaterSortEngine {
     this.syncHud();
     this.saveProgress();
 
-    // Friendly, plain opening mascot copy
+    // Friendly, concise (<= 14 chars) opening mascot copy
     if (fastRestart) {
-      this.setMascotMood('bounce', `重开了第 ${lvl.number} 关，换个起手试试`);
+      this.setMascotMood('bounce', `重开第${lvl.number}关，换个起手`);
     } else if (lvl.hasLock) {
-      this.setMascotMood('bounce', '带锁的瓶子要先封完其他瓶才能解锁');
+      this.setMascotMood('bounce', '带锁瓶需先封完其他瓶解锁');
     } else if (lvl.hasFilter) {
-      this.setMascotMood('bounce', '带标志的空瓶只能倒对应角色的水');
+      this.setMascotMood('bounce', '带图标空瓶只收对应颜色');
     } else if (lvl.hasMystery) {
-      this.setMascotMood('bounce', '问号水层要先把上面的倒掉才能看见');
+      this.setMascotMood('bounce', '倒掉上层才能揭开问号水');
     } else if (this.levelIndex === 0) {
       this.setMascotMood('bounce', themeCfg.greet);
     } else if (this.levelIndex >= TOTAL_FIXED_LEVELS) {
-      this.setMascotMood('bounce', `无尽大师第 ${lvl.number} 关，放手一搏！`);
+      this.setMascotMood('bounce', `无尽第${lvl.number}关，自由挑战`);
     } else {
-      this.setMascotMood('bounce', `第 ${lvl.number} 关，最优 ${this.parMoves} 步，冲三星！`);
+      this.setMascotMood('bounce', `第${lvl.number}关，最优${this.parMoves}步冲三星`);
     }
   }
 
@@ -5890,9 +6148,22 @@ class WaterSortEngine {
     for (let i = 0; i < this.activePours.length; i++) {
       const p = this.activePours[i];
       if (p.committed) continue;
-      sim = this._applyExactTransfer(sim, p.from, p.to, p.amount).nextState;
+      const mv = this._applyExactTransfer(sim, p.from, p.to, p.amount);
+      if (mv && mv.nextState) sim = mv.nextState;
     }
     return sim;
+  }
+
+  _normalizeHidden(bottle, rawHidden, cap) {
+    const c = cap || CAPACITY;
+    if (typeof normalizeHiddenCount === 'function') {
+      return normalizeHiddenCount(bottle, rawHidden, c);
+    }
+    if (!bottle || bottle.length <= 1) return 0;
+    if (isBottleSolved(bottle, c)) return 0;
+    let h = Math.max(0, Math.min(rawHidden | 0, bottle.length - 1));
+    while (h > 0 && bottle[h - 1] === bottle[h]) h--;
+    return h;
   }
 
   /**
@@ -5901,16 +6172,31 @@ class WaterSortEngine {
    * and preserves exact layer counts + hidden reveal + seal + lock unlock when a double-pour commits out of order.
    */
   _applyExactTransfer(baseState, from, to, exactAmount) {
+    if (!baseState || !baseState.bottles) return null;
+    // P0-2 hard guard: never transfer out of or into a locked bottle
+    if (baseState.locks && ((baseState.locks[from] || 0) > 0 || (baseState.locks[to] || 0) > 0)) {
+      return null;
+    }
+
     const fullAmt = pourAmountState(baseState, from, to);
     if (fullAmt > 0 && exactAmount === fullAmt) {
       const mv = applyMoveState(baseState, from, to);
-      const revealedFrom = !!(mv.revealedFrom || ((baseState.hidden[from] || 0) > (mv.nextState.hidden[from] || 0)));
+      const next = mv.nextState;
+      const cap = next.capacity || CAPACITY;
+      const sealedTarget = !!(mv.sealedTarget || (!isBottleSolved(baseState.bottles[to], cap) && isBottleSolved(next.bottles[to], cap)));
+      const prevFromHid = baseState.hidden ? (baseState.hidden[from] || 0) : 0;
+      const normFromHid = this._normalizeHidden(next.bottles[from], next.hidden ? (next.hidden[from] || 0) : 0, cap);
+      if (next.hidden) {
+        next.hidden[from] = normFromHid;
+        next.hidden[to] = sealedTarget ? 0 : this._normalizeHidden(next.bottles[to], next.hidden[to] || 0, cap);
+      }
+      const revealedFrom = !!(mv.revealedFrom || (normFromHid < prevFromHid && next.bottles[from].length > 0));
       return {
-        nextState: mv.nextState,
+        nextState: next,
         amount: mv.amount || fullAmt,
         color: mv.color !== undefined ? mv.color : baseState.bottles[from][baseState.bottles[from].length - 1],
         revealedFrom,
-        sealedTarget: !!mv.sealedTarget,
+        sealedTarget,
         unlockedIndices: Array.isArray(mv.unlockedIndices) ? mv.unlockedIndices : []
       };
     }
@@ -5926,17 +6212,15 @@ class WaterSortEngine {
     const amt = Math.max(0, Math.min(exactAmount, src.length, cap - dst.length));
     for (let k = 0; k < amt; k++) dst.push(src.pop());
 
-    let revealedFrom = false;
-    if ((next.hidden[from] || 0) > 0 && next.hidden[from] >= src.length) {
-      const newHid = Math.max(0, src.length - 1);
-      if (newHid < next.hidden[from]) {
-        next.hidden[from] = newHid;
-        revealedFrom = src.length > 0;
-      }
-    }
+    const prevFromHid = next.hidden[from] || 0;
+    const normFromHid = this._normalizeHidden(src, prevFromHid, cap);
+    next.hidden[from] = normFromHid;
+    const revealedFrom = normFromHid < prevFromHid && src.length > 0;
 
     const wasSolved = isBottleSolved(baseState.bottles[to], cap);
     const sealedTarget = !wasSolved && isBottleSolved(dst, cap);
+    next.hidden[to] = sealedTarget ? 0 : this._normalizeHidden(dst, next.hidden[to] || 0, cap);
+
     const unlockedIndices = [];
     if (sealedTarget && Array.isArray(next.locks)) {
       for (let i = 0; i < next.locks.length; i++) {
@@ -5977,6 +6261,8 @@ class WaterSortEngine {
     if (this.failReason || this.won) return false;
     if (idx < 0 || idx >= this.state.bottles.length) return false;
     if (this.busyFrom.has(idx) || this.busyTo.has(idx)) return false;
+    // P0-2: Real committed lock check — forbid selecting locked bottle before unlocking pour commits
+    if ((this.state.locks[idx] || 0) !== 0) return false;
     const proj = this.projectedState();
     const b = proj.bottles[idx];
     if (!b || !b.length) return false;
@@ -5990,6 +6276,8 @@ class WaterSortEngine {
     if (from === to || from < 0 || to < 0) return false;
     if (from >= this.state.bottles.length || to >= this.state.bottles.length) return false;
     if (this.hardMode && this.getProjectedMoves() >= this.hardMaxMoves) return false;
+    // P0-2: Real committed lock check on both source and target
+    if ((this.state.locks[from] || 0) !== 0 || (this.state.locks[to] || 0) !== 0) return false;
 
     // Source cannot already be flying out or receiving water; target cannot be flying out
     if (this.busyFrom.has(from) || this.busyTo.has(from)) return false;
@@ -6057,6 +6345,30 @@ class WaterSortEngine {
     return liqBot - (clampedFill / cap) * (liqBot - liqTop);
   }
 
+  _pourPoseFitsStageLocal(polys, lipTargetX, lipTargetY, lipLocal, dockAngle, endAngle, stageW, margin = 6) {
+    const outer = polys && polys.outer;
+    if (!outer || !outer.length) {
+      return lipTargetX >= margin && lipTargetX <= stageW - margin;
+    }
+    const angles = [dockAngle, (dockAngle + endAngle) * 0.5, endAngle];
+    for (let k = 0; k < angles.length; k++) {
+      const ang = angles[k];
+      const center = typeof centerForLip === 'function'
+        ? centerForLip(lipTargetX, lipTargetY, lipLocal, ang)
+        : {
+          x: lipTargetX - (lipLocal.x * Math.cos(ang) - lipLocal.y * Math.sin(ang)),
+          y: lipTargetY - (lipLocal.x * Math.sin(ang) + lipLocal.y * Math.cos(ang))
+        };
+      const c = Math.cos(ang);
+      const s = Math.sin(ang);
+      for (let i = 0; i < outer.length; i++) {
+        const wx = center.x + outer[i].x * c - outer[i].y * s;
+        if (wx < margin || wx > stageW - margin) return false;
+      }
+    }
+    return true;
+  }
+
   startPour(from, to, opts = {}) {
     if (!this.canStartPour(from, to)) {
       this.audio.playInvalid();
@@ -6086,7 +6398,7 @@ class WaterSortEngine {
     let kin;
     if (polys && typeof computePourKinematics === 'function') {
       kin = computePourKinematics(sf, st, polys, srcFillStart, amount, cap, this.w);
-      // For Double Pour onto the same target, mirror to opposite side if viewport permits
+      // For Double Pour onto the same target, mirror to opposite side only if rotated bounding box fits [6, this.w - 6]
       if (isDoublePour) {
         const existing = this.activePours.find((ap) => !ap.committed && ap.to === to);
         if (existing && existing.dir === kin.dir) {
@@ -6098,18 +6410,47 @@ class WaterSortEngine {
           const oppSeat = typeof centerForLip === 'function'
             ? centerForLip(oppLipTargetX, kin.lipTargetY, oppLipLocal, oppDockAngle)
             : { x: st.x - oppDir * sf.w, y: kin.seatY };
-          if (oppSeat.x >= sf.w * 0.4 && oppSeat.x <= this.w - sf.w * 0.4) {
-            kin = {
-              dir: oppDir,
-              lipLocal: oppLipLocal,
-              lipTargetX: oppLipTargetX,
-              lipTargetY: kin.lipTargetY,
-              dockAngle: oppDockAngle,
-              endAngle: oppEndAngle,
-              seatX: oppSeat.x,
-              seatY: oppSeat.y,
-              retainUnits: kin.retainUnits
-            };
+          const oppKin = {
+            dir: oppDir,
+            lipLocal: oppLipLocal,
+            lipTargetX: oppLipTargetX,
+            lipTargetY: kin.lipTargetY,
+            dockAngle: oppDockAngle,
+            endAngle: oppEndAngle,
+            seatX: oppSeat.x,
+            seatY: oppSeat.y,
+            retainUnits: kin.retainUnits
+          };
+          let oppFits = false;
+          if (typeof pourPoseFitsStage === 'function') {
+            try {
+              const arity = pourPoseFitsStage.length;
+              let res;
+              if (arity >= 7) {
+                res = pourPoseFitsStage(polys, oppLipTargetX, kin.lipTargetY, oppLipLocal, oppDockAngle, oppEndAngle, this.w, 6);
+              } else if (arity === 6) {
+                res = pourPoseFitsStage(polys, oppLipTargetX, kin.lipTargetY, oppLipLocal, oppDockAngle, this.w, 6)
+                  && pourPoseFitsStage(polys, oppLipTargetX, kin.lipTargetY, oppLipLocal, oppEndAngle, this.w, 6);
+              } else if (arity === 5) {
+                const oppEndSeat = typeof centerForLip === 'function'
+                  ? centerForLip(oppLipTargetX, kin.lipTargetY, oppLipLocal, oppEndAngle)
+                  : oppSeat;
+                res = pourPoseFitsStage(polys, oppSeat.x, oppSeat.y, oppDockAngle, this.w, 6)
+                  && pourPoseFitsStage(polys, oppEndSeat.x, oppEndSeat.y, oppEndAngle, this.w, 6);
+              } else {
+                res = pourPoseFitsStage(oppKin, polys, this.w, 6);
+              }
+              oppFits = typeof res === 'boolean'
+                ? res
+                : this._pourPoseFitsStageLocal(polys, oppLipTargetX, kin.lipTargetY, oppLipLocal, oppDockAngle, oppEndAngle, this.w, 6);
+            } catch (_) {
+              oppFits = this._pourPoseFitsStageLocal(polys, oppLipTargetX, kin.lipTargetY, oppLipLocal, oppDockAngle, oppEndAngle, this.w, 6);
+            }
+          } else {
+            oppFits = this._pourPoseFitsStageLocal(polys, oppLipTargetX, kin.lipTargetY, oppLipLocal, oppDockAngle, oppEndAngle, this.w, 6);
+          }
+          if (oppFits) {
+            kin = oppKin;
           }
         }
       }
@@ -6207,9 +6548,9 @@ class WaterSortEngine {
 
     if (!this.autoFinishing) {
       if (isDoublePour) {
-        this.setMascotMood('bounce', '双瓶同时倒，丝滑！');
+        this.setMascotMood('bounce', '双瓶同步注入');
       } else if (isConcurrent && this.activePours.length >= 2) {
-        this.setMascotMood('bounce', '多瓶并发倒水，根本不用等！');
+        this.setMascotMood('bounce', '多瓶并行倒水');
       }
     }
 
@@ -6232,6 +6573,11 @@ class WaterSortEngine {
     const prevMaxCombo = this.maxCombo;
 
     const mv = this._applyExactTransfer(this.state, pour.from, pour.to, pour.amount);
+    if (!mv || !mv.nextState || mv.amount <= 0) {
+      this._rebuildBusyMaps();
+      this.syncHud();
+      return;
+    }
     this.state = mv.nextState;
     this.moves += 1;
 
@@ -6258,7 +6604,7 @@ class WaterSortEngine {
       const sf = this.layout.slots[pour.from];
       if (sf) this.spawnSparkBurst(sf.x, sf.y, pal.light || '#ffffff', 12);
       if (!this.autoFinishing) {
-        this.setMascotMood('bounce', '盲盒露出一层新颜色');
+        this.setMascotMood('bounce', '盲盒揭开一层新颜色');
       }
     }
 
@@ -6285,7 +6631,7 @@ class WaterSortEngine {
             x: st.x,
             y: st.y - st.h * 0.56,
             vy: -42,
-            text: this.combo >= 2 ? `连击 x${this.combo}!` : '封瓶!',
+            text: this.combo >= 2 ? `连击 x${this.combo}` : '封瓶',
             color: pal.light || '#ffd454',
             life: 1.05,
             maxLife: 1.05
@@ -6297,11 +6643,11 @@ class WaterSortEngine {
         const remainToSeal = Math.max(0, (this.levelData ? this.levelData.colorCount : sealedCount) - sealedCount);
 
         if (this.combo >= 2) {
-          this.setMascotMood('cheer', `${heroName}封瓶！连击 x${this.combo}`);
+          this.setMascotMood('cheer', `${heroName}封瓶，连击x${this.combo}`);
         } else if (remainToSeal > 0) {
-          this.setMascotMood('bounce', `${pal.name || '同色'}封瓶！还差 ${remainToSeal} 瓶`);
+          this.setMascotMood('bounce', `${pal.name || '同色'}封瓶，还差${remainToSeal}瓶`);
         } else {
-          this.setMascotMood('cheer', '全封完了，过关！');
+          this.setMascotMood('cheer', '全部封瓶，过关');
         }
       }
     }
@@ -6325,7 +6671,7 @@ class WaterSortEngine {
             x: su.x,
             y: su.y - su.h * 0.45,
             vy: -36,
-            text: '解锁!',
+            text: '解锁',
             color: '#ffd454',
             life: 1.0,
             maxLife: 1.0
@@ -6333,7 +6679,7 @@ class WaterSortEngine {
         }
       }
       if (!this.autoFinishing) {
-        this.setMascotMood('spin', `解开了 ${mv.unlockedIndices.length} 个锁瓶！`);
+        this.setMascotMood('spin', `已解开${mv.unlockedIndices.length}个锁瓶`);
       }
     }
 
@@ -6367,7 +6713,7 @@ class WaterSortEngine {
       this.audio.playWin();
       this.audio.haptic('win');
       this.spawnSparkBurst(this.w * 0.5, this.h * 0.34, '#ffd454', 52);
-      this.setMascotMood('cheer', `第 ${this.levelData.number} 关过了！拿到 ${stars} 星`);
+      this.setMascotMood('cheer', `第${this.levelData.number}关通过，获${stars}星`);
       this.syncHud();
 
       clearTimeout(this.winModalTimer);
@@ -6386,10 +6732,11 @@ class WaterSortEngine {
       return;
     }
 
-    // 3. Hard deadlock / non-productive board check
-    if (!hasAnyLegalMove(this.state) || !hasProductiveMoveState(this.state)) {
+    // 3. Hard deadlock / non-productive board / lock deadlock check
+    const lockDead = typeof isLockDeadlocked === 'function' && isLockDeadlocked(this.state);
+    if (!hasAnyLegalMove(this.state) || !hasProductiveMoveState(this.state) || lockDead) {
       this.autoFinishing = false;
-      this.triggerFail('deadlock');
+      this.triggerFail('deadlock', { lockDead });
       return;
     }
 
@@ -6398,7 +6745,7 @@ class WaterSortEngine {
       const remain = this.hardMaxMoves - this.moves;
       if (remain <= 3 && remain > 0 && this.lastUrgentWarned !== remain) {
         this.lastUrgentWarned = remain;
-        const msg = remain === 1 ? '只剩最后 1 步了！' : `还剩 ${remain} 步，注意规划`;
+        const msg = remain === 1 ? '仅剩最后1步' : `还剩${remain}步，注意规划`;
         this.showToast(msg, 2200, true);
         this.setMascotMood('shake', msg);
       }
@@ -6407,7 +6754,7 @@ class WaterSortEngine {
     // 5. Auto-finish ready notification
     if (!this.autoFinishing && !this.autoFinishNotified && isAutoFinishReady(this.state)) {
       this.autoFinishNotified = true;
-      this.setMascotMood('cheer', '全是纯色了，点「一键收尾」直接过关');
+      this.setMascotMood('cheer', '全是纯色，点下方一键收尾');
     }
   }
 
@@ -6453,7 +6800,7 @@ class WaterSortEngine {
     return true;
   }
 
-  triggerFail(reason) {
+  triggerFail(reason, opts = {}) {
     if (this.failReason || this.won) return;
     this.failReason = reason;
     this.selected = -1;
@@ -6468,15 +6815,19 @@ class WaterSortEngine {
     if (reason === 'out_of_moves') {
       title = unsealed === 1 ? '差 1 瓶就过了，步数用完了' : '步数用完了';
       msg = unsealed === 1
-        ? '差 1 瓶就过了，撤回一步试试，或者重开换个起手。'
-        : `限步挑战上限 ${this.hardMaxMoves} 步已耗尽，可撤回调整，或关掉右上角「限」切回标准模式。`;
-      mascotText = unsealed === 1 ? '差 1 瓶就过了，撤回一步试试' : '步数用完了，撤回或重开再来';
+        ? '只差最后一瓶，点下方回退调整起手，或直接重开。'
+        : `限步上限 ${this.hardMaxMoves} 步已耗尽，可回退调整，或点右上角「限」改为常规规则。`;
+      mascotText = unsealed === 1 ? '差1瓶过关，回退调整起手' : '步数耗尽，回退或重开';
+    } else if (opts.lockDead) {
+      title = '锁瓶死锁，无法继续';
+      msg = '剩余未锁颜色不足以封瓶解锁，请回退几步或重开本关。';
+      mascotText = '锁瓶死锁，请回退或重开';
     } else {
       title = unsealed === 1 ? '差 1 瓶就过了，卡住了' : '卡住了，没法继续倒';
       msg = unsealed === 1
-        ? '差 1 瓶就过了，撤回一步试试，或者加个空瓶直接过关。'
-        : '场上已经没有有效倒法了，点撤回、加个空瓶，或者直接重开。';
-      mascotText = unsealed === 1 ? '差 1 瓶就过了，撤回或加空瓶试试' : '卡住了，点撤回或加个空瓶';
+        ? '只差最后一瓶，可以回退调整，或借一只临时空瓶直接收尾。'
+        : '场上已无有效倒法，可点回退、启用备用空瓶或重开本关。';
+      mascotText = unsealed === 1 ? '差1瓶过关，回退或添空瓶' : '无有效倒法，回退或重开';
     }
 
     this.audio.playFail();
@@ -6530,6 +6881,8 @@ class WaterSortEngine {
       return false;
     }
 
+    const failWasOpen = !!(this.ui.failOverlay && this.ui.failOverlay.classList && !this.ui.failOverlay.classList.contains('hidden'));
+
     clearTimeout(this.winModalTimer);
     const prevBottleCount = this.state.bottles.length;
     const entry = this.history.pop();
@@ -6546,7 +6899,6 @@ class WaterSortEngine {
     this.combo = entry.prevCombo;
     this.maxCombo = entry.prevMaxCombo;
     this.won = false;
-    this.failReason = null;
     this.softDeadlock = false;
     this.lastUrgentWarned = null;
     this.selected = -1;
@@ -6565,8 +6917,38 @@ class WaterSortEngine {
       this._recomputeLayout();
     }
 
-    if (this.ui.failOverlay && this.ui.failOverlay.classList) this.ui.failOverlay.classList.add('hidden');
     if (this.ui.winOverlay && this.ui.winOverlay.classList) this.ui.winOverlay.classList.add('hidden');
+
+    // P1-4: Under hardMode, if still at/over hardMaxMoves after undo, keep rescue path open without fake freeze
+    if (this.hardMode && this.moves >= this.hardMaxMoves && !isWinState(this.state)) {
+      const needSteps = this.moves - this.hardMaxMoves + 1;
+      this.failReason = 'out_of_moves';
+      this.showToast('仍超出限步，请继续撤回或关闭限步', 2200, true);
+      this.setMascotMood('shake', `仍超限步，还需撤回${needSteps}步`);
+
+      if (failWasOpen) {
+        if (this.ui.failTitle) this.ui.failTitle.textContent = '仍超出限步上限';
+        if (this.ui.failMsg) {
+          this.ui.failMsg.textContent = `当前已用 ${this.moves} 步（限 ${this.hardMaxMoves} 步），还需继续回退 ${needSteps} 步，或关闭右上角「限」。`;
+        }
+        if (this.ui.btnFailUndo) {
+          this.ui.btnFailUndo.disabled = this.history.length === 0;
+          if (this.ui.btnFailUndo.style) this.ui.btnFailUndo.style.display = this.history.length > 0 ? '' : 'none';
+        }
+        if (this.ui.btnFailAdd) {
+          this.ui.btnFailAdd.disabled = true;
+          if (this.ui.btnFailAdd.style) this.ui.btnFailAdd.style.display = 'none';
+        }
+      }
+
+      this.audio.playUndo();
+      this.audio.haptic('tap');
+      this.syncHud();
+      return true;
+    }
+
+    this.failReason = null;
+    if (this.ui.failOverlay && this.ui.failOverlay.classList) this.ui.failOverlay.classList.add('hidden');
 
     this.audio.playUndo();
     this.audio.haptic('tap');
@@ -6576,19 +6958,29 @@ class WaterSortEngine {
   }
 
   addExtraBottle() {
-    if (this.extraUsed || this.won) {
+    if (this.won) {
+      this.audio.playInvalid();
+      return false;
+    }
+    if (this.extraUsed) {
       this.audio.playInvalid();
       this.showToast('本关空瓶已经用过了', 1800);
       return false;
     }
     if (this.failReason === 'out_of_moves') {
       this.audio.playInvalid();
-      this.showToast('步数已经用完，撤回一步或重开吧', 2000);
+      this.showToast('步数已用完，请回退或重开', 2000);
       return false;
     }
 
+    // P0-3: Flush active pours & run _afterCommitCheck BEFORE committing extra bottle
+    const rescuingDeadlock = this.failReason === 'deadlock' && this.activePours.length === 0;
     this.autoFinishing = false;
     this.flushAllActivePours({ silent: true, suppressCheck: true });
+    this._afterCommitCheck();
+    if (this.won || this.failReason === 'out_of_moves' || (this.failReason && !rescuingDeadlock) || this.extraUsed) {
+      return false;
+    }
 
     this.extraUsed = true;
     this.failReason = null;
@@ -6615,7 +7007,7 @@ class WaterSortEngine {
     const s = this.layout.slots[this.state.bottles.length - 1];
     if (s) this.spawnSparkBurst(s.x, s.y, '#38d9ff', 18);
 
-    this.setMascotMood('bounce', '加了 1 个空瓶，继续倒！');
+    this.setMascotMood('bounce', '已添1只空瓶，继续排序');
     this.showToast('已加 1 个空瓶', 1600);
     this.syncHud();
     return true;
@@ -6625,10 +7017,8 @@ class WaterSortEngine {
     if (this.won || this.failReason) return null;
     this.autoFinishing = false;
     this.flushAllActivePours({ silent: true, suppressCheck: true });
-    if (isWinState(this.state)) {
-      this._afterCommitCheck();
-      return null;
-    }
+    this._afterCommitCheck();
+    if (this.won || this.failReason) return null;
 
     const res = solveBoard(this.state, 80000, 350);
 
@@ -6657,18 +7047,18 @@ class WaterSortEngine {
       if (this.hardMode) {
         const remain = Math.max(0, this.hardMaxMoves - this.moves);
         if (steps > remain) {
-          const msg = `第 ${from + 1} 瓶 → 第 ${to + 1} 瓶（至少 ${steps} 步，剩余 ${remain} 步不够，建议撤回）`;
-          this.setMascotMood('shake', msg);
-          this.showToast(msg, 2800, true);
+          const toastMsg = `第 ${from + 1} 瓶 → 第 ${to + 1} 瓶（至少 ${steps} 步，剩余 ${remain} 步不够，建议撤回）`;
+          this.setMascotMood('shake', `${from + 1}→${to + 1}瓶，剩余步数不够`);
+          this.showToast(toastMsg, 2800, true);
         } else {
-          const msg = `第 ${from + 1} 瓶 → 第 ${to + 1} 瓶，至少还需 ${steps} 步`;
-          this.setMascotMood('bounce', msg);
-          this.showToast(msg, 2400);
+          const toastMsg = `第 ${from + 1} 瓶 → 第 ${to + 1} 瓶，至少还需 ${steps} 步`;
+          this.setMascotMood('bounce', `第${from + 1}→${to + 1}瓶，还需${steps}步`);
+          this.showToast(toastMsg, 2400);
         }
       } else {
-        const msg = `第 ${from + 1} 瓶 → 第 ${to + 1} 瓶，至少还需 ${steps} 步`;
-        this.setMascotMood('bounce', msg);
-        this.showToast(msg, 2400);
+        const toastMsg = `第 ${from + 1} 瓶 → 第 ${to + 1} 瓶，至少还需 ${steps} 步`;
+        this.setMascotMood('bounce', `第${from + 1}→${to + 1}瓶，还需${steps}步`);
+        this.showToast(toastMsg, 2400);
       }
       this.syncHud();
       return this.hint;
@@ -6679,9 +7069,9 @@ class WaterSortEngine {
       this.softDeadlock = true;
       this.audio.playInvalid();
       this.audio.haptic('error');
-      const msg = '这局已经走死了，点撤回或加个空瓶';
-      this.setMascotMood('shake', msg);
-      this.showToast(msg, 3000, true);
+      const toastMsg = '当前局面已无解，请回退几步或启用备用空瓶';
+      this.setMascotMood('shake', '当前无解，请回退或添空瓶');
+      this.showToast(toastMsg, 3000, true);
       this.syncHud();
       return { status: 'unsolvable' };
     }
@@ -6691,15 +7081,15 @@ class WaterSortEngine {
     if (fallback) {
       this.hint = { from: fallback[0], to: fallback[1], remainingSteps: null };
       this.audio.playHint();
-      const msg = `试试第 ${fallback[0] + 1} 瓶 → 第 ${fallback[1] + 1} 瓶`;
-      this.setMascotMood('bounce', msg);
-      this.showToast(msg, 2200);
+      const toastMsg = `试试第 ${fallback[0] + 1} 瓶 → 第 ${fallback[1] + 1} 瓶`;
+      this.setMascotMood('bounce', `试试第${fallback[0] + 1}→${fallback[1] + 1}瓶`);
+      this.showToast(toastMsg, 2200);
       this.syncHud();
       return this.hint;
     }
 
     this.audio.playInvalid();
-    this.showToast('局面很复杂，试试撤回一步或加个空瓶', 2400);
+    this.showToast('局面较复杂，可回退调整或启用空瓶', 2400);
     return null;
   }
 
@@ -6725,16 +7115,16 @@ class WaterSortEngine {
     this.syncHud();
     if (this.hardMode) {
       const remain = Math.max(0, this.hardMaxMoves - this.moves);
-      const msg = `已开限步挑战：本关限 ${this.hardMaxMoves} 步（剩余 ${remain} 步）`;
-      this.setMascotMood('bounce', msg);
-      this.showToast(msg, 2200);
+      const toastMsg = `已开限步挑战：本关限 ${this.hardMaxMoves} 步（剩余 ${remain} 步）`;
+      this.setMascotMood('bounce', `限步开启：限${this.hardMaxMoves}步剩${remain}步`);
+      this.showToast(toastMsg, 2200);
       if (!this.won && this.moves >= this.hardMaxMoves && this.activePours.length === 0) {
         this.triggerFail('out_of_moves');
       }
     } else {
-      const msg = '已切回标准模式：不限步数，按最优步数评星';
-      this.setMascotMood('bounce', msg);
-      this.showToast(msg, 2200);
+      const toastMsg = '已切回标准模式：不限步数，按最优步数评星';
+      this.setMascotMood('bounce', '标准模式：不限步数评星');
+      this.showToast(toastMsg, 2200);
     }
   }
 
@@ -6764,7 +7154,7 @@ class WaterSortEngine {
     this.hint = null;
     this.dragState = null;
 
-    this.setMascotMood('spin', '一键收尾开始，刷刷收完！');
+    this.setMascotMood('spin', '正在自动收尾');
     this.syncHud();
     this._stepAutoFinish();
     return true;
@@ -6953,6 +7343,8 @@ class WaterSortEngine {
   onPointerDown(px, py, pointerId = 0) {
     this.audio.unlock();
     if (this._isModalOpen() || this.won || this.failReason || this.autoFinishing) return;
+    // P2-10: Ignore secondary finger while primary pointer is active
+    if (this.pointerDown && this.pointerDown.id !== pointerId) return;
 
     const hit = this.hitTestBottle(px, py);
     const canDrag = hit >= 0 && this.canSelectBottle(hit);
@@ -6960,6 +7352,8 @@ class WaterSortEngine {
       id: pointerId,
       x: px,
       y: py,
+      startX: px,
+      startY: py,
       hit,
       canDrag,
       time: _nowMs()
@@ -7061,9 +7455,21 @@ class WaterSortEngine {
       return;
     }
 
+    const pd = this.pointerDown;
+    const moveDist = Math.hypot(
+      px - (pd.startX !== undefined ? pd.startX : pd.x),
+      py - (pd.startY !== undefined ? pd.startY : pd.y)
+    );
+    this.pointerDown = null;
+
+    // P2-10: If non-drag finger slid away > 14px, cancel tap (prevents accidental Skip Pour)
+    if (moveDist > 14) {
+      this.lastTap = null;
+      return;
+    }
+
     const hit = this.hitTestBottle(px, py);
     const now = _nowMs();
-    this.pointerDown = null;
 
     // Double-tap smart quick pour within 280ms on the same bottle
     if (hit >= 0 && this.lastTap && this.lastTap.hit === hit && (now - this.lastTap.time) <= 280) {
@@ -7335,7 +7741,10 @@ class WaterSortEngine {
       if (this.ui.undoBadge.classList) this.ui.undoBadge.classList.toggle('empty', historyLen === 0);
     }
     if (this.ui.btnUndo) {
-      this.ui.btnUndo.disabled = historyLen === 0 && this.activePours.length === 0;
+      this.ui.btnUndo.disabled = !!(this.won || this.autoFinishing || (historyLen === 0 && this.activePours.length === 0));
+    }
+    if (this.ui.btnHint) {
+      this.ui.btnHint.disabled = !!(this.won || this.failReason || this.autoFinishing);
     }
 
     if (this.ui.addBadge) {
@@ -7343,7 +7752,7 @@ class WaterSortEngine {
       if (this.ui.addBadge.classList) this.ui.addBadge.classList.toggle('empty', this.extraUsed);
     }
     if (this.ui.btnAdd) {
-      this.ui.btnAdd.disabled = this.extraUsed || this.failReason === 'out_of_moves' || this.won;
+      this.ui.btnAdd.disabled = !!(this.extraUsed || this.failReason === 'out_of_moves' || this.won || this.autoFinishing);
     }
 
     const needRescue = !this.won && (this.softDeadlock || !!this.failReason);
@@ -7695,10 +8104,26 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     engine.resize();
     engine.loadLevel(engine.levelIndex);
 
-    // ===== Responsive resize =====
+    // ===== Cross-platform audio unlock (iOS Safari / WKWebView / Douyin WebView) =====
+    const unlockAudioOnce = () => {
+      if (engine.audio) engine.audio.unlock();
+    };
+    window.addEventListener('touchend', unlockAudioOnce, { once: true, passive: true });
+    window.addEventListener('click', unlockAudioOnce, { once: true, passive: true });
+
+    // ===== Responsive resize (window + ResizeObserver + orientationchange 120ms settle) =====
+    let orientTimer = null;
     const onResize = () => engine.resize();
+    const onOrientationChange = () => {
+      clearTimeout(orientTimer);
+      orientTimer = setTimeout(() => engine.resize(), 120);
+    };
     window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', onResize);
+    window.addEventListener('orientationchange', onOrientationChange);
+    if (typeof ResizeObserver === 'function' && canvas && canvas.parentElement) {
+      const ro = new ResizeObserver(() => engine.resize());
+      ro.observe(canvas.parentElement);
+    }
 
     // ===== Canvas pointer controls (Tap / Double-Tap / Drag-and-Drop) =====
     const getCanvasPos = (e) => {
@@ -7852,14 +8277,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     // ===== Keyboard Shortcuts =====
     window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const key = e.key;
-      if (key === 'Escape') {
-        if (ui.levelOverlay && !ui.levelOverlay.classList.contains('hidden')) {
+      if (engine._isModalOpen()) {
+        if (e.key === 'Escape' && ui.levelOverlay && !ui.levelOverlay.classList.contains('hidden')) {
           ui.levelOverlay.classList.add('hidden');
         }
         return;
       }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const key = e.key;
       if (key === 'z' || key === 'Z') {
         engine.undo();
       } else if (key === 'h' || key === 'H') {
@@ -7877,11 +8302,14 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       }
     });
 
-    // ===== Main RAF Loop + Visibility Jump Guard =====
+    // ===== Main RAF Loop + Visibility Jump & Audio Resume Guard =====
     let last = performance.now();
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         last = performance.now();
+        if (engine.audio && !engine.audio.isMuted()) {
+          engine.audio.unlock();
+        }
       }
     });
 

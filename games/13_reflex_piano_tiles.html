@@ -54,12 +54,15 @@ html, body {
   background: rgba(14, 22, 58, 0.9); border: 1px solid rgba(114, 232, 255, 0.42);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.song-pill.hell-pill {
+  background: rgba(54, 14, 46, 0.92); border-color: rgba(255, 114, 174, 0.62); color: #ffe7f3;
+}
 .ready-guide {
-  margin-top: 6px; font-size: 12px; font-weight: 700; color: #9defff;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  margin-top: 6px; font-size: 12px; font-weight: 700; color: #ffe28a;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
 }
 
-/* 选曲抽屉 */
+/* 选曲抽屉（10 首古典名曲） */
 .overlay { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; }
 .menu-overlay { padding: 16px 14px 12px; background: rgba(8, 10, 30, 0.96); }
 .brand-header { text-align: center; margin-bottom: 10px; }
@@ -73,34 +76,34 @@ html, body {
   background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(160, 185, 255, 0.18);
   padding: 4px 14px; border-radius: 999px;
 }
-.song-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px 0 6px; scrollbar-width: none; touch-action: pan-y; }
+.song-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding: 2px 0 6px; scrollbar-width: none; touch-action: pan-y; }
 .song-list::-webkit-scrollbar { display: none; }
 .song-card {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(132, 162, 255, 0.24);
+  padding: 9.5px 12px; border-radius: 14px; border: 1px solid rgba(132, 162, 255, 0.24);
   background: linear-gradient(135deg, rgba(20, 27, 64, 0.94), rgba(14, 16, 44, 0.96));
   cursor: pointer; text-align: left; color: #f4f7ff;
 }
 .song-card:active { transform: scale(0.98); }
-.song-card.endless { border-color: rgba(255, 114, 182, 0.48); background: linear-gradient(135deg, rgba(52, 16, 56, 0.94), rgba(22, 12, 44, 0.96)); }
+.song-card.hell { border-color: rgba(255, 110, 170, 0.5); background: linear-gradient(135deg, rgba(56, 16, 54, 0.95), rgba(24, 11, 44, 0.97)); }
 .sc-left { flex: 1; min-width: 0; }
 .sc-title-row { display: flex; align-items: center; gap: 7px; }
 .sc-num {
   width: 21px; height: 21px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
   font-size: 11px; font-weight: 900; background: rgba(110, 240, 255, 0.18); color: #7df6ff; flex-shrink: 0;
 }
-.song-card.endless .sc-num { background: rgba(255, 96, 168, 0.25); color: #ff8bc8; }
-.sc-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-card.hell .sc-num { background: rgba(255, 92, 152, 0.28); color: #ff94c8; }
+.sc-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-meta { margin-top: 3px; font-size: 11px; color: #a7bce6; display: flex; align-items: center; gap: 8px; }
 .sc-diff { color: #ffd66b; font-weight: 700; }
-.sc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+.sc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 .sc-crowns { font-size: 12px; letter-spacing: 1px; }
 .sc-crowns .dim, .res-crowns .dim { opacity: 0.2; filter: grayscale(1); }
 .sc-play {
-  padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+  padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
   color: #091024; background: linear-gradient(90deg, #6bf5ff, #ffd875);
 }
-.song-card.endless .sc-play { background: linear-gradient(90deg, #ff70c4, #ffc45e); }
+.song-card.hell .sc-play { background: linear-gradient(90deg, #ff6ab5, #ffc75a); }
 .menu-footer { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .hint-chip, .chip-btn {
   padding: 4px 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.06);
@@ -108,39 +111,84 @@ html, body {
 }
 .chip-btn { cursor: pointer; font-weight: 700; }
 
-/* 暂停与极简双分支结算卡 */
-.modal-overlay { align-items: center; justify-content: center; padding: 16px; background: rgba(4, 6, 18, 0.82); }
+/* 暂停与 7 档评级双分支结算卡 */
+.modal-overlay { align-items: center; justify-content: center; padding: 14px; background: rgba(4, 6, 18, 0.84); }
 .modal-card {
-  width: 100%; max-width: 332px; border-radius: 20px; padding: 20px 16px; text-align: center;
+  width: 100%; max-width: 342px; max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: none;
+  border-radius: 20px; padding: 18px 15px; text-align: center;
   background: linear-gradient(165deg, rgba(20, 26, 66, 0.98), rgba(10, 12, 34, 0.99));
   border: 1px solid rgba(124, 184, 255, 0.36);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
 }
+.modal-card::-webkit-scrollbar { display: none; }
 .result-card.is-win { border-color: rgba(255, 218, 108, 0.56); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(96, 240, 255, 0.22); }
-.result-card.is-fail { border-color: rgba(255, 96, 134, 0.48); }
+.result-card.is-fail { border-color: rgba(255, 96, 134, 0.5); }
 .modal-title { font-size: 20px; font-weight: 900; color: #fff; }
 .modal-sub { margin-top: 6px; font-size: 12.5px; color: #a7bce6; }
 
-.res-heading { font-size: 21px; font-weight: 900; color: #fff; line-height: 1.3; }
+/* 醒目大号 7 档评级徽章（SSS~D） */
+.tier-badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 88px;
+  padding: 6px 20px; margin-bottom: 8px; border-radius: 16px;
+  font-size: 34px; font-weight: 900; letter-spacing: 3px; line-height: 1.05;
+}
+.tier-sss {
+  color: #1f0408; background: linear-gradient(135deg, #ff335c 0%, #ff8c3a 46%, #fff099 100%);
+  border: 2px solid #fff3b0; box-shadow: 0 0 26px rgba(255, 62, 100, 0.72), 0 0 12px rgba(255, 224, 102, 0.62);
+}
+.tier-ss {
+  color: #261300; background: linear-gradient(135deg, #fff2a6 0%, #ffb42c 100%);
+  border: 2px solid #fff7c8; box-shadow: 0 0 22px rgba(255, 196, 58, 0.58);
+}
+.tier-s {
+  color: #061428; background: linear-gradient(135deg, #7efcff 0%, #3c9cff 100%);
+  border: 2px solid #c4ffff; box-shadow: 0 0 20px rgba(84, 236, 255, 0.52);
+}
+.tier-a {
+  color: #042012; background: linear-gradient(135deg, #6af7a8 0%, #1ec276 100%);
+  border: 1.5px solid #b6ffd6; box-shadow: 0 0 16px rgba(64, 232, 146, 0.42);
+}
+.tier-b {
+  color: #240e00; background: linear-gradient(135deg, #ffc46e 0%, #f27a38 100%);
+  border: 1.5px solid #ffdda8; box-shadow: 0 0 14px rgba(255, 148, 68, 0.36);
+}
+.tier-c {
+  color: #280412; background: linear-gradient(135deg, #ff92cb 0%, #ff4785 100%);
+  border: 1.5px solid #ffc6e4; box-shadow: 0 0 18px rgba(255, 86, 152, 0.48);
+}
+.tier-d {
+  color: #ffe8ee; background: linear-gradient(135deg, #8e6c78 0%, #7d2036 100%);
+  border: 1.5px solid rgba(255, 126, 156, 0.58); box-shadow: 0 0 16px rgba(176, 38, 72, 0.44);
+}
+
+.res-heading { font-size: 19px; font-weight: 900; color: #fff; line-height: 1.25; }
 .result-card.is-win .res-heading {
   background: linear-gradient(90deg, #8ffaff, #ffe47a);
   -webkit-background-clip: text; color: transparent;
 }
 .result-card.is-fail .res-heading { color: #ff9cb4; }
-.res-crowns { margin-top: 8px; font-size: 22px; letter-spacing: 5px; }
-.res-summary { margin-top: 8px; font-size: 13px; font-weight: 700; color: #d9ecff; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.res-tier-line {
+  margin: 8px 0 4px; padding: 8px 11px; border-radius: 12px;
+  font-size: 13px; font-weight: 800; line-height: 1.45; color: #fff7dd;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 224, 130, 0.28);
+}
+.result-card.is-fail .res-tier-line {
+  color: #ffe8f1; background: rgba(255, 64, 120, 0.13); border-color: rgba(255, 118, 166, 0.36);
+}
+.res-crowns { margin-top: 6px; font-size: 20px; letter-spacing: 5px; }
+.res-summary { margin-top: 7px; font-size: 12.5px; font-weight: 700; color: #d9ecff; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .new-best-tag {
   margin: 6px auto 0; display: inline-block; padding: 2px 10px; border-radius: 999px;
   font-size: 11px; font-weight: 800; color: #ffe074; background: rgba(255, 214, 92, 0.16); border: 1px solid rgba(255, 214, 92, 0.42);
 }
 
-.modal-actions { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
+.modal-actions { margin-top: 13px; display: flex; flex-direction: column; gap: 8px; }
 .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-button.btn-primary, button.btn-win-next, button.btn-fail-retry, button.btn-secondary, button.btn-ghost {
-  border: none; border-radius: 13px; padding: 12px 12px; font-size: 13.5px; font-weight: 800;
+button.btn-primary, button.btn-win-next, button.btn-fail-retry, button.btn-twinkle, button.btn-secondary, button.btn-ghost {
+  border: none; border-radius: 13px; padding: 11px 12px; font-size: 13.5px; font-weight: 800;
   cursor: pointer; touch-action: manipulation;
 }
-button.btn-primary:active, button.btn-win-next:active, button.btn-fail-retry:active, button.btn-secondary:active, button.btn-ghost:active { transform: scale(0.97); }
+button.btn-primary:active, button.btn-win-next:active, button.btn-fail-retry:active, button.btn-twinkle:active, button.btn-secondary:active, button.btn-ghost:active { transform: scale(0.97); }
 .btn-primary, .btn-win-next {
   color: #071022; background: linear-gradient(90deg, #5ef5ff 0%, #ffe06e 100%);
   box-shadow: 0 6px 20px rgba(94, 245, 255, 0.28);
@@ -149,13 +197,17 @@ button.btn-primary:active, button.btn-win-next:active, button.btn-fail-retry:act
   color: #0b0d1e; background: linear-gradient(90deg, #ff6b8b 0%, #ffc458 100%);
   box-shadow: 0 6px 20px rgba(255, 118, 128, 0.32);
 }
+.btn-twinkle {
+  color: #2b0b1a; background: linear-gradient(90deg, #ffe89e 0%, #ff9ec8 100%);
+  box-shadow: 0 6px 18px rgba(255, 158, 200, 0.34);
+}
 .btn-secondary { color: #eaf5ff; background: rgba(96, 138, 255, 0.24); border: 1px solid rgba(132, 178, 255, 0.38); }
 .btn-ghost { color: #bfd0f0; background: rgba(255, 255, 255, 0.08); }
 
-/* 结算卡内原地展开的极简 6 首选曲条 */
+/* 结算卡内原地展开的 10 首快捷选曲条 */
 .quick-song-drawer {
   margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(145, 184, 255, 0.2);
-  display: flex; flex-direction: column; gap: 5px; max-height: 290px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 5px; max-height: 210px; overflow-y: auto;
   scrollbar-width: none; touch-action: pan-y;
 }
 .quick-song-drawer::-webkit-scrollbar { display: none; }
@@ -163,11 +215,12 @@ button.btn-primary:active, button.btn-win-next:active, button.btn-fail-retry:act
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 7.5px 11px; border-radius: 10px; border: 1px solid rgba(136, 176, 255, 0.24);
   background: rgba(18, 25, 62, 0.88); color: #f2f8ff; cursor: pointer; text-align: left;
-  font-size: 12.5px; font-weight: 800; touch-action: manipulation;
+  font-size: 12px; font-weight: 800; touch-action: manipulation;
 }
+.qs-item.hell { border-color: rgba(255, 110, 168, 0.42); background: rgba(44, 16, 48, 0.9); }
 .qs-item:active { transform: scale(0.98); }
-.qs-item.active { border-color: rgba(114, 244, 255, 0.65); background: rgba(24, 42, 92, 0.92); }
-.qs-diff { font-size: 11px; font-weight: 700; color: #ffd96e; flex-shrink: 0; }
+.qs-item.active { border-color: rgba(114, 244, 255, 0.72); background: rgba(24, 42, 92, 0.94); }
+.qs-diff { font-size: 10.5px; font-weight: 700; color: #ffd96e; flex-shrink: 0; }
 
   </style>
 </head>
@@ -176,7 +229,7 @@ button.btn-primary:active, button.btn-win-next:active, button.btn-fail-retry:act
     <div id="stageWrap" class="stage-wrap">
       <canvas id="gameCanvas" width="390" height="693" aria-label="极光钢琴块舞台"></canvas>
 
-      <!-- 极简顶部栏：首屏只留曲名与1句提示，开弹后退让给 Canvas 120fps 战斗 HUD -->
+      <!-- 极简顶部栏：开局直上《野蜂飞舞》地狱档，开弹后退让给 Canvas 120fps 战斗 HUD -->
       <header id="playHud" class="play-hud">
         <div class="hud-top-row">
           <div class="hud-btn-group">
@@ -184,22 +237,22 @@ button.btn-primary:active, button.btn-win-next:active, button.btn-fail-retry:act
             <button id="btnPause" class="icon-btn hidden" type="button" aria-label="暂停">⏸</button>
           </div>
           <div id="readyHeader" class="ready-header">
-            <div id="hudSongName" class="song-pill">小星星变奏曲 · ⭐ 入门</div>
-            <div id="readyGuide" class="ready-guide">点下落音块弹钢琴 · 避开红雷</div>
+            <div id="hudSongName" class="song-pill">野蜂飞舞 · ⭐⭐⭐⭐⭐ 地狱</div>
+            <div id="readyGuide" class="ready-guide">👆 不信邪就来试野蜂飞舞 · 避开红雷</div>
           </div>
           <button id="btnMute" class="icon-btn" type="button" aria-label="静音切换">🔊</button>
         </div>
       </header>
 
-      <!-- 选曲抽屉（点击左上 🎵 随时切换 6 首名曲） -->
+      <!-- 选曲抽屉（点击左上 🎵 随时切换 10 首古典名曲） -->
       <section id="menuOverlay" class="overlay menu-overlay hidden">
         <div class="brand-header">
           <div class="brand-top-bar">
-            <span class="brand-badge">极光钢琴块 · 6 首名曲</span>
+            <span class="brand-badge">极光钢琴块 · 10 首古典名曲</span>
             <button id="btnCloseMenu" class="icon-btn sm" type="button" aria-label="返回">✕</button>
           </div>
           <div class="summary-strip">
-            <span id="totalCrownsText">👑 0 / 18</span>
+            <span id="totalCrownsText">👑 0 / 30</span>
             <span id="bestTpsText">⚡ 最高 0.0 键/秒</span>
           </div>
         </div>
@@ -224,115 +277,188 @@ button.btn-primary:active, button.btn-win-next:active, button.btn-fail-retry:act
         </div>
       </section>
 
-      <!-- 极简清爽双分支结算卡（通关 vs 失败彻底分流，零冗长废话） -->
+      <!-- 7 档评级双分支结算卡（SSS~D 鲜明大徽章 + 直白人话评语 + 通关/嘲讽智能分流） -->
       <section id="resultOverlay" class="overlay modal-overlay hidden">
         <div id="resCard" class="modal-card result-card">
+          <div id="resTierBadge" class="tier-badge tier-sss">SSS</div>
           <h2 id="resTitle" class="res-heading">🎉 演奏通关！</h2>
+          <p id="resTierLine" class="res-tier-line"></p>
           <div id="resCrowns" class="res-crowns">👑 👑 👑</div>
-          <p id="resSummary" class="res-summary">《小星星变奏曲》 · 得分 0 · 最高连击 0</p>
+          <p id="resSummary" class="res-summary">《野蜂飞舞》 · 得分 0 · 精准 100% · 连击 0</p>
           <div id="resNewBest" class="new-best-tag hidden">★ 刷新本曲最高分</div>
 
           <!-- 分支 A：🎉 通关成功操作区（绝不含任何不服/翻车字眼） -->
           <div id="resWinActions" class="modal-actions hidden">
-            <button id="btnChallengeNext" class="btn-win-next" type="button">🔥 挑战更难曲目：《欢乐颂》 →</button>
+            <button id="btnChallengeNext" class="btn-win-next" type="button">🔥 挑战更难：《月光奏鸣曲第三乐章》 →</button>
             <div class="row-btns">
-              <button id="btnWinPickSong" class="btn-secondary" type="button">🎵 自选其他曲子</button>
+              <button id="btnWinPickSong" class="btn-secondary" type="button">🎵 换其他曲子</button>
               <button id="btnWinReplay" class="btn-ghost" type="button">🔁 再弹一遍</button>
             </div>
           </div>
 
-          <!-- 分支 B：💥 翻车失败操作区 -->
+          <!-- 分支 B：💥 失败操作区（保留不服再刚 + C/D 档专属小星星入口） -->
           <div id="resFailActions" class="modal-actions hidden">
-            <button id="btnFailRetry" class="btn-fail-retry" type="button">🔥 不服！马上再来</button>
-            <button id="btnFailPickSong" class="btn-secondary" type="button">🎵 试试其他曲子</button>
+            <button id="btnFailRetry" class="btn-fail-retry" type="button">🔥 不服！再刚这首</button>
+            <button id="btnGoTwinkle" class="btn-twinkle hidden" type="button">🍼 行吧，去弹小星星</button>
+            <button id="btnFailPickSong" class="btn-secondary" type="button">🎵 换其他曲子</button>
           </div>
 
-          <!-- 极简 6 曲快捷直选条（点击“试试其他曲子 / 自选其他曲子”原地展开，一点即弹） -->
+          <!-- 10 首曲目快捷直选条（点击“换其他曲子”原地展开，一点即弹） -->
           <div id="resSongDrawer" class="quick-song-drawer hidden"></div>
         </div>
       </section>
     </div>
   </div>
   <script>
+// === songs_data.js ===
+// 极光钢琴块曲库：10 首真实古典名曲（从入门《小星星》到地狱级《野蜂飞舞》《月光3》《革命》《钟》《匈牙利狂想曲2号》）
+const PIANO_SONGS_DATA = [
+  {
+    id: 'twinkle', index: 1, title: '小星星变奏曲', shortTitle: '小星星变奏曲', diffLabel: '⭐ 入门',
+    subtitle: '入门热身 · 经典主题与灵动变奏', composer: '莫扎特',
+    bpm: 108, stars: 1, endless: false, scrollSpeed: 390, accent: ['#52f2ff', '#ffd66b'],
+    score:
+      'C4:1@C3 C4:1 G4:1@G2 G4:1 A4:1@F2 A4:1 G4:2~@C3 F4:1@F2 F4:1 E4:1@C3 E4:1 D4:1@G2 D4:1 C4:2~@C3 ' +
+      'G4:1@G2 G4:1 F4:1@F2 F4:1 E4:1@C3 E4:1 D4:2~@G2 G4:1@G2 G4:1 F4:1@F2 F4:1 E4:1@C3 E4:1 D4:2~@G2 ' +
+      'C4:0.5@C3 E4:0.5 C4:0.5 E4:0.5 G4:0.5@G2 E4:0.5 G4:0.5 E4:0.5 A4:0.5@F2 G4:0.5 A4:0.5 F4:0.5 G4:2~@C3 ' +
+      'F4:0.5@F2 A4:0.5 F4:0.5 D4:0.5 E4:0.5@C3 G4:0.5 E4:0.5 C4:0.5 D4:0.5@G2 F4:0.5 E4:0.5 D4:0.5 C4+E4:2~@C3'
+  },
+  {
+    id: 'ode', index: 2, title: '欢乐颂 · 霓虹协奏', shortTitle: '欢乐颂', diffLabel: '⭐⭐ 进阶',
+    subtitle: '节奏进阶 · 切分长按与高潮双押', composer: '贝多芬',
+    bpm: 122, stars: 2, endless: false, scrollSpeed: 430, accent: ['#64e8ff', '#b27bff'],
+    score:
+      'E4:1@C3 E4:1 F4:1 G4:1@G2 G4:1 F4:1 E4:1 D4:1@G2 C4:1@C3 C4:1 D4:1 E4:1 E4:1.5~@G2 D4:0.5 D4:2~@G2 ' +
+      'E4:1@C3 E4:1 F4:1 G4:1@G2 G4:1 F4:1 E4:1 D4:1@G2 C4:1@C3 C4:1 D4:1 E4:1 D4:1.5~@G2 C4:0.5 C4:2~@C3 ' +
+      'D4:1@G2 D4:1 E4:1 C4:1@C3 D4:1@G2 E4:0.5 F4:0.5 E4:1 C4:1@C3 D4:1@G2 E4:0.5 F4:0.5 E4:1 D4:1@G2 C4:1@A2 D4:1@F2 G3:2~@G2 ' +
+      'E4+C5:1@C3 E4:1 F4:1 G4+E5:1@G2 G4:1 F4:1 E4:1 D4+B4:1@G2 C4+E4:1@C3 C4:1 D4:1 E4+G4:1 D4:1.5~@G2 C4:0.5 C4+C5:2~@C3'
+  },
+  {
+    id: 'canon', index: 3, title: '卡农 · 极光独奏', shortTitle: '卡农', diffLabel: '⭐⭐⭐ 挑战',
+    subtitle: '浪漫连击 · 帕赫贝尔 D 大调递进', composer: '帕赫贝尔',
+    bpm: 132, stars: 3, endless: false, scrollSpeed: 465, accent: ['#63f5ff', '#7d9bff'],
+    score:
+      'F#5:1.5@D3 R:0.5 E5:2~@A2 D5:2~@B2 C#5:2~@F#2 B4:2~@G2 A4:2~@D2 B4:2~@G2 C#5:2~@A2 ' +
+      'D5:1@D3 F#5:1 A5:1@A2 G5:1 F#5:1@B2 D5:1 F#5:1@F#2 E5:1 D5:1@G2 B4:1 D5:1@D2 A5:1 G5:1@G2 B5:1 A5:1@A2 G5:1 ' +
+      'F#5:0.5@D3 D5:0.5 E5:0.5 F#5:0.5 E5:0.5@A2 C#5:0.5 D5:0.5 E5:0.5 D5:0.5@B2 B4:0.5 C#5:0.5 D5:0.5 C#5:0.5@F#2 A4:0.5 B4:0.5 C#5:0.5 ' +
+      'B4:0.5@G2 G4:0.5 A4:0.5 B4:0.5 A4:0.5@D2 F#4:0.5 G4:0.5 A4:0.5 B4:0.5@G2 G4:0.5 B4:0.5 A4:0.5 A4:0.5@A2 B4:0.5 C#5:0.5 E5:0.5 ' +
+      'F#5+D5:1@D3 D5:0.5 E5:0.5 F#5+A4:1@A2 E5:0.5 C#5:0.5 D5+B4:1@B2 F#5:0.5 D5:0.5 C#5+A4:1@F#2 E5:0.5 C#5:0.5 ' +
+      'B4+G4:1@G2 D5:0.5 B4:0.5 A4+F#4:1@D2 D5:0.5 A4:0.5 B4+G4:1@G2 D5:0.5 B4:0.5 C#5+A4:1@A2 E5:0.5 C#5:0.5 D5+F#5:2~@D3'
+  },
+  {
+    id: 'elise', index: 4, title: '致爱丽丝 · 午夜幻影', shortTitle: '致爱丽丝', diffLabel: '⭐⭐⭐⭐ 困难',
+    subtitle: '双音与长按 · 贝多芬经典回旋曲', composer: '贝多芬',
+    bpm: 142, stars: 4, endless: false, scrollSpeed: 495, accent: ['#b678ff', '#ff70c8'],
+    score:
+      'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4:1.5~@E2 E4:0.5 G#4:0.5 B4:0.5 C5:1.5~@A2 E4:0.5 ' +
+      'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4:1.5~@E2 E4:0.5 C5:0.5 B4:0.5 A4:2~@A2 ' +
+      'B4:0.5 C5:0.5 D5:0.5 E5+C5:1.5~@C3 G4:0.5 F5:0.5 E5:0.5 D5+B4:1.5~@G2 F4:0.5 E5:0.5 D5:0.5 C5+A4:1.5~@A2 E4:0.5 D5:0.5 C5:0.5 B4+E4:1.5~@E2 E4:0.5 E5:0.5 E4:0.5 ' +
+      'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4+E4:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4+G#4:1.5~@E2 E4:0.5 G#4:0.5 B4:0.5 C5+A4:1.5~@A2 E4:0.5 ' +
+      'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4+C5:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4+E4:1.5~@E2 E4:0.5 C5:0.5 B4:0.5 A4+E5:2~@A2'
+  },
+  {
+    id: 'turkish', index: 5, title: '土耳其进行曲 · 疾风指弹', shortTitle: '土耳其进行曲', diffLabel: '⭐⭐⭐⭐⭐ 疾风',
+    subtitle: '极限手速 · 莫扎特回旋曲冲锋', composer: '莫扎特',
+    bpm: 158, stars: 5, endless: false, scrollSpeed: 540, accent: ['#ffba5a', '#ff5e9c'],
+    score:
+      'B4:0.5 A4:0.5 G#4:0.5 A4:0.5 C5:1.5@A2 R:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 E5:1.5@A2 R:0.5 F5:0.5 E5:0.5 D#5:0.5 E5:0.5 ' +
+      'B5:0.5 A5:0.5 G#5:0.5 A5:0.5 B5:0.5 A5:0.5 G#5:0.5 A5:0.5 C6:1@A2 A5:0.5 C6:0.5 B5:0.5@E3 A5:0.5 G5:0.5 A5:0.5 B5:0.5 A5:0.5 G5:0.5 A5:0.5 B5:0.5 A5:0.5 G5:0.5 F#5:0.5 E5+B4:2~@E2 ' +
+      'B4:0.5 A4:0.5 G#4:0.5 A4:0.5 C5+A4:1@A2 E5:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 E5+C5:1@A2 A5:0.5 E5:0.5 F5:0.5 E5:0.5 D#5:0.5 E5:0.5 ' +
+      'B5:0.5 A5:0.5 G#5:0.5 A5:0.5 B5:0.5 A5:0.5 G#5:0.5 A5:0.5 C6+A5:1@A2 B5:0.5 A5:0.5 G#5:0.5@E2 A5:0.5 B5:0.5 G#5:0.5 A5+A4:2~@A2 ' +
+      'A4+C#5:1@A2 B4+D5:1 C#5+E5:1@A2 C#5+E5:1 D5:0.5 C#5:0.5 B4:0.5 A4:0.5 G#4+B4:1@E2 E4:1 ' +
+      'A4+C#5:1@A2 B4+D5:1 C#5+E5:1@A2 C#5+E5:1 D5:0.5 C#5:0.5 B4:0.5 A4:0.5 G#4+E5:1@E2 B4:1 ' +
+      'C#5:0.5 D5:0.5 E5:0.5 C#5:0.5 D5:0.5 E5:0.5 F#5:0.5 D5:0.5 E5:0.5 F#5:0.5 G#5:0.5 E5:0.5 A5+A4:1@A2 E5:0.5 C#5:0.5 A4+A5:2~@A2'
+  },
+  {
+    id: 'bumblebee', index: 6, title: '野蜂飞舞 · 极限地狱场', shortTitle: '野蜂飞舞', diffLabel: '⭐⭐⭐⭐⭐ 地狱',
+    subtitle: '里姆斯基-科萨科夫 · 疾风半音狂飙破 200 BPM', composer: '里姆斯基',
+    bpm: 172, stars: 6, endless: false, scrollSpeed: 575, accent: ['#ff4da6', '#ffd24d'],
+    score:
+      'E5:0.5@A2 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 Bb4:0.5 A4:0.5 E5:0.5@A2 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 Bb4:0.5 A4:0.5 ' +
+      'E5:0.5@E2 D#5:0.5 D5:0.5 C#5:0.5 D5:0.5 D#5:0.5 E5:0.5 F5:0.5 E5:0.5@A2 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 Bb4:0.5 A4:0.5 ' +
+      'A4:0.5@D2 Bb4:0.5 B4:0.5 C5:0.5 C#5:0.5 D5:0.5 D#5:0.5 E5:0.5 F5:0.5@D2 E5:0.5 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 A4:0.5 D5+F5:1@D2 A4+D5:1~@A2 ' +
+      'E5:0.5@E2 F5:0.5 F#5:0.5 G5:0.5 G#5:0.5 A5:0.5 G#5:0.5 G5:0.5 F#5:0.5@E2 F5:0.5 E5:0.5 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 ' +
+      'A5:0.5@A2 G#5:0.5 G5:0.5 F#5:0.5 F5:0.5 E5:0.5 D#5:0.5 D5:0.5 C#5:0.5@E2 D5:0.5 D#5:0.5 E5:0.5 F5:0.5 E5:0.5 D#5:0.5 D5:0.5 ' +
+      'C5:0.5@A2 B4:0.5 Bb4:0.5 A4:0.5 B4:0.5@E2 C5:0.5 C#5:0.5 D5:0.5 D#5:0.5@E2 E5:0.5 F5:0.5 F#5:0.5 G5:0.5 G#5:0.5 A5:0.5 B5:0.5 ' +
+      'C6+E5:1@A2 B5+E5:1@E2 A5+C5:1@A2 E5+A4:1@E2 A5+E5:2~@A2'
+  },
+  {
+    id: 'moonlight3', index: 7, title: '月光奏鸣曲第三乐章', shortTitle: '月光奏鸣曲第三乐章', diffLabel: '⭐⭐⭐⭐⭐ 暴风',
+    subtitle: '贝多芬升 C 小调暴风急板 · 琶音狂冲与爆发双押', composer: '贝多芬',
+    bpm: 176, stars: 6, endless: false, scrollSpeed: 595, accent: ['#5ee8ff', '#a86bff'],
+    score:
+      'G#4:0.5@C#3 C#5:0.5 E5:0.5 G#4:0.5 C#5:0.5 E5:0.5 G#4:0.5 C#5:0.5 E5:0.5@C#3 G#5:0.5 C#6:0.5 E5:0.5 G#5+C#6:1@C#2 G#5+C#6:1@C#2 ' +
+      'A4:0.5@C#3 C#5:0.5 F#5:0.5 A4:0.5 C#5:0.5 F#5:0.5 A4:0.5 C#5:0.5 F#5:0.5@F#2 A5:0.5 C#6:0.5 F#5:0.5 A5+C#6:1@F#2 A5+C#6:1@F#2 ' +
+      'G#4:0.5@G#2 C5:0.5 D#5:0.5 F#5:0.5 G#5:0.5 C6:0.5 D#6:0.5 C6:0.5 G#5+D#6:1@G#2 G#5+D#6:1@G#2 F#5+C6:1@G#2 D#5+G#5:1~@G#2 ' +
+      'E5:0.5@C#3 C#5:0.5 G#4:0.5 E5:0.5 C#5:0.5 G#4:0.5 F#5:0.5@F#2 D#5:0.5 C5:0.5@G#2 G#4:0.5 C5:0.5 D#5:0.5 E5:0.5@C#3 G#5:0.5 C#6:0.5 G#5:0.5 ' +
+      'G#5:1~@G#2 F#5:0.5 E5:0.5 D#5:0.5@D#3 E5:0.5 F#5:0.5 D#5:0.5 E5+G#5:1@E2 D#5+F#5:1@B2 C#5+E5:1@C#3 C5+D#5:1~@G#2 ' +
+      'G#4:0.5@C#3 C#5:0.5 E5:0.5 G#5:0.5 A4:0.5@F#2 C#5:0.5 F#5:0.5 A5:0.5 G#4:0.5@G#2 C5:0.5 D#5:0.5 G#5:0.5 C#5:0.5@C#3 E5:0.5 G#5:0.5 C#6:0.5 ' +
+      'C#6:0.5@C#2 G#5:0.5 E5:0.5 C#5:0.5 A5:0.5@F#2 F#5:0.5 C#5:0.5 A4:0.5 G#5:0.5@G#2 D#5:0.5 C5:0.5 G#4:0.5 C#5:0.5@C#2 E5:0.5 G#5:0.5 C#6:0.5 ' +
+      'G#5+C#6:1@C#2 F#5+A5:1@F#2 D#5+G#5:1@G#2 G#5+C#6:1@C#2 C#5+C#6:2~@C#2'
+  },
+  {
+    id: 'revolutionary', index: 8, title: '革命练习曲', shortTitle: '革命练习曲', diffLabel: '⭐⭐⭐⭐⭐ 狂澜',
+    subtitle: '肖邦 Op.10 No.12 · C 小调狂澜急流与英雄重音', composer: '肖邦',
+    bpm: 180, stars: 6, endless: false, scrollSpeed: 610, accent: ['#ff6e7f', '#ffd26a'],
+    score:
+      'G5:1@G2 F5:0.5 D5:0.5 B4:0.5@G2 G4:0.5 F4:0.5 D4:0.5 G4:0.5@G2 B4:0.5 D5:0.5 F5:0.5 G5+B4:1@G2 F5:0.5 D5:0.5 B4:0.5@G2 G4:0.5 F4:0.5 D4:0.5 ' +
+      'C5:0.5@C2 Eb5:0.5 G5:0.5 C5:0.5 G5+C5:1.5~@C3 G5:0.5 Ab5+C5:1@F2 G5+B4:1@G2 G5:0.5@C3 F5:0.5 Eb5:0.5 D5:0.5 ' +
+      'Eb5+G4:1.5~@C2 D5:0.5 C5+Eb5:1@Ab2 B4+D5:1@G2 C5:0.5@C2 G4:0.5 Eb4:0.5 G4:0.5 C5:0.5 Eb5:0.5 G5:0.5 C6:0.5 ' +
+      'C6+Eb5:1.5~@C3 Bb5:0.5 Ab5+C5:1@F2 G5+B4:1@G2 F5:0.5@F2 G5:0.5 Ab5:0.5 F5:0.5 Eb5:0.5@C3 F5:0.5 G5:0.5 Eb5:0.5 ' +
+      'D5+F5:1@G2 C5+Eb5:1@C3 B4+D5:1@G2 G4+B4:1~@G2 ' +
+      'G5:0.5@C2 F5:0.5 Eb5:0.5 D5:0.5 C5:0.5@Ab2 Bb4:0.5 Ab4:0.5 G4:0.5 F4:0.5@F2 G4:0.5 Ab4:0.5 B4:0.5 C5:0.5@G2 D5:0.5 Eb5:0.5 F5:0.5 ' +
+      'G5:0.5@C3 Ab5:0.5 G5:0.5 F5:0.5 Eb5:0.5@F2 D5:0.5 C5:0.5 B4:0.5 G5+C5:1@C2 G5+C5:1@C2 Ab5+F5:1@F2 G5+D5:1@G2 ' +
+      'C6:0.5@C3 B5:0.5 C6:0.5 G5:0.5 Ab5:0.5@F2 G5:0.5 F5:0.5 Eb5:0.5 D5:0.5@G2 Eb5:0.5 F5:0.5 D5:0.5 C5+G5:1@C2 B4+G5:1@G2 C5+C6:2~@C2'
+  },
+  {
+    id: 'campanella', index: 9, title: '钟 · La Campanella', shortTitle: '钟 · La Campanella', diffLabel: '⭐⭐⭐⭐⭐⭐ 鬼手',
+    subtitle: '李斯特高音 D#6 钟声大跳 · 极限跨度连击', composer: '李斯特',
+    bpm: 184, stars: 7, endless: false, scrollSpeed: 625, accent: ['#7df6ff', '#ff64d8'],
+    score:
+      'D#6:0.5@G#2 D#5:0.5 D#6:0.5 D#5:0.5 D#6:0.5@G#2 C#5:0.5 D#6:0.5 B4:0.5 D#6:0.5@D#2 A#4:0.5 D#6:0.5 G#4:0.5 D#6:0.5@G#2 A#4:0.5 B4:0.5 G#4:0.5 ' +
+      'D#6:0.5@G#2 D#5:0.5 D#6:0.5 D#5:0.5 D#6:0.5@E2 E5:0.5 D#6:0.5 C#5:0.5 D#6:0.5@D#2 B4:0.5 A#4:0.5 G#4:0.5 F#4:0.5@D#2 G#4:0.5 A#4:1~@D#2 ' +
+      'D#6:0.5@B2 B5:0.5 D#6:0.5 A#5:0.5 D#6:0.5@F#2 G#5:0.5 D#6:0.5 F#5:0.5 D#6:0.5@E2 G#5:0.5 D#6:0.5 F#5:0.5 D#6:0.5@B2 E5:0.5 D#5:1~@B2 ' +
+      'D#6:0.5@E2 C#5:0.5 D#6:0.5 B4:0.5 D#6:0.5@D#2 A#4:0.5 G#4:0.5 F#4:0.5 G#4+B4:1@G#2 A#4+C#5:1@D#2 B4+D#5:1@G#2 D#5+D#6:1~@D#2 ' +
+      'D#6:0.5@G#2 E6:0.5 D#6:0.5 C#6:0.5 D#6:0.5@G#2 B5:0.5 D#6:0.5 A#5:0.5 D#6:0.5@D#2 G#5:0.5 D#6:0.5 F#5:0.5 G#5:0.5@G#2 A#5:0.5 B5:0.5 C#6:0.5 ' +
+      'D#6:0.5@G#2 E6:0.5 F#6:0.5 E6:0.5 D#6:0.5@D#2 C#6:0.5 B5:0.5 A#5:0.5 G#5+D#6:1@G#2 F#5+D#6:1@D#2 E5+D#6:1@E2 D#5+D#6:1@D#2 ' +
+      'D#6:0.5@G#2 B5:0.5 G#5:0.5 D#5:0.5 B4:0.5@D#2 D#5:0.5 G#5:0.5 B5:0.5 D#6+G#5:1@G#2 C#6+A#5:1@D#2 B5+G#5:1@G#2 G#5+G#6:2~@G#2'
+  },
+  {
+    id: 'hungarian2', index: 10, title: '匈牙利狂想曲第 2 号', shortTitle: '匈牙利狂想曲第 2 号', diffLabel: '⭐⭐⭐⭐⭐⭐ 封神',
+    subtitle: '李斯特弗里斯卡终曲狂飙 · 全曲库最高速终极地狱', composer: '李斯特',
+    bpm: 190, stars: 7, endless: false, scrollSpeed: 648, accent: ['#ff476e', '#ffe066'],
+    score:
+      'C#5:0.5@F#2 C#5:0.5 D#5:0.5 F5:0.5 F#5:0.5@F#2 G#5:0.5 A#5:0.5 G#5:0.5 F#5:0.5@F#2 F5:0.5 F#5:0.5 G#5:0.5 A#5:0.5@C#3 G#5:0.5 F#5:0.5 F5:0.5 ' +
+      'F#5:0.5@F#2 A#5:0.5 G#5:0.5 F#5:0.5 F5:0.5@C#3 G#5:0.5 F#5:0.5 F5:0.5 F#5:0.5@F#2 A#5:0.5 C#6:0.5 A#5:0.5 G#5+B5:1@C#3 F5+G#5:1@C#3 ' +
+      'F#5:0.5@F#2 A#5:0.5 G#5:0.5 F#5:0.5 B5:0.5@B2 A#5:0.5 G#5:0.5 F#5:0.5 F5:0.5@C#3 G#5:0.5 B5:0.5 G#5:0.5 F#5+A#5:1@F#2 C#5+F#5:1~@F#2 ' +
+      'D#5:0.5@D#2 F#5:0.5 A#5:0.5 F#5:0.5 G#5:0.5@G#2 B5:0.5 A#5:0.5 G#5:0.5 F#5:0.5@C#3 A#5:0.5 G#5:0.5 F#5:0.5 F5+G#5:1@C#3 D#5+F#5:1~@D#2 ' +
+      'C#5:0.5@C#2 D#5:0.5 F5:0.5 F#5:0.5 G#5:0.5@C#3 A#5:0.5 B5:0.5 C#6:0.5 C#6:0.5@F#2 A#5:0.5 B5:0.5 G#5:0.5 A#5:0.5@F#2 F#5:0.5 G#5:0.5 F5:0.5 ' +
+      'F#5:0.5@F#2 G#5:0.5 A#5:0.5 B5:0.5 C#6:0.5@C#3 D#6:0.5 F6:0.5 D#6:0.5 C#6:0.5@F#2 B5:0.5 A#5:0.5 G#5:0.5 F#5:0.5@B2 G#5:0.5 A#5:0.5 B5:0.5 ' +
+      'A#5+C#6:1@F#2 G#5+B5:1@C#3 F#5+A#5:1@F#2 F5+G#5:1@C#3 F#5:0.5@F#2 A#5:0.5 C#6:0.5 F#6:0.5 F6:0.5@C#3 D#6:0.5 C#6:0.5 B5:0.5 ' +
+      'A#5+F#6:1@F#2 G#5+F6:1@C#3 A#5+F#6:1@F#2 C#6+F#6:2~@F#2'
+  }
+];
+if (typeof globalThis !== 'undefined') globalThis.__PIANO_SONGS_DATA__ = PIANO_SONGS_DATA;
+
+
 // === songs.js ===
-// 霓虹钢琴块：6 首世界名曲精准乐谱、防重叠谱面编译器与真实段位评估
+// 极光钢琴块：10 首古典名曲防重叠谱面编译器、红雷净距守卫与 7 档直白口语评分体系（SSS~D）
 const PianoSongs = (() => {
   const NOTE_BASE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const SONGS = (typeof PIANO_SONGS_DATA !== 'undefined' && PIANO_SONGS_DATA)
+    || (typeof globalThis !== 'undefined' && globalThis.__PIANO_SONGS_DATA__)
+    || [];
 
   function noteToMidi(name) {
     const m = /^([A-G])([#b]?)(-?\d)$/.exec(String(name || '').trim());
     if (!m) throw new Error(`Invalid note name: ${name}`);
-    let semitone = NOTE_BASE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+    const semitone = NOTE_BASE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
     return (parseInt(m[3], 10) + 1) * 12 + semitone;
   }
 
   function midiToFreq(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
-
-  const SONGS = [
-    {
-      id: 'twinkle', index: 1, title: '小星星变奏曲', shortTitle: '小星星变奏曲', diffLabel: '⭐ 入门', subtitle: '入门热身 · 经典主题与灵动变奏',
-      bpm: 108, stars: 1, endless: false, scrollSpeed: 390, accent: ['#52f2ff', '#ffd66b'],
-      score:
-        'C4:1@C3 C4:1 G4:1@G2 G4:1 A4:1@F2 A4:1 G4:2~@C3 F4:1@F2 F4:1 E4:1@C3 E4:1 D4:1@G2 D4:1 C4:2~@C3 ' +
-        'G4:1@G2 G4:1 F4:1@F2 F4:1 E4:1@C3 E4:1 D4:2~@G2 G4:1@G2 G4:1 F4:1@F2 F4:1 E4:1@C3 E4:1 D4:2~@G2 ' +
-        'C4:0.5@C3 E4:0.5 C4:0.5 E4:0.5 G4:0.5@G2 E4:0.5 G4:0.5 E4:0.5 A4:0.5@F2 G4:0.5 A4:0.5 F4:0.5 G4:2~@C3 ' +
-        'F4:0.5@F2 A4:0.5 F4:0.5 D4:0.5 E4:0.5@C3 G4:0.5 E4:0.5 C4:0.5 D4:0.5@G2 F4:0.5 E4:0.5 D4:0.5 C4+E4:2~@C3'
-    },
-    {
-      id: 'ode', index: 2, title: '欢乐颂 · 霓虹协奏', shortTitle: '欢乐颂', diffLabel: '⭐⭐ 进阶', subtitle: '节奏进阶 · 切分长按与高潮双押',
-      bpm: 122, stars: 2, endless: false, scrollSpeed: 430, accent: ['#64e8ff', '#b27bff'],
-      score:
-        'E4:1@C3 E4:1 F4:1 G4:1@G2 G4:1 F4:1 E4:1 D4:1@G2 C4:1@C3 C4:1 D4:1 E4:1 E4:1.5~@G2 D4:0.5 D4:2~@G2 ' +
-        'E4:1@C3 E4:1 F4:1 G4:1@G2 G4:1 F4:1 E4:1 D4:1@G2 C4:1@C3 C4:1 D4:1 E4:1 D4:1.5~@G2 C4:0.5 C4:2~@C3 ' +
-        'D4:1@G2 D4:1 E4:1 C4:1@C3 D4:1@G2 E4:0.5 F4:0.5 E4:1 C4:1@C3 D4:1@G2 E4:0.5 F4:0.5 E4:1 D4:1@G2 C4:1@A2 D4:1@F2 G3:2~@G2 ' +
-        'E4+C5:1@C3 E4:1 F4:1 G4+E5:1@G2 G4:1 F4:1 E4:1 D4+B4:1@G2 C4+E4:1@C3 C4:1 D4:1 E4+G4:1 D4:1.5~@G2 C4:0.5 C4+C5:2~@C3'
-    },
-    {
-      id: 'canon', index: 3, title: '卡农 · 极光独奏', shortTitle: '卡农', diffLabel: '⭐⭐⭐ 挑战', subtitle: '浪漫连击 · 帕赫贝尔 D 大调递进',
-      bpm: 132, stars: 3, endless: false, scrollSpeed: 465, accent: ['#63f5ff', '#7d9bff'],
-      score:
-        'F#5:1.5@D3 R:0.5 E5:2~@A2 D5:2~@B2 C#5:2~@F#2 B4:2~@G2 A4:2~@D2 B4:2~@G2 C#5:2~@A2 ' +
-        'D5:1@D3 F#5:1 A5:1@A2 G5:1 F#5:1@B2 D5:1 F#5:1@F#2 E5:1 D5:1@G2 B4:1 D5:1@D2 A5:1 G5:1@G2 B5:1 A5:1@A2 G5:1 ' +
-        'F#5:0.5@D3 D5:0.5 E5:0.5 F#5:0.5 E5:0.5@A2 C#5:0.5 D5:0.5 E5:0.5 D5:0.5@B2 B4:0.5 C#5:0.5 D5:0.5 C#5:0.5@F#2 A4:0.5 B4:0.5 C#5:0.5 ' +
-        'B4:0.5@G2 G4:0.5 A4:0.5 B4:0.5 A4:0.5@D2 F#4:0.5 G4:0.5 A4:0.5 B4:0.5@G2 G4:0.5 B4:0.5 A4:0.5 A4:0.5@A2 B4:0.5 C#5:0.5 E5:0.5 ' +
-        'F#5+D5:1@D3 D5:0.5 E5:0.5 F#5+A4:1@A2 E5:0.5 C#5:0.5 D5+B4:1@B2 F#5:0.5 D5:0.5 C#5+A4:1@F#2 E5:0.5 C#5:0.5 ' +
-        'B4+G4:1@G2 D5:0.5 B4:0.5 A4+F#4:1@D2 D5:0.5 A4:0.5 B4+G4:1@G2 D5:0.5 B4:0.5 C#5+A4:1@A2 E5:0.5 C#5:0.5 D5+F#5:2~@D3'
-    },
-    {
-      id: 'elise', index: 4, title: '致爱丽丝 · 午夜幻影', shortTitle: '致爱丽丝', diffLabel: '⭐⭐⭐⭐ 困难', subtitle: '双音与长按 · 贝多芬经典回旋曲',
-      bpm: 142, stars: 4, endless: false, scrollSpeed: 495, accent: ['#b678ff', '#ff70c8'],
-      score:
-        'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4:1.5~@E2 E4:0.5 G#4:0.5 B4:0.5 C5:1.5~@A2 E4:0.5 ' +
-        'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4:1.5~@E2 E4:0.5 C5:0.5 B4:0.5 A4:2~@A2 ' +
-        'B4:0.5 C5:0.5 D5:0.5 E5+C5:1.5~@C3 G4:0.5 F5:0.5 E5:0.5 D5+B4:1.5~@G2 F4:0.5 E5:0.5 D5:0.5 C5+A4:1.5~@A2 E4:0.5 D5:0.5 C5:0.5 B4+E4:1.5~@E2 E4:0.5 E5:0.5 E4:0.5 ' +
-        'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4+E4:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4+G#4:1.5~@E2 E4:0.5 G#4:0.5 B4:0.5 C5+A4:1.5~@A2 E4:0.5 ' +
-        'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4+C5:1.5~@A2 C4:0.5 E4:0.5 A4:0.5 B4+E4:1.5~@E2 E4:0.5 C5:0.5 B4:0.5 A4+E5:2~@A2'
-    },
-    {
-      id: 'turkish', index: 5, title: '土耳其进行曲 · 疾风指弹', shortTitle: '土耳其进行曲', diffLabel: '⭐⭐⭐⭐⭐ 疾风', subtitle: '极限手速 · 莫扎特回旋曲冲锋',
-      bpm: 158, stars: 5, endless: false, scrollSpeed: 540, accent: ['#ffba5a', '#ff5e9c'],
-      score:
-        'B4:0.5 A4:0.5 G#4:0.5 A4:0.5 C5:1.5@A2 R:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 E5:1.5@A2 R:0.5 F5:0.5 E5:0.5 D#5:0.5 E5:0.5 ' +
-        'B5:0.5 A5:0.5 G#5:0.5 A5:0.5 B5:0.5 A5:0.5 G#5:0.5 A5:0.5 C6:1@A2 A5:0.5 C6:0.5 B5:0.5@E3 A5:0.5 G5:0.5 A5:0.5 B5:0.5 A5:0.5 G5:0.5 A5:0.5 B5:0.5 A5:0.5 G5:0.5 F#5:0.5 E5+B4:2~@E2 ' +
-        'B4:0.5 A4:0.5 G#4:0.5 A4:0.5 C5+A4:1@A2 E5:0.5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 C5:0.5 E5+C5:1@A2 A5:0.5 E5:0.5 F5:0.5 E5:0.5 D#5:0.5 E5:0.5 ' +
-        'B5:0.5 A5:0.5 G#5:0.5 A5:0.5 B5:0.5 A5:0.5 G#5:0.5 A5:0.5 C6+A5:1@A2 B5:0.5 A5:0.5 G#5:0.5@E2 A5:0.5 B5:0.5 G#5:0.5 A5+A4:2~@A2 ' +
-        'A4+C#5:1@A2 B4+D5:1 C#5+E5:1@A2 C#5+E5:1 D5:0.5 C#5:0.5 B4:0.5 A4:0.5 G#4+B4:1@E2 E4:1 ' +
-        'A4+C#5:1@A2 B4+D5:1 C#5+E5:1@A2 C#5+E5:1 D5:0.5 C#5:0.5 B4:0.5 A4:0.5 G#4+E5:1@E2 B4:1 ' +
-        'C#5:0.5 D5:0.5 E5:0.5 C#5:0.5 D5:0.5 E5:0.5 F#5:0.5 D5:0.5 E5:0.5 F#5:0.5 G#5:0.5 E5:0.5 A5+A4:1@A2 E5:0.5 C#5:0.5 A4+A5:2~@A2'
-    },
-    {
-      id: 'bumblebee', index: 6, title: '野蜂飞舞 · 抖音手速修罗场', shortTitle: '野蜂飞舞', diffLabel: '⭐⭐⭐⭐⭐ 地狱', subtitle: '无尽加速狂飙 · 每圈提速 +10% 破限',
-      bpm: 172, stars: 6, endless: true, scrollSpeed: 575, accent: ['#ff4da6', '#ffd24d'],
-      score:
-        'E5:0.5@A2 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 Bb4:0.5 A4:0.5 E5:0.5@A2 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 Bb4:0.5 A4:0.5 ' +
-        'E5:0.5@E2 D#5:0.5 D5:0.5 C#5:0.5 D5:0.5 D#5:0.5 E5:0.5 F5:0.5 E5:0.5@A2 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 Bb4:0.5 A4:0.5 ' +
-        'A4:0.5@D2 Bb4:0.5 B4:0.5 C5:0.5 C#5:0.5 D5:0.5 D#5:0.5 E5:0.5 F5:0.5@D2 E5:0.5 D#5:0.5 D5:0.5 C#5:0.5 C5:0.5 B4:0.5 A4:0.5 ' +
-        'A5:0.5@A2 G#5:0.5 G5:0.5 F#5:0.5 F5:0.5 E5:0.5 D#5:0.5 D5:0.5 C#5:0.5@E2 D5:0.5 D#5:0.5 E5:0.5 F5:0.5 E5:0.5 D#5:0.5 D5:0.5 ' +
-        'C5:0.5@A2 B4:0.5 Bb4:0.5 A4:0.5 B4:0.5@E2 C5:0.5 C#5:0.5 D5:0.5 D#5:0.5 E5:0.5 F5:0.5 F#5:0.5 G5:0.5 G#5:0.5 A5+E5:1@A2 E5+A4:1@E2'
-    }
-  ];
 
   function parseScoreTokens(scoreStr) {
     const tokens = String(scoreStr).trim().split(/\s+/).filter(Boolean);
@@ -357,7 +483,6 @@ const PianoSongs = (() => {
   }
 
   function pickLane(midi, prevMidi, prevLane, busyUntil, t, excludeLane) {
-    const GAP = 0.085;
     let pref = Math.max(0, Math.min(3, Math.floor((midi - 58) / 6)));
     if (prevLane >= 0 && excludeLane < 0) {
       if (midi > prevMidi) pref = Math.min(3, prevLane + (midi - prevMidi >= 5 ? 2 : 1));
@@ -366,7 +491,7 @@ const PianoSongs = (() => {
       if (pref === prevLane) pref = prevLane < 2 ? prevLane + 1 : prevLane - 1;
     }
     const order = [pref, 0, 1, 2, 3].filter((v, i, a) => a.indexOf(v) === i && v !== excludeLane);
-    for (const l of order) if (t >= busyUntil[l] + GAP) return l;
+    for (const l of order) if (t >= busyUntil[l]) return l;
     return order.reduce((best, l) => (busyUntil[l] < busyUntil[best] ? l : best), order[0]);
   }
 
@@ -375,6 +500,10 @@ const PianoSongs = (() => {
     const startTime = opts.startTime || 0;
     const speedMult = opts.speedMult || (song.endless ? Math.min(2.1, 1 + loopIndex * 0.1) : 1);
     const busyUntil = opts.busyUntil ? opts.busyUntil.slice() : [-10, -10, -10, -10];
+    const basePx = song.scrollSpeed || 420;
+    const tapClearSec = Math.max(0.09, (122 + 18) / basePx);
+    const holdExtraSec = Math.max(0.06, 18 / basePx);
+    const minHoldClearSec = (138 + 18) / basePx;
     const secPerBeat = 60 / (song.bpm * speedMult);
     const { events, totalBeats } = parseScoreTokens(song.score);
     const notes = [];
@@ -403,28 +532,34 @@ const PianoSongs = (() => {
           isChord, chordGroup, midi: pair[k], bass: k === 0 ? ev.bass : null,
           loopIndex, state: 'pending', holdTickAccum: 0
         });
-        busyUntil[lane] = t + dur + 0.02;
+        busyUntil[lane] = dur > 0
+          ? Math.max(t + dur + holdExtraSec, t + minHoldClearSec)
+          : t + tapClearSec;
       }
       prevMidi = pair[pair.length - 1];
       prevLane = lanes[lanes.length - 1];
     }
+
     const lastEnd = notes.reduce((mx, n) => Math.max(mx, n.t + n.dur), startTime);
     const bombs = [];
     if (song.index >= 3) {
-      const cadence = song.stars >= 5 ? 7 : song.stars === 4 ? 8 : 9;
-      // 严格保证红雷假键与同轨任意黑键保持 >= 120px 净像素间距（TILE_H=122, BOMB_H=92）
-      const safeBefore = Math.max(0.32, (92 + 128) / song.scrollSpeed);
-      const safeAfter = Math.max(0.36, (122 + 128) / song.scrollSpeed);
-      let lastBombT = startTime + 0.9, bSeq = 0, stepCount = cadence;
+      const cadence = song.stars >= 6 ? 6 : song.stars === 5 ? 7 : song.stars === 4 ? 8 : 9;
+      const minInterval = song.stars >= 6 ? 0.9 : 1.15;
+      const isLaneSafe = (t, l) => !notes.some((m) => {
+        if (m.lane !== l) return false;
+        const pxGap = t < m.t
+          ? (m.t - t) * song.scrollSpeed - 92
+          : (t - (m.t + m.dur)) * song.scrollSpeed - (m.dur > 0 ? Math.max(0, 138 - m.dur * song.scrollSpeed) : 122);
+        return pxGap < 126;
+      });
+      let lastBombT = startTime + 0.85, bSeq = 0, stepCount = cadence;
       const limit = song.endless ? notes.length - 1 : notes.length - 3;
-      for (let i = loopIndex === 0 ? 5 : 2; i < limit; i++) {
+      for (let i = loopIndex === 0 ? 4 : 2; i < limit; i++) {
         const n = notes[i];
         stepCount++;
-        if (n.isChord || n.type === 'hold' || stepCount < cadence - 1 || n.t - lastBombT < 1.15) continue;
-        const cands = [(n.lane + 1) % 4, (n.lane + 3) % 4, (n.lane + 2) % 4];
-        const bLane = cands.find(l => !notes.some(m =>
-          m.lane === l && n.t > m.t - safeBefore && n.t < m.t + m.dur + safeAfter
-        ));
+        if (n.isChord || n.type === 'hold' || stepCount < cadence - 1 || n.t - lastBombT < minInterval) continue;
+        const cands = [(n.lane + 2) % 4, (n.lane + 1) % 4, (n.lane + 3) % 4];
+        const bLane = cands.find((l) => isLaneSafe(n.t, l));
         if (bLane !== undefined) {
           bombs.push({ id: `b_${loopIndex}_${++bSeq}`, t: n.t, lane: bLane, type: 'bomb', state: 'pending', loopIndex });
           lastBombT = n.t;
@@ -446,23 +581,9 @@ const PianoSongs = (() => {
       : st.failType === 'empty' ? `刚才手快点空了第 ${lane} 轨` : `漏掉了第 ${lane} 轨音块`;
     let tauntLine = '';
     if (!st.cleared) {
-      if (st.endless) {
-        const nextNeed = st.crowns === 0 ? 36 : st.crowns === 1 ? 80 : 150;
-        const gapScore = st.prevBestScore - st.score;
-        if (st.prevBestScore > 0 && gapScore > 0 && gapScore <= 800) {
-          tauntLine = `啊啊啊！就差 ${gapScore} 分破纪录！！${cause}气死我了！`;
-        } else if (st.crowns < 3) {
-          tauntLine = `距第 ${st.crowns + 1} 颗皇冠仅差 ${Math.max(1, nextNeed - st.hitCount)} 个音符！${cause}！`;
-        } else {
-          tauntLine = `狂飙 ${st.hitCount} 块（峰值 ${st.peakBpm} BPM）倒在最后关头！${cause}！`;
-        }
-      } else if (left <= 8) {
-        tauntLine = `啊啊啊！就差最后 ${left} 个音符就全曲通关了！！${cause}气死我了！`;
-      } else if (st.hitCount <= 6) {
-        tauntLine = `开局才弹 ${st.hitCount} 个音符就翻车？${cause}，手太急了！`;
-      } else {
-        tauntLine = `冲到 ${st.progressPct}%（距通关差 ${left} 个音符）！${cause}！`;
-      }
+      if (left <= 8) tauntLine = `啊啊啊！就差最后 ${left} 个音符就全曲通关了！！${cause}气死我了！`;
+      else if (st.hitCount <= 6) tauntLine = `开局才弹 ${st.hitCount} 个音符就翻车？${cause}，手太急了！`;
+      else tauntLine = `冲到 ${st.progressPct}%（距通关差 ${left} 个音符）！${cause}！`;
     } else if (st.crowns < 3) {
       tauntLine = st.accuracy < 92
         ? `差一点满星！精准率还差 ${92 - st.accuracy}% 就拿 3 皇冠，手再稳一点！`
@@ -470,35 +591,77 @@ const PianoSongs = (() => {
     } else if (st.peakBpm > st.bpm) {
       tauntLine = `🔥 顶住后半段 ${st.peakBpm} BPM 疾风提速满星通关！评论区贴图接战！`;
     }
-    const goal = st.endless ? '今天非冲破 150 块不可！' : '今天非拿下 3 皇冠不可！';
     const failStreakText = st.songFails > 0
       ? (st.cleared && st.crowns >= 3
         ? `🏆 历经 ${st.songFails} 次翻车终成 3 皇冠大师！`
-        : `💀 本曲已手滑翻车 ${st.songFails} 次 · ${goal}`)
+        : `💀 本曲已手滑翻车 ${st.songFails} 次 · 今天非拿下 3 皇冠不可！`)
       : '';
     return { tauntLine, failStreakText };
   }
 
+  function getSssCopy(songId) {
+    if (songId === 'moonlight3' || songId === 'elise') {
+      return { title: '贝多芬在世', line: '你简直是贝多芬在世！这手速根本不像人类，去维也纳开独奏吧！' };
+    }
+    if (songId === 'revolutionary') {
+      return { title: '肖邦本人来了', line: '肖邦本人来了都得起立鼓掌！这手速根本不像人类，去维也纳开独奏吧！' };
+    }
+    if (songId === 'campanella' || songId === 'hungarian2') {
+      return { title: '李斯特附体', line: '你简直是李斯特附体！这手速根本不像人类，去维也纳开独奏吧！' };
+    }
+    if (songId === 'bumblebee' || songId === 'turkish') {
+      return { title: '郎朗都得递话筒', line: '郎朗看了都得递话筒！你简直是贝多芬在世，去维也纳开独奏吧！' };
+    }
+    return { title: '贝多芬在世', line: '你简直是贝多芬在世！这手速根本不像人类，去维也纳开独奏吧！' };
+  }
+
+  function evaluateTier(stats) {
+    const song = stats.songId ? getSongById(stats.songId) : null;
+    const cleared = Boolean(stats.cleared);
+    const stars = Number(stats.stars ?? (song ? song.stars : 1));
+    const acc = Number(stats.accuracy || 0);
+    const maxCombo = Number(stats.maxCombo || 0);
+    const totalNotes = Math.max(1, Number(stats.totalNotes || 1));
+    const progressPct = Number(stats.progressPct ?? (cleared ? 100 : Math.round((Number(stats.hitCount || 0) / totalNotes) * 100)));
+
+    if (cleared && ((stars >= 5 && acc >= 94 && maxCombo >= Math.floor(totalNotes * 0.85)) || (stars >= 4 && acc === 100 && maxCombo >= totalNotes))) {
+      const sss = getSssCopy(stats.songId);
+      return { tier: 'SSS', title: sss.title, line: sss.line, recommendTwinkle: false };
+    }
+    if (cleared && ((stars >= 5 && acc >= 85) || (stars >= 3 && acc >= 95))) {
+      return { tier: 'SS', title: '李斯特附体', line: '可以啊，简直是李斯特附体！再稳两下直接把屏幕敲冒烟！', recommendTwinkle: false };
+    }
+    if (cleared && stars >= 3) {
+      return { tier: 'S', title: '肖邦都点头', line: '手速真有点东西，肖邦听了都点头，敢不敢冲下一首更狠的？', recommendTwinkle: false };
+    }
+    if (cleared && stars <= 2) {
+      return { tier: 'A', title: '入门稳过', line: '入门热身稳过了！想拿 S 以上，去挑《卡农》或《野蜂飞舞》证明手速！', recommendTwinkle: false };
+    }
+    if (cleared || (stars >= 5 && progressPct >= 65)) {
+      return { tier: 'A', title: '手速挺能打', line: '不错，已经把一大片手残党甩后面了，差一口气就能拿 S！', recommendTwinkle: false };
+    }
+    if (progressPct >= 35) {
+      return { tier: 'B', title: '手指还不够利索', line: '勉强能听出是个调，就是手指头还不够利索，再来一把把场子找回来？', recommendTwinkle: false };
+    }
+    if (progressPct >= 12) {
+      if (stats.songId === 'twinkle') {
+        return { tier: 'C', title: '小星星都翻车', line: '连《小星星》都按翻车了？小婴儿，先慢下来再练一遍吧！', recommendTwinkle: false };
+      }
+      return { tier: 'C', title: '小星星预备役', line: '看来你只适合弹小星星，来吧！小婴儿！', recommendTwinkle: true };
+    }
+    if (stats.songId === 'twinkle') {
+      return { tier: 'D', title: '小星星秒躺', line: '连《小星星》刚摸两下就没了？小婴儿，稳住手指头再来！', recommendTwinkle: false };
+    }
+    return { tier: 'D', title: '开局秒躺', line: '刚摸两下就没了？看来你只适合弹小星星，来吧！小婴儿！', recommendTwinkle: true };
+  }
+
   function evaluateRank(stats) {
-    const tps = Number(stats.tps || 0), acc = Number(stats.accuracy || 0);
-    const crowns = Number(stats.crowns || 0), hit = Number(stats.hitCount || 0);
-    if (stats.endless && hit >= 160 && tps >= 7.0) {
-      return { title: '人间物理外挂 · 蜂群之主', taunt: `野蜂飞舞连斩 ${hit} 块、手速 ${tps.toFixed(1)} 块/秒，评论区贴图来战！` };
-    }
-    if (crowns >= 3 && acc >= 93 && tps >= 5.0) {
-      return { title: '极光大宗师 · 疾风残影手', taunt: `三皇冠 ${acc}% 精准率 + ${stats.maxCombo} 连击！不服评论区发图破纪录！` };
-    }
-    if (crowns >= 2 || tps >= 4.4) {
-      return { title: '霓虹指弹高手 · 节奏脉冲师', taunt: `单指手速 ${tps.toFixed(1)} 块/秒，距离满星三皇冠只差一步之遥！` };
-    }
-    if (crowns >= 1 || hit >= 24) {
-      return { title: '赛博乐手 · 节拍觉醒中', taunt: `拿下 ${hit} 个音符、最高 ${stats.maxCombo} 连击，敢不敢挑战野蜂飞舞？` };
-    }
-    return { title: '一指禅热身中 · 节奏萌新', taunt: `手速 ${tps.toFixed(1)} 块/秒，刚摸到琴键就翻车了，再来一把找回场子！` };
+    const t = evaluateTier(stats);
+    return { tier: t.tier, title: `${t.tier} · ${t.title}`, taunt: t.line, recommendTwinkle: t.recommendTwinkle };
   }
 
   function getSongById(id) { return SONGS.find(s => s.id === id) || SONGS[0]; }
-  const api = { SONGS, noteToMidi, midiToFreq, parseScoreTokens, compileLoop, buildTaunt, evaluateRank, getSongById };
+  const api = { SONGS, noteToMidi, midiToFreq, parseScoreTokens, compileLoop, buildTaunt, evaluateTier, evaluateRank, getSongById };
   if (typeof globalThis !== 'undefined') globalThis.__PIANO_SONGS__ = api;
   return api;
 })();
@@ -883,7 +1046,7 @@ const PianoStageRender = (() => {
 // 琴块离屏 Sprite 预缓存与 120fps 零分配渲染调度（普通键/双押/长按/红雷/抖音大号脉冲首键）
 const PianoRender = (() => {
   const S = PianoStageRender, M = S.metrics;
-  const spr = { dpr: 0, w: 0, tap: null, chord: null, missed: null, hero: null, bomb: null, bombBoom: null, popPerf: null, popGreat: null, holdBodyIdle: null, holdBodyAct: null, holdBodyBrk: null, holdCapIdle: null, holdCapAct: null, holdCapBrk: null };
+  const spr = { dpr: 0, w: 0, tap: null, chord: null, missed: null, hero: null, heroBee: null, bomb: null, bombBoom: null, popPerf: null, popGreat: null, holdBodyIdle: null, holdBodyAct: null, holdBodyBrk: null, holdCapIdle: null, holdCapAct: null, holdCapBrk: null };
 
   function buildTapSprite(w, h, dpr, mode) {
     const o = S.makeCanvas(w + 4, h + 4, dpr); if (!o || !o.g) return null;
@@ -901,17 +1064,27 @@ const PianoRender = (() => {
     return o.c;
   }
 
-  function buildHeroStartSprite(w, h, dpr) {
+  function buildHeroStartSprite(w, h, dpr, isBee) {
     const pad = 4, o = S.makeCanvas(w + pad * 2, h + pad * 2, dpr); if (!o || !o.g) return null;
     const g = o.g, x = pad, y = pad, grad = g.createLinearGradient(x, y, x, y + h);
-    grad.addColorStop(0, '#2ff2ff'); grad.addColorStop(0.42, '#2452b8'); grad.addColorStop(1, '#121c52');
+    if (isBee) {
+      grad.addColorStop(0, '#ff4d8c'); grad.addColorStop(0.45, '#591b6b'); grad.addColorStop(1, '#1a0c38');
+    } else {
+      grad.addColorStop(0, '#2ff2ff'); grad.addColorStop(0.42, '#2452b8'); grad.addColorStop(1, '#121c52');
+    }
     S.roundRect(g, x, y, w, h, 15); g.fillStyle = grad; g.fill();
     g.strokeStyle = '#ffe985'; g.lineWidth = 2.8; g.stroke();
     S.roundRect(g, x + 7, y + 7, w - 14, 8, 4); g.fillStyle = 'rgba(255,244,186,0.95)'; g.fill();
-    S.roundRect(g, x + 12, y + h - 10, w - 24, 4, 2); g.fillStyle = 'rgba(114,250,255,0.88)'; g.fill();
+    S.roundRect(g, x + 12, y + h - 10, w - 24, 4, 2); g.fillStyle = isBee ? 'rgba(255,140,196,0.9)' : 'rgba(114,250,255,0.88)'; g.fill();
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#ffffff'; g.font = '900 13.5px system-ui, sans-serif'; g.fillText('▶ 点我开弹', x + w / 2, y + h * 0.44);
-    g.fillStyle = '#ffe985'; g.font = '800 10.5px system-ui, sans-serif'; g.fillText('👆 点这里开始', x + w / 2, y + h * 0.69);
+    if (isBee) {
+      g.fillStyle = '#ffffff'; g.font = '900 13px system-ui, sans-serif'; g.fillText('▶ 点我开弹', x + w / 2, y + h * 0.36);
+      g.fillStyle = '#ffe985'; g.font = '800 10px system-ui, sans-serif'; g.fillText('👆 不信邪就来', x + w / 2, y + h * 0.58);
+      g.fillStyle = '#ffd5f0'; g.font = '900 11px system-ui, sans-serif'; g.fillText('试野蜂飞舞', x + w / 2, y + h * 0.74);
+    } else {
+      g.fillStyle = '#ffffff'; g.font = '900 13.5px system-ui, sans-serif'; g.fillText('▶ 点我开弹', x + w / 2, y + h * 0.44);
+      g.fillStyle = '#ffe985'; g.font = '800 10.5px system-ui, sans-serif'; g.fillText('👆 点这里开始', x + w / 2, y + h * 0.69);
+    }
     return o.c;
   }
 
@@ -968,7 +1141,8 @@ const PianoRender = (() => {
     if (spr.dpr === dpr && spr.w === w && spr.tap) return;
     spr.dpr = dpr; spr.w = w;
     spr.tap = buildTapSprite(w, M.TILE_H, dpr, 'tap'); spr.chord = buildTapSprite(w, M.TILE_H, dpr, 'chord');
-    spr.missed = buildTapSprite(w, M.TILE_H, dpr, 'missed'); spr.hero = buildHeroStartSprite(w + 4, M.TILE_H + 22, dpr);
+    spr.missed = buildTapSprite(w, M.TILE_H, dpr, 'missed');
+    spr.hero = buildHeroStartSprite(w + 4, M.TILE_H + 22, dpr, false); spr.heroBee = buildHeroStartSprite(w + 4, M.TILE_H + 22, dpr, true);
     spr.bomb = buildBombSprite(w, M.BOMB_H, dpr, false); spr.bombBoom = buildBombSprite(w, M.BOMB_H, dpr, true);
     spr.holdBodyIdle = buildHoldBody(w, dpr, 'idle'); spr.holdBodyAct = buildHoldBody(w, dpr, 'active'); spr.holdBodyBrk = buildHoldBody(w, dpr, 'broken');
     spr.holdCapIdle = buildHoldCap(w, dpr, 'idle'); spr.holdCapAct = buildHoldCap(w, dpr, 'active'); spr.holdCapBrk = buildHoldCap(w, dpr, 'broken');
@@ -977,16 +1151,17 @@ const PianoRender = (() => {
 
   function syncViewport(cssW, cssH, dpr = 1) { const m = S.syncViewport(cssW, cssH, dpr); rebuildSprites(dpr); return m; }
 
-  function drawHeroReadyTile(ctx, x, w, drawBottom, now) {
+  function drawHeroReadyTile(ctx, x, w, drawBottom, now, isBee) {
     const heroW = w + 4, heroH = M.TILE_H + 22, hx = x - 2, hy = drawBottom - heroH;
     const p1 = (now * 1.15) % 1, p2 = (p1 + 0.5) % 1;
     for (let k = 0; k < 2; k++) {
       const p = k === 0 ? p1 : p2, exp = 4 + p * 22;
-      ctx.globalAlpha = (1 - p) * 0.58; ctx.strokeStyle = k === 0 ? '#7efaff' : '#ffe47a'; ctx.lineWidth = 2.6;
+      ctx.globalAlpha = (1 - p) * 0.62; ctx.strokeStyle = k === 0 ? (isBee ? '#ff62a8' : '#7efaff') : '#ffe47a'; ctx.lineWidth = 2.6;
       S.roundRect(ctx, hx - exp, hy - exp, heroW + exp * 2, heroH + exp * 2, 18 + p * 6); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    if (spr.hero) ctx.drawImage(spr.hero, hx - 4, hy - 4 + Math.sin(now * 4.2) * 2.5, heroW + 8, heroH + 8);
+    const heroSpr = isBee ? spr.heroBee : spr.hero;
+    if (heroSpr) ctx.drawImage(heroSpr, hx - 4, hy - 4 + Math.sin(now * 4.2) * 2.5, heroW + 8, heroH + 8);
   }
 
   function drawHoldFast(ctx, n, x, w, drawTop, drawBottom, now) {
@@ -1024,7 +1199,7 @@ const PianoRender = (() => {
       if (drawTop > M.H + 36) continue;
       const x = S.laneX(n.lane) + 6, isMissed = Boolean(st.failInfo && st.failInfo.noteId === n.id);
       if (isHold) drawHoldFast(ctx, n, x, w, drawTop, drawBottom, now);
-      else if (st.phase === 'ready' && n.id === st.firstNoteId) drawHeroReadyTile(ctx, x, w, drawBottom, now);
+      else if (st.phase === 'ready' && n.id === st.firstNoteId) drawHeroReadyTile(ctx, x, w, drawBottom, now, Boolean(st.song && st.song.id === 'bumblebee'));
       else { const s = isMissed ? spr.missed : (n.isChord ? spr.chord : spr.tap); if (s) ctx.drawImage(s, x - 2, drawBottom - tileH - 2, w + 4, tileH + 4); }
     }
 
@@ -1159,7 +1334,7 @@ const PianoShareCard = (() => {
     ctx.font = '900 102px system-ui, sans-serif';
     ctx.fillText(String(stats.score), 375, 396);
 
-    // 确定性段位称号徽章
+    // 7 档真实评级称号徽章
     roundRect(ctx, 115, 428, 520, 58, 29);
     const pillG = ctx.createLinearGradient(115, 428, 635, 428);
     pillG.addColorStop(0, '#5ef4ff');
@@ -1426,13 +1601,14 @@ const PianoCore = (() => {
     persistSave();
     const stats = {
       songId: state.song.id, songTitle: state.song.title, shortTitle: state.song.shortTitle || state.song.title,
-      bpm: state.song.bpm, peakBpm: state.peakBpm, endless: state.song.endless, cleared, score: state.score, crowns,
+      stars: state.song.stars, bpm: state.song.bpm, peakBpm: state.peakBpm, endless: state.song.endless, cleared, score: state.score, crowns,
       accuracy: acc, maxCombo: state.maxCombo, perfect: state.perfect, great: state.great, hitCount: state.hitCount,
       totalNotes: total, notesLeft: Math.max(0, total - state.hitCount), tps, progressPct, isNewBest, prevBestScore: prev.bestScore,
       songFails, failType: state.failInfo?.type || 'miss', failLane: state.failInfo?.lane ?? 0,
       failReason: cleared ? '' : (state.failInfo?.label || '节奏中断'), hitHistory: state.hitHistory.slice()
     };
-    Object.assign(stats, PianoSongs.buildTaunt(stats), { rank: PianoSongs.evaluateRank(stats) });
+    const tierInfo = PianoSongs.evaluateTier(stats);
+    Object.assign(stats, PianoSongs.buildTaunt(stats), { tierInfo, rank: PianoSongs.evaluateRank(stats) });
     state.lastResult = stats; if (cleared) PianoAudio.playWinFanfare(); if (hooks.onResult) hooks.onResult(stats);
   }
 
@@ -1486,7 +1662,7 @@ const PianoCore = (() => {
 })();
 
 // === app_ui.js ===
-// 极光钢琴块 UI 编排：零 DOM 抖动、resize 缓存 rect、EMA 平滑防抖时钟与清爽通关/失败分流结算
+// 极光钢琴块 UI 编排：开局直上《野蜂飞舞》、零 DOM 抖动、EMA 平滑时钟与 7 档评级分流结算
 const PianoAppUI = (() => {
   const KEY_TO_LANE = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
   const $ = (id) => document.getElementById(id);
@@ -1508,10 +1684,10 @@ const PianoAppUI = (() => {
     box.innerHTML = PianoSongs.SONGS.map((s) => {
       const rec = st.save.songs[s.id] || { bestScore: 0, crowns: 0 }; totalCrowns += rec.crowns;
       const crownHtml = [1, 2, 3].map(c => `<span class="${c <= rec.crowns ? '' : 'dim'}">👑</span>`).join('');
-      return `<button class="song-card ${s.endless ? 'endless' : ''}" data-song="${s.id}" type="button">
+      return `<button class="song-card ${s.stars >= 6 ? 'hell' : ''}" data-song="${s.id}" type="button">
         <div class="sc-left">
           <div class="sc-title-row"><span class="sc-num">${s.index}</span><span class="sc-name">${s.shortTitle || s.title}</span></div>
-          <div class="sc-meta"><span class="sc-diff">${s.diffLabel}</span><span>${rec.bestScore > 0 ? `最高 ${rec.bestScore}` : '点击即弹'}</span></div>
+          <div class="sc-meta"><span class="sc-diff">${s.diffLabel}</span><span>${rec.bestScore > 0 ? `最高 ${rec.bestScore}` : `${s.bpm} BPM`}</span></div>
         </div>
         <div class="sc-right"><div class="sc-crowns">${crownHtml}</div><span class="sc-play">开弹 ▸</span></div>
       </button>`;
@@ -1523,7 +1699,7 @@ const PianoAppUI = (() => {
 
   function renderQuickSongDrawer(currentSongId) {
     const drawer = $('resSongDrawer'); if (!drawer) return;
-    drawer.innerHTML = PianoSongs.SONGS.map((s) => `<button class="qs-item${s.id === currentSongId ? ' active' : ''}" data-song="${s.id}" type="button"><span>${s.index}. ${s.shortTitle || s.title}</span><span class="qs-diff">${s.diffLabel}</span></button>`).join('');
+    drawer.innerHTML = PianoSongs.SONGS.map((s) => `<button class="qs-item${s.stars >= 6 ? ' hell' : ''}${s.id === currentSongId ? ' active' : ''}" data-song="${s.id}" type="button"><span>${s.index}. ${s.shortTitle || s.title}</span><span class="qs-diff">${s.diffLabel}</span></button>`).join('');
     drawer.querySelectorAll('.qs-item').forEach(btn => btn.addEventListener('click', () => { PianoAudio.ensure(); launchSong(btn.dataset.song); }));
   }
 
@@ -1533,16 +1709,28 @@ const PianoAppUI = (() => {
     const s = PianoCore.state.song;
     ['menuOverlay', 'pauseOverlay', 'resultOverlay', 'resSongDrawer'].forEach(id => $(id).classList.add('hidden'));
     $('playHud').classList.remove('hidden'); $('readyHeader').classList.remove('hidden'); $('btnPause').classList.add('hidden');
-    $('hudSongName').textContent = `${s.shortTitle || s.title} · ${s.diffLabel}`;
+    const pill = $('hudSongName');
+    pill.textContent = `${s.shortTitle || s.title} · ${s.diffLabel}`;
+    pill.classList.toggle('hell-pill', s.stars >= 6);
+    $('readyGuide').textContent = s.id === 'bumblebee'
+      ? '👆 不信邪就来试野蜂飞舞 · 避开红雷'
+      : (s.stars >= 6 ? `⚡ ${s.bpm} BPM 地狱级挑战 · 避开红雷` : (s.index < 3 ? '点下落音块弹钢琴 · 稳住连击' : '点下落音块弹钢琴 · 避开红雷'));
   }
 
   function showResultModal(res) {
     const card = $('resCard'), winBox = $('resWinActions'), failBox = $('resFailActions');
+    const tInfo = res.tierInfo || PianoSongs.evaluateTier(res);
     $('playHud').classList.add('hidden'); $('resultOverlay').classList.remove('hidden'); $('resSongDrawer').classList.add('hidden');
     card.classList.toggle('is-win', Boolean(res.cleared)); card.classList.toggle('is-fail', !res.cleared);
+
+    const badge = $('resTierBadge');
+    badge.textContent = tInfo.tier;
+    badge.className = `tier-badge tier-${tInfo.tier.toLowerCase()}`;
+    $('resTierLine').textContent = tInfo.line;
+
     const idx = PianoSongs.SONGS.findIndex(s => s.id === res.songId);
     const nextSong = idx >= 0 && idx < PianoSongs.SONGS.length - 1 ? PianoSongs.SONGS[idx + 1] : null;
-    $('resSummary').textContent = `《${res.shortTitle || res.songTitle}》 · 得分 ${res.score} · 最高连击 ${res.maxCombo}`;
+    $('resSummary').textContent = `《${res.shortTitle || res.songTitle}》 · 得分 ${res.score} · 精准 ${res.accuracy}% · 连击 ${res.maxCombo}`;
     $('resNewBest').classList.toggle('hidden', !(res.isNewBest && (res.cleared || res.hitCount >= 12)));
 
     if (res.cleared) {
@@ -1550,11 +1738,14 @@ const PianoAppUI = (() => {
       $('resTitle').textContent = '🎉 演奏通关！';
       $('resCrowns').classList.remove('hidden');
       $('resCrowns').innerHTML = [1, 2, 3].map(c => `<span class="${c <= res.crowns ? '' : 'dim'}">👑</span>`).join(' ');
-      if (nextSong) { currentNextSongId = nextSong.id; $('btnChallengeNext').textContent = `🔥 挑战更难曲目：《${nextSong.shortTitle || nextSong.title}》 →`; }
-      else { currentNextSongId = null; $('btnChallengeNext').textContent = '🏆 全曲制霸！换首曲子再秀一把'; }
+      if (nextSong) { currentNextSongId = nextSong.id; $('btnChallengeNext').textContent = `🔥 挑战更难：《${nextSong.shortTitle || nextSong.title}》 →`; }
+      else { currentNextSongId = null; $('btnChallengeNext').textContent = '🏆 十曲封神！自选曲目再秀一把'; }
     } else {
       winBox.classList.add('hidden'); failBox.classList.remove('hidden'); currentNextSongId = null; $('resCrowns').classList.add('hidden');
-      $('resTitle').textContent = res.failType === 'bomb' ? '💥 误踩红雷断弦！' : (res.endless ? `💥 狂飙 ${res.hitCount} 键断弦！` : `💥 差 ${Math.max(1, res.notesLeft)} 键就通关了！`);
+      $('resTitle').textContent = res.failType === 'bomb'
+        ? '💥 误踩红雷断弦！'
+        : (res.hitCount <= 6 ? `💥 刚弹 ${res.hitCount} 键就断弦了！` : `💥 推进 ${res.progressPct}% · 差 ${Math.max(1, res.notesLeft)} 键通关`);
+      $('btnGoTwinkle').classList.toggle('hidden', !(tInfo.recommendTwinkle && res.songId !== 'twinkle'));
     }
     renderQuickSongDrawer(res.songId);
   }
@@ -1653,11 +1844,13 @@ const PianoAppUI = (() => {
     $('btnWinPickSong').addEventListener('click', toggleDrawer);
     $('btnWinReplay').addEventListener('click', () => launchSong(PianoCore.state.song.id));
     $('btnFailRetry').addEventListener('click', () => launchSong(PianoCore.state.song.id));
+    $('btnGoTwinkle').addEventListener('click', () => { PianoAudio.ensure(); launchSong('twinkle'); });
     $('btnFailPickSong').addEventListener('click', toggleDrawer);
     document.addEventListener('visibilitychange', () => { if (document.hidden && PianoCore.state.phase === 'playing') togglePause(); });
 
     if (PianoCore.state.save.muted) { PianoAudio.setMuted(true); $('btnMute').textContent = '🔇'; $('btnMenuMute').textContent = '🔇 静音中'; }
-    renderSongList(); launchSong(PianoSongs.SONGS[0].id);
+    renderSongList();
+    launchSong('bumblebee');
 
     // 高精度 performance.now() + 单帧尖峰钳制 + 轻量 EMA 阻尼平滑时钟（彻底消除瞬移抖动感）
     let lastMs = performance.now(), emaDt = 1 / 60;
@@ -1679,6 +1872,7 @@ const PianoAppUI = (() => {
   if (typeof globalThis !== 'undefined') globalThis.__PIANO_APP__ = api;
   return api;
 })();
+
   </script>
 
 <!-- MOBILE_HUB_ADAPTER -->
