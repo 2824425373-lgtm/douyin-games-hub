@@ -1,0 +1,6007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>无双割草：千军破</title>
+<style>
+:root {
+  --ink-bg: #10141b;
+  --ink-panel: rgba(16, 20, 29, 0.90);
+  --ink-card: rgba(24, 30, 42, 0.96);
+  --crimson: #e03c3c;
+  --crimson-bright: #ff574d;
+  --crimson-deep: #8c1c20;
+  --gold: #f2c464;
+  --gold-bright: #ffe294;
+  --jade: #3cd4a8;
+  --jade-bright: #7af0cc;
+  --purple-evo: #c084fc;
+  --ivory: #f6efe2;
+  --muted: #a9b4c4;
+  --safe-top: max(env(safe-area-inset-top, 0px), 12px);
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0a0d12;
+  color: var(--ivory);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  touch-action: none;
+}
+
+#game-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--ink-bg);
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* ===== IN-GAME HUD ===== */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--safe-top) 12px var(--safe-bottom);
+  transition: opacity 0.25s ease;
+}
+
+#hud.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-top-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* XP bar across top */
+.xp-bar-wrap {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  background: rgba(10, 14, 21, 0.86);
+  border: 1px solid rgba(242, 196, 100, 0.45);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+.xp-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1ea37c 0%, #3cd4a8 55%, #b8ffea 100%);
+  border-radius: 999px;
+  transition: width 0.12s linear;
+  box-shadow: 0 0 10px rgba(60, 212, 168, 0.65);
+}
+
+.xp-bar-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+}
+
+/* Top stat row */
+.hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: rgba(14, 19, 28, 0.82);
+  border: 1px solid rgba(242, 196, 100, 0.30);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hud-pill .tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  opacity: 0.92;
+}
+
+.hud-timer {
+  font-size: 15px;
+  letter-spacing: 0.8px;
+  color: var(--gold-bright);
+  border-color: rgba(242, 196, 100, 0.55);
+  background: linear-gradient(180deg, rgba(44, 22, 24, 0.88), rgba(16, 20, 29, 0.88));
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(242, 196, 100, 0.42);
+  background: linear-gradient(180deg, rgba(35, 42, 56, 0.92), rgba(17, 21, 30, 0.94));
+  color: var(--gold-bright);
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn.muted {
+  color: #7c8799;
+  border-color: rgba(124, 135, 153, 0.4);
+}
+
+/* Equipment mini-slots under top bar */
+.hud-slots-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.slot-group {
+  display: flex;
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+
+.mini-slot {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: rgba(14, 19, 28, 0.80);
+  border: 1px solid rgba(242, 196, 100, 0.30);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--ivory);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mini-slot.passive {
+  border-color: rgba(60, 212, 168, 0.34);
+}
+
+.mini-slot.evo {
+  border-color: #facc15;
+  background: linear-gradient(135deg, rgba(140, 28, 32, 0.92), rgba(92, 33, 140, 0.92));
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+}
+
+.mini-slot.empty {
+  opacity: 0.35;
+}
+
+.mini-slot .slot-lv {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 900;
+  color: var(--gold-bright);
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Boss HP bar */
+#boss-bar-wrap {
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(56, 12, 18, 0.92), rgba(22, 10, 14, 0.92));
+  border: 1px solid rgba(255, 87, 77, 0.72);
+  box-shadow: 0 4px 18px rgba(224, 60, 60, 0.35);
+}
+
+#boss-bar-wrap.active {
+  display: flex;
+}
+
+.boss-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffd7c2;
+  letter-spacing: 0.6px;
+}
+
+.boss-hp-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  border: 1px solid rgba(255, 196, 120, 0.35);
+}
+
+.boss-hp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #b91c1c, #ff4d4d 55%, #fbbf24);
+  transition: width 0.08s linear;
+}
+
+/* Floating combo / wave toast */
+#wave-toast {
+  align-self: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(16, 20, 29, 0.85);
+  border: 1px solid rgba(242, 196, 100, 0.45);
+  color: var(--gold-bright);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#wave-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Bottom subtle status bar (safe above thumb) */
+.hud-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hp-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(14, 19, 28, 0.82);
+  border: 1px solid rgba(224, 60, 60, 0.48);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hp-bar-mini {
+  width: 78px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.hp-bar-mini-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #dc2626, #fb7185);
+  transition: width 0.1s linear;
+}
+
+.combo-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(14, 19, 28, 0.82);
+  border: 1px solid rgba(60, 212, 168, 0.42);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--jade-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== BOSS WARNING BANNER ===== */
+#boss-warning {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  z-index: 30;
+  pointer-events: none;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(90deg, rgba(100, 12, 18, 0.05), rgba(140, 18, 24, 0.94) 18%, rgba(140, 18, 24, 0.94) 82%, rgba(100, 12, 18, 0.05));
+  border-top: 3px solid var(--gold);
+  border-bottom: 3px solid var(--gold);
+  padding: 12px 16px;
+  box-shadow: 0 0 40px rgba(224, 60, 60, 0.75);
+}
+
+#boss-warning.active {
+  display: flex;
+  animation: warnPulse 0.45s ease-in-out infinite alternate;
+}
+
+.warn-stripe {
+  width: 100%;
+  height: 5px;
+  margin: 2px 0;
+  background: repeating-linear-gradient(-45deg, #f2c464 0 10px, #1a0b0d 10px 20px);
+  opacity: 0.9;
+}
+
+.warn-title {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+.warn-sub {
+  margin-top: 2px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffd7c2;
+  letter-spacing: 1px;
+}
+
+@keyframes warnPulse {
+  from { transform: scale(0.99); opacity: 0.9; }
+  to { transform: scale(1.02); opacity: 1; }
+}
+
+/* ===== FULL-SCREEN OVERLAYS ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 6px) 16px calc(var(--safe-bottom) + 12px);
+  background: radial-gradient(circle at 50% 38%, rgba(16, 20, 29, 0.25) 0%, rgba(10, 13, 19, 0.72) 66%, rgba(8, 10, 15, 0.94) 100%);
+  transition: opacity 0.25s ease;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+/* ===== TITLE SCREEN ===== */
+.title-top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.best-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(15, 20, 30, 0.85);
+  border: 1px solid rgba(242, 196, 100, 0.42);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.title-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 6px;
+  margin-bottom: auto;
+  padding-top: 12px;
+}
+
+.seal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(140, 28, 32, 0.92), rgba(190, 42, 42, 0.92));
+  border: 1px solid rgba(255, 226, 148, 0.65);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #fff3d1;
+  box-shadow: 0 4px 16px rgba(180, 30, 30, 0.5);
+}
+
+.main-title {
+  margin-top: 10px;
+  font-size: 40px;
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: 3px;
+  background: linear-gradient(180deg, #fff8e3 0%, #f5cb6e 52%, #d97a36 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.92));
+}
+
+.sub-title {
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: var(--jade-bright);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+.tagline {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #d6deea;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(14, 19, 28, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.title-panel {
+  width: 100%;
+  border-radius: 16px;
+  padding: 14px 14px 16px;
+  background: linear-gradient(180deg, rgba(20, 26, 37, 0.92), rgba(12, 16, 24, 0.96));
+  border: 1px solid rgba(242, 196, 100, 0.42);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 232, 168, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.panel-sec-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.panel-sec-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgba(25, 32, 46, 0.85);
+  border: 1px solid rgba(169, 180, 196, 0.24);
+  color: #d3dce9;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mode-btn .m-name {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.mode-btn .m-sub {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mode-btn.active {
+  background: linear-gradient(180deg, rgba(154, 32, 36, 0.90), rgba(88, 18, 24, 0.94));
+  border-color: var(--gold);
+  color: #fff6de;
+  box-shadow: 0 0 14px rgba(224, 60, 60, 0.45);
+}
+
+.mode-btn.active .m-sub {
+  color: #ffd9a0;
+}
+
+.starter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.starter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 6px;
+  border-radius: 9px;
+  background: rgba(22, 30, 42, 0.84);
+  border: 1px solid rgba(60, 212, 168, 0.24);
+  color: #cde8df;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.starter-btn.active {
+  background: linear-gradient(180deg, rgba(24, 110, 88, 0.92), rgba(14, 64, 54, 0.94));
+  border-color: var(--jade-bright);
+  color: #eafff8;
+  box-shadow: 0 0 12px rgba(60, 212, 168, 0.35);
+}
+
+.cta-primary {
+  width: 100%;
+  height: 52px;
+  border-radius: 12px;
+  border: 1.5px solid #ffe49e;
+  background: linear-gradient(180deg, #e7463e 0%, #b51f24 55%, #841419 100%);
+  color: #fff9ea;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(224, 60, 60, 0.5), inset 0 1px 0 rgba(255, 240, 195, 0.5);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.cta-primary:active {
+  transform: scale(0.97);
+}
+
+.cta-secondary {
+  width: 100%;
+  height: 44px;
+  border-radius: 11px;
+  border: 1px solid rgba(60, 212, 168, 0.55);
+  background: linear-gradient(180deg, rgba(24, 96, 80, 0.92), rgba(14, 56, 48, 0.95));
+  color: #e8fff7;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.cta-secondary:active {
+  transform: scale(0.97);
+}
+
+.cta-ghost {
+  width: 100%;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 196, 100, 0.35);
+  background: rgba(24, 31, 45, 0.85);
+  color: var(--ivory);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.controls-foot {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ===== LEVEL UP 3-CHOICE DRAFT MODAL ===== */
+#draft-modal {
+  justify-content: center;
+  gap: 12px;
+  background: rgba(8, 11, 17, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.draft-header {
+  text-align: center;
+}
+
+.draft-kicker {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(242, 196, 100, 0.16);
+  border: 1px solid rgba(242, 196, 100, 0.5);
+  color: var(--gold-bright);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.draft-title {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.draft-cards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.draft-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(28, 35, 50, 0.97), rgba(16, 21, 32, 0.98));
+  border: 1.5px solid rgba(242, 196, 100, 0.44);
+  color: var(--ivory);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  animation: cardPop 0.3s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.draft-card:nth-child(2) { animation-delay: 0.055s; }
+.draft-card:nth-child(3) { animation-delay: 0.11s; }
+
+.draft-card.locked {
+  pointer-events: none;
+}
+
+.draft-card.evo-card {
+  background: linear-gradient(135deg, rgba(96, 24, 48, 0.96), rgba(45, 19, 76, 0.98));
+  border: 2px solid #facc15;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.45);
+}
+
+.draft-card.passive-card {
+  border-color: rgba(60, 212, 168, 0.55);
+}
+
+.draft-card:active {
+  transform: scale(0.98);
+}
+
+@keyframes cardPop {
+  from { opacity: 0; transform: translateY(18px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-glyph {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 900;
+  border: 1.5px solid rgba(255, 232, 168, 0.45);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.45));
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.card-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff6e0;
+}
+
+.card-badge {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge-evo {
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  color: #1f0a12;
+}
+
+.badge-new {
+  background: #10b981;
+  color: #05221a;
+}
+
+.badge-up {
+  background: rgba(242, 196, 100, 0.22);
+  border: 1px solid rgba(242, 196, 100, 0.55);
+  color: var(--gold-bright);
+}
+
+.card-desc {
+  font-size: 12px;
+  line-height: 1.38;
+  color: #dce4f0;
+  font-weight: 600;
+}
+
+.card-syn {
+  font-size: 11px;
+  color: var(--jade-bright);
+  font-weight: 700;
+}
+
+.draft-card.evo-card .card-syn {
+  color: #fde047;
+}
+
+/* ===== PAUSE & RESULT MODALS ===== */
+.modal-card {
+  width: 100%;
+  border-radius: 18px;
+  padding: 18px 16px;
+  background: linear-gradient(180deg, rgba(22, 28, 40, 0.96), rgba(12, 16, 24, 0.98));
+  border: 1.5px solid rgba(242, 196, 100, 0.5);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+#pause-modal, #result-modal {
+  justify-content: center;
+  background: rgba(8, 11, 17, 0.80);
+  backdrop-filter: blur(4px);
+}
+
+.modal-head {
+  text-align: center;
+}
+
+.modal-title {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--gold-bright);
+}
+
+.modal-title.victory {
+  background: linear-gradient(180deg, #fff8d6, #f5c352, #e07b32);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.modal-title.defeat {
+  color: var(--crimson-bright);
+}
+
+.modal-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.stat-box {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(12, 16, 24, 0.85);
+  border: 1px solid rgba(242, 196, 100, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-k {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.stat-v {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-v.gold { color: var(--gold-bright); }
+.stat-v.jade { color: var(--jade-bright); }
+
+.build-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.build-chip {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(25, 33, 48, 0.9);
+  border: 1px solid rgba(242, 196, 100, 0.32);
+  font-size: 11px;
+  font-weight: 800;
+  color: #f4ebd8;
+}
+
+.build-chip.evo {
+  border-color: #facc15;
+  background: linear-gradient(90deg, rgba(136, 26, 40, 0.92), rgba(88, 28, 135, 0.92));
+  color: #fef08a;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Chest evolution celebratory banner */
+#evo-banner {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 22%;
+  z-index: 28;
+  pointer-events: none;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(112, 22, 42, 0.95), rgba(56, 20, 96, 0.95));
+  border: 2px solid #facc15;
+  box-shadow: 0 0 32px rgba(250, 204, 21, 0.65);
+}
+
+#evo-banner.show {
+  display: flex;
+  animation: cardPop 0.35s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+
+.evo-b-kicker {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #fde047;
+}
+
+.evo-b-name {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #fffbe6;
+  letter-spacing: 2px;
+}
+
+.evo-b-desc {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #f3e8ff;
+  font-weight: 700;
+}
+
+</style>
+</head>
+<body>
+<div id="game-shell">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top-wrap">
+      <div class="xp-bar-wrap">
+        <div id="xp-fill" class="xp-bar-fill"></div>
+        <div class="xp-bar-label">
+          <span id="xp-level">Lv.1</span>
+          <span id="xp-pct">0%</span>
+        </div>
+      </div>
+
+      <div class="hud-bar">
+        <div class="hud-pill"><span class="tag">斩敌</span><span id="hud-kills">0</span></div>
+        <div id="hud-timer" class="hud-pill hud-timer">00:00</div>
+        <div class="hud-pill"><span class="tag">战功</span><span id="hud-score">0</span></div>
+        <div class="hud-actions">
+          <button id="btn-mute" type="button" class="icon-btn mute-sync" aria-label="静音">音</button>
+          <button id="btn-pause" type="button" class="icon-btn" aria-label="暂停">停</button>
+        </div>
+      </div>
+
+      <div class="hud-slots-row">
+        <div id="weapon-slots" class="slot-group"></div>
+        <div id="passive-slots" class="slot-group"></div>
+      </div>
+
+      <div id="boss-bar-wrap">
+        <div class="boss-bar-head">
+          <span id="boss-name">修罗魔尊·项天煞</span>
+          <span id="boss-hp-txt">28000 / 28000</span>
+        </div>
+        <div class="boss-hp-track">
+          <div id="boss-hp-fill" class="boss-hp-fill"></div>
+        </div>
+      </div>
+
+      <div id="wave-toast">第 1 波 · 初入墨阵</div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hp-pill">
+        <span>气血</span>
+        <div class="hp-bar-mini"><div id="hud-hp-fill" class="hp-bar-mini-fill"></div></div>
+        <span id="hud-hp-txt">120/120</span>
+      </div>
+      <div id="hud-combo" class="combo-badge">0 敌阵</div>
+    </div>
+  </div>
+
+  <!-- Boss Warning Banner -->
+  <div id="boss-warning">
+    <div class="warn-stripe"></div>
+    <div id="warn-title" class="warn-title">⚠ 警报 · 修罗魔尊·项天煞 降临 ⚠</div>
+    <div id="warn-sub" class="warn-sub">终极决战 · 斩杀魔尊即刻破阵通关！</div>
+    <div class="warn-stripe"></div>
+  </div>
+
+  <!-- Super-Weapon Evolution Celebration Toast -->
+  <div id="evo-banner">
+    <div class="evo-b-kicker">天机觉醒 · 无双蜕变</div>
+    <div id="evo-b-name" class="evo-b-name">乾坤无极轮</div>
+    <div id="evo-b-desc" class="evo-b-desc"></div>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="title-overlay" class="overlay">
+    <div class="title-top-bar">
+      <div id="title-best" class="best-chip">最高战功 0 · 斩敌 0</div>
+      <button id="btn-mute-title" type="button" class="icon-btn mute-sync" aria-label="静音">音</button>
+    </div>
+
+    <div class="title-emblem">
+      <div class="seal-tag">国风武侠 · 肉鸽割草无双</div>
+      <h1 class="main-title">无双割草</h1>
+      <div class="sub-title">千 军 破</div>
+      <div class="tagline">六大武学 × 六大心法 → 超武觉醒横扫千军</div>
+    </div>
+
+    <div class="title-panel">
+      <div class="panel-sec-title">
+        <span>选择战阵模式</span>
+        <span class="panel-sec-hint">240秒魔尊决战 / 无尽冲榜</span>
+      </div>
+      <div class="mode-grid">
+        <button type="button" class="mode-btn active" data-mode="story">
+          <span class="m-name">破阵闯关</span>
+          <span class="m-sub">4分决战魔尊</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="hell">
+          <span class="m-name">修罗炼狱</span>
+          <span class="m-sub">狂潮·1.5x分</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="endless">
+          <span class="m-name">无尽千军</span>
+          <span class="m-sub">无限波冲榜</span>
+        </button>
+      </div>
+
+      <div class="panel-sec-title">
+        <span>初始佩兵</span>
+        <span class="panel-sec-hint">全自动施展 · 局内可集齐六武</span>
+      </div>
+      <div class="starter-grid">
+        <button type="button" class="starter-btn active" data-starter="wheel">回旋金轮</button>
+        <button type="button" class="starter-btn" data-starter="dagger">追踪飞刀</button>
+        <button type="button" class="starter-btn" data-starter="spear">穿心长枪</button>
+      </div>
+
+      <button id="btn-start" type="button" class="cta-primary">立即出击 · 破阵杀敌</button>
+      <div class="controls-foot">单指按住屏幕任意处滑动太极摇杆 · 电脑支持 WASD / 方向键</div>
+    </div>
+  </div>
+
+  <!-- 3-Choice Level-Up Draft Modal -->
+  <div id="draft-modal" class="overlay hidden">
+    <div class="draft-header">
+      <div class="draft-kicker">武学顿悟 · 三择其一</div>
+      <div id="draft-title" class="draft-title">境界突破 · Lv.2</div>
+    </div>
+    <div id="draft-cards" class="draft-cards"></div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="pause-modal" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">战阵暂歇</div>
+        <div id="pause-stats" class="modal-sub">存活 00:00 · 斩敌 0</div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-resume" type="button" class="cta-primary">继续破阵</button>
+        <button id="btn-restart-pause" type="button" class="cta-secondary">重新开局</button>
+        <button id="btn-home-pause" type="button" class="cta-ghost">返回主阵</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory / Game Over Modal -->
+  <div id="result-modal" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div id="result-title" class="modal-title victory">千军皆破 · 功成凯旋</div>
+        <div id="result-sub" class="modal-sub">破阵闯关</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <span class="stat-k">本局战功</span>
+          <span id="res-score" class="stat-v gold">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-k">斩灭妖魔</span>
+          <span id="res-kills" class="stat-v jade">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-k">存活时辰</span>
+          <span id="res-time" class="stat-v">00:00</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-k">最高境界</span>
+          <span id="res-level" class="stat-v">Lv.1</span>
+        </div>
+      </div>
+
+      <div id="result-build" class="build-summary"></div>
+
+      <div class="modal-actions">
+        <button id="btn-continue-endless" type="button" class="cta-secondary" style="display:none;">乘胜追击 · 转入无尽千军</button>
+        <button id="btn-replay" type="button" class="cta-primary">再破千军 · 立刻开局</button>
+        <button id="btn-home-result" type="button" class="cta-ghost">返回主阵</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 《无双割草：千军破》 (38_mow_survivor_blade) — Pure Data & Headless Balance Sim
+// ============================================================================
+const GAME_ID = '38_mow_survivor_blade';
+const GAME_TITLE = '无双割草：千军破';
+const STORAGE_KEY = 'mow_survivor_blade_v1_records';
+
+const MODES = {
+  story: {
+    id: 'story',
+    name: '破阵闯关',
+    sub: '4分决战魔尊',
+    hpMult: 1.0,
+    spawnMult: 1.0,
+    scoreMult: 1.0,
+    endless: false,
+    bossTime: 240,
+  },
+  hell: {
+    id: 'hell',
+    name: '修罗炼狱',
+    sub: '狂潮·1.5x分',
+    hpMult: 1.32,
+    spawnMult: 1.28,
+    scoreMult: 1.5,
+    endless: false,
+    bossTime: 240,
+  },
+  endless: {
+    id: 'endless',
+    name: '无尽千军',
+    sub: '无限波冲榜',
+    hpMult: 1.05,
+    spawnMult: 1.08,
+    scoreMult: 1.25,
+    endless: true,
+    bossTime: 180,
+  },
+};
+
+// 6 Passive Relics (each paired 1:1 with a weapon for Lv.6 Super-Weapon Evolution)
+const PASSIVES = {
+  boots: {
+    id: 'boots',
+    name: '疾风神行靴',
+    short: '靴',
+    color: '#3cd4a8',
+    maxLv: 5,
+    pairWeapon: 'wheel',
+    desc: (lv) => `移速 +${lv * 10}%，武器弹道与转速 +${lv * 12}%`,
+    deltaDesc: () => '移速 +10% · 弹速/转速 +12%',
+  },
+  bracer: {
+    id: 'bracer',
+    name: '迅雷护腕',
+    short: '腕',
+    color: '#60a5fa',
+    maxLv: 5,
+    pairWeapon: 'dagger',
+    desc: (lv) => `全武学冷却缩减 -${lv * 8}%`,
+    deltaDesc: () => '全武学冷却缩减 -8%',
+  },
+  jade: {
+    id: 'jade',
+    name: '聚灵玉佩',
+    short: '玉',
+    color: '#a78bfa',
+    maxLv: 5,
+    pairWeapon: 'thunder',
+    desc: (lv) => `全武学攻击范围与体积 +${lv * 12}%`,
+    deltaDesc: () => '全武学攻击范围 +12%',
+  },
+  scroll: {
+    id: 'scroll',
+    name: '焚天心法',
+    short: '诀',
+    color: '#fb7185',
+    maxLv: 5,
+    pairWeapon: 'flame',
+    desc: (lv) => `全武学最终伤害 +${lv * 12}%`,
+    deltaDesc: () => '全武学最终伤害 +12%',
+  },
+  armor: {
+    id: 'armor',
+    name: '玄铁重甲',
+    short: '甲',
+    color: '#94a3b8',
+    maxLv: 5,
+    pairWeapon: 'ice',
+    desc: (lv) => `生命上限 +${lv * 25} · 减伤 +${lv * 4} · 击退 +${lv * 15}%`,
+    deltaDesc: () => '生命上限 +25 · 减伤 +4 · 击退 +15%',
+  },
+  magnet: {
+    id: 'magnet',
+    name: '吸星磁石',
+    short: '磁',
+    color: '#facc15',
+    maxLv: 5,
+    pairWeapon: 'spear',
+    desc: (lv) => `玉石拾取半径 +${lv * 32}% · 暴击率 +${lv * 5}%`,
+    deltaDesc: () => '拾取范围 +32% · 暴击率 +5%',
+  },
+};
+
+const PASSIVE_LIST = Object.keys(PASSIVES);
+
+// 6 Active Auto-Weapons (Lv1..Lv5) -> Lv6 Super-Weapon Evolutions
+const WEAPONS = {
+  wheel: {
+    id: 'wheel',
+    name: '回旋金轮',
+    evoName: '乾坤无极轮',
+    short: '轮',
+    evoShort: '乾',
+    color: '#f5c24c',
+    evoColor: '#ff4d3d',
+    pairPassive: 'boots',
+    aoeFactor: 2.35,
+    evoAoeFactor: 3.15,
+    levels: [
+      null,
+      { count: 2, dmg: 18, dur: 2.8, cd: 4.2, radius: 66, speed: 3.6, kb: 125, desc: '召唤 2 枚金轮环绕周身绞杀' },
+      { count: 3, dmg: 23, dur: 3.0, cd: 4.1, radius: 72, speed: 3.9, kb: 140, desc: '金轮 +1 · 伤害 +28% · 扩大环绕半径' },
+      { count: 4, dmg: 29, dur: 3.2, cd: 4.0, radius: 78, speed: 4.2, kb: 155, desc: '金轮 +1 · 伤害 +26% · 强力击退' },
+      { count: 4, dmg: 36, dur: 3.4, cd: 3.9, radius: 84, speed: 4.5, kb: 170, desc: '伤害 +24% · 持续延长 · 转速提升' },
+      { count: 5, dmg: 44, dur: 3.6, cd: 3.8, radius: 90, speed: 4.8, kb: 188, desc: '5 枚炽金飞轮高速环切，极强护身' },
+      { count: 6, dmg: 82, dur: 999, cd: 3.8, radius: 106, speed: 6.2, kb: 260, desc: '【超武】永续 6 把巨型风火乾坤轮高速绞杀，妖魔无法近身！' },
+    ],
+  },
+  dagger: {
+    id: 'dagger',
+    name: '追踪飞刀',
+    evoName: '千机暴雨梨花针',
+    short: '刀',
+    evoShort: '针',
+    color: '#7af0cc',
+    evoColor: '#fde047',
+    pairPassive: 'bracer',
+    aoeFactor: 1.25,
+    evoAoeFactor: 1.75,
+    levels: [
+      null,
+      { count: 1, dmg: 22, cd: 0.72, pierce: 1, speed: 540, kb: 70, desc: '自动锁敌射出青玉追踪飞刀' },
+      { count: 2, dmg: 27, cd: 0.67, pierce: 1, speed: 560, kb: 78, desc: '飞刀 +1 · 伤害 +23% · 冷却缩短' },
+      { count: 3, dmg: 34, cd: 0.61, pierce: 2, speed: 585, kb: 88, desc: '3 刀扇射 · 穿透 +1 · 伤害大幅提升' },
+      { count: 4, dmg: 42, cd: 0.55, pierce: 2, speed: 610, kb: 96, desc: '飞刀 +1 · 极速追踪连发' },
+      { count: 5, dmg: 50, cd: 0.49, pierce: 3, speed: 640, kb: 108, desc: '5 刀齐发穿透 3 敌，高效点杀' },
+      { count: 3, dmg: 56, cd: 0.14, pierce: 4, speed: 740, kb: 115, critBonus: 0.25, desc: '【超武】无停顿暴雨金针弹幕流！暴击 +25% 瞬融首领！' },
+    ],
+  },
+  thunder: {
+    id: 'thunder',
+    name: '九天落雷',
+    evoName: '紫霄灭世神雷',
+    short: '雷',
+    evoShort: '霄',
+    color: '#a78bfa',
+    evoColor: '#e879f9',
+    pairPassive: 'jade',
+    aoeFactor: 2.30,
+    evoAoeFactor: 3.10,
+    levels: [
+      null,
+      { count: 1, dmg: 52, radius: 50, cd: 2.15, kb: 115, desc: '天降神雷轰击敌群造成范围雷伤' },
+      { count: 2, dmg: 68, radius: 54, cd: 2.00, kb: 125, desc: '落雷 +1 道 · 伤害 +30% · 范围扩大' },
+      { count: 3, dmg: 86, radius: 58, cd: 1.85, kb: 138, desc: '3 道九天落雷连劈，清群犀利' },
+      { count: 4, dmg: 108, radius: 62, cd: 1.70, kb: 150, desc: '4 道雷柱狂落 · 伤害全面飞跃' },
+      { count: 5, dmg: 135, radius: 66, cd: 1.55, kb: 168, desc: '5 道炽雷齐轰，瞬清大片妖卒' },
+      { count: 7, dmg: 225, radius: 78, cd: 1.25, chain: 2, fieldDps: 62, kb: 205, desc: '【超武】狂降 7 道紫霄雷柱并弹射链雷，留下感电雷池抽血！' },
+    ],
+  },
+  flame: {
+    id: 'flame',
+    name: '烈焰护体环',
+    evoName: '红莲业火阵',
+    short: '炎',
+    evoShort: '莲',
+    color: '#fb7185',
+    evoColor: '#ff4500',
+    pairPassive: 'scroll',
+    aoeFactor: 2.65,
+    evoAoeFactor: 3.60,
+    levels: [
+      null,
+      { radius: 68, dmg: 16, cd: 0.45, burn: 0, kb: 68, desc: '周身燃起烈焰光环，持续灼烧近敌' },
+      { radius: 78, dmg: 21, cd: 0.42, burn: 6, kb: 78, desc: '火环范围扩大 · 附加余烬灼烧' },
+      { radius: 88, dmg: 28, cd: 0.40, burn: 12, kb: 90, desc: '烈焰炽盛 · 灼伤翻倍 · 击退增强' },
+      { radius: 98, dmg: 36, cd: 0.37, burn: 18, kb: 104, desc: '大范围焚阵，贴身杂兵触之即灰' },
+      { radius: 110, dmg: 46, cd: 0.35, burn: 26, kb: 120, desc: '百步红炎护体，脉冲击退成群妖魔' },
+      { radius: 146, dmg: 82, cd: 0.28, burn: 56, novaCd: 1.8, novaDmg: 165, kb: 190, desc: '【超武】展开红莲业火大阵，每 1.8s 外扩烈焰爆环引爆灼烧！' },
+    ],
+  },
+  ice: {
+    id: 'ice',
+    name: '寒冰手里剑',
+    evoName: '绝对零度冰风暴',
+    short: '冰',
+    evoShort: '霜',
+    color: '#38bdf8',
+    evoColor: '#7dd3fc',
+    pairPassive: 'armor',
+    aoeFactor: 2.00,
+    evoAoeFactor: 2.85,
+    levels: [
+      null,
+      { count: 2, dmg: 24, cd: 1.28, pierce: 2, slow: 0.30, speed: 430, kb: 82, desc: '投掷穿透寒冰手里剑，命中减速 30%' },
+      { count: 3, dmg: 31, cd: 1.20, pierce: 3, slow: 0.35, speed: 450, kb: 92, desc: '冰镖 +1 · 穿透 +1 · 减速提升' },
+      { count: 4, dmg: 40, cd: 1.14, pierce: 3, slow: 0.40, speed: 470, kb: 102, desc: '4 枚玄冰手里剑扇射冻结敌阵' },
+      { count: 5, dmg: 50, cd: 1.07, pierce: 4, slow: 0.45, speed: 495, kb: 112, desc: '5 枚穿透冰镖，强力控场减速' },
+      { count: 6, dmg: 62, cd: 1.00, pierce: 5, slow: 0.50, speed: 520, kb: 128, desc: '6 枚深寒冰镖贯阵，减速达 50%' },
+      { count: 12, dmg: 92, cd: 0.92, pierce: 7, slow: 0.60, speed: 560, shatterShards: 4, kb: 165, desc: '【超武】360° 狂射 12 枚巨型冰棱，击杀冰敌爆裂 4 片碎冰！' },
+    ],
+  },
+  spear: {
+    id: 'spear',
+    name: '穿心长枪',
+    evoName: '霸王破阵龙胆枪',
+    short: '枪',
+    evoShort: '龙',
+    color: '#fbbf24',
+    evoColor: '#f59e0b',
+    pairPassive: 'magnet',
+    aoeFactor: 2.25,
+    evoAoeFactor: 3.10,
+    levels: [
+      null,
+      { count: 1, dmg: 35, len: 116, wid: 28, cd: 1.08, kb: 155, desc: '沿侠客朝向猛刺，贯穿直线敌群' },
+      { count: 1, dmg: 47, len: 130, wid: 32, cd: 1.02, kb: 175, desc: '枪芒加长 · 伤害 +34% · 强破防击退' },
+      { count: 2, dmg: 60, len: 144, wid: 34, cd: 0.96, kb: 195, desc: '前后双枪贯刺！撕裂包围阵型' },
+      { count: 2, dmg: 76, len: 158, wid: 38, cd: 0.90, kb: 215, desc: '双龙出海 · 伤害与枪影宽度大增' },
+      { count: 2, dmg: 96, len: 174, wid: 42, cd: 0.84, kb: 240, desc: '双翼破阵枪罡，一刺清通血路' },
+      { count: 2, dmg: 195, len: 245, wid: 52, cd: 0.64, critBonus: 0.35, kb: 320, desc: '【超武】前后贯出 245px 金色巨龙枪罡，暴击 +35% 势不可挡！' },
+    ],
+  },
+};
+
+const WEAPON_LIST = Object.keys(WEAPONS);
+
+// Enemy Types (indexes match sprite atlas rows)
+const ENEMY_TYPES = [
+  { id: 0, key: 'ink_soldier', name: '墨影妖卒', hp: 26, speed: 62, radius: 13, dmg: 8, xp: 1, mass: 0.0, score: 10 },
+  { id: 1, key: 'blood_bat',   name: '疾风夜蝠', hp: 17, speed: 96, radius: 11, dmg: 7, xp: 1, mass: 0.0, score: 12 },
+  { id: 2, key: 'ink_wolf',    name: '赤目妖狼', hp: 46, speed: 88, radius: 14, dmg: 11, xp: 2, mass: 0.15, score: 18 },
+  { id: 3, key: 'skeleton',    name: '白骨甲兵', hp: 118, speed: 52, radius: 16, dmg: 15, xp: 3, mass: 0.55, score: 30 },
+  { id: 4, key: 'assassin',    name: '红莲影刺', hp: 168, speed: 94, radius: 14, dmg: 18, xp: 5, mass: 0.25, score: 45 },
+  { id: 5, key: 'iron_giant',  name: '玄铁巨魔', hp: 290, speed: 48, radius: 21, dmg: 22, xp: 8, mass: 0.68, score: 75 },
+  // 6: Elites (scaled per minute)
+  { id: 6, key: 'elite',       name: '魔将精英', hp: 1850, speed: 66, radius: 26, dmg: 24, xp: 25, mass: 0.80, score: 500, isElite: true },
+  // 7: Final Demon Lord Boss
+  { id: 7, key: 'demon_lord',  name: '修罗魔尊·项天煞', hp: 28000, speed: 74, radius: 34, dmg: 32, xp: 120, mass: 0.93, score: 5000, isBoss: true },
+];
+
+const ELITE_EVENTS = [
+  { time: 60,  name: '黑风校尉',   title: '暗影先锋', hp: 1850, speed: 72, skill: 'dash',  accent: '#fb923c' },
+  { time: 120, name: '赤焰双锤将', title: '裂地狂魔', hp: 4200, speed: 64, skill: 'slam',  accent: '#ff4d4d' },
+  { time: 180, name: '白骨大统领', title: '千军统帅', hp: 7800, speed: 62, skill: 'ring',  accent: '#a78bfa' },
+];
+
+// 8 smooth 30-second waves across 4 minutes (0..240s)
+const WAVES = [
+  { start: 0,   end: 30,  name: '初入墨阵', targetCount: 48,  spawnRate: 2.5, hpScale: 1.00, weights: [[0, 0.72], [1, 0.28]] },
+  { start: 30,  end: 60,  name: '夜蝠妖狼', targetCount: 85,  spawnRate: 3.4, hpScale: 1.15, weights: [[0, 0.38], [1, 0.24], [2, 0.30], [3, 0.08]] },
+  { start: 60,  end: 90,  name: '黑风合围', targetCount: 125, spawnRate: 4.5, hpScale: 1.32, weights: [[0, 0.24], [2, 0.44], [3, 0.32]] },
+  { start: 90,  end: 120, name: '白骨铁阵', targetCount: 160, spawnRate: 5.5, hpScale: 1.50, weights: [[1, 0.16], [2, 0.26], [3, 0.46], [4, 0.12]] },
+  { start: 120, end: 150, name: '赤焰狂潮', targetCount: 195, spawnRate: 6.4, hpScale: 1.72, weights: [[2, 0.20], [3, 0.38], [4, 0.30], [5, 0.12]] },
+  { start: 150, end: 180, name: '红莲猎杀', targetCount: 220, spawnRate: 7.4, hpScale: 1.98, weights: [[2, 0.14], [3, 0.26], [4, 0.40], [5, 0.20]] },
+  { start: 180, end: 210, name: '玄铁千军', targetCount: 245, spawnRate: 8.6, hpScale: 2.28, weights: [[3, 0.24], [4, 0.38], [5, 0.38]] },
+  { start: 210, end: 240, name: '魔尊前夜', targetCount: 265, spawnRate: 9.8, hpScale: 2.60, weights: [[3, 0.16], [4, 0.42], [5, 0.42]] },
+];
+
+function xpRequiredForLevel(level) {
+  return Math.floor(10 + 7 * level + 1.15 * level * level);
+}
+
+// Compute effective crowd-mowing DPS (singleTarget=true omits crowd AoE multiplier for Boss TTK)
+function calcWeaponDps(weaponId, level, passives, singleTarget) {
+  const w = WEAPONS[weaponId];
+  if (!w || level <= 0) return 0;
+  const lv = Math.min(6, level);
+  const s = w.levels[lv];
+  const might = 1 + (passives.scroll || 0) * 0.12;
+  const area = 1 + (passives.jade || 0) * 0.12;
+  const cdr = Math.min(0.45, (passives.bracer || 0) * 0.08);
+  const spdBonus = 1 + (passives.boots || 0) * 0.12;
+  const critChance = 0.08 + (passives.magnet || 0) * 0.05 + (s.critBonus || 0);
+  const critMult = 1 + critChance * 0.85;
+  const aoe = singleTarget ? 1.0 : (lv === 6 ? w.evoAoeFactor : w.aoeFactor) * (0.72 + 0.28 * area);
+
+  let rawDps = 0;
+  if (weaponId === 'wheel') {
+    if (lv === 6) {
+      rawDps = s.count * s.dmg * (singleTarget ? 0.38 : 0.88 * (s.speed / 5.5) * spdBonus);
+    } else {
+      const uptime = Math.min(1, s.dur / (s.cd * (1 - cdr)));
+      rawDps = s.count * s.dmg * (singleTarget ? 0.32 : 0.82) * uptime * (0.7 + 0.3 * spdBonus);
+    }
+  } else if (weaponId === 'dagger') {
+    const pierceMult = singleTarget ? 1.0 : (1 + (s.pierce - 1) * 0.32);
+    rawDps = (s.count * s.dmg * pierceMult * (singleTarget ? 0.72 : 1.0)) / (s.cd * (1 - cdr));
+  } else if (weaponId === 'thunder') {
+    const strikeHits = singleTarget ? Math.min(2, s.count) : s.count * (s.chain ? (1 + s.chain * 0.38) : 1);
+    const fieldBonus = s.fieldDps ? (s.fieldDps * (singleTarget ? 0.35 : 0.55)) : 0;
+    rawDps = (strikeHits * s.dmg) / (s.cd * (1 - cdr)) + fieldBonus;
+  } else if (weaponId === 'flame') {
+    const novaDps = s.novaDmg ? (s.novaDmg * (singleTarget ? 0.85 : 1.35)) / (s.novaCd * (1 - cdr)) : 0;
+    rawDps = (s.dmg / (s.cd * (1 - cdr))) + (s.burn || 0) * 0.65 + novaDps;
+  } else if (weaponId === 'ice') {
+    const hitCnt = singleTarget ? Math.min(2.5, s.count * 0.55) : s.count;
+    const pierceMult = singleTarget ? 1.0 : (1 + (s.pierce - 1) * 0.22);
+    const shatterMult = (!singleTarget && s.shatterShards) ? 1.42 : 1.0;
+    rawDps = (hitCnt * s.dmg * pierceMult * shatterMult) / (s.cd * (1 - cdr));
+  } else if (weaponId === 'spear') {
+    const hitCnt = singleTarget ? 1 : s.count;
+    rawDps = (hitCnt * s.dmg * (singleTarget ? 0.92 : 1.15)) / (s.cd * (1 - cdr));
+  }
+  return rawDps * aoe * might * critMult;
+}
+
+function getWaveAt(sec) {
+  for (let i = 0; i < WAVES.length; i++) {
+    if (sec < WAVES[i].end) return WAVES[i];
+  }
+  return WAVES[WAVES.length - 1];
+}
+
+function getWaveAvgHp(wave) {
+  let avg = 0;
+  for (const [typeId, weight] of wave.weights) {
+    avg += ENEMY_TYPES[typeId].hp * wave.hpScale * weight;
+  }
+  return avg;
+}
+
+function getWaveAvgXp(wave) {
+  let avg = 0;
+  for (const [typeId, weight] of wave.weights) {
+    avg += ENEMY_TYPES[typeId].xp * weight;
+  }
+  return avg;
+}
+
+// ============================================================================
+// Headless Structural Invariants & Dual-Track Balance Simulator (for build.mjs)
+// ============================================================================
+function verifyInvariants() {
+  if (WEAPON_LIST.length !== 6) {
+    return { ok: false, reason: 'Expected 6 active weapons' };
+  }
+  if (PASSIVE_LIST.length !== 6) {
+    return { ok: false, reason: 'Expected 6 passive relics' };
+  }
+  const evoRatios = {};
+  const seenPassives = new Set();
+  for (const wid of WEAPON_LIST) {
+    const w = WEAPONS[wid];
+    if (!w.pairPassive || !PASSIVES[w.pairPassive]) {
+      return { ok: false, reason: `Weapon ${wid} missing valid pairPassive` };
+    }
+    if (seenPassives.has(w.pairPassive)) {
+      return { ok: false, reason: `Duplicate pairPassive ${w.pairPassive}` };
+    }
+    seenPassives.add(w.pairPassive);
+    if (PASSIVES[w.pairPassive].pairWeapon !== wid) {
+      return { ok: false, reason: `Asymmetric weapon-passive pairing on ${wid}` };
+    }
+    if (!w.levels || w.levels.length !== 7) {
+      return { ok: false, reason: `Weapon ${wid} must define Lv1..Lv6` };
+    }
+    const basePassives = { [w.pairPassive]: 1 };
+    const dps5 = calcWeaponDps(wid, 5, basePassives);
+    const dps6 = calcWeaponDps(wid, 6, basePassives);
+    const ratio = dps6 / Math.max(1, dps5);
+    evoRatios[wid] = Number(ratio.toFixed(2));
+    if (ratio < 2.2) {
+      return { ok: false, reason: `Super-weapon ${wid} evo ratio ${ratio.toFixed(2)} < 2.20` };
+    }
+  }
+  return { ok: true, metrics: { weaponCount: 6, passiveCount: 6, evoRatios } };
+}
+
+function simulateRun(strategy) {
+  const weapons = { wheel: 1 };
+  const passives = {};
+  let xp = 0;
+  let level = 1;
+  let backlogEhp = 0;
+  let evoCount = 0;
+  let firstEvoAt = null;
+  let cleared = true;
+  let failAt = null;
+
+  const sliceSums = [0, 0, 0, 0];
+  const sliceCounts = [0, 0, 0, 0];
+
+  // Upgrade priority plan for optimal player
+  const plan = [
+    ['w', 'dagger'], ['w', 'flame'], ['w', 'wheel'], ['p', 'boots'],
+    ['w', 'wheel'],  ['w', 'wheel'], ['w', 'wheel'], ['p', 'bracer'],
+    ['w', 'dagger'], ['w', 'thunder'], ['w', 'dagger'], ['p', 'scroll'],
+    ['w', 'dagger'], ['w', 'dagger'], ['w', 'ice'], ['p', 'jade'],
+    ['w', 'thunder'], ['w', 'flame'], ['w', 'spear'], ['p', 'magnet'],
+    ['w', 'thunder'], ['w', 'thunder'], ['w', 'thunder'], ['w', 'flame'],
+    ['w', 'flame'], ['w', 'flame'], ['p', 'armor'], ['w', 'ice'],
+    ['w', 'ice'], ['w', 'ice'], ['w', 'ice'], ['w', 'spear'],
+  ];
+  let planIdx = 0;
+
+  function applyNextUpgrade() {
+    if (strategy === 'sloppy') return;
+    // Check if any Lv5 weapon has its passive >= 1 and can evolve via level-up
+    for (const wid of WEAPON_LIST) {
+      if ((weapons[wid] || 0) === 5 && (passives[WEAPONS[wid].pairPassive] || 0) >= 1) {
+        weapons[wid] = 6;
+        evoCount++;
+        return;
+      }
+    }
+    while (planIdx < plan.length) {
+      const [kind, id] = plan[planIdx++];
+      if (kind === 'w') {
+        if ((weapons[id] || 0) < 5) {
+          weapons[id] = (weapons[id] || 0) + 1;
+          return;
+        }
+      } else {
+        if ((passives[id] || 0) < 5) {
+          passives[id] = (passives[id] || 0) + 1;
+          return;
+        }
+      }
+    }
+    // Fallback: boost passives
+    for (const pid of PASSIVE_LIST) {
+      if ((passives[pid] || 0) < 5) {
+        passives[pid] = (passives[pid] || 0) + 1;
+        return;
+      }
+    }
+  }
+
+  for (let t = 0; t < 240; t++) {
+    const wave = getWaveAt(t);
+    const avgHp = getWaveAvgHp(wave);
+    const avgXp = getWaveAvgXp(wave);
+    let ehpIn = wave.spawnRate * avgHp;
+
+    // Elite chest drops at 60s / 120s / 180s
+    for (const el of ELITE_EVENTS) {
+      if (t === el.time) {
+        ehpIn += el.hp * 0.12;
+      }
+      if (strategy === 'optimal' && t === el.time + 12) {
+        // Player kills elite & opens evolution chest
+        let evolved = false;
+        for (const wid of WEAPON_LIST) {
+          if ((weapons[wid] || 0) === 5 && (passives[WEAPONS[wid].pairPassive] || 0) >= 1) {
+            weapons[wid] = 6;
+            evoCount++;
+            if (firstEvoAt === null) firstEvoAt = t;
+            evolved = true;
+            break;
+          }
+        }
+        if (!evolved) applyNextUpgrade();
+      }
+    }
+
+    let totalDps = 0;
+    for (const wid of WEAPON_LIST) {
+      totalDps += calcWeaponDps(wid, weapons[wid] || 0, passives);
+    }
+
+    const ratio = totalDps / Math.max(1, ehpIn);
+    const slice = Math.min(3, Math.floor(t / 60));
+    sliceSums[slice] += ratio;
+    sliceCounts[slice]++;
+
+    const killedEhp = Math.min(backlogEhp + ehpIn, totalDps);
+    backlogEhp = Math.max(0, backlogEhp + ehpIn - totalDps);
+
+    // XP gained from killed enemies (80% pickup efficiency)
+    const kills = killedEhp / Math.max(1, avgHp);
+    xp += kills * avgXp * 0.80;
+    while (xp >= xpRequiredForLevel(level)) {
+      xp -= xpRequiredForLevel(level);
+      level++;
+      applyNextUpgrade();
+      if (evoCount > 0 && firstEvoAt === null) firstEvoAt = t;
+    }
+
+    // Overrun threshold: 16 seconds worth of incoming EHP piled up on screen
+    const overrunThreshold = ehpIn * 16;
+    if (backlogEhp > overrunThreshold) {
+      cleared = false;
+      failAt = t;
+      break;
+    }
+  }
+
+  // Final Demon Lord Boss fight at t = 240s (single-target DPS without crowd AoE inflation)
+  let bossSingleDps = 0;
+  for (const wid of WEAPON_LIST) {
+    bossSingleDps += calcWeaponDps(wid, weapons[wid] || 0, passives, true);
+  }
+  const bossHp = ENEMY_TYPES[7].hp;
+  const bossTtkSec = bossHp / Math.max(1, bossSingleDps);
+  if (cleared && bossTtkSec > 40) {
+    cleared = false;
+    failAt = 240;
+  }
+
+  const sliceRatios = sliceSums.map((s, i) => (sliceCounts[i] ? s / sliceCounts[i] : 0));
+  const avgRatio = sliceRatios.reduce((a, b) => a + b, 0) / 4;
+  const minRatio = Math.min(...sliceRatios);
+
+  return {
+    cleared,
+    failAt,
+    level,
+    evoCount,
+    firstEvoAt,
+    sliceRatios: sliceRatios.map((r) => Number(r.toFixed(2))),
+    avgRatio,
+    minRatio,
+    bossTtkSec,
+    weapons,
+    passives,
+  };
+}
+
+function simulateWaveAndDpsCurve() {
+  const optimal = simulateRun('optimal');
+  const sloppy = simulateRun('sloppy');
+  const waveDifficultyRatios = WAVES.map((w) => w.spawnRate * getWaveAvgHp(w));
+  return {
+    optimal,
+    sloppy: {
+      ...sloppy,
+      failsAsExpected: !sloppy.cleared && sloppy.failAt !== null && sloppy.failAt <= 105,
+    },
+    waveDifficultyRatios,
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    GAME_ID,
+    GAME_TITLE,
+    MODES,
+    WEAPONS,
+    WEAPON_LIST,
+    PASSIVES,
+    PASSIVE_LIST,
+    ENEMY_TYPES,
+    ELITE_EVENTS,
+    WAVES,
+    xpRequiredForLevel,
+    calcWeaponDps,
+    verifyInvariants,
+    simulateWaveAndDpsCurve,
+  };
+}
+
+
+// ============================================================================
+// 《无双割草：千军破》 — Procedural Oriental Web Audio Synthesizer (Zero Assets)
+// ============================================================================
+const AudioSys = (() => {
+  const MUTE_KEY = 'mow_survivor_blade_muted_v1';
+  const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
+
+  let ctx = null;
+  let master = null;
+  let comp = null;
+  let noiseBuf = null;
+  let muted = false;
+  let unlocked = false;
+
+  try {
+    muted = localStorage.getItem(MUTE_KEY) === '1';
+  } catch (_) {}
+
+  let chimeStep = 0;
+  let lastChimeAt = 0;
+  let lastHitAt = 0;
+  let lastThrowAt = 0;
+
+  function initCtx() {
+    if (muted) return false;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 12;
+      comp.ratio.value = 8;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.12;
+      master = ctx.createGain();
+      master.gain.value = 0.72;
+      comp.connect(master);
+      master.connect(ctx.destination);
+
+      // Reusable 0.5s white noise buffer for thunder/whoosh/shatter
+      const len = Math.floor(ctx.sampleRate * 0.5);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx.state === 'running';
+  }
+
+  function ensure() {
+    if (muted || !unlocked || !ctx) return false;
+    if (ctx.state !== 'running') return false;
+    return true;
+  }
+
+  function unlock() {
+    if (typeof navigator !== 'undefined' && navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+      return false;
+    }
+    unlocked = true;
+    return initCtx();
+  }
+
+  function isMuted() {
+    return muted;
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    try {
+      localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+    } catch (_) {}
+    if (!muted) unlock();
+    return muted;
+  }
+
+  function playTone(freq, dur, type, vol, endFreq, delay) {
+    if (!ensure()) return;
+    const now = ctx.currentTime + (delay || 0);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq && endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    }
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(comp);
+    osc.start(now);
+    osc.stop(now + dur + 0.015);
+  }
+
+  function playNoise(dur, filterFreq, filterType, vol, delay) {
+    if (!ensure() || !noiseBuf) return;
+    const now = ctx.currentTime + (delay || 0);
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = filterType || 'bandpass';
+    flt.frequency.setValueAtTime(filterFreq || 1000, now);
+    flt.Q.value = 1.4;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(comp);
+    src.start(now);
+    src.stop(now + dur + 0.02);
+  }
+
+  // Pentatonic Jade/Guqin Cascade for XP Gems & Magnet Vacuum
+  function xpChime() {
+    if (muted) return;
+    const nowMs = performance.now();
+    if (nowMs - lastChimeAt < 32) return;
+    if (nowMs - lastChimeAt > 360) chimeStep = 0;
+    lastChimeAt = nowMs;
+    if (!ensure()) return;
+
+    const semi = PENTA[chimeStep % PENTA.length];
+    chimeStep++;
+    const freq = 523.25 * Math.pow(2, semi / 12);
+    playTone(freq, 0.09, 'sine', 0.14, freq * 1.006);
+    playTone(freq * 2.756, 0.055, 'triangle', 0.038, freq * 2.74);
+  }
+
+  function hit(isCrit) {
+    if (muted) return;
+    const nowMs = performance.now();
+    if (nowMs - lastHitAt < (isCrit ? 28 : 42)) return;
+    lastHitAt = nowMs;
+    if (!ensure()) return;
+
+    if (isCrit) {
+      playTone(920, 0.07, 'triangle', 0.14, 340);
+      playTone(1480, 0.055, 'sine', 0.09, 1980);
+    } else {
+      playTone(260 + Math.random() * 80, 0.05, 'triangle', 0.085, 115);
+      playNoise(0.035, 1800, 'highpass', 0.045);
+    }
+  }
+
+  function throwBlade() {
+    if (muted) return;
+    const nowMs = performance.now();
+    if (nowMs - lastThrowAt < 75) return;
+    lastThrowAt = nowMs;
+    playNoise(0.05, 2400, 'bandpass', 0.045);
+  }
+
+  function thunder() {
+    if (!ensure()) return;
+    playNoise(0.24, 950, 'lowpass', 0.22);
+    playTone(135, 0.24, 'sawtooth', 0.14, 42);
+    playTone(880, 0.08, 'triangle', 0.08, 220);
+  }
+
+  function iceShatter() {
+    if (!ensure()) return;
+    playTone(1760, 0.09, 'sine', 0.08, 2640);
+    playTone(2349, 0.07, 'triangle', 0.06, 1320, 0.02);
+  }
+
+  function spearThrust() {
+    if (!ensure()) return;
+    playTone(460, 0.11, 'sawtooth', 0.08, 120);
+    playNoise(0.09, 1900, 'bandpass', 0.07);
+  }
+
+  function flameNova() {
+    if (!ensure()) return;
+    playNoise(0.32, 460, 'lowpass', 0.18);
+    playTone(180, 0.28, 'sine', 0.14, 64);
+  }
+
+  function magnet() {
+    if (!ensure()) return;
+    const notes = [392, 523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => playTone(f, 0.18, 'sine', 0.12, f * 1.04, i * 0.035));
+  }
+
+  function heal() {
+    if (!ensure()) return;
+    playTone(523.25, 0.16, 'sine', 0.13, 523.25, 0);
+    playTone(659.25, 0.18, 'sine', 0.13, 659.25, 0.06);
+    playTone(783.99, 0.24, 'sine', 0.14, 1046.5, 0.12);
+  }
+
+  function bomb() {
+    if (!ensure()) return;
+    playNoise(0.45, 580, 'lowpass', 0.30);
+    playTone(140, 0.42, 'sawtooth', 0.22, 34);
+    playTone(330, 0.35, 'triangle', 0.15, 880, 0.04);
+  }
+
+  function hurt() {
+    if (!ensure()) return;
+    playTone(150, 0.14, 'sawtooth', 0.16, 65);
+    playNoise(0.08, 520, 'lowpass', 0.12);
+  }
+
+  function levelUp() {
+    if (!ensure()) return;
+    const chord = [523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((f, i) => {
+      playTone(f, 0.28, 'triangle', 0.13, f, i * 0.048);
+      playTone(f * 2, 0.16, 'sine', 0.045, f * 2, i * 0.048);
+    });
+  }
+
+  function evolution() {
+    if (!ensure()) return;
+    // Deep ceremonial gong + heroic pentatonic sweep
+    playTone(110, 0.72, 'triangle', 0.26, 98);
+    playTone(220, 0.58, 'sine', 0.18, 214);
+    const notes = [523.25, 587.33, 783.99, 1046.5, 1318.5];
+    notes.forEach((f, i) => playTone(f, 0.32, 'triangle', 0.14, f * 1.01, 0.06 + i * 0.055));
+  }
+
+  function bossWarn() {
+    if (!ensure()) return;
+    for (let i = 0; i < 2; i++) {
+      const d = i * 0.42;
+      playTone(200, 0.34, 'sawtooth', 0.14, 410, d);
+      playTone(95, 0.26, 'triangle', 0.20, 62, d);
+    }
+  }
+
+  function victory() {
+    if (!ensure()) return;
+    const fanfare = [523.25, 659.25, 783.99, 1046.5, 1174.66, 1567.98];
+    fanfare.forEach((f, i) => {
+      playTone(f, 0.38, 'triangle', 0.15, f, i * 0.08);
+      playTone(f * 0.5, 0.42, 'sine', 0.10, f * 0.5, i * 0.08);
+    });
+  }
+
+  function defeat() {
+    if (!ensure()) return;
+    const notes = [392, 349.23, 293.66, 220];
+    notes.forEach((f, i) => playTone(f, 0.36, 'triangle', 0.14, f * 0.96, i * 0.14));
+  }
+
+  return {
+    unlock,
+    isMuted,
+    toggleMute,
+    xpChime,
+    hit,
+    throwBlade,
+    thunder,
+    iceShatter,
+    spearThrust,
+    flameNova,
+    magnet,
+    heal,
+    bomb,
+    hurt,
+    levelUp,
+    evolution,
+    bossWarn,
+    victory,
+    defeat,
+  };
+})();
+
+
+// ============================================================================
+// 《无双割草：千军破》 — Offscreen Procedural Atlas & Batched 60FPS Renderer
+// ZERO runtime ctx.shadowBlur; all glows use pre-baked lighter sprites!
+// ============================================================================
+const Renderer = (() => {
+  const CELL = 64;
+  let floorTile = null;
+  let enemyAtlas = null;
+  let pickupAtlas = null;
+  let glows = null;
+  let initialized = false;
+
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function makeGlow(r, g, b, innerAlpha) {
+    const c = makeCanvas(64, 64);
+    const x = c.getContext('2d');
+    const grad = x.createRadialGradient(32, 32, 2, 32, 32, 31);
+    grad.addColorStop(0, `rgba(${r},${g},${b},${innerAlpha || 0.85})`);
+    grad.addColorStop(0.35, `rgba(${r},${g},${b},${(innerAlpha || 0.85) * 0.45})`);
+    grad.addColorStop(0.75, `rgba(${r},${g},${b},0.09)`);
+    grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = grad;
+    x.fillRect(0, 0, 64, 64);
+    return c;
+  }
+
+  // Pre-bake seamless 256x256 moonlit oriental courtyard bluestone floor
+  function bakeFloorTile() {
+    const S = 256;
+    const c = makeCanvas(S, S);
+    const ctx = c.getContext('2d');
+
+    // Base deep bluestone ink slate
+    ctx.fillStyle = '#151b24';
+    ctx.fillRect(0, 0, S, S);
+
+    // 4x4 courtyard flagstone slabs with staggered rows
+    const rows = 4;
+    const cols = 4;
+    const h = S / rows;
+    const w = S / cols;
+    const tones = ['#19212c', '#1d2633', '#161d27', '#1b2430', '#18202a'];
+
+    for (let r = 0; r < rows; r++) {
+      const offset = (r % 2) * (w * 0.5);
+      for (let col = -1; col <= cols; col++) {
+        const bx = col * w + offset;
+        const by = r * h;
+        const tone = tones[(r * 7 + (col + 4) * 3) % tones.length];
+        ctx.fillStyle = tone;
+        ctx.fillRect(bx + 2, by + 2, w - 4, h - 4);
+
+        // Subtle stone top-left moonlit bevel
+        ctx.fillStyle = 'rgba(182, 206, 232, 0.045)';
+        ctx.fillRect(bx + 2, by + 2, w - 4, 2);
+        ctx.fillRect(bx + 2, by + 2, 2, h - 4);
+
+        // Subtle dark grout crevice bottom-right
+        ctx.fillStyle = 'rgba(6, 9, 14, 0.48)';
+        ctx.fillRect(bx + 2, by + h - 4, w - 4, 2);
+        ctx.fillRect(bx + w - 4, by + 2, 2, h - 4);
+
+        // Jade moss tint in occasional slab corners
+        if ((r + col) % 3 === 0) {
+          ctx.fillStyle = 'rgba(46, 145, 118, 0.09)';
+          ctx.beginPath();
+          ctx.arc(bx + 6, by + 6, 8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Subtle ink-wash cracks across flagstones
+    ctx.strokeStyle = 'rgba(8, 11, 16, 0.55)';
+    ctx.lineWidth = 1.2;
+    const cracks = [
+      [[22, 18], [34, 26], [42, 23]],
+      [[156, 78], [169, 92], [165, 108]],
+      [[72, 184], [88, 192], [95, 206]],
+      [[210, 152], [225, 164], [238, 158]],
+    ];
+    for (const seg of cracks) {
+      ctx.beginPath();
+      ctx.moveTo(seg[0][0], seg[0][1]);
+      for (let i = 1; i < seg.length; i++) ctx.lineTo(seg[i][0], seg[i][1]);
+      ctx.stroke();
+    }
+
+    // Engraved traditional oriental cloud-scroll corner medallion at center
+    ctx.save();
+    ctx.translate(128, 128);
+    ctx.strokeStyle = 'rgba(242, 196, 100, 0.075)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let k = 0; k < 4; k++) {
+      ctx.rotate(Math.PI * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.lineTo(28, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle fallen crimson petals resting on courtyard stone
+    const petals = [[46, 88, 0.4], [194, 42, -0.7], [108, 224, 1.1], [232, 204, -0.3]];
+    for (const [px, py, ang] of petals) {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(205, 58, 66, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 4.2, 2.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    return c;
+  }
+
+  // Draw crisp original vector art for each enemy archetype centered at (32, 32)
+  function drawEnemyVector(ctx, typeId) {
+    ctx.save();
+    ctx.translate(32, 32);
+
+    if (typeId === 0) {
+      // 0: 墨影妖卒 (Ink-Demon Footman)
+      ctx.fillStyle = '#1b2232';
+      ctx.beginPath();
+      ctx.moveTo(-12, 14);
+      ctx.quadraticCurveTo(-15, 0, -9, -11);
+      ctx.quadraticCurveTo(0, -16, 9, -11);
+      ctx.quadraticCurveTo(15, 0, 12, 14);
+      ctx.lineTo(6, 10);
+      ctx.lineTo(0, 15);
+      ctx.lineTo(-6, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#5c7296';
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+
+      // Demon horns
+      ctx.fillStyle = '#cf3038';
+      ctx.beginPath();
+      ctx.moveTo(-8, -9); ctx.lineTo(-14, -19); ctx.lineTo(-3, -12); ctx.closePath();
+      ctx.moveTo(8, -9); ctx.lineTo(14, -19); ctx.lineTo(3, -12); ctx.closePath();
+      ctx.fill();
+
+      // Crimson eyes
+      ctx.fillStyle = '#ff5252';
+      ctx.beginPath();
+      ctx.ellipse(-4, -4, 2.9, 1.8, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(4, -4, 2.9, 1.8, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Curved ink-steel dao blade
+      ctx.strokeStyle = '#e5f0ff';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(10, 6);
+      ctx.quadraticCurveTo(20, -2, 16, -14);
+      ctx.stroke();
+      ctx.fillStyle = '#f5c24c';
+      ctx.fillRect(8, 4, 5, 3);
+    } else if (typeId === 1) {
+      // 1: 疾风夜蝠 (Swift Blood-Bat)
+      ctx.fillStyle = '#3a1422';
+      ctx.strokeStyle = '#c4384c';
+      ctx.lineWidth = 1.4;
+      // Left & right scalloped wings
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.quadraticCurveTo(-12, -16, -24, -6);
+      ctx.quadraticCurveTo(-18, 2, -14, 7);
+      ctx.quadraticCurveTo(-8, 2, 0, 6);
+      ctx.quadraticCurveTo(8, 2, 14, 7);
+      ctx.quadraticCurveTo(18, 2, 24, -6);
+      ctx.quadraticCurveTo(12, -16, 0, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Fuzzy core body + pointed ears
+      ctx.fillStyle = '#1b111c';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-6, -5); ctx.lineTo(-8, -13); ctx.lineTo(-2, -7);
+      ctx.moveTo(6, -5); ctx.lineTo(8, -13); ctx.lineTo(2, -7);
+      ctx.fill();
+
+      // Bright gold-crimson eyes
+      ctx.fillStyle = '#ffe066';
+      ctx.beginPath();
+      ctx.arc(-2.8, -1, 1.7, 0, Math.PI * 2);
+      ctx.arc(2.8, -1, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (typeId === 2) {
+      // 2: 赤目妖狼 (Crimson-Eyed Ink Wolf)
+      ctx.fillStyle = '#20283a';
+      ctx.strokeStyle = '#536888';
+      ctx.lineWidth = 1.5;
+      // Muscular crouching wolf silhouette facing right
+      ctx.beginPath();
+      ctx.moveTo(-18, 4);
+      ctx.quadraticCurveTo(-14, -9, -2, -10);
+      ctx.lineTo(6, -15);
+      ctx.lineTo(10, -9);
+      ctx.lineTo(18, -5);
+      ctx.lineTo(15, 2);
+      ctx.lineTo(10, 12);
+      ctx.lineTo(4, 12);
+      ctx.lineTo(5, 5);
+      ctx.lineTo(-6, 5);
+      ctx.lineTo(-9, 12);
+      ctx.lineTo(-15, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Spiky ink mane + crimson tail stripe
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(-18, 4); ctx.lineTo(-24, -2); ctx.lineTo(-14, -1); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ff3b3b';
+      ctx.beginPath();
+      ctx.arc(10, -5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      // White fang
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(14, -1); ctx.lineTo(16, 3); ctx.lineTo(12, 1); ctx.closePath();
+      ctx.fill();
+    } else if (typeId === 3) {
+      // 3: 白骨甲兵 (Armored Skeleton)
+      // Bronze-crimson shoulder pauldrons & torso armor
+      ctx.fillStyle = '#3b2d2c';
+      ctx.strokeStyle = '#b88a4a';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-13, -3, 26, 17, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      // Crimson armor trim
+      ctx.fillStyle = '#9e2629';
+      ctx.fillRect(-5, -1, 10, 13);
+
+      // Ivory skeleton skull + horned helmet
+      ctx.fillStyle = '#ece5d6';
+      ctx.beginPath();
+      ctx.arc(0, -10, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.arc(0, -12, 10, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = '#d4a353';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-9, -13); ctx.lineTo(-15, -21);
+      ctx.moveTo(9, -13); ctx.lineTo(15, -21);
+      ctx.stroke();
+
+      // Glowing jade-pale hollow eyes
+      ctx.fillStyle = '#18181b';
+      ctx.beginPath();
+      ctx.arc(-3.5, -9, 2.3, 0, Math.PI * 2);
+      ctx.arc(3.5, -9, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#5eead4';
+      ctx.fillRect(-4.3, -9.8, 1.6, 1.6);
+      ctx.fillRect(2.7, -9.8, 1.6, 1.6);
+
+      // Round iron war shield on front
+      ctx.fillStyle = '#526074';
+      ctx.strokeStyle = '#e2b561';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(12, 4, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (typeId === 4) {
+      // 4: 红莲影刺 (Crimson Lotus Assassin)
+      // Flowing crimson lotus sash
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-6, -11);
+      ctx.quadraticCurveTo(-19, -14, -22, -4);
+      ctx.stroke();
+
+      // Sleek hooded dark body
+      ctx.fillStyle = '#1e1627';
+      ctx.strokeStyle = '#e03c3c';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, -17);
+      ctx.lineTo(11, -6);
+      ctx.lineTo(13, 14);
+      ctx.lineTo(-12, 14);
+      ctx.lineTo(-11, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Crimson mask band & gleaming eyes
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(-8, -9, 16, 4.5);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(-5, -8, 3, 2);
+      ctx.fillRect(2, -8, 3, 2);
+
+      // Dual jade-tipped assassin daggers
+      ctx.strokeStyle = '#7af0cc';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(9, 2); ctx.lineTo(22, -6);
+      ctx.moveTo(-9, 4); ctx.lineTo(-20, 12);
+      ctx.stroke();
+    } else if (typeId === 5) {
+      // 5: 玄铁巨魔 (Giant Armored Demon)
+      // Massive broad iron torso
+      ctx.fillStyle = '#252c3d';
+      ctx.strokeStyle = '#d49a42';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-20, -12, 40, 32, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Spiked bronze shoulder pauldrons
+      ctx.fillStyle = '#7c2d12';
+      ctx.beginPath();
+      ctx.arc(-18, -8, 9, 0, Math.PI * 2);
+      ctx.arc(18, -8, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Horned oni iron helm
+      ctx.fillStyle = '#141822';
+      ctx.beginPath();
+      ctx.arc(0, -12, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f5c24c';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-8, -17); ctx.lineTo(-15, -26);
+      ctx.moveTo(8, -17); ctx.lineTo(15, -26);
+      ctx.stroke();
+
+      // Glowing molten ember eyes & chest core
+      ctx.fillStyle = '#ff6b35';
+      ctx.beginPath();
+      ctx.arc(-4, -12, 2.3, 0, Math.PI * 2);
+      ctx.arc(4, -12, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(0, -1); ctx.lineTo(6, 5); ctx.lineTo(0, 11); ctx.lineTo(-6, 5); ctx.closePath();
+      ctx.fill();
+    } else if (typeId === 6) {
+      // 6: 魔将精英 (Armored Demon General Elite)
+      // Crimson war cloak behind
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath();
+      ctx.moveTo(-18, -12); ctx.lineTo(18, -12); ctx.lineTo(24, 24); ctx.lineTo(-24, 24); ctx.closePath();
+      ctx.fill();
+
+      // Gilded dark-iron armor torso
+      ctx.fillStyle = '#1f2433';
+      ctx.strokeStyle = '#f5c24c';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(-16, -11, 32, 30, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Great curved ox-horns + crown crest
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-8, -16); ctx.quadraticCurveTo(-22, -24, -16, -29);
+      ctx.moveTo(8, -16); ctx.quadraticCurveTo(22, -24, 16, -29);
+      ctx.stroke();
+
+      // Fierce demon mask face
+      ctx.fillStyle = '#2d131a';
+      ctx.beginPath();
+      ctx.arc(0, -13, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ff3b3b';
+      ctx.fillRect(-6, -15, 4.5, 3);
+      ctx.fillRect(1.5, -15, 4.5, 3);
+
+      // Crescent halberd blade on right
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(20, 24); ctx.lineTo(20, -24);
+      ctx.stroke();
+      ctx.fillStyle = '#ff4d4d';
+      ctx.beginPath();
+      ctx.moveTo(20, -22); ctx.quadraticCurveTo(30, -14, 20, -4); ctx.closePath();
+      ctx.fill();
+    } else if (typeId === 7) {
+      // 7: 修罗魔尊·项天煞 (Asura Demon Lord Boss)
+      // Golden-crimson dharma wheel halo behind shoulders
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, -4, 26, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 20, -4 + Math.sin(a) * 20);
+        ctx.lineTo(Math.cos(a) * 29, -4 + Math.sin(a) * 29);
+        ctx.stroke();
+      }
+
+      // Imperial crimson war mantle
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.moveTo(-22, -10); ctx.lineTo(22, -10); ctx.lineTo(28, 27); ctx.lineTo(-28, 27); ctx.closePath();
+      ctx.fill();
+
+      // Obsidian & gold warlord plate
+      ctx.fillStyle = '#18141e';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(-18, -10, 36, 32, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Blazing chest sun emblem
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(0, 6, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(0, 6, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sovereign Demon Crown & Towering Horns
+      ctx.fillStyle = '#251018';
+      ctx.beginPath();
+      ctx.arc(0, -14, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(-10, -20); ctx.lineTo(-6, -29); ctx.lineTo(0, -23); ctx.lineTo(6, -29); ctx.lineTo(10, -20);
+      ctx.closePath();
+      ctx.fill();
+
+      // Twin piercing molten eyes
+      ctx.fillStyle = '#fff59d';
+      ctx.beginPath();
+      ctx.ellipse(-4.5, -14, 3.2, 1.8, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(4.5, -14, 3.2, 1.8, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function bakeEnemyAtlas() {
+    const atlas = makeCanvas(CELL * 2, CELL * 8);
+    const actx = atlas.getContext('2d');
+    const tmp = makeCanvas(CELL, CELL);
+    const tctx = tmp.getContext('2d');
+
+    for (let row = 0; row < 8; row++) {
+      // Col 0: Full-color sprite
+      tctx.clearRect(0, 0, CELL, CELL);
+      drawEnemyVector(tctx, row);
+      actx.drawImage(tmp, 0, row * CELL);
+
+      // Col 1: Pure white hit-flash silhouette
+      tctx.globalCompositeOperation = 'source-in';
+      tctx.fillStyle = '#ffffff';
+      tctx.fillRect(0, 0, CELL, CELL);
+      tctx.globalCompositeOperation = 'source-over';
+      actx.drawImage(tmp, CELL, row * CELL);
+    }
+    return atlas;
+  }
+
+  // Pickup & Prop Atlas (8 cells of 48x48 horizontally)
+  // 0: T1 Emerald Jade, 1: T2 Azure Jade, 2: T3 Imperial Gold Jade,
+  // 3: Magnet Orb, 4: Heal Peach, 5: Talisman Bomb, 6: Evolution Chest, 7: Crimson Lantern Urn
+  function bakePickupAtlas() {
+    const S = 48;
+    const c = makeCanvas(S * 8, S);
+    const ctx = c.getContext('2d');
+
+    function drawGem(col, outer, inner, shine) {
+      ctx.save();
+      ctx.translate(col * S + 24, 24);
+      ctx.fillStyle = outer;
+      ctx.beginPath();
+      ctx.moveTo(0, -14); ctx.lineTo(10, -4); ctx.lineTo(10, 5);
+      ctx.lineTo(0, 14); ctx.lineTo(-10, 5); ctx.lineTo(-10, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = inner;
+      ctx.beginPath();
+      ctx.moveTo(0, -10); ctx.lineTo(6.5, -2); ctx.lineTo(0, 9); ctx.lineTo(-6.5, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = shine;
+      ctx.beginPath();
+      ctx.moveTo(-2, -9); ctx.lineTo(3, -5); ctx.lineTo(-2, -1); ctx.lineTo(-5, -5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawGem(0, '#10b981', '#3cd4a8', '#d1fae5');
+    drawGem(1, '#0284c7', '#38bdf8', '#e0f2fe');
+    drawGem(2, '#d97706', '#facc15', '#fef9c3');
+
+    // 3: Magnet Orb (吸星宝珠)
+    ctx.save();
+    ctx.translate(3 * S + 24, 24);
+    ctx.fillStyle = '#0f766e';
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Swirling Taiji-magnet core
+    ctx.fillStyle = '#5eead4';
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(0, -4.5, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(0, 4.5, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 4: Heal Peach (长生仙桃)
+    ctx.save();
+    ctx.translate(4 * S + 24, 24);
+    const pg = ctx.createRadialGradient(-3, -4, 2, 0, 2, 16);
+    pg.addColorStop(0, '#fff3d6');
+    pg.addColorStop(0.45, '#ff8aa8');
+    pg.addColorStop(1, '#dc2655');
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.moveTo(0, -14);
+    ctx.bezierCurveTo(15, -10, 16, 10, 0, 14);
+    ctx.bezierCurveTo(-16, 10, -15, -10, 0, -14);
+    ctx.fill();
+    // Twin jade leaves
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.ellipse(-7, 11, 7, 3.5, -0.45, 0, Math.PI * 2);
+    ctx.ellipse(7, 11, 7, 3.5, 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 5: Talisman Bomb (诛邪雷符)
+    ctx.save();
+    ctx.translate(5 * S + 24, 24);
+    ctx.fillStyle = '#facc15';
+    ctx.strokeStyle = '#991b1b';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-10, -16, 20, 32, 3);
+    ctx.fill();
+    ctx.stroke();
+    // Crimson sigil strokes
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-5, -10); ctx.lineTo(5, -10);
+    ctx.moveTo(0, -12); ctx.lineTo(0, 10);
+    ctx.moveTo(-6, -3); ctx.lineTo(6, -3);
+    ctx.moveTo(-5, 4); ctx.lineTo(5, 8);
+    ctx.stroke();
+    ctx.restore();
+
+    // 6: Evolution Chest (天机进化宝箱)
+    ctx.save();
+    ctx.translate(6 * S + 24, 24);
+    ctx.fillStyle = '#991b1b';
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-16, -12, 32, 24, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(-16, -2, 32, 5);
+    ctx.fillStyle = '#3cd4a8';
+    ctx.beginPath();
+    ctx.arc(0, 0.5, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 7: Breakable Crimson Palace Lantern Urn (赤红灯笼坛)
+    ctx.save();
+    ctx.translate(7 * S + 24, 24);
+    // Top gold finial & cap
+    ctx.fillStyle = '#f5c24c';
+    ctx.fillRect(-7, -18, 14, 4);
+    ctx.fillRect(-6, 12, 12, 4);
+    // Glowing crimson lantern belly
+    const lg = ctx.createRadialGradient(0, -2, 2, 0, -2, 16);
+    lg.addColorStop(0, '#fff0b3');
+    lg.addColorStop(0.45, '#ff4d3d');
+    lg.addColorStop(1, '#991b1b');
+    ctx.fillStyle = lg;
+    ctx.strokeStyle = '#f5c24c';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, -2, 13, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Vertical gold ribs
+    ctx.beginPath();
+    ctx.ellipse(0, -2, 6, 14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Silk tassel
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 16); ctx.lineTo(0, 22);
+    ctx.stroke();
+    ctx.restore();
+
+    return c;
+  }
+
+  function init() {
+    if (initialized) return;
+    floorTile = bakeFloorTile();
+    enemyAtlas = bakeEnemyAtlas();
+    pickupAtlas = bakePickupAtlas();
+    glows = {
+      gold: makeGlow(250, 200, 82, 0.85),
+      crimson: makeGlow(238, 62, 62, 0.85),
+      jade: makeGlow(60, 220, 174, 0.82),
+      purple: makeGlow(180, 118, 255, 0.85),
+      ice: makeGlow(88, 205, 255, 0.82),
+    };
+    initialized = true;
+  }
+
+  function drawHero(ctx, state, sx, sy) {
+    const p = state.player;
+    const t = state.time;
+
+    // Subtle damage invincibility flash
+    if (p.invuln > 0 && ((t * 28) | 0) % 2 === 0) {
+      ctx.globalAlpha = 0.55;
+    }
+
+    // 1. Physics-simulated flowing crimson scarf (world-space chain converted to screen)
+    const scarf = p.scarf;
+    if (scarf && scarf.length >= 2) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (let i = 0; i < scarf.length - 1; i++) {
+        const a = scarf[i];
+        const b = scarf[i + 1];
+        const frac = 1 - i / scarf.length;
+        ctx.strokeStyle = i === scarf.length - 2 ? '#f5c24c' : '#e03131';
+        ctx.lineWidth = 3 + frac * 6.5;
+        ctx.beginPath();
+        ctx.moveTo(a.x - state.camX + state.viewW * 0.5, a.y - state.camY + state.viewH * 0.5);
+        ctx.lineTo(b.x - state.camX + state.viewW * 0.5, b.y - state.camY + state.viewH * 0.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. Hero Swordsman silhouette
+    ctx.save();
+    ctx.translate(sx, sy);
+    const bob = p.moving ? Math.sin(t * 16) * 2.1 : Math.sin(t * 4) * 0.9;
+    ctx.translate(0, bob);
+    const flip = p.faceX < 0 ? -1 : 1;
+
+    // Gleaming ancient martial sword held at angle
+    ctx.save();
+    ctx.rotate(p.faceAngle + Math.sin(t * 7) * 0.08);
+    ctx.strokeStyle = '#e2f1ff';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(8, 2);
+    ctx.lineTo(28, 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#3cd4a8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(11, 2);
+    ctx.lineTo(27, 2);
+    ctx.stroke();
+    // Gold crossguard
+    ctx.strokeStyle = '#f5c24c';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(9, -3);
+    ctx.lineTo(9, 7);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.scale(flip, 1);
+
+    // Flowing white-ivory martial tunic
+    ctx.fillStyle = '#f4eee2';
+    ctx.strokeStyle = '#253142';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-9, -4);
+    ctx.lineTo(9, -4);
+    ctx.lineTo(13, 14);
+    ctx.lineTo(-12, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Ink-dark sleeve trim & jade waist sash
+    ctx.fillStyle = '#1b8a6b';
+    ctx.fillRect(-10, 2, 20, 4.5);
+    ctx.fillStyle = '#f5c24c';
+    ctx.fillRect(-2, 2, 4, 4.5);
+
+    // Crimson scarf collar wrap
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.ellipse(0, -4, 9.5, 4.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head + heroic conical ink-bamboo martial hat (斗笠)
+    ctx.fillStyle = '#f6dbc4';
+    ctx.beginPath();
+    ctx.arc(0, -10, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Broad conical woven hat with jade-gold rim
+    ctx.fillStyle = '#232c3d';
+    ctx.strokeStyle = '#e7bd68';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-16, -11);
+    ctx.quadraticCurveTo(0, -25, 16, -11);
+    ctx.quadraticCurveTo(0, -8, -16, -11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Crimson hat crown cord
+    ctx.fillStyle = '#e03c3c';
+    ctx.beginPath();
+    ctx.arc(0, -18, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.globalAlpha = 1;
+
+    // 3. Compact crisp HP bar directly beneath hero feet (in play mode)
+    if (state.phase === 'playing' || state.phase === 'draft') {
+      const bw = 38;
+      const bh = 4.5;
+      const bx = sx - bw * 0.5;
+      const by = sy + 20;
+      const ratio = Math.max(0, Math.min(1, p.hp / p.maxHp));
+      ctx.fillStyle = 'rgba(8, 11, 17, 0.85)';
+      ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+      ctx.fillStyle = ratio > 0.35 ? '#22c55e' : '#ef4444';
+      ctx.fillRect(bx, by, bw * ratio, bh);
+    }
+  }
+
+  function render(ctx, state) {
+    if (!initialized) init();
+
+    const W = state.viewW;
+    const H = state.viewH;
+    const halfW = W * 0.5;
+    const halfH = H * 0.5;
+    const t = state.time;
+
+    // Apply Trauma^2 screen shake
+    let shakeX = 0;
+    let shakeY = 0;
+    if (state.trauma > 0.005) {
+      const mag = state.trauma * state.trauma * 13;
+      shakeX = Math.sin(t * 67) * mag;
+      shakeY = Math.cos(t * 79) * mag;
+    }
+
+    const camX = state.camX + shakeX;
+    const camY = state.camY + shakeY;
+
+    ctx.save();
+
+    // ===== LAYER 1: INFINITE TILED COURTYARD FLOOR =====
+    const TS = 256;
+    const ox = -(((camX - halfW) % TS) + TS) % TS;
+    const oy = -(((camY - halfH) % TS) + TS) % TS;
+    for (let y = oy - TS; y < H + TS; y += TS) {
+      for (let x = ox - TS; x < W + TS; x += TS) {
+        ctx.drawImage(floorTile, Math.floor(x), Math.floor(y));
+      }
+    }
+
+    // World-space subtle courtyard stone braziers & flickering crimson-amber lantern pools (every 384px)
+    const LGRID = 384;
+    const gx0 = Math.floor((camX - halfW - 140) / LGRID);
+    const gx1 = Math.ceil((camX + halfW + 140) / LGRID);
+    const gy0 = Math.floor((camY - halfH - 140) / LGRID);
+    const gy1 = Math.ceil((camY + halfH + 140) / LGRID);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const wx = gx * LGRID + 192;
+        const wy = gy * LGRID + 192;
+        const sx = wx - camX + halfW;
+        const sy = wy - camY + halfH;
+        const flicker = 0.88 + 0.12 * Math.sin(t * 3.8 + gx * 1.7 + gy * 2.3);
+        const rad = 115 * flicker;
+        ctx.globalAlpha = 0.24 * flicker;
+        ctx.drawImage(glows.crimson, sx - rad, sy - rad, rad * 2, rad * 2);
+        ctx.globalAlpha = 0.18 * flicker;
+        ctx.drawImage(glows.gold, sx - rad * 0.55, sy - rad * 0.55, rad * 1.1, rad * 1.1);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Subtle stone brazier pedestals at lantern grid points
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        const sx = gx * LGRID + 192 - camX + halfW;
+        const sy = gy * LGRID + 192 - camY + halfH;
+        ctx.fillStyle = 'rgba(24, 30, 42, 0.72)';
+        ctx.strokeStyle = 'rgba(242, 196, 100, 0.22)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 118, 66, 0.55)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // ===== LAYER 2: GROUND AURAS, LIGHTNING POOLS & BOSS TELEGRAPHS =====
+    const heroSX = state.player.x - camX + halfW;
+    const heroSY = state.player.y - camY + halfH;
+
+    // W4: 烈焰护体环 / 红莲业火阵
+    const flameLv = state.player.weapons.flame || 0;
+    if (flameLv > 0) {
+      const fStat = WEAPONS.flame.levels[flameLv];
+      const fRad = fStat.radius * state.player.areaMult;
+      const isEvo = flameLv === 6;
+
+      ctx.save();
+      ctx.translate(heroSX, heroSY);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = isEvo ? 0.34 : 0.22;
+      ctx.drawImage(glows.crimson, -fRad * 1.12, -fRad * 1.12, fRad * 2.24, fRad * 2.24);
+
+      ctx.rotate(t * (isEvo ? 1.5 : 0.9));
+      ctx.globalAlpha = isEvo ? 0.72 : 0.52;
+      ctx.strokeStyle = isEvo ? '#ff6b35' : '#fb7185';
+      ctx.lineWidth = isEvo ? 3.2 : 2.0;
+      ctx.beginPath();
+      ctx.arc(0, 0, fRad, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rotating lotus petals around fire ring
+      const petals = isEvo ? 10 : 6;
+      ctx.strokeStyle = isEvo ? '#fde047' : '#ff9966';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < petals; i++) {
+        const a = (i * Math.PI * 2) / petals;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * fRad, Math.sin(a) * fRad, isEvo ? 10 : 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Active Effects (ground lightning pools, shockwaves, thunder pillars, spear slashes, telegraphs)
+    const fxList = state.effects;
+    for (let i = 0; i < fxList.length; i++) {
+      const e = fxList[i];
+      const ex = e.x - camX + halfW;
+      const ey = e.y - camY + halfH;
+      const lifeRatio = Math.max(0, e.t / e.maxT);
+
+      if (e.kind === 'telegraph_circle') {
+        const fillProg = 1 - lifeRatio;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 75, 75, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ex, ey, e.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(224, 48, 48, 0.28)';
+        ctx.beginPath();
+        ctx.arc(ex, ey, e.r * fillProg, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (e.kind === 'telegraph_line') {
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(e.angle);
+        ctx.fillStyle = 'rgba(255, 68, 68, 0.25)';
+        ctx.fillRect(0, -e.w * 0.5, e.len, e.w);
+        ctx.strokeStyle = 'rgba(255, 196, 120, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(0, -e.w * 0.5, e.len, e.w);
+        ctx.restore();
+      } else if (e.kind === 'thunder_pool') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.45 * lifeRatio;
+        ctx.drawImage(glows.purple, ex - e.r, ey - e.r, e.r * 2, e.r * 2);
+        ctx.strokeStyle = '#e879f9';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(ex, ey, e.r * (0.85 + 0.15 * Math.sin(t * 25 + i)), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // ===== LAYER 3: CONTACT SHADOWS + LANTERNS + GEMS + PICKUPS =====
+    // Hero contact shadow
+    ctx.fillStyle = 'rgba(4, 7, 12, 0.46)';
+    ctx.beginPath();
+    ctx.ellipse(heroSX, heroSY + 13, 14, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Enemy contact shadows (batched)
+    const ep = state.enemies;
+    ctx.beginPath();
+    for (let i = 0; i < ep.count; i++) {
+      const sx = ep.x[i] - camX + halfW;
+      const sy = ep.y[i] - camY + halfH;
+      if (sx < -44 || sx > W + 44 || sy < -44 || sy > H + 44) continue;
+      const r = ep.radius[i];
+      ctx.moveTo(sx + r * 0.85, sy + r * 0.72);
+      ctx.ellipse(sx, sy + r * 0.72, r * 0.85, r * 0.36, 0, 0, Math.PI * 2);
+    }
+    ctx.fill();
+
+    // Breakable Crimson Lantern Urns
+    for (let i = 0; i < state.lanterns.length; i++) {
+      const l = state.lanterns[i];
+      const lx = l.x - camX + halfW;
+      const ly = l.y - camY + halfH;
+      if (lx < -40 || lx > W + 40 || ly < -40 || ly > H + 40) continue;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.48 + 0.14 * Math.sin(t * 6 + i);
+      ctx.drawImage(glows.crimson, lx - 34, ly - 34, 68, 68);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      const bob = Math.sin(t * 4 + i) * 2;
+      ctx.drawImage(pickupAtlas, 7 * 48, 0, 48, 48, lx - 18, ly - 20 + bob, 36, 36);
+    }
+
+    // Batched XP Jade Gems (SoA Pool)
+    const gp = state.gems;
+    for (let i = 0; i < gp.count; i++) {
+      const gx = gp.x[i] - camX + halfW;
+      const gy = gp.y[i] - camY + halfH;
+      if (gx < -24 || gx > W + 24 || gy < -24 || gy > H + 24) continue;
+      const tier = gp.tier[i]; // 0, 1, 2
+      const sz = tier === 2 ? 22 : tier === 1 ? 18 : 15;
+      // Luminous streak trail when vacuumed by Magnet Orb!
+      if (gp.state[i] === 1) {
+        ctx.strokeStyle = tier === 2 ? 'rgba(250,204,21,0.55)' : 'rgba(122,240,204,0.55)';
+        ctx.lineWidth = tier === 2 ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx - gp.vx[i] * 0.032, gy - gp.vy[i] * 0.032);
+        ctx.stroke();
+      }
+      ctx.drawImage(pickupAtlas, tier * 48, 0, 48, 48, gx - sz * 0.5, gy - sz * 0.5, sz, sz);
+    }
+
+    // Special Pickups (Magnet Orb, Heal Peach, Talisman Bomb, Evolution Chest)
+    for (let i = 0; i < state.pickups.length; i++) {
+      const pk = state.pickups[i];
+      const px = pk.x - camX + halfW;
+      const py = pk.y - camY + halfH;
+      if (px < -40 || px > W + 40 || py < -40 || py > H + 40) continue;
+      const bob = Math.sin(t * 5.2 + i) * 3;
+      const glowTex = pk.kind === 'chest' ? glows.gold : pk.kind === 'magnet' ? glows.jade : pk.kind === 'peach' ? glows.crimson : glows.purple;
+      const gRad = pk.kind === 'chest' ? 42 : 28;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.6 + 0.2 * Math.sin(t * 7 + i);
+      ctx.drawImage(glowTex, px - gRad, py - gRad + bob, gRad * 2, gRad * 2);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      const cellIdx = pk.kind === 'magnet' ? 3 : pk.kind === 'peach' ? 4 : pk.kind === 'bomb' ? 5 : 6;
+      const sz = pk.kind === 'chest' ? 40 : 32;
+      ctx.drawImage(pickupAtlas, cellIdx * 48, 0, 48, 48, px - sz * 0.5, py - sz * 0.5 + bob, sz, sz);
+    }
+
+    // ===== LAYER 4: ENEMIES (200+ BATCHED ATLAS RENDERING) =====
+    for (let i = 0; i < ep.count; i++) {
+      const ex = ep.x[i] - camX + halfW;
+      const ey = ep.y[i] - camY + halfH;
+      if (ex < -56 || ex > W + 56 || ey < -56 || ey > H + 56) continue;
+
+      const typeId = ep.type[i];
+      const r = ep.radius[i];
+      const flash = ep.flash[i] > 0;
+      const isBoss = (ep.flags[i] & 2) !== 0;
+      const isElite = (ep.flags[i] & 1) !== 0;
+
+      // Elite / Boss ground aura ring
+      if (isElite || isBoss) {
+        ctx.save();
+        ctx.strokeStyle = isBoss ? '#facc15' : '#ff574d';
+        ctx.lineWidth = isBoss ? 2.6 : 1.8;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(ex, ey + 4, r * 1.05, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const drawSize = r * 2.85;
+      const flip = ep.x[i] > state.player.x ? -1 : 1;
+      const wobble = Math.sin(t * 9 + ep.animPhase[i]) * 1.4;
+      const sxScale = flash ? 1.16 : 1.0;
+      const syScale = flash ? 0.86 : 1.0;
+
+      ctx.save();
+      ctx.translate(ex, ey + wobble);
+      ctx.scale(flip * sxScale, syScale);
+      ctx.drawImage(
+        enemyAtlas,
+        flash ? CELL : 0,
+        typeId * CELL,
+        CELL,
+        CELL,
+        -drawSize * 0.5,
+        -drawSize * 0.5,
+        drawSize,
+        drawSize
+      );
+      ctx.restore();
+
+      // Frost chill crystal indicator
+      if (ep.slowT[i] > 0) {
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.72)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(ex, ey, r * 0.82, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Elite overhead compact HP bar
+      if (isElite && !isBoss) {
+        const bw = 42;
+        const hpRatio = Math.max(0, ep.hp[i] / ep.maxHp[i]);
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillRect(ex - bw * 0.5, ey - r - 12, bw, 5);
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(ex - bw * 0.5 + 1, ey - r - 11, (bw - 2) * hpRatio, 3);
+      }
+    }
+
+    // ===== LAYER 5: HERO SWORDSMAN =====
+    // Hero subtle jade chi glow
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.24;
+    ctx.drawImage(glows.jade, heroSX - 34, heroSY - 34, 68, 68);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    drawHero(ctx, state, heroSX, heroSY);
+
+    // ===== LAYER 6: ORBITING WHEELS, PROJECTILES & SUPER-WEAPON FX =====
+    // W1: 回旋金轮 / 乾坤无极轮 (with luminous motion arc trail!)
+    for (let i = 0; i < state.wheels.length; i++) {
+      const wh = state.wheels[i];
+      const wx = wh.x - camX + halfW;
+      const wy = wh.y - camY + halfH;
+      const evo = wh.evo;
+      const sz = evo ? 20 : 14;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      // Luminous slicing arc ribbon trailing behind orbiting wheel
+      if (wh.orbitR) {
+        ctx.strokeStyle = evo ? 'rgba(255, 92, 66, 0.52)' : 'rgba(245, 194, 76, 0.42)';
+        ctx.lineWidth = evo ? 10 : 6.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(heroSX, heroSY, wh.orbitR, wh.ang - 0.58, wh.ang - 0.04);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = evo ? 0.65 : 0.42;
+      ctx.drawImage(evo ? glows.crimson : glows.gold, wx - sz * 1.9, wy - sz * 1.9, sz * 3.8, sz * 3.8);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+
+      ctx.translate(wx, wy);
+      ctx.rotate(t * (evo ? 14 : 10) + i);
+      ctx.strokeStyle = evo ? '#ff4d3d' : '#f5c24c';
+      ctx.lineWidth = evo ? 3.4 : 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, sz, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner spokes & sawtooth crescent blades
+      ctx.fillStyle = evo ? '#fde047' : '#fff3c4';
+      for (let k = 0; k < 4; k++) {
+        ctx.rotate(Math.PI * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(sz - 2, -3);
+        ctx.lineTo(sz + 6, 0);
+        ctx.lineTo(sz - 2, 3);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = evo ? '#991b1b' : '#253142';
+      ctx.beginPath();
+      ctx.arc(0, 0, sz * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Projectiles (SoA Bullets Pool: 0=dagger, 1=evoNeedle, 2=ice, 3=evoIce, 4=iceShard, 5=bossWave)
+    const bp = state.bullets;
+    for (let i = 0; i < bp.count; i++) {
+      const bx = bp.x[i] - camX + halfW;
+      const by = bp.y[i] - camY + halfH;
+      if (bx < -36 || bx > W + 36 || by < -36 || by > H + 36) continue;
+      const kind = bp.kind[i];
+      const ang = Math.atan2(bp.vy[i], bp.vx[i]);
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(ang);
+
+      if (kind === 0) {
+        // Tracking Jade Dagger
+        ctx.fillStyle = '#7af0cc';
+        ctx.beginPath();
+        ctx.moveTo(11, 0); ctx.lineTo(-4, -3.5); ctx.lineTo(-8, 0); ctx.lineTo(-4, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-3, -1, 10, 2);
+      } else if (kind === 1) {
+        // Evo Golden Storm Needle
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.moveTo(14, 0); ctx.lineTo(-10, -2.6); ctx.lineTo(-10, 2.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-8, -0.9, 18, 1.8);
+      } else if (kind === 2 || kind === 3) {
+        // Frost Shuriken / Giant Frost Glaive
+        const sz = kind === 3 ? 13 : 9;
+        ctx.rotate(t * 14);
+        ctx.fillStyle = kind === 3 ? '#bae6fd' : '#38bdf8';
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = (k * Math.PI) / 2;
+          ctx.lineTo(Math.cos(a) * sz, Math.sin(a) * sz);
+          ctx.lineTo(Math.cos(a + 0.5) * sz * 0.38, Math.sin(a + 0.5) * sz * 0.38);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === 4) {
+        // Shattered Ice Shard
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.moveTo(7, 0); ctx.lineTo(-4, -3); ctx.lineTo(-4, 3); ctx.closePath();
+        ctx.fill();
+      } else if (kind === 5) {
+        // Boss Crimson Crescent Sword Wave
+        ctx.strokeStyle = '#ff3b3b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(-6, 0, 14, -1.05, 1.05);
+        ctx.stroke();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-5, 0, 14, -0.85, 0.85);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Active Combat Visual Effects (Thunder bolts, Spear dragon blasts, Shockwave rings, Chain arcs)
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < fxList.length; i++) {
+      const e = fxList[i];
+      const ex = e.x - camX + halfW;
+      const ey = e.y - camY + halfH;
+      const a = Math.max(0, e.t / e.maxT);
+
+      if (e.kind === 'thunder') {
+        const evo = e.evo;
+        // Sky-splitting jagged lightning column
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = evo ? '#e879f9' : '#a78bfa';
+        ctx.lineWidth = evo ? 11 * a : 6 * a;
+        ctx.beginPath();
+        ctx.moveTo(ex + e.j1, ey - 280);
+        ctx.lineTo(ex - e.j2, ey - 180);
+        ctx.lineTo(ex + e.j2, ey - 85);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = evo ? 4.5 * a : 2.5 * a;
+        ctx.stroke();
+
+        // Impact electric burst ring
+        ctx.drawImage(glows.purple, ex - e.r * 1.15, ey - e.r * 1.15, e.r * 2.3, e.r * 2.3);
+        ctx.strokeStyle = evo ? '#fde047' : '#c4b5fd';
+        ctx.lineWidth = 2.5 * a;
+        ctx.beginPath();
+        ctx.arc(ex, ey, e.r * (1.15 - a * 0.3), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (e.kind === 'chain') {
+        const tx = e.tx - camX + halfW;
+        const ty = e.ty - camY + halfH;
+        const mx = (ex + tx) * 0.5 + e.j1;
+        const my = (ey + ty) * 0.5 + e.j2;
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = '#f0abfc';
+        ctx.lineWidth = 3 * a;
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(mx, my);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+      } else if (e.kind === 'spear') {
+        const evo = e.evo;
+        ctx.save();
+        ctx.translate(ex, ey);
+        ctx.rotate(e.angle);
+        ctx.globalAlpha = a;
+        // Golden dragon spear thrust cone
+        ctx.fillStyle = evo ? 'rgba(250, 204, 21, 0.55)' : 'rgba(245, 194, 76, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(0, -e.w * 0.25);
+        ctx.lineTo(e.len * 0.85, -e.w * 0.55);
+        ctx.lineTo(e.len, 0);
+        ctx.lineTo(e.len * 0.85, e.w * 0.55);
+        ctx.lineTo(0, e.w * 0.25);
+        ctx.closePath();
+        ctx.fill();
+
+        // Piercing white-gold core lance
+        ctx.fillStyle = evo ? '#fffbeb' : '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(4, -e.w * 0.14);
+        ctx.lineTo(e.len, 0);
+        ctx.lineTo(4, e.w * 0.14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else if (e.kind === 'ring') {
+        const curR = e.r * (1 - a * 0.82);
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = e.color || '#facc15';
+        ctx.lineWidth = (e.lw || 5) * a;
+        ctx.beginPath();
+        ctx.arc(ex, ey, Math.max(4, curR), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // ===== LAYER 7: PARTICLES + PARALLAX FALLING PETALS =====
+    const pp = state.particles;
+    for (let i = 0; i < pp.count; i++) {
+      const px = pp.x[i] - camX + halfW;
+      const py = pp.y[i] - camY + halfH;
+      if (px < -16 || px > W + 16 || py < -16 || py > H + 16) continue;
+      const a = Math.max(0, pp.life[i] / pp.maxLife[i]);
+      const sz = pp.size[i] * (0.4 + 0.6 * a);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pp.color[i];
+      ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+    }
+    ctx.globalAlpha = 1;
+
+    // Parallax drifting courtyard petals & golden embers
+    const petals = state.petals;
+    for (let i = 0; i < petals.length; i++) {
+      const pt = petals[i];
+      const px = (((pt.x - camX * 1.15) % (W + 60)) + (W + 60)) % (W + 60) - 30;
+      const py = (((pt.y - camY * 1.15) % (H + 60)) + (H + 60)) % (H + 60) - 30;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(pt.rot + t * pt.spin);
+      ctx.fillStyle = pt.ember ? 'rgba(255, 206, 108, 0.55)' : 'rgba(235, 72, 86, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, pt.sz, pt.sz * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ===== LAYER 8: BATCHED COALESCED FLOATING DAMAGE NUMBERS (3 BUCKETS) =====
+    const dp = state.dmgTexts;
+    if (dp.count > 0) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const styles = [
+        { font: '800 12px system-ui, sans-serif', fill: '#f1f5f9' },       // 0: normal
+        { font: '900 16px system-ui, sans-serif', fill: '#fde047' },       // 1: crit
+        { font: '900 18px system-ui, sans-serif', fill: '#f0abfc' },       // 2: super-weapon / big
+        { font: '900 15px system-ui, sans-serif', fill: '#4ade80' },       // 3: heal / banner
+        { font: '900 15px system-ui, sans-serif', fill: '#ff5c5c' },       // 4: hero hurt
+      ];
+      for (let bucket = 0; bucket < 5; bucket++) {
+        ctx.font = styles[bucket].font;
+        const fillCol = styles[bucket].fill;
+        for (let i = 0; i < dp.count; i++) {
+          if (dp.style[i] !== bucket) continue;
+          const dx = dp.x[i] - camX + halfW;
+          const dy = dp.y[i] - camY + halfH;
+          if (dx < -40 || dx > W + 40 || dy < -20 || dy > H + 20) continue;
+          const a = Math.min(1, (dp.life[i] / dp.maxLife[i]) * 1.6);
+          ctx.globalAlpha = a;
+          const txt = dp.text[i];
+          ctx.fillStyle = '#090d14';
+          ctx.fillText(txt, dx + 1.2, dy + 1.2);
+          ctx.fillStyle = fillCol;
+          ctx.fillText(txt, dx, dy);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ===== LAYER 9: OFFSCREEN POINTERS (CHESTS / MAGNETS / BOSS) & FLOATING JOYSTICK =====
+    if (state.phase === 'playing') {
+      // Point toward offscreen evolution chests, magnets & boss with crisp directional badges
+      const markers = [];
+      for (let i = 0; i < state.pickups.length; i++) {
+        const pk = state.pickups[i];
+        if (pk.kind === 'chest' || pk.kind === 'magnet') {
+          markers.push({ x: pk.x, y: pk.y, col: pk.kind === 'chest' ? '#facc15' : '#3cd4a8', label: pk.kind === 'chest' ? '宝箱' : '吸星' });
+        }
+      }
+      if (state.bossIdx >= 0 && state.bossIdx < ep.count) {
+        markers.push({ x: ep.x[state.bossIdx], y: ep.y[state.bossIdx], col: '#ff4d4d', label: '魔尊' });
+      }
+      if (markers.length > 0) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '900 11px system-ui, sans-serif';
+        const pulse = 0.88 + 0.12 * Math.sin(t * 7);
+        for (const m of markers) {
+          const sx = m.x - camX + halfW;
+          const sy = m.y - camY + halfH;
+          if (sx >= 24 && sx <= W - 24 && sy >= 96 && sy <= H - 70) continue;
+          const ang = Math.atan2(sy - halfH, sx - halfW);
+          const bx = Math.max(38, Math.min(W - 38, halfW + Math.cos(ang) * (halfW - 44)));
+          const by = Math.max(122, Math.min(H - 84, halfH + Math.sin(ang) * (halfH - 114)));
+          const ax = Math.max(14, Math.min(W - 14, bx + Math.cos(ang) * 24));
+          const ay = Math.max(98, Math.min(H - 64, by + Math.sin(ang) * 18));
+
+          // Directional arrow tip pointing toward offscreen target
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(ang);
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = m.col;
+          ctx.strokeStyle = '#090d14';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.lineTo(-6, -6);
+          ctx.lineTo(-3.5, 0);
+          ctx.lineTo(-6, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Upright ink-framed label pill (宝箱 / 吸星 / 魔尊)
+          ctx.save();
+          ctx.globalAlpha = 0.94;
+          ctx.fillStyle = 'rgba(11, 15, 23, 0.90)';
+          ctx.strokeStyle = m.col;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(bx - 19, by - 10, 38, 20, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#090d14';
+          ctx.fillText(m.label, bx + 0.8, by + 1.2);
+          ctx.fillStyle = m.col;
+          ctx.fillText(m.label, bx, by + 0.5);
+          ctx.restore();
+        }
+      }
+
+      // Silky Floating Taiji Virtual Joystick
+      const joy = state.joy;
+      if (joy.alpha > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = joy.alpha * 0.88;
+        ctx.translate(joy.baseX, joy.baseY);
+        // Outer ink-gold ring
+        ctx.fillStyle = 'rgba(12, 16, 24, 0.42)';
+        ctx.strokeStyle = 'rgba(242, 196, 100, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, joy.maxR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fill();
+        // Subtle inner jade compass ring
+        ctx.strokeStyle = 'rgba(60, 212, 168, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, joy.maxR * 0.45, 0, Math.PI * 2);
+        ctx.stroke();
+        // Flowing crimson-gold thumb orb
+        const kx = joy.knobX - joy.baseX;
+        const ky = joy.knobY - joy.baseY;
+        ctx.fillStyle = 'rgba(224, 60, 60, 0.85)';
+        ctx.strokeStyle = '#ffe294';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(kx, ky, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff5d6';
+        ctx.beginPath();
+        ctx.arc(kx - 4, ky - 4, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ===== LAYER 10: LOW-HP CRIMSON HEARTBEAT RIM & SCREEN FLASH =====
+    if (state.phase === 'playing' && state.player.hp / state.player.maxHp < 0.30) {
+      const pulse = 0.22 + 0.16 * Math.sin(t * 9);
+      ctx.strokeStyle = `rgba(224, 40, 40, ${pulse})`;
+      ctx.lineWidth = 18;
+      ctx.strokeRect(0, 0, W, H);
+    }
+    if (state.screenFlash > 0.01) {
+      ctx.fillStyle = state.screenFlashColor || 'rgba(255,245,210,1)';
+      ctx.globalAlpha = state.screenFlash;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  return { init, render };
+})();
+
+
+// ============================================================================
+// 《无双割草：千军破》 — Fixed-Timestep 60FPS Core Engine, SoA Pools & UI Flow
+// ============================================================================
+(() => {
+  const MAX_ENEMIES = 512;
+  const MAX_BULLETS = 384;
+  const MAX_GEMS = 384;
+  const MAX_PARTICLES = 256;
+  const MAX_DMG_TEXTS = 96;
+
+  // ===== SoA TypedArray Entity Pools (Zero GC) =====
+  function createEnemyPool() {
+    return {
+      count: 0,
+      nextId: 1,
+      id: new Uint32Array(MAX_ENEMIES),
+      type: new Uint8Array(MAX_ENEMIES),
+      flags: new Uint8Array(MAX_ENEMIES), // bit0=elite, bit1=boss
+      x: new Float32Array(MAX_ENEMIES),
+      y: new Float32Array(MAX_ENEMIES),
+      vx: new Float32Array(MAX_ENEMIES),
+      vy: new Float32Array(MAX_ENEMIES),
+      kx: new Float32Array(MAX_ENEMIES),
+      ky: new Float32Array(MAX_ENEMIES),
+      hp: new Float32Array(MAX_ENEMIES),
+      maxHp: new Float32Array(MAX_ENEMIES),
+      radius: new Float32Array(MAX_ENEMIES),
+      speed: new Float32Array(MAX_ENEMIES),
+      dmg: new Float32Array(MAX_ENEMIES),
+      xp: new Float32Array(MAX_ENEMIES),
+      mass: new Float32Array(MAX_ENEMIES),
+      score: new Float32Array(MAX_ENEMIES),
+      flash: new Float32Array(MAX_ENEMIES),
+      slowT: new Float32Array(MAX_ENEMIES),
+      slowF: new Float32Array(MAX_ENEMIES),
+      burnT: new Float32Array(MAX_ENEMIES),
+      burnDps: new Float32Array(MAX_ENEMIES),
+      animPhase: new Float32Array(MAX_ENEMIES),
+      dmgAccum: new Float32Array(MAX_ENEMIES),
+      dmgAccumT: new Float32Array(MAX_ENEMIES),
+      skillCd: new Float32Array(MAX_ENEMIES),
+      skillKind: new Uint8Array(MAX_ENEMIES), // 1=dash, 2=slam, 3=ring, 4=boss
+    };
+  }
+
+  function killEnemyAt(p, idx) {
+    const last = p.count - 1;
+    if (idx !== last) {
+      p.id[idx] = p.id[last];
+      p.type[idx] = p.type[last];
+      p.flags[idx] = p.flags[last];
+      p.x[idx] = p.x[last];
+      p.y[idx] = p.y[last];
+      p.vx[idx] = p.vx[last];
+      p.vy[idx] = p.vy[last];
+      p.kx[idx] = p.kx[last];
+      p.ky[idx] = p.ky[last];
+      p.hp[idx] = p.hp[last];
+      p.maxHp[idx] = p.maxHp[last];
+      p.radius[idx] = p.radius[last];
+      p.speed[idx] = p.speed[last];
+      p.dmg[idx] = p.dmg[last];
+      p.xp[idx] = p.xp[last];
+      p.mass[idx] = p.mass[last];
+      p.score[idx] = p.score[last];
+      p.flash[idx] = p.flash[last];
+      p.slowT[idx] = p.slowT[last];
+      p.slowF[idx] = p.slowF[last];
+      p.burnT[idx] = p.burnT[last];
+      p.burnDps[idx] = p.burnDps[last];
+      p.animPhase[idx] = p.animPhase[last];
+      p.dmgAccum[idx] = p.dmgAccum[last];
+      p.dmgAccumT[idx] = p.dmgAccumT[last];
+      p.skillCd[idx] = p.skillCd[last];
+      p.skillKind[idx] = p.skillKind[last];
+    }
+    p.count--;
+    return last;
+  }
+
+  function createBulletPool() {
+    return {
+      count: 0,
+      x: new Float32Array(MAX_BULLETS),
+      y: new Float32Array(MAX_BULLETS),
+      vx: new Float32Array(MAX_BULLETS),
+      vy: new Float32Array(MAX_BULLETS),
+      dmg: new Float32Array(MAX_BULLETS),
+      radius: new Float32Array(MAX_BULLETS),
+      life: new Float32Array(MAX_BULLETS),
+      kb: new Float32Array(MAX_BULLETS),
+      slow: new Float32Array(MAX_BULLETS),
+      critBonus: new Float32Array(MAX_BULLETS),
+      pierce: new Int16Array(MAX_BULLETS),
+      kind: new Uint8Array(MAX_BULLETS), // 0=dagger,1=evoNeedle,2=ice,3=evoIce,4=iceShard,5=bossWave
+      isEvo: new Uint8Array(MAX_BULLETS),
+      hit1: new Uint32Array(MAX_BULLETS),
+      hit2: new Uint32Array(MAX_BULLETS),
+      hit3: new Uint32Array(MAX_BULLETS),
+    };
+  }
+
+  function killBulletAt(b, idx) {
+    const last = b.count - 1;
+    if (idx !== last) {
+      b.x[idx] = b.x[last]; b.y[idx] = b.y[last];
+      b.vx[idx] = b.vx[last]; b.vy[idx] = b.vy[last];
+      b.dmg[idx] = b.dmg[last]; b.radius[idx] = b.radius[last];
+      b.life[idx] = b.life[last]; b.kb[idx] = b.kb[last];
+      b.slow[idx] = b.slow[last]; b.critBonus[idx] = b.critBonus[last];
+      b.pierce[idx] = b.pierce[last]; b.kind[idx] = b.kind[last];
+      b.isEvo[idx] = b.isEvo[last];
+      b.hit1[idx] = b.hit1[last]; b.hit2[idx] = b.hit2[last]; b.hit3[idx] = b.hit3[last];
+    }
+    b.count--;
+  }
+
+  function createGemPool() {
+    return {
+      count: 0,
+      x: new Float32Array(MAX_GEMS),
+      y: new Float32Array(MAX_GEMS),
+      vx: new Float32Array(MAX_GEMS),
+      vy: new Float32Array(MAX_GEMS),
+      val: new Float32Array(MAX_GEMS),
+      tier: new Uint8Array(MAX_GEMS),
+      state: new Uint8Array(MAX_GEMS), // 0=idle, 1=magnetized
+      magT: new Float32Array(MAX_GEMS),
+    };
+  }
+
+  function killGemAt(g, idx) {
+    const last = g.count - 1;
+    if (idx !== last) {
+      g.x[idx] = g.x[last]; g.y[idx] = g.y[last];
+      g.vx[idx] = g.vx[last]; g.vy[idx] = g.vy[last];
+      g.val[idx] = g.val[last]; g.tier[idx] = g.tier[last];
+      g.state[idx] = g.state[last]; g.magT[idx] = g.magT[last];
+    }
+    g.count--;
+  }
+
+  function createParticlePool() {
+    return {
+      count: 0,
+      cursor: 0,
+      x: new Float32Array(MAX_PARTICLES),
+      y: new Float32Array(MAX_PARTICLES),
+      vx: new Float32Array(MAX_PARTICLES),
+      vy: new Float32Array(MAX_PARTICLES),
+      size: new Float32Array(MAX_PARTICLES),
+      life: new Float32Array(MAX_PARTICLES),
+      maxLife: new Float32Array(MAX_PARTICLES),
+      color: new Array(MAX_PARTICLES).fill('#ffffff'),
+    };
+  }
+
+  function createDmgTextPool() {
+    return {
+      count: 0,
+      cursor: 0,
+      x: new Float32Array(MAX_DMG_TEXTS),
+      y: new Float32Array(MAX_DMG_TEXTS),
+      vy: new Float32Array(MAX_DMG_TEXTS),
+      life: new Float32Array(MAX_DMG_TEXTS),
+      maxLife: new Float32Array(MAX_DMG_TEXTS),
+      style: new Uint8Array(MAX_DMG_TEXTS),
+      text: new Array(MAX_DMG_TEXTS).fill(''),
+    };
+  }
+
+  // ===== Flat Int32Array Uniform Spatial Hash Grid =====
+  const GRID_COLS = 24;
+  const GRID_ROWS = 24;
+  const GRID_CELL = 48;
+  const grid = {
+    cols: GRID_COLS,
+    rows: GRID_ROWS,
+    cell: GRID_CELL,
+    invCell: 1 / GRID_CELL,
+    originX: 0,
+    originY: 0,
+    head: new Int32Array(GRID_COLS * GRID_ROWS),
+    next: new Int32Array(MAX_ENEMIES),
+  };
+  const queryBuf = new Int32Array(96);
+
+  function rebuildGrid(pool, cx, cy) {
+    grid.head.fill(-1);
+    grid.originX = cx - GRID_COLS * GRID_CELL * 0.5;
+    grid.originY = cy - GRID_ROWS * GRID_CELL * 0.5;
+    const { cols, rows, invCell, originX, originY, head, next } = grid;
+    for (let i = 0; i < pool.count; i++) {
+      const gx = ((pool.x[i] - originX) * invCell) | 0;
+      const gy = ((pool.y[i] - originY) * invCell) | 0;
+      if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) continue;
+      const cell = gy * cols + gx;
+      next[i] = head[cell];
+      head[cell] = i;
+    }
+  }
+
+  function queryRadius(pool, qx, qy, radius, maxOut) {
+    const { cols, rows, invCell, originX, originY, head, next } = grid;
+    const minX = Math.max(0, ((qx - radius - 26 - originX) * invCell) | 0);
+    const maxX = Math.min(cols - 1, ((qx + radius + 26 - originX) * invCell) | 0);
+    const minY = Math.max(0, ((qy - radius - 26 - originY) * invCell) | 0);
+    const maxY = Math.min(rows - 1, ((qy + radius + 26 - originY) * invCell) | 0);
+    let found = 0;
+    const limit = Math.min(maxOut || 64, queryBuf.length);
+    for (let cy = minY; cy <= maxY; cy++) {
+      const rowBase = cy * cols;
+      for (let cx = minX; cx <= maxX; cx++) {
+        let i = head[rowBase + cx];
+        while (i !== -1) {
+          const dx = pool.x[i] - qx;
+          const dy = pool.y[i] - qy;
+          const reach = radius + pool.radius[i];
+          if (dx * dx + dy * dy <= reach * reach) {
+            queryBuf[found++] = i;
+            if (found >= limit) return found;
+          }
+          i = next[i];
+        }
+      }
+    }
+    return found;
+  }
+
+  // ===== Records / Persistence =====
+  function loadRecords() {
+    const def = { bestScore: 0, bestKills: 0, bestTime: 0, wins: 0 };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return def;
+      return Object.assign(def, JSON.parse(raw));
+    } catch (_) {
+      return def;
+    }
+  }
+
+  function saveRecords(rec) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rec));
+    } catch (_) {}
+  }
+
+  // ===== DOM Elements =====
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const hudEl = document.getElementById('hud');
+  const titleEl = document.getElementById('title-overlay');
+  const draftEl = document.getElementById('draft-modal');
+  const draftCardsEl = document.getElementById('draft-cards');
+  const draftTitleEl = document.getElementById('draft-title');
+  const pauseEl = document.getElementById('pause-modal');
+  const resultEl = document.getElementById('result-modal');
+  const bossWarnEl = document.getElementById('boss-warning');
+  const bossWarnTitleEl = document.getElementById('warn-title');
+  const bossWarnSubEl = document.getElementById('warn-sub');
+  const bossBarWrapEl = document.getElementById('boss-bar-wrap');
+  const bossNameEl = document.getElementById('boss-name');
+  const bossHpTxtEl = document.getElementById('boss-hp-txt');
+  const bossHpFillEl = document.getElementById('boss-hp-fill');
+  const evoBannerEl = document.getElementById('evo-banner');
+  const evoBNameEl = document.getElementById('evo-b-name');
+  const evoBDescEl = document.getElementById('evo-b-desc');
+  const waveToastEl = document.getElementById('wave-toast');
+
+  const xpFillEl = document.getElementById('xp-fill');
+  const xpLevelEl = document.getElementById('xp-level');
+  const xpPctEl = document.getElementById('xp-pct');
+  const hudTimerEl = document.getElementById('hud-timer');
+  const hudKillsEl = document.getElementById('hud-kills');
+  const hudScoreEl = document.getElementById('hud-score');
+  const hudHpFillEl = document.getElementById('hud-hp-fill');
+  const hudHpTxtEl = document.getElementById('hud-hp-txt');
+  const hudComboEl = document.getElementById('hud-combo');
+  const weaponSlotsEl = document.getElementById('weapon-slots');
+  const passiveSlotsEl = document.getElementById('passive-slots');
+  const titleBestEl = document.getElementById('title-best');
+
+  // ===== Game State =====
+  let records = loadRecords();
+  let selectedMode = 'story';
+  let selectedStarter = 'wheel';
+  let draftLockTimeout = null;
+
+  const state = {
+    phase: 'title', // title | playing | draft | paused | victory | gameover
+    mode: MODES.story,
+    viewW: 390,
+    viewH: 844,
+    dpr: 1,
+    time: 0,
+    runTime: 0,
+    frame: 0,
+    camX: 0,
+    camY: 0,
+    hitstop: 0,
+    timeScale: 1,
+    slowMoTimer: 0,
+    victoryTimer: 0,
+    trauma: 0,
+    screenFlash: 0,
+    screenFlashColor: '#fff5d6',
+    spawnAccum: 0,
+    lanternTimer: 0,
+    coalesceTimer: 0,
+    eliteFired: [false, false, false],
+    bossTriggered: false,
+    bossWarnTimer: 0,
+    bossPending: false,
+    bossCycle: 0,
+    bossIdx: -1,
+    bossName: '',
+    lastWaveIdx: -1,
+    kills: 0,
+    score: 0,
+    combo: 0,
+    comboTimer: 0,
+    hudTimer: 0,
+    toastTimer: 0,
+    evoBannerTimer: 0,
+    fpsAvg: 60,
+    pendingLevelUps: 0,
+    draftLockTimer: 0,
+    player: null,
+    enemies: createEnemyPool(),
+    bullets: createBulletPool(),
+    gems: createGemPool(),
+    particles: createParticlePool(),
+    dmgTexts: createDmgTextPool(),
+    wheels: [],
+    lanterns: [],
+    pickups: [],
+    effects: [],
+    petals: [],
+    joy: {
+      active: false,
+      pointerId: -1,
+      baseX: 0,
+      baseY: 0,
+      knobX: 0,
+      knobY: 0,
+      maxR: 48,
+      dx: 0,
+      dy: 0,
+      alpha: 0,
+    },
+    keys: {},
+  };
+
+  // Initialize parallax drifting petals & embers
+  function initPetals() {
+    state.petals = [];
+    for (let i = 0; i < 34; i++) {
+      state.petals.push({
+        x: Math.random() * 900,
+        y: Math.random() * 1400,
+        vx: -12 - Math.random() * 18,
+        vy: 14 + Math.random() * 20,
+        rot: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 2.4,
+        sz: 3.2 + Math.random() * 3.0,
+        ember: i % 4 === 0,
+      });
+    }
+  }
+
+  function createPlayer(starterWeapon) {
+    const scarf = [];
+    for (let i = 0; i < 7; i++) scarf.push({ x: -i * 5, y: 0 });
+    return {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      faceX: 1,
+      faceY: 0,
+      faceAngle: 0,
+      moving: false,
+      hp: 120,
+      maxHp: 120,
+      armor: 0,
+      invuln: 0,
+      level: 1,
+      xp: 0,
+      xpNext: xpRequiredForLevel(1),
+      baseSpeed: 158,
+      mightMult: 1,
+      areaMult: 1,
+      cdrMult: 1,
+      projSpeedMult: 1,
+      kbMult: 1,
+      pickupRadius: 68,
+      critChance: 0.08,
+      bonusMight: 0,
+      weapons: { [starterWeapon]: 1 },
+      passives: {},
+      wTimers: {
+        wheel: 0.05,
+        wheelActive: 0,
+        wheelAngle: 0,
+        dagger: 0.15,
+        thunder: 0.4,
+        flame: 0.1,
+        flameNova: 1.0,
+        ice: 0.3,
+        spear: 0.2,
+      },
+      wheelHitCd: new Map(),
+      scarf,
+    };
+  }
+
+  function recalcPlayerStats() {
+    const p = state.player;
+    const ps = p.passives;
+    p.baseSpeed = 158 * (1 + (ps.boots || 0) * 0.10);
+    p.projSpeedMult = 1 + (ps.boots || 0) * 0.12;
+    p.cdrMult = Math.max(0.52, 1 - (ps.bracer || 0) * 0.08);
+    p.areaMult = 1 + (ps.jade || 0) * 0.12;
+    p.mightMult = 1 + (ps.scroll || 0) * 0.12 + p.bonusMight;
+    const newMaxHp = 120 + (ps.armor || 0) * 25;
+    if (newMaxHp > p.maxHp) {
+      p.hp = Math.min(newMaxHp, p.hp + (newMaxHp - p.maxHp));
+    }
+    p.maxHp = newMaxHp;
+    p.armor = (ps.armor || 0) * 4;
+    p.kbMult = 1 + (ps.armor || 0) * 0.15;
+    p.pickupRadius = 68 * (1 + (ps.magnet || 0) * 0.32);
+    p.critChance = 0.08 + (ps.magnet || 0) * 0.05;
+  }
+
+  // ===== Helpers: Particles, Floating Numbers, Effects, Pickups =====
+  function spawnParticles(x, y, count, color, speed, size, life) {
+    const pp = state.particles;
+    const scale = state.fpsAvg < 46 ? 0.5 : 1.0;
+    const n = Math.max(1, Math.round(count * scale));
+    for (let i = 0; i < n; i++) {
+      const idx = pp.count < MAX_PARTICLES ? pp.count++ : (pp.cursor = (pp.cursor + 1) % MAX_PARTICLES);
+      const a = Math.random() * Math.PI * 2;
+      const spd = (0.35 + Math.random() * 0.85) * (speed || 120);
+      pp.x[idx] = x;
+      pp.y[idx] = y;
+      pp.vx[idx] = Math.cos(a) * spd;
+      pp.vy[idx] = Math.sin(a) * spd;
+      pp.size[idx] = (size || 4) * (0.7 + Math.random() * 0.6);
+      pp.life[idx] = (life || 0.35) * (0.7 + Math.random() * 0.5);
+      pp.maxLife[idx] = pp.life[idx];
+      pp.color[idx] = color;
+    }
+  }
+
+  function spawnDmgText(x, y, text, style) {
+    if (style === 0 && state.fpsAvg < 46 && Math.random() < 0.5) return;
+    const dp = state.dmgTexts;
+    const idx = dp.count < MAX_DMG_TEXTS ? dp.count++ : (dp.cursor = (dp.cursor + 1) % MAX_DMG_TEXTS);
+    dp.x[idx] = x + (Math.random() - 0.5) * 14;
+    dp.y[idx] = y - 10;
+    dp.vy[idx] = style >= 1 ? -58 : -44;
+    dp.life[idx] = style >= 1 ? 0.68 : 0.48;
+    dp.maxLife[idx] = dp.life[idx];
+    dp.style[idx] = style;
+    dp.text[idx] = text;
+  }
+
+  function spawnGem(x, y, xpVal) {
+    const gp = state.gems;
+    if (gp.count >= MAX_GEMS) {
+      // Coalesce into oldest non-magnetized gem
+      gp.val[0] += xpVal;
+      if (gp.val[0] >= 20) gp.tier[0] = 2;
+      else if (gp.val[0] >= 5) gp.tier[0] = 1;
+      return;
+    }
+    const i = gp.count++;
+    gp.x[i] = x + (Math.random() - 0.5) * 14;
+    gp.y[i] = y + (Math.random() - 0.5) * 14;
+    gp.vx[i] = 0;
+    gp.vy[i] = 0;
+    gp.val[i] = xpVal;
+    gp.tier[i] = xpVal >= 20 ? 2 : xpVal >= 5 ? 1 : 0;
+    gp.state[i] = 0;
+    gp.magT[i] = 0;
+  }
+
+  function coalesceGroundGems() {
+    const gp = state.gems;
+    if (gp.count < 220) return;
+    let absorbed = 0;
+    let totalVal = 0;
+    let targetX = state.player.x + 180;
+    let targetY = state.player.y;
+    for (let i = gp.count - 1; i >= 0 && absorbed < 12; i--) {
+      if (gp.state[i] === 0 && gp.tier[i] === 0) {
+        totalVal += gp.val[i];
+        targetX = gp.x[i];
+        targetY = gp.y[i];
+        killGemAt(gp, i);
+        absorbed++;
+      }
+    }
+    if (totalVal > 0) spawnGem(targetX, targetY, totalVal);
+  }
+
+  function triggerMagnetVacuum() {
+    const gp = state.gems;
+    const p = state.player;
+    for (let i = 0; i < gp.count; i++) {
+      if (gp.state[i] === 0) {
+        gp.state[i] = 1;
+        gp.magT[i] = 0;
+        const dx = gp.x[i] - p.x;
+        const dy = gp.y[i] - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        // Juicy 0.09s outward recoil burst before accelerating inward!
+        gp.vx[i] = (dx / d) * 105;
+        gp.vy[i] = (dy / d) * 105;
+      }
+    }
+    state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: 290, t: 0.45, maxT: 0.45, color: '#3cd4a8', lw: 5 });
+    spawnDmgText(p.x, p.y - 24, '吸星大法!', 3);
+    if (state.phase === 'playing') AudioSys.magnet();
+  }
+
+  function triggerBombTalisman() {
+    const ep = state.enemies;
+    const p = state.player;
+    state.hitstop = 0.05;
+    state.trauma = Math.min(1, state.trauma + 0.65);
+    state.screenFlash = 0.36;
+    state.screenFlashColor = '#ffe4a3';
+    state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: 420, t: 0.55, maxT: 0.55, color: '#ff574d', lw: 9 });
+    if (state.phase === 'playing') AudioSys.bomb();
+    for (let i = ep.count - 1; i >= 0; i--) {
+      const dx = ep.x[i] - p.x;
+      const dy = ep.y[i] - p.y;
+      if (dx * dx + dy * dy > 360 * 360) continue;
+      if (ep.flags[i] & 3) {
+        damageEnemy(i, ep.maxHp[i] * 0.16, true, true, 120, dx, dy);
+      } else {
+        damageEnemy(i, ep.hp[i] + 999, true, true, 220, dx, dy);
+      }
+    }
+    spawnDmgText(p.x, p.y - 26, '诛邪雷符·清屏!', 2);
+  }
+
+  function showToast(msg) {
+    waveToastEl.textContent = msg;
+    waveToastEl.classList.add('show');
+    state.toastTimer = 2.6;
+  }
+
+  function showEvoBanner(name, desc) {
+    evoBNameEl.textContent = name;
+    evoBDescEl.textContent = desc;
+    evoBannerEl.classList.add('show');
+    state.evoBannerTimer = 2.8;
+  }
+
+  // ===== Spawn Enemies & World Props =====
+  function spawnEnemy(typeId, x, y, hpMult, customElite) {
+    const ep = state.enemies;
+    if (ep.count >= MAX_ENEMIES - 2) return -1;
+    const def = ENEMY_TYPES[typeId];
+    const i = ep.count++;
+    ep.id[i] = ep.nextId++;
+    ep.type[i] = typeId;
+    ep.flags[i] = (def.isElite ? 1 : 0) | (def.isBoss ? 2 : 0);
+    ep.x[i] = x;
+    ep.y[i] = y;
+    ep.vx[i] = 0;
+    ep.vy[i] = 0;
+    ep.kx[i] = 0;
+    ep.ky[i] = 0;
+    const baseHp = customElite ? customElite.hp : def.hp;
+    ep.maxHp[i] = baseHp * (hpMult || 1);
+    ep.hp[i] = ep.maxHp[i];
+    ep.radius[i] = def.radius;
+    ep.speed[i] = customElite ? customElite.speed : def.speed;
+    ep.dmg[i] = def.dmg;
+    ep.xp[i] = def.xp;
+    ep.mass[i] = def.mass;
+    ep.score[i] = def.score;
+    ep.flash[i] = 0;
+    ep.slowT[i] = 0;
+    ep.slowF[i] = 0;
+    ep.burnT[i] = 0;
+    ep.burnDps[i] = 0;
+    ep.animPhase[i] = Math.random() * 6.28;
+    ep.dmgAccum[i] = 0;
+    ep.dmgAccumT[i] = 0;
+    ep.skillCd[i] = def.isBoss ? 2.4 : (customElite ? 2.8 : 999);
+    ep.skillKind[i] = def.isBoss ? 4 : (customElite ? (customElite.skill === 'dash' ? 1 : customElite.skill === 'slam' ? 2 : 3) : 0);
+    return i;
+  }
+
+  function spawnAroundHero(typeId, minR, maxR, hpMult, customElite) {
+    const a = Math.random() * Math.PI * 2;
+    const r = minR + Math.random() * (maxR - minR);
+    return spawnEnemy(typeId, state.player.x + Math.cos(a) * r, state.player.y + Math.sin(a) * r, hpMult, customElite);
+  }
+
+  function spawnLantern() {
+    if (state.lanterns.length >= 6) return;
+    const a = Math.random() * Math.PI * 2;
+    const r = 175 + Math.random() * 140;
+    state.lanterns.push({
+      x: state.player.x + Math.cos(a) * r,
+      y: state.player.y + Math.sin(a) * r,
+      hp: 30,
+    });
+  }
+
+  function spawnBullet(x, y, vx, vy, dmg, pierce, radius, life, kind, kb, slow, critBonus, isEvo) {
+    const b = state.bullets;
+    if (b.count >= MAX_BULLETS) return;
+    const i = b.count++;
+    b.x[i] = x; b.y[i] = y;
+    b.vx[i] = vx; b.vy[i] = vy;
+    b.dmg[i] = dmg;
+    b.pierce[i] = pierce;
+    b.radius[i] = radius;
+    b.life[i] = life;
+    b.kind[i] = kind;
+    b.kb[i] = kb || 0;
+    b.slow[i] = slow || 0;
+    b.critBonus[i] = critBonus || 0;
+    b.isEvo[i] = isEvo ? 1 : 0;
+    b.hit1[i] = 0; b.hit2[i] = 0; b.hit3[i] = 0;
+  }
+
+  // ===== Damage & Death Resolution =====
+  function damageEnemy(idx, rawDmg, forceCrit, isEvo, kbForce, dirX, dirY, slowAmt, burnDps) {
+    const ep = state.enemies;
+    if (idx < 0 || idx >= ep.count) return false;
+    const p = state.player;
+    const isCrit = forceCrit || Math.random() < p.critChance;
+    const dmg = rawDmg * (isCrit ? 1.85 : 1.0);
+
+    ep.hp[idx] -= dmg;
+    ep.flash[idx] = 0.055;
+
+    if (kbForce > 0) {
+      const dist = Math.hypot(dirX, dirY) || 1;
+      const push = kbForce * p.kbMult * (1 - ep.mass[idx]);
+      ep.kx[idx] += (dirX / dist) * push;
+      ep.ky[idx] += (dirY / dist) * push;
+    }
+    if (slowAmt > 0) {
+      ep.slowT[idx] = Math.max(ep.slowT[idx], 2.2);
+      ep.slowF[idx] = Math.max(ep.slowF[idx], slowAmt);
+    }
+    if (burnDps > 0) {
+      ep.burnT[idx] = Math.max(ep.burnT[idx], 2.6);
+      ep.burnDps[idx] = Math.max(ep.burnDps[idx], burnDps);
+    }
+
+    // Coalesce rapid non-crit white damage numbers
+    if (isCrit || isEvo) {
+      spawnDmgText(ep.x[idx], ep.y[idx] - ep.radius[idx] * 0.6, Math.round(dmg) + (isCrit ? '!' : ''), isEvo ? 2 : 1);
+      if (state.phase === 'playing') AudioSys.hit(true);
+    } else {
+      ep.dmgAccum[idx] += dmg;
+      if (ep.dmgAccumT[idx] <= 0) {
+        spawnDmgText(ep.x[idx], ep.y[idx] - ep.radius[idx] * 0.5, String(Math.round(ep.dmgAccum[idx])), 0);
+        ep.dmgAccum[idx] = 0;
+        ep.dmgAccumT[idx] = 0.055;
+        if (state.phase === 'playing') AudioSys.hit(false);
+      }
+    }
+
+    if (ep.hp[idx] <= 0) {
+      handleEnemyDeath(idx);
+      return true;
+    }
+    return false;
+  }
+
+  function handleEnemyDeath(idx) {
+    const ep = state.enemies;
+    const ex = ep.x[idx];
+    const ey = ep.y[idx];
+    const flags = ep.flags[idx];
+    const isElite = (flags & 1) !== 0;
+    const isBoss = (flags & 2) !== 0;
+    const wasSlowed = ep.slowT[idx] > 0;
+    const xpVal = ep.xp[idx];
+    const scoreGain = ep.score[idx];
+
+    // Evo W5 Frost Shatter: frozen enemy bursts into 4 deadly ice shards!
+    if (wasSlowed && (state.player.weapons.ice || 0) === 6 && state.phase === 'playing') {
+      const shardDmg = 54 * state.player.mightMult;
+      for (let k = 0; k < 4; k++) {
+        const a = k * Math.PI * 0.5 + 0.4;
+        spawnBullet(ex, ey, Math.cos(a) * 380, Math.sin(a) * 380, shardDmg, 2, 7, 0.55, 4, 65, 0.35, 0.1, true);
+      }
+      AudioSys.iceShatter();
+    }
+
+    // Death ink + crimson ember splash
+    spawnParticles(ex, ey, isBoss ? 48 : isElite ? 26 : 6, isBoss ? '#facc15' : '#ff574d', isBoss ? 240 : 125, isBoss ? 7 : 4.2, isBoss ? 0.7 : 0.32);
+    spawnParticles(ex, ey, isBoss ? 24 : 4, '#2a3347', 95, 5, 0.36);
+
+    // Drop XP Jade Gem
+    spawnGem(ex, ey, xpVal);
+
+    if (state.phase === 'playing') {
+      state.kills++;
+      state.combo++;
+      state.comboTimer = 2.4;
+      const comboMult = 1 + Math.min(1.5, state.combo * 0.005);
+      state.score += Math.round(scoreGain * state.mode.scoreMult * comboMult);
+
+      // Small random drop from regular enemies
+      if (!isElite && !isBoss) {
+        const r = Math.random();
+        if (r < 0.0045) state.pickups.push({ kind: 'peach', x: ex, y: ey });
+        else if (r < 0.007) state.pickups.push({ kind: 'magnet', x: ex, y: ey });
+      }
+
+      if (isElite) {
+        state.hitstop = 0.045;
+        state.trauma = Math.min(1, state.trauma + 0.45);
+        state.effects.push({ kind: 'ring', x: ex, y: ey, r: 160, t: 0.4, maxT: 0.4, color: '#facc15', lw: 6 });
+        state.pickups.push({ kind: 'chest', x: ex, y: ey });
+        state.pickups.push({ kind: 'magnet', x: ex + 26, y: ey - 10 });
+        showToast('击斩魔将！掉落【天机进化宝箱】与吸星宝珠！');
+      }
+
+      if (isBoss) {
+        state.bossIdx = -1;
+        bossBarWrapEl.classList.remove('active');
+        state.hitstop = 0.06;
+        state.trauma = 0.85;
+        state.screenFlash = 0.55;
+        state.screenFlashColor = '#fef08a';
+        state.effects.push({ kind: 'ring', x: ex, y: ey, r: 360, t: 0.65, maxT: 0.65, color: '#facc15', lw: 10 });
+        for (let g = 0; g < 16; g++) {
+          spawnGem(ex + (Math.random() - 0.5) * 60, ey + (Math.random() - 0.5) * 60, 20);
+        }
+        if (state.mode.endless) {
+          state.pickups.push({ kind: 'chest', x: ex, y: ey });
+          state.pickups.push({ kind: 'peach', x: ex - 24, y: ey + 14 });
+          state.bossCycle++;
+          state.bossTriggered = false;
+          showToast(`斩杀第 ${state.bossCycle} 尊修罗魔尊！无尽狂潮再升级！`);
+          AudioSys.evolution();
+        } else {
+          // Dramatic slow-mo victory shatter driven by simulation-time countdown!
+          state.slowMoTimer = 0.55;
+          state.timeScale = 0.16;
+          state.victoryTimer = 0.55;
+          state.pendingLevelUps = 0;
+          state.player.invuln = Math.max(state.player.invuln, 1.0);
+          AudioSys.victory();
+        }
+      }
+    }
+
+    // Track bossIdx when swap-remove shifts the last element into idx
+    const lastBefore = ep.count - 1;
+    killEnemyAt(ep, idx);
+    if (state.bossIdx === idx) state.bossIdx = -1;
+    else if (state.bossIdx === lastBefore) state.bossIdx = idx;
+  }
+
+  // ===== Weapon Execution (All 6 Active Weapons + All 6 Super-Weapon Evolutions) =====
+  function findNearestEnemy(maxDist) {
+    const ep = state.enemies;
+    const p = state.player;
+    let best = -1;
+    let bestD2 = maxDist * maxDist;
+    for (let i = 0; i < ep.count; i++) {
+      const dx = ep.x[i] - p.x;
+      const dy = ep.y[i] - p.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function updateWeapons(dt) {
+    const p = state.player;
+    const ep = state.enemies;
+    const wt = p.wTimers;
+
+    // Decay orbiting wheel per-enemy hit cooldowns
+    if (p.wheelHitCd.size > 0) {
+      for (const [eid, rem] of p.wheelHitCd.entries()) {
+        if (rem - dt <= 0) p.wheelHitCd.delete(eid);
+        else p.wheelHitCd.set(eid, rem - dt);
+      }
+    }
+
+    // --- W1: 回旋金轮 / EVO: 乾坤无极轮 ---
+    const wWheel = p.weapons.wheel || 0;
+    state.wheels.length = 0;
+    if (wWheel > 0) {
+      const s = WEAPONS.wheel.levels[wWheel];
+      const isEvo = wWheel === 6;
+      if (isEvo) {
+        wt.wheelActive = 999;
+        wt.wheel = 0;
+      } else {
+        const effCd = s.cd * p.cdrMult;
+        if (wt.wheel > effCd) wt.wheel = effCd;
+        if (wt.wheelActive > 0) {
+          wt.wheelActive = Math.max(0, wt.wheelActive - dt);
+        }
+        // Cooldown decrements concurrently with active duration to match balance model uptime = dur / (cd * cdr)
+        wt.wheel -= dt;
+        if (wt.wheel <= 0) {
+          wt.wheelActive = Math.max(wt.wheelActive, s.dur);
+          wt.wheel = Math.max(0.05, wt.wheel + effCd);
+          if (state.phase === 'playing') AudioSys.throwBlade();
+        }
+      }
+      if (wt.wheelActive > 0) {
+        wt.wheelAngle += s.speed * p.projSpeedMult * dt;
+        const orbR = s.radius * p.areaMult;
+        const hitR = (isEvo ? 24 : 17) * p.areaMult;
+        const dmg = s.dmg * p.mightMult;
+        for (let k = 0; k < s.count; k++) {
+          const ang = wt.wheelAngle + (k * Math.PI * 2) / s.count;
+          const wx = p.x + Math.cos(ang) * orbR;
+          const wy = p.y + Math.sin(ang) * orbR;
+          state.wheels.push({ x: wx, y: wy, evo: isEvo, ang, orbitR: orbR });
+          const n = queryRadius(ep, wx, wy, hitR, 18);
+          for (let j = 0; j < n; j++) {
+            const idx = queryBuf[j];
+            if (idx >= ep.count) continue;
+            const eid = ep.id[idx];
+            if (p.wheelHitCd.has(eid)) continue;
+            p.wheelHitCd.set(eid, isEvo ? 0.24 : 0.34);
+            damageEnemy(idx, dmg, false, isEvo, s.kb, ep.x[idx] - p.x, ep.y[idx] - p.y);
+          }
+          // Break lanterns
+          hitLanternsAt(wx, wy, hitR + 12, dmg);
+        }
+      }
+    }
+
+    // --- W2: 追踪飞刀 / EVO: 千机暴雨梨花针 ---
+    const wDagger = p.weapons.dagger || 0;
+    if (wDagger > 0) {
+      const s = WEAPONS.dagger.levels[wDagger];
+      const effCd = s.cd * p.cdrMult;
+      if (wt.dagger > effCd) wt.dagger = effCd;
+      wt.dagger -= dt;
+      if (wt.dagger <= 0) {
+        wt.dagger = Math.max(0.02, wt.dagger + effCd);
+        const isEvo = wDagger === 6;
+        const targetIdx = findNearestEnemy(390);
+        let baseAng = p.faceAngle;
+        if (targetIdx >= 0) {
+          baseAng = Math.atan2(ep.y[targetIdx] - p.y, ep.x[targetIdx] - p.x);
+        }
+        const spd = s.speed * p.projSpeedMult;
+        const spread = isEvo ? 0.14 : 0.18;
+        for (let k = 0; k < s.count; k++) {
+          const off = (k - (s.count - 1) * 0.5) * spread + (isEvo ? (Math.random() - 0.5) * 0.05 : 0);
+          const a = baseAng + off;
+          spawnBullet(
+            p.x, p.y,
+            Math.cos(a) * spd, Math.sin(a) * spd,
+            s.dmg * p.mightMult, s.pierce,
+            (isEvo ? 9 : 7) * p.areaMult, 0.95,
+            isEvo ? 1 : 0, s.kb, 0, s.critBonus || 0, isEvo
+          );
+        }
+        if (state.phase === 'playing') AudioSys.throwBlade();
+      }
+    }
+
+    // --- W3: 九天落雷 / EVO: 紫霄灭世神雷 ---
+    const wThunder = p.weapons.thunder || 0;
+    if (wThunder > 0) {
+      const s = WEAPONS.thunder.levels[wThunder];
+      const effCd = s.cd * p.cdrMult;
+      if (wt.thunder > effCd) wt.thunder = effCd;
+      wt.thunder -= dt;
+      if (wt.thunder <= 0) {
+        wt.thunder = Math.max(0.05, wt.thunder + effCd);
+        const isEvo = wThunder === 6;
+        const rad = s.radius * p.areaMult;
+        const dmg = s.dmg * p.mightMult;
+        let struck = false;
+
+        for (let k = 0; k < s.count; k++) {
+          // Pick random visible enemy or courtyard spot near player
+          let tx = p.x + (Math.random() - 0.5) * 280;
+          let ty = p.y + (Math.random() - 0.5) * 420;
+          if (ep.count > 0) {
+            const pick = (Math.random() * ep.count) | 0;
+            const dx = ep.x[pick] - p.x;
+            const dy = ep.y[pick] - p.y;
+            if (dx * dx + dy * dy < 320 * 320) {
+              tx = ep.x[pick];
+              ty = ep.y[pick];
+            }
+          }
+          struck = true;
+          state.effects.push({
+            kind: 'thunder', x: tx, y: ty, r: rad, t: 0.30, maxT: 0.30, evo: isEvo,
+            j1: (Math.random() - 0.5) * 32, j2: (Math.random() - 0.5) * 26,
+          });
+          if (isEvo) {
+            state.effects.push({
+              kind: 'thunder_pool', x: tx, y: ty, r: rad * 0.85, t: 1.5, maxT: 1.5,
+              tick: 0.25, dps: s.fieldDps * p.mightMult,
+            });
+          }
+
+          const n = queryRadius(ep, tx, ty, rad, 28);
+          for (let j = n - 1; j >= 0; j--) {
+            const idx = queryBuf[j];
+            if (idx < ep.count) {
+              damageEnemy(idx, dmg, false, isEvo, s.kb, ep.x[idx] - tx, ep.y[idx] - ty);
+            }
+          }
+          hitLanternsAt(tx, ty, rad, dmg);
+
+          // Evo chain lightning bounces to 2 nearby foes!
+          if (isEvo && s.chain && ep.count > 0) {
+            let cx = tx;
+            let cy = ty;
+            for (let c = 0; c < s.chain; c++) {
+              const cn = queryRadius(ep, cx, cy, 130, 12);
+              if (cn > 0) {
+                const target = queryBuf[(Math.random() * cn) | 0];
+                if (target < ep.count) {
+                  const nx = ep.x[target];
+                  const ny = ep.y[target];
+                  state.effects.push({
+                    kind: 'chain', x: cx, y: cy, tx: nx, ty: ny, t: 0.22, maxT: 0.22,
+                    j1: (Math.random() - 0.5) * 20, j2: (Math.random() - 0.5) * 20,
+                  });
+                  damageEnemy(target, dmg * 0.65, true, true, 90, nx - cx, ny - cy);
+                  cx = nx; cy = ny;
+                }
+              }
+            }
+          }
+        }
+        if (struck) {
+          if (state.phase === 'playing') AudioSys.thunder();
+          if (isEvo) state.trauma = Math.min(0.6, state.trauma + 0.14);
+        }
+      }
+    }
+
+    // --- W4: 烈焰护体环 / EVO: 红莲业火阵 ---
+    const wFlame = p.weapons.flame || 0;
+    if (wFlame > 0) {
+      const s = WEAPONS.flame.levels[wFlame];
+      const isEvo = wFlame === 6;
+      const rad = s.radius * p.areaMult;
+      const effCd = s.cd * p.cdrMult;
+      if (wt.flame > effCd) wt.flame = effCd;
+      wt.flame -= dt;
+      if (wt.flame <= 0) {
+        wt.flame = Math.max(0.05, wt.flame + effCd);
+        const dmg = s.dmg * p.mightMult;
+        const burn = (s.burn || 0) * p.mightMult;
+        const n = queryRadius(ep, p.x, p.y, rad, 48);
+        for (let j = n - 1; j >= 0; j--) {
+          const idx = queryBuf[j];
+          if (idx < ep.count) {
+            damageEnemy(idx, dmg, false, isEvo, s.kb, ep.x[idx] - p.x, ep.y[idx] - p.y, 0, burn);
+          }
+        }
+        hitLanternsAt(p.x, p.y, rad, dmg);
+      }
+      if (isEvo) {
+        const effNovaCd = s.novaCd * p.cdrMult;
+        if (wt.flameNova > effNovaCd) wt.flameNova = effNovaCd;
+        wt.flameNova -= dt;
+        if (wt.flameNova <= 0) {
+          wt.flameNova = Math.max(0.05, wt.flameNova + effNovaCd);
+          const novaR = 230 * p.areaMult;
+          const novaDmg = s.novaDmg * p.mightMult;
+          state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: novaR, t: 0.42, maxT: 0.42, color: '#ff4500', lw: 7 });
+          const n = queryRadius(ep, p.x, p.y, novaR, 64);
+          for (let j = n - 1; j >= 0; j--) {
+            const idx = queryBuf[j];
+            if (idx < ep.count) {
+              const detonate = ep.burnT[idx] > 0 ? 1.85 : 1.0;
+              damageEnemy(idx, novaDmg * detonate, detonate > 1, true, 195, ep.x[idx] - p.x, ep.y[idx] - p.y, 0, s.burn * p.mightMult);
+            }
+          }
+          if (state.phase === 'playing') AudioSys.flameNova();
+        }
+      }
+    }
+
+    // --- W5: 寒冰手里剑 / EVO: 绝对零度冰风暴 ---
+    const wIce = p.weapons.ice || 0;
+    if (wIce > 0) {
+      const s = WEAPONS.ice.levels[wIce];
+      const effCd = s.cd * p.cdrMult;
+      if (wt.ice > effCd) wt.ice = effCd;
+      wt.ice -= dt;
+      if (wt.ice <= 0) {
+        wt.ice = Math.max(0.05, wt.ice + effCd);
+        const isEvo = wIce === 6;
+        const spd = s.speed * p.projSpeedMult;
+        const baseAng = p.faceAngle + (isEvo ? state.time * 0.6 : 0);
+        for (let k = 0; k < s.count; k++) {
+          const a = isEvo
+            ? baseAng + (k * Math.PI * 2) / s.count
+            : baseAng + (k - (s.count - 1) * 0.5) * 0.28;
+          spawnBullet(
+            p.x, p.y,
+            Math.cos(a) * spd, Math.sin(a) * spd,
+            s.dmg * p.mightMult, s.pierce,
+            (isEvo ? 13 : 9) * p.areaMult, 1.25,
+            isEvo ? 3 : 2, s.kb, s.slow, 0, isEvo
+          );
+        }
+        if (state.phase === 'playing') AudioSys.throwBlade();
+      }
+    }
+
+    // --- W6: 穿心长枪 / EVO: 霸王破阵龙胆枪 ---
+    const wSpear = p.weapons.spear || 0;
+    if (wSpear > 0) {
+      const s = WEAPONS.spear.levels[wSpear];
+      const effCd = s.cd * p.cdrMult;
+      if (wt.spear > effCd) wt.spear = effCd;
+      wt.spear -= dt;
+      if (wt.spear <= 0) {
+        wt.spear = Math.max(0.05, wt.spear + effCd);
+        const isEvo = wSpear === 6;
+        const len = s.len * p.areaMult;
+        const wid = s.wid * p.areaMult;
+        const dmg = s.dmg * p.mightMult;
+
+        for (let k = 0; k < s.count; k++) {
+          const ang = p.faceAngle + (k === 1 ? Math.PI : 0);
+          const dirX = Math.cos(ang);
+          const dirY = Math.sin(ang);
+          state.effects.push({ kind: 'spear', x: p.x, y: p.y, angle: ang, len, w: wid, t: 0.24, maxT: 0.24, evo: isEvo });
+
+          // Sample enemies in bounding circle around spear midpoint
+          const midX = p.x + dirX * len * 0.5;
+          const midY = p.y + dirY * len * 0.5;
+          const n = queryRadius(ep, midX, midY, len * 0.55 + wid, 48);
+          for (let j = n - 1; j >= 0; j--) {
+            const idx = queryBuf[j];
+            if (idx >= ep.count) continue;
+            const rx = ep.x[idx] - p.x;
+            const ry = ep.y[idx] - p.y;
+            const along = rx * dirX + ry * dirY;
+            const perp = Math.abs(-rx * dirY + ry * dirX);
+            if (along >= -10 && along <= len + ep.radius[idx] && perp <= wid * 0.55 + ep.radius[idx]) {
+              const forceCrit = isEvo && Math.random() < (s.critBonus || 0.35);
+              damageEnemy(idx, dmg, forceCrit, isEvo, s.kb, dirX, dirY);
+            }
+          }
+          hitLanternsAt(midX, midY, len * 0.55, dmg);
+        }
+        if (state.phase === 'playing') AudioSys.spearThrust();
+      }
+    }
+  }
+
+  function hitLanternsAt(x, y, r, dmg) {
+    for (let i = state.lanterns.length - 1; i >= 0; i--) {
+      const l = state.lanterns[i];
+      const dx = l.x - x;
+      const dy = l.y - y;
+      if (dx * dx + dy * dy <= (r + 18) * (r + 18)) {
+        l.hp -= dmg;
+        if (l.hp <= 0) {
+          spawnParticles(l.x, l.y, 14, '#ff574d', 150, 5, 0.4);
+          spawnParticles(l.x, l.y, 8, '#fde047', 120, 4, 0.35);
+          if (state.phase === 'playing') {
+            const roll = Math.random();
+            const drop = roll < 0.45 ? 'magnet' : roll < 0.80 ? 'peach' : 'bomb';
+            state.pickups.push({ kind: drop, x: l.x, y: l.y });
+            AudioSys.hit(true);
+          }
+          state.lanterns.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  // ===== Elite & Demon Lord Boss Skills =====
+  function updateEnemySkill(i, dt) {
+    const ep = state.enemies;
+    const p = state.player;
+    const kind = ep.skillKind[i];
+    if (kind === 0) return;
+
+    ep.skillCd[i] -= dt;
+    if (ep.skillCd[i] > 0) return;
+
+    const ex = ep.x[i];
+    const ey = ep.y[i];
+    const ang = Math.atan2(p.y - ey, p.x - ex);
+
+    if (kind === 1) {
+      // 黑风校尉: Telegraphed Dash
+      ep.skillCd[i] = 4.2;
+      state.effects.push({ kind: 'telegraph_line', x: ex, y: ey, angle: ang, len: 185, w: 30, t: 0.55, maxT: 0.55, ownerId: ep.id[i], dash: true });
+    } else if (kind === 2) {
+      // 赤焰双锤将: Telegraphed Ground Slam
+      ep.skillCd[i] = 4.6;
+      state.effects.push({ kind: 'telegraph_circle', x: p.x, y: p.y, r: 78, t: 0.85, maxT: 0.85, dmg: 26 });
+    } else if (kind === 3) {
+      // 白骨大统领: Summons Skeleton Ring
+      ep.skillCd[i] = 6.2;
+      for (let k = 0; k < 6; k++) {
+        const a = (k * Math.PI * 2) / 6;
+        spawnEnemy(3, p.x + Math.cos(a) * 145, p.y + Math.sin(a) * 145, 0.75);
+      }
+      state.effects.push({ kind: 'ring', x: ex, y: ey, r: 120, t: 0.35, maxT: 0.35, color: '#a78bfa', lw: 4 });
+    } else if (kind === 4) {
+      // 修罗魔尊·项天煞: 3-Phase Rotating Boss Attacks
+      ep.skillCd[i] = 2.9;
+      const roll = ((state.runTime * 0.4) | 0) % 3;
+      if (roll === 0) {
+        // Fan of 5 Crimson Crescent Sword-Waves
+        for (let k = -2; k <= 2; k++) {
+          const a = ang + k * 0.24;
+          spawnBullet(ex, ey, Math.cos(a) * 215, Math.sin(a) * 215, 22, 1, 13, 2.2, 5, 0, 0, 0, false);
+        }
+        AudioSys.spearThrust();
+      } else if (roll === 1) {
+        // Telegraphed Dash Lunge
+        state.effects.push({ kind: 'telegraph_line', x: ex, y: ey, angle: ang, len: 240, w: 42, t: 0.60, maxT: 0.60, ownerId: ep.id[i], dash: true });
+      } else {
+        // Triple Blood-Lotus Ground Blasts
+        for (let k = 0; k < 3; k++) {
+          const a = ang + (k - 1) * 0.85;
+          const dist = k === 0 ? 15 : 82;
+          state.effects.push({
+            kind: 'telegraph_circle',
+            x: p.x + Math.cos(a) * dist,
+            y: p.y + Math.sin(a) * dist,
+            r: 68, t: 0.90, maxT: 0.90, dmg: 28,
+          });
+        }
+      }
+    }
+  }
+
+  // ===== Wave Director (0..240s + Endless Escalation) =====
+  function updateWaveDirector(dt) {
+    if (state.phase === 'title') {
+      // Live attract-mode courtyard skirmish behind title!
+      state.spawnAccum += dt * 3.8;
+      while (state.spawnAccum >= 1 && state.enemies.count < 38) {
+        state.spawnAccum -= 1;
+        const pool = [0, 0, 1, 2, 3];
+        const tId = pool[(Math.random() * pool.length) | 0];
+        spawnAroundHero(tId, 165, 260, 0.72);
+      }
+      return;
+    }
+
+    const sec = state.runTime;
+    const m = state.mode;
+
+    // Lantern urn spawning every ~17s
+    state.lanternTimer -= dt;
+    if (state.lanternTimer <= 0) {
+      state.lanternTimer = 17;
+      spawnLantern();
+    }
+
+    // Wave selection & toast notification
+    let waveIdx = Math.min(WAVES.length - 1, Math.floor(sec / 30));
+    const wave = WAVES[waveIdx];
+    if (waveIdx !== state.lastWaveIdx) {
+      state.lastWaveIdx = waveIdx;
+      showToast(`第 ${waveIdx + 1} 波 · ${wave.name}`);
+    }
+
+    // Extra endless scaling past 240s
+    const endlessExtra = sec > 240 ? Math.pow(1.16, (sec - 240) / 30) : 1.0;
+    const targetCap = Math.min(275, Math.round(wave.targetCount * m.spawnMult));
+    const spawnRate = wave.spawnRate * m.spawnMult * (sec > 240 ? 1.15 : 1.0);
+    const hpMult = wave.hpScale * m.hpMult * endlessExtra;
+
+    state.spawnAccum += dt * spawnRate;
+    while (state.spawnAccum >= 1) {
+      state.spawnAccum -= 1;
+      if (state.enemies.count < targetCap) {
+        let r = Math.random();
+        let picked = wave.weights[0][0];
+        for (const [tid, w] of wave.weights) {
+          r -= w;
+          if (r <= 0) { picked = tid; break; }
+        }
+        spawnAroundHero(picked, 240, 340, hpMult);
+      }
+    }
+
+    // 60s / 120s / 180s Mini-Boss Elite Events
+    for (let k = 0; k < ELITE_EVENTS.length; k++) {
+      const ev = ELITE_EVENTS[k];
+      if (!state.eliteFired[k] && sec >= ev.time) {
+        state.eliteFired[k] = true;
+        spawnAroundHero(6, 250, 290, m.hpMult, ev);
+        // Also send a dramatic encircling pack of ink wolves!
+        for (let w = 0; w < 10; w++) {
+          const a = (w * Math.PI * 2) / 10;
+          spawnEnemy(2, state.player.x + Math.cos(a) * 235, state.player.y + Math.sin(a) * 235, hpMult);
+        }
+        showToast(`精英魔将【${ev.name}】杀入阵中！击杀必掉进化宝箱！`);
+        AudioSys.bossWarn();
+      }
+    }
+
+    // Boss Trigger (240s in Story/Hell; every 180s in Endless)
+    const nextBossAt = m.endless ? (state.bossCycle + 1) * m.bossTime : m.bossTime;
+    if (!state.bossTriggered && sec >= nextBossAt) {
+      state.bossTriggered = true;
+      state.bossPending = true;
+      state.bossWarnTimer = 1.85;
+      bossWarnTitleEl.textContent = '⚠ 警报 · 修罗魔尊·项天煞 降临 ⚠';
+      bossWarnSubEl.textContent = m.endless ? `第 ${state.bossCycle + 1} 劫 · 千军魔威降世` : '终极决战 · 斩杀魔尊即刻破阵通关！';
+      bossWarnEl.classList.add('active');
+      AudioSys.bossWarn();
+    }
+
+    if (state.bossPending) {
+      state.bossWarnTimer -= dt;
+      if (state.bossWarnTimer <= 0) {
+        state.bossPending = false;
+        bossWarnEl.classList.remove('active');
+        const bossHpMult = m.hpMult * Math.pow(1.45, state.bossCycle);
+        const idx = spawnEnemy(7, state.player.x, state.player.y - 250, bossHpMult);
+        state.bossIdx = idx;
+        state.bossName = '修罗魔尊·项天煞';
+        bossNameEl.textContent = state.bossName;
+        bossBarWrapEl.classList.add('active');
+        state.trauma = 0.55;
+      }
+    }
+  }
+
+  // ===== Level-Up 3-Choice Draft & Evolution Chest =====
+  function getEligibleEvolutions() {
+    const p = state.player;
+    const out = [];
+    for (const wid of WEAPON_LIST) {
+      if ((p.weapons[wid] || 0) === 5 && (p.passives[WEAPONS[wid].pairPassive] || 0) >= 1) {
+        out.push(wid);
+      }
+    }
+    return out;
+  }
+
+  function openEvolutionChest() {
+    const p = state.player;
+    const evos = getEligibleEvolutions();
+    state.hitstop = 0.05;
+    state.trauma = 0.5;
+    state.screenFlash = 0.42;
+    state.screenFlashColor = '#fde047';
+    if (state.phase === 'playing') AudioSys.evolution();
+
+    // 1. Prioritize eligible Lv5 -> Lv6 Super-Weapon Evolution
+    if (evos.length > 0) {
+      const wid = evos[0];
+      p.weapons[wid] = 6;
+      const w = WEAPONS[wid];
+      showEvoBanner(`⚡ 超武觉醒 · ${w.evoName}`, w.levels[6].desc);
+      refreshSlotUI();
+      updateHudDOM();
+      return;
+    }
+
+    // 2. Upgrade highest-level owned weapon strictly below Lv5 (never touch Lv5/Lv6!)
+    let bestW = null;
+    let bestLv = 0;
+    for (const wid of WEAPON_LIST) {
+      const lv = p.weapons[wid] || 0;
+      if (lv > 0 && lv < 5 && lv > bestLv) {
+        bestLv = lv;
+        bestW = wid;
+      }
+    }
+    if (bestW) {
+      p.weapons[bestW] = bestLv + 1;
+      const pairP = WEAPONS[bestW].pairPassive;
+      const pairUpgraded = (p.passives[pairP] || 0) < 5;
+      if (pairUpgraded) p.passives[pairP] = (p.passives[pairP] || 0) + 1;
+      recalcPlayerStats();
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
+      state.score += 300;
+      const pairNote = pairUpgraded ? ` + ${PASSIVES[pairP].name} Lv.${p.passives[pairP]}` : '';
+      showEvoBanner('天机宝箱大吉！', `${WEAPONS[bestW].name} Lv.${p.weapons[bestW]}${pairNote} + 回复35%气血`);
+      refreshSlotUI();
+      updateHudDOM();
+      return;
+    }
+
+    // 3. Grant paired passive for any Lv5 weapon still missing its evolution partner
+    const needPairW = WEAPON_LIST.find(
+      (wid) => (p.weapons[wid] || 0) === 5 && (p.passives[WEAPONS[wid].pairPassive] || 0) === 0
+    );
+    if (needPairW) {
+      const pairP = WEAPONS[needPairW].pairPassive;
+      p.passives[pairP] = 1;
+      recalcPlayerStats();
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
+      state.score += 400;
+      showEvoBanner('天机配缘宝箱！', `获得 ${PASSIVES[pairP].name} Lv.1（可觉醒${WEAPONS[needPairW].evoName}） + 回复35%气血`);
+      refreshSlotUI();
+      updateHudDOM();
+      return;
+    }
+
+    // 4. Unlock an unowned weapon or upgrade an unmaxed passive (never touching Lv6 super-weapons)
+    const unownedW = WEAPON_LIST.find((wid) => (p.weapons[wid] || 0) === 0);
+    if (unownedW) {
+      p.weapons[unownedW] = 1;
+      recalcPlayerStats();
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
+      state.score += 400;
+      showEvoBanner('天机奇兵宝箱！', `解锁 ${WEAPONS[unownedW].name} Lv.1 + 回复35%气血 + 400战功`);
+      refreshSlotUI();
+      updateHudDOM();
+      return;
+    }
+
+    const unmaxedP = PASSIVE_LIST.find((pid) => (p.passives[pid] || 0) < 5);
+    if (unmaxedP) {
+      p.passives[unmaxedP] = (p.passives[unmaxedP] || 0) + 1;
+      recalcPlayerStats();
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
+      state.score += 500;
+      showEvoBanner('天机心法宝箱！', `${PASSIVES[unmaxedP].name} Lv.${p.passives[unmaxedP]} + 回复35%气血 + 500战功`);
+      refreshSlotUI();
+      updateHudDOM();
+      return;
+    }
+
+    // 5. All gear maxed (including Lv6 super-weapons): award bonus gold/score + heal + permanent might!
+    const healAmt = Math.round(p.maxHp * 0.5);
+    p.hp = Math.min(p.maxHp, p.hp + healAmt);
+    const bonusScore = Math.round(1200 * state.mode.scoreMult);
+    state.score += bonusScore;
+    p.bonusMight += 0.08;
+    recalcPlayerStats();
+    spawnDmgText(p.x, p.y - 28, `+${bonusScore} 黄金战功`, 1);
+    spawnParticles(p.x, p.y, 24, '#facc15', 165, 5.5, 0.55);
+    showEvoBanner('天机满阶宝库！', `黄金赏赐 +${bonusScore} 战功 · 回复50%气血 · 全武伤害 +8%`);
+    refreshSlotUI();
+    updateHudDOM();
+  }
+
+  function buildDraftChoices() {
+    const p = state.player;
+    const pool = [];
+
+    // 1. Eligible Super-Weapon Evolutions (top priority!)
+    for (const wid of getEligibleEvolutions()) {
+      const w = WEAPONS[wid];
+      pool.push({
+        kind: 'evo',
+        id: wid,
+        weight: 120,
+        name: w.evoName,
+        short: w.evoShort,
+        color: w.evoColor,
+        badge: '⚡ 超武觉醒',
+        badgeCls: 'badge-evo',
+        cardCls: 'evo-card',
+        desc: w.levels[6].desc,
+        syn: `由【${w.name} Lv.5】+【${PASSIVES[w.pairPassive].name}】融合觉醒！`,
+      });
+    }
+
+    // 2. Active Weapons (Lv0 -> Lv5)
+    for (const wid of WEAPON_LIST) {
+      const cur = p.weapons[wid] || 0;
+      if (cur >= 5) continue;
+      const w = WEAPONS[wid];
+      const next = cur + 1;
+      const pairP = PASSIVES[w.pairPassive];
+      const hasPair = (p.passives[w.pairPassive] || 0) > 0;
+      pool.push({
+        kind: 'weapon',
+        id: wid,
+        weight: cur > 0 ? (cur === 4 ? 38 : 26) : 22,
+        name: w.name,
+        short: w.short,
+        color: w.color,
+        badge: cur === 0 ? 'NEW' : `Lv.${cur} → Lv.${next}`,
+        badgeCls: cur === 0 ? 'badge-new' : 'badge-up',
+        cardCls: '',
+        desc: w.levels[next].desc,
+        syn: `超武搭配：【${pairP.name}】${hasPair ? ' (已拥有✓)' : ''} → ${w.evoName}`,
+      });
+    }
+
+    // 3. Passive Relics (Lv0 -> Lv5)
+    for (const pid of PASSIVE_LIST) {
+      const cur = p.passives[pid] || 0;
+      if (cur >= 5) continue;
+      const ps = PASSIVES[pid];
+      const next = cur + 1;
+      const pairW = WEAPONS[ps.pairWeapon];
+      const hasPair = (p.weapons[ps.pairWeapon] || 0) > 0;
+      pool.push({
+        kind: 'passive',
+        id: pid,
+        weight: hasPair ? (cur === 0 ? 32 : 20) : 14,
+        name: ps.name,
+        short: ps.short,
+        color: ps.color,
+        badge: cur === 0 ? 'NEW' : `Lv.${cur} → Lv.${next}`,
+        badgeCls: cur === 0 ? 'badge-new' : 'badge-up',
+        cardCls: 'passive-card',
+        desc: ps.deltaDesc(),
+        syn: `可觉醒：【${pairW.name}】${hasPair ? ' (已装备✓)' : ''} → ${pairW.evoName}`,
+      });
+    }
+
+    // Pick 3 unique weighted choices
+    const chosen = [];
+    const avail = pool.slice();
+    while (chosen.length < 3 && avail.length > 0) {
+      // Guarantee first slot is Evo if available
+      if (chosen.length === 0 && avail[0].kind === 'evo') {
+        chosen.push(avail.shift());
+        continue;
+      }
+      let sum = 0;
+      for (const item of avail) sum += item.weight;
+      let r = Math.random() * sum;
+      let pickIdx = 0;
+      for (let i = 0; i < avail.length; i++) {
+        r -= avail[i].weight;
+        if (r <= 0) { pickIdx = i; break; }
+      }
+      chosen.push(avail.splice(pickIdx, 1)[0]);
+    }
+
+    // Repeatable fallback cards if everything is maxed!
+    const fallbacks = [
+      { kind: 'bonus_might', id: 'might', name: '无双剑意突破', short: '意', color: '#f59e0b', badge: '突破', badgeCls: 'badge-evo', cardCls: '', desc: '全武学最终伤害永久 +15%', syn: '破境无极·战力暴涨' },
+      { kind: 'bonus_heal', id: 'heal', name: '玉露长生仙桃', short: '桃', color: '#4ade80', badge: '回春', badgeCls: 'badge-new', cardCls: 'passive-card', desc: '立刻恢复 50% 气血，并清退周围妖魔', syn: '绝境续命·气血充盈' },
+      { kind: 'bonus_score', id: 'score', name: '御赐千军战功', short: '功', color: '#facc15', badge: '赏赐', badgeCls: 'badge-up', cardCls: '', desc: '立刻获得 +800 战功并吸附全屏玉石', syn: '吸星冲榜·名扬江湖' },
+    ];
+    let fi = 0;
+    while (chosen.length < 3) chosen.push(fallbacks[fi++]);
+    return chosen;
+  }
+
+  function openDraftModal() {
+    if (state.victoryTimer > 0) {
+      state.pendingLevelUps = 0;
+      return;
+    }
+    state.phase = 'draft';
+    state.joy.active = false;
+    state.joy.dx = 0;
+    state.joy.dy = 0;
+    state.joy.alpha = 0;
+    state.draftLockTimer = 0.26; // 260ms anti-misclick guard
+
+    // Golden shockwave knocking away close enemies so resume is always safe!
+    const p = state.player;
+    const ep = state.enemies;
+    state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: 155, t: 0.35, maxT: 0.35, color: '#fde047', lw: 6 });
+    const n = queryRadius(ep, p.x, p.y, 135, 48);
+    for (let j = 0; j < n; j++) {
+      const idx = queryBuf[j];
+      if (idx < ep.count && !(ep.flags[idx] & 2)) {
+        const dx = ep.x[idx] - p.x;
+        const dy = ep.y[idx] - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        ep.kx[idx] += (dx / d) * 260;
+        ep.ky[idx] += (dy / d) * 260;
+      }
+    }
+
+    const choices = buildDraftChoices();
+    draftTitleEl.textContent = `境界突破 · Lv.${p.level}`;
+    draftCardsEl.innerHTML = '';
+
+    choices.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `draft-card locked ${c.cardCls}`;
+      btn.innerHTML = `
+        <div class="card-glyph" style="color:${c.color};border-color:${c.color}88;">${c.short}</div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="card-name">${c.name}</span>
+            <span class="card-badge ${c.badgeCls}">${c.badge}</span>
+          </div>
+          <div class="card-desc">${c.desc}</div>
+          <div class="card-syn">${c.syn}</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        if (state.draftLockTimer > 0) return;
+        applyDraftChoice(c);
+      });
+      draftCardsEl.appendChild(btn);
+    });
+
+    draftEl.classList.remove('hidden');
+    AudioSys.levelUp();
+
+    if (draftLockTimeout !== null) clearTimeout(draftLockTimeout);
+    draftLockTimeout = setTimeout(() => {
+      draftLockTimeout = null;
+      if (state.phase !== 'draft') return;
+      state.draftLockTimer = 0;
+      draftCardsEl.querySelectorAll('.draft-card.locked').forEach((el) => el.classList.remove('locked'));
+    }, 260);
+  }
+
+  function applyDraftChoice(c) {
+    const p = state.player;
+    if (c.kind === 'evo') {
+      p.weapons[c.id] = 6;
+      AudioSys.evolution();
+      showEvoBanner(`⚡ 超武觉醒 · ${WEAPONS[c.id].evoName}`, WEAPONS[c.id].levels[6].desc);
+      state.screenFlash = 0.35;
+      state.screenFlashColor = '#fde047';
+    } else if (c.kind === 'weapon') {
+      p.weapons[c.id] = (p.weapons[c.id] || 0) + 1;
+    } else if (c.kind === 'passive') {
+      p.passives[c.id] = (p.passives[c.id] || 0) + 1;
+      recalcPlayerStats();
+    } else if (c.kind === 'bonus_might') {
+      p.bonusMight += 0.15;
+      recalcPlayerStats();
+    } else if (c.kind === 'bonus_heal') {
+      p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.5);
+      AudioSys.heal();
+    } else if (c.kind === 'bonus_score') {
+      state.score += 800;
+      triggerMagnetVacuum();
+    }
+
+    if (draftLockTimeout !== null) {
+      clearTimeout(draftLockTimeout);
+      draftLockTimeout = null;
+    }
+    refreshSlotUI();
+    draftEl.classList.add('hidden');
+    state.pendingLevelUps = Math.max(0, state.pendingLevelUps - 1);
+    if (state.victoryTimer > 0) {
+      state.pendingLevelUps = 0;
+      state.phase = 'playing';
+      return;
+    }
+    if (state.pendingLevelUps > 0) {
+      openDraftModal();
+    } else {
+      state.phase = 'playing';
+    }
+  }
+
+  // ===== Main Fixed-Timestep Simulation Step =====
+  function stepSim(rawDt) {
+    state.time += rawDt;
+
+    const isSimActive = state.phase === 'playing' || state.phase === 'title';
+    if (isSimActive) {
+      if (state.slowMoTimer > 0) {
+        state.slowMoTimer -= rawDt;
+        if (state.slowMoTimer <= 0) state.timeScale = 1;
+      }
+      if (state.hitstop > 0) {
+        state.hitstop -= rawDt;
+        return;
+      }
+    }
+
+    const dt = rawDt * state.timeScale;
+    state.frame++;
+    state.trauma = Math.max(0, state.trauma - rawDt * 1.9);
+    state.screenFlash = Math.max(0, state.screenFlash - rawDt * 1.4);
+
+    // Drift parallax petals continuously
+    for (let i = 0; i < state.petals.length; i++) {
+      const pt = state.petals[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+    }
+
+    if (!isSimActive) return;
+
+    const p = state.player;
+    const ep = state.enemies;
+    const bp = state.bullets;
+    const gp = state.gems;
+
+    if (state.phase === 'playing') {
+      state.runTime += dt;
+      if (state.victoryTimer > 0) {
+        state.victoryTimer -= rawDt;
+        if (state.victoryTimer <= 0) {
+          state.victoryTimer = 0;
+          state.slowMoTimer = 0;
+          state.timeScale = 1;
+          finishRun(true);
+          return;
+        }
+      }
+      if (state.comboTimer > 0) {
+        state.comboTimer -= dt;
+        if (state.comboTimer <= 0) state.combo = 0;
+      }
+      if (state.toastTimer > 0) {
+        state.toastTimer -= rawDt;
+        if (state.toastTimer <= 0) waveToastEl.classList.remove('show');
+      }
+      if (state.evoBannerTimer > 0) {
+        state.evoBannerTimer -= rawDt;
+        if (state.evoBannerTimer <= 0) evoBannerEl.classList.remove('show');
+      }
+    }
+
+    // 1. Player Movement (Floating Joystick + WASD, or Autonomous Attract-Mode AI on Title)
+    let mx = 0;
+    let my = 0;
+    if (state.phase === 'title') {
+      // Smooth figure-8 patrol in live attract mode
+      mx = Math.cos(state.time * 0.72);
+      my = Math.sin(state.time * 1.44) * 0.7;
+    } else {
+      if (state.joy.active) {
+        mx = state.joy.dx;
+        my = state.joy.dy;
+      } else {
+        if (state.keys['KeyW'] || state.keys['ArrowUp']) my -= 1;
+        if (state.keys['KeyS'] || state.keys['ArrowDown']) my += 1;
+        if (state.keys['KeyA'] || state.keys['ArrowLeft']) mx -= 1;
+        if (state.keys['KeyD'] || state.keys['ArrowRight']) mx += 1;
+      }
+      state.joy.alpha += ((state.joy.active ? 1 : 0) - state.joy.alpha) * Math.min(1, rawDt * 14);
+    }
+
+    const mLen = Math.hypot(mx, my);
+    if (mLen > 0.04) {
+      const scale = mLen > 1 ? 1 / mLen : 1;
+      mx *= scale;
+      my *= scale;
+      p.vx = mx * p.baseSpeed;
+      p.vy = my * p.baseSpeed;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.moving = true;
+      p.faceX = mx;
+      p.faceY = my;
+      const targetAng = Math.atan2(my, mx);
+      let diff = targetAng - p.faceAngle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      p.faceAngle += diff * Math.min(1, dt * 16);
+    } else {
+      p.vx = 0;
+      p.vy = 0;
+      p.moving = false;
+    }
+
+    // Smooth camera follow
+    state.camX += (p.x - state.camX) * Math.min(1, dt * 11);
+    state.camY += (p.y - state.camY) * Math.min(1, dt * 11);
+
+    // Update flowing crimson scarf chain physics
+    const scarf = p.scarf;
+    scarf[0].x = p.x - p.faceX * 5;
+    scarf[0].y = p.y - 4;
+    const windX = -p.faceX * 26 - 18;
+    const windY = Math.sin(state.time * 9) * 14;
+    for (let i = 1; i < scarf.length; i++) {
+      const prev = scarf[i - 1];
+      const cur = scarf[i];
+      cur.x += windX * dt * (0.6 + i * 0.12);
+      cur.y += (windY * Math.sin(state.time * 11 - i * 0.9)) * dt * 0.6;
+      const dx = cur.x - prev.x;
+      const dy = cur.y - prev.y;
+      const dist = Math.hypot(dx, dy) || 0.001;
+      const segLen = 5.4;
+      if (dist > segLen) {
+        cur.x = prev.x + (dx / dist) * segLen;
+        cur.y = prev.y + (dy / dist) * segLen;
+      }
+    }
+
+    if (p.invuln > 0) p.invuln -= dt;
+
+    // 2. Rebuild Flat Spatial Hash Grid
+    rebuildGrid(ep, p.x, p.y);
+
+    // 3. Wave Director
+    updateWaveDirector(dt);
+
+    // 4. Active Auto-Weapons
+    updateWeapons(dt);
+
+    // 5. Update Enemies (Seek Hero + Knockback Damping + Odd/Even Soft Separation + Despawn Wrap)
+    const kbDamp = Math.exp(-14 * dt);
+    const parity = state.frame & 1;
+    const { cols, rows, invCell, originX, originY, head, next } = grid;
+
+    for (let i = ep.count - 1; i >= 0; i--) {
+      if (ep.flash[i] > 0) ep.flash[i] -= dt;
+      if (ep.dmgAccumT[i] > 0) ep.dmgAccumT[i] -= dt;
+      if (ep.slowT[i] > 0) {
+        ep.slowT[i] -= dt;
+        if (ep.slowT[i] <= 0) ep.slowF[i] = 0;
+      }
+      if (ep.burnT[i] > 0) {
+        ep.burnT[i] -= dt;
+        ep.hp[i] -= ep.burnDps[i] * dt;
+        if (ep.hp[i] <= 0) {
+          handleEnemyDeath(i);
+          continue;
+        }
+      }
+
+      const dx = p.x - ep.x[i];
+      const dy = p.y - ep.y[i];
+      const dist2 = dx * dx + dy * dy;
+
+      // Infinite map despawn-wrap for far regular mobs so arena stays packed!
+      if (dist2 > 560 * 560 && !(ep.flags[i] & 3)) {
+        const a = Math.atan2(p.vy, p.vx) + (Math.random() - 0.5) * 2.2;
+        const r = 340 + Math.random() * 80;
+        ep.x[i] = p.x + Math.cos(a) * r;
+        ep.y[i] = p.y + Math.sin(a) * r;
+        continue;
+      }
+
+      const dist = Math.sqrt(dist2) || 1;
+      const spd = ep.speed[i] * (1 - ep.slowF[i]);
+      ep.vx[i] = (dx / dist) * spd;
+      ep.vy[i] = (dy / dist) * spd;
+
+      // Odd/Even Boids Soft Separation (max 4 neighbors via Spatial Grid)
+      if ((i & 1) === parity) {
+        const gx = ((ep.x[i] - originX) * invCell) | 0;
+        const gy = ((ep.y[i] - originY) * invCell) | 0;
+        if (gx >= 0 && gx < cols && gy >= 0 && gy < rows) {
+          let sepX = 0;
+          let sepY = 0;
+          let checks = 0;
+          let j = head[gy * cols + gx];
+          const rSelf = ep.radius[i];
+          while (j !== -1 && checks < 4) {
+            if (j !== i) {
+              const ox = ep.x[i] - ep.x[j];
+              const oy = ep.y[i] - ep.y[j];
+              const minD = (rSelf + ep.radius[j]) * 0.85;
+              const d2 = ox * ox + oy * oy;
+              if (d2 > 0.1 && d2 < minD * minD) {
+                const inv = (minD - Math.sqrt(d2)) / Math.sqrt(d2);
+                sepX += ox * inv;
+                sepY += oy * inv;
+              }
+              checks++;
+            }
+            j = next[j];
+          }
+          ep.x[i] += sepX * 0.42;
+          ep.y[i] += sepY * 0.42;
+        }
+      }
+
+      ep.x[i] += (ep.vx[i] + ep.kx[i]) * dt;
+      ep.y[i] += (ep.vy[i] + ep.ky[i]) * dt;
+      ep.kx[i] *= kbDamp;
+      ep.ky[i] *= kbDamp;
+
+      // Elite & Boss special skills
+      if (state.phase === 'playing') updateEnemySkill(i, dt);
+
+      // Hero contact damage check
+      if (state.phase === 'playing' && p.invuln <= 0) {
+        const touchR = ep.radius[i] + 11;
+        if (dist < touchR) {
+          const taken = Math.max(2, ep.dmg[i] - p.armor);
+          damageHero(taken);
+        }
+      }
+    }
+
+    // 6. Update Projectiles & Collisions
+    for (let i = bp.count - 1; i >= 0; i--) {
+      bp.x[i] += bp.vx[i] * dt;
+      bp.y[i] += bp.vy[i] * dt;
+      bp.life[i] -= dt;
+      if (bp.life[i] <= 0) {
+        killBulletAt(bp, i);
+        continue;
+      }
+
+      // Boss projectile hitting player
+      if (bp.kind[i] === 5) {
+        if (state.phase === 'playing' && p.invuln <= 0) {
+          const dx = bp.x[i] - p.x;
+          const dy = bp.y[i] - p.y;
+          if (dx * dx + dy * dy <= (bp.radius[i] + 11) * (bp.radius[i] + 11)) {
+            damageHero(Math.max(4, bp.dmg[i] - p.armor));
+            killBulletAt(bp, i);
+          }
+        }
+        continue;
+      }
+
+      // Player projectiles hitting enemies via Spatial Grid
+      const n = queryRadius(ep, bp.x[i], bp.y[i], bp.radius[i], 8);
+      let consumed = false;
+      for (let j = 0; j < n; j++) {
+        const eIdx = queryBuf[j];
+        if (eIdx >= ep.count) continue;
+        const eid = ep.id[eIdx];
+        if (bp.hit1[i] === eid || bp.hit2[i] === eid || bp.hit3[i] === eid) continue;
+
+        bp.hit3[i] = bp.hit2[i];
+        bp.hit2[i] = bp.hit1[i];
+        bp.hit1[i] = eid;
+
+        const forceCrit = bp.critBonus[i] > 0 && Math.random() < bp.critBonus[i];
+        damageEnemy(eIdx, bp.dmg[i], forceCrit, bp.isEvo[i] === 1, bp.kb[i], bp.vx[i], bp.vy[i], bp.slow[i]);
+        bp.pierce[i]--;
+        if (bp.pierce[i] <= 0) {
+          killBulletAt(bp, i);
+          consumed = true;
+          break;
+        }
+      }
+      if (!consumed) hitLanternsAt(bp.x[i], bp.y[i], bp.radius[i] + 6, bp.dmg[i]);
+    }
+
+    // 7. Update Effects (Thunder Pools, Boss Telegraphs)
+    for (let i = state.effects.length - 1; i >= 0; i--) {
+      const e = state.effects[i];
+      e.t -= dt;
+      if (e.kind === 'thunder_pool') {
+        e.tick -= dt;
+        if (e.tick <= 0) {
+          e.tick = 0.28;
+          const n = queryRadius(ep, e.x, e.y, e.r, 24);
+          for (let j = n - 1; j >= 0; j--) {
+            if (queryBuf[j] < ep.count) {
+              damageEnemy(queryBuf[j], e.dps * 0.28, false, true, 20, 0, 0);
+            }
+          }
+        }
+      }
+      if (e.t <= 0) {
+        // Resolve Boss / Elite telegraphs upon expiry!
+        if (e.kind === 'telegraph_circle' && state.phase === 'playing') {
+          state.effects.push({ kind: 'ring', x: e.x, y: e.y, r: e.r, t: 0.3, maxT: 0.3, color: '#ff4d4d', lw: 6 });
+          const dx = p.x - e.x;
+          const dy = p.y - e.y;
+          if (dx * dx + dy * dy <= (e.r + 10) * (e.r + 10) && p.invuln <= 0) {
+            damageHero(Math.max(5, e.dmg - p.armor));
+          }
+          state.trauma = Math.min(0.7, state.trauma + 0.22);
+          AudioSys.flameNova();
+        } else if (e.kind === 'telegraph_line' && e.dash) {
+          for (let k = 0; k < ep.count; k++) {
+            if (ep.id[k] === e.ownerId) {
+              ep.kx[k] += Math.cos(e.angle) * 560;
+              ep.ky[k] += Math.sin(e.angle) * 560;
+              break;
+            }
+          }
+        }
+        state.effects.splice(i, 1);
+      }
+    }
+
+    // 8. Update XP Gems (Magnetized Pull-Back Recoil + Accelerating Chime Cascade)
+    const pickupR2 = p.pickupRadius * p.pickupRadius;
+    for (let i = gp.count - 1; i >= 0; i--) {
+      const dx = p.x - gp.x[i];
+      const dy = p.y - gp.y[i];
+      const d2 = dx * dx + dy * dy;
+
+      if (gp.state[i] === 0 && d2 < pickupR2) {
+        gp.state[i] = 1;
+        gp.magT[i] = 0;
+        const d = Math.sqrt(d2) || 1;
+        gp.vx[i] = -(dx / d) * 85;
+        gp.vy[i] = -(dy / d) * 85;
+      }
+
+      if (gp.state[i] === 1) {
+        gp.magT[i] += dt;
+        if (gp.magT[i] < 0.085) {
+          gp.x[i] += gp.vx[i] * dt;
+          gp.y[i] += gp.vy[i] * dt;
+        } else {
+          const d = Math.sqrt(d2) || 1;
+          const spd = Math.min(760, 270 + 1180 * (gp.magT[i] - 0.085));
+          gp.vx[i] = (dx / d) * spd;
+          gp.vy[i] = (dy / d) * spd;
+          gp.x[i] += gp.vx[i] * dt;
+          gp.y[i] += gp.vy[i] * dt;
+        }
+      }
+
+      if (d2 < 22 * 22) {
+        const gain = gp.val[i];
+        killGemAt(gp, i);
+        if (state.phase === 'playing') {
+          p.xp += gain;
+          AudioSys.xpChime();
+          while (p.xp >= p.xpNext) {
+            p.xp -= p.xpNext;
+            p.level++;
+            p.xpNext = xpRequiredForLevel(p.level);
+            state.pendingLevelUps++;
+          }
+        }
+      }
+    }
+
+    // Periodic gem coalescing for 60 FPS lock
+    state.coalesceTimer -= dt;
+    if (state.coalesceTimer <= 0) {
+      state.coalesceTimer = 0.45;
+      coalesceGroundGems();
+    }
+
+    // 9. Update Special Pickups (Magnet Orb / Heal Peach / Bomb Talisman / Evolution Chest)
+    if (state.phase === 'playing') {
+      for (let i = state.pickups.length - 1; i >= 0; i--) {
+        const pk = state.pickups[i];
+        const dx = p.x - pk.x;
+        const dy = p.y - pk.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 32 * 32) {
+          state.pickups.splice(i, 1);
+          if (pk.kind === 'magnet') {
+            triggerMagnetVacuum();
+          } else if (pk.kind === 'peach') {
+            const healAmt = Math.round(p.maxHp * 0.35);
+            p.hp = Math.min(p.maxHp, p.hp + healAmt);
+            spawnDmgText(p.x, p.y - 24, `+${healAmt} 仙桃`, 3);
+            spawnParticles(p.x, p.y, 14, '#4ade80', 130, 5, 0.45);
+            AudioSys.heal();
+          } else if (pk.kind === 'bomb') {
+            triggerBombTalisman();
+          } else if (pk.kind === 'chest') {
+            openEvolutionChest();
+          }
+        }
+      }
+    }
+
+    // 10. Update Particles & Floating Numbers
+    const pp = state.particles;
+    for (let i = pp.count - 1; i >= 0; i--) {
+      pp.x[i] += pp.vx[i] * dt;
+      pp.y[i] += pp.vy[i] * dt;
+      pp.vx[i] *= 0.92;
+      pp.vy[i] *= 0.92;
+      pp.life[i] -= dt;
+      if (pp.life[i] <= 0) {
+        const last = pp.count - 1;
+        if (i !== last) {
+          pp.x[i] = pp.x[last]; pp.y[i] = pp.y[last];
+          pp.vx[i] = pp.vx[last]; pp.vy[i] = pp.vy[last];
+          pp.size[i] = pp.size[last]; pp.life[i] = pp.life[last];
+          pp.maxLife[i] = pp.maxLife[last]; pp.color[i] = pp.color[last];
+        }
+        pp.count--;
+      }
+    }
+
+    const dp = state.dmgTexts;
+    for (let i = dp.count - 1; i >= 0; i--) {
+      dp.y[i] += dp.vy[i] * dt;
+      dp.vy[i] *= 0.93;
+      dp.life[i] -= dt;
+      if (dp.life[i] <= 0) {
+        const last = dp.count - 1;
+        if (i !== last) {
+          dp.x[i] = dp.x[last]; dp.y[i] = dp.y[last];
+          dp.vy[i] = dp.vy[last]; dp.life[i] = dp.life[last];
+          dp.maxLife[i] = dp.maxLife[last]; dp.style[i] = dp.style[last];
+          dp.text[i] = dp.text[last];
+        }
+        dp.count--;
+      }
+    }
+
+    // 11. Open 3-choice Draft Modal if Leveled Up (never open once Demon Lord boss is slain)
+    if (state.phase === 'playing' && state.pendingLevelUps > 0 && state.victoryTimer <= 0) {
+      openDraftModal();
+    }
+
+    // 12. Throttled HUD DOM Update (10Hz — zero per-frame layout thrash)
+    state.hudTimer -= rawDt;
+    if (state.hudTimer <= 0 && state.phase === 'playing') {
+      state.hudTimer = 0.1;
+      updateHudDOM();
+    }
+  }
+
+  function damageHero(amount) {
+    if (state.phase !== 'playing' || state.victoryTimer > 0) return;
+    const p = state.player;
+    p.hp -= amount;
+    p.invuln = 0.52;
+    state.trauma = Math.min(0.85, state.trauma + 0.35);
+    state.screenFlash = 0.24;
+    state.screenFlashColor = '#dc2626';
+    spawnDmgText(p.x, p.y - 22, `-${Math.round(amount)}`, 4);
+    AudioSys.hurt();
+    if (p.hp <= 0) {
+      p.hp = 0;
+      updateHudDOM();
+      AudioSys.defeat();
+      finishRun(false);
+    }
+  }
+
+  // ===== HUD & Slot UI Refresh =====
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function refreshSlotUI() {
+    const p = state.player;
+    weaponSlotsEl.innerHTML = '';
+    for (const wid of WEAPON_LIST) {
+      const lv = p.weapons[wid] || 0;
+      if (lv === 0) continue;
+      const w = WEAPONS[wid];
+      const div = document.createElement('div');
+      div.className = 'mini-slot' + (lv === 6 ? ' evo' : '');
+      div.style.color = lv === 6 ? '#fef08a' : w.color;
+      div.innerHTML = `${lv === 6 ? w.evoShort : w.short}<span class="slot-lv">${lv === 6 ? '★' : lv}</span>`;
+      weaponSlotsEl.appendChild(div);
+    }
+    const wCount = weaponSlotsEl.children.length;
+    for (let i = wCount; i < 6; i++) {
+      const div = document.createElement('div');
+      div.className = 'mini-slot empty';
+      div.textContent = '·';
+      weaponSlotsEl.appendChild(div);
+    }
+
+    passiveSlotsEl.innerHTML = '';
+    for (const pid of PASSIVE_LIST) {
+      const lv = p.passives[pid] || 0;
+      if (lv === 0) continue;
+      const ps = PASSIVES[pid];
+      const div = document.createElement('div');
+      div.className = 'mini-slot passive';
+      div.style.color = ps.color;
+      div.innerHTML = `${ps.short}<span class="slot-lv">${lv}</span>`;
+      passiveSlotsEl.appendChild(div);
+    }
+    const pCount = passiveSlotsEl.children.length;
+    for (let i = pCount; i < 6; i++) {
+      const div = document.createElement('div');
+      div.className = 'mini-slot passive empty';
+      div.textContent = '·';
+      passiveSlotsEl.appendChild(div);
+    }
+  }
+
+  function updateHudDOM() {
+    const p = state.player;
+    const xpPct = Math.min(100, Math.floor((p.xp / p.xpNext) * 100));
+    xpFillEl.style.width = xpPct + '%';
+    xpLevelEl.textContent = `Lv.${p.level}`;
+    xpPctEl.textContent = `${xpPct}%`;
+
+    hudTimerEl.textContent = formatTime(state.runTime);
+    hudKillsEl.textContent = String(state.kills);
+    hudScoreEl.textContent = String(state.score);
+
+    const hpPct = Math.max(0, Math.min(100, (p.hp / p.maxHp) * 100));
+    hudHpFillEl.style.width = hpPct + '%';
+    hudHpTxtEl.textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+    hudComboEl.textContent = state.combo >= 5 ? `${state.combo} 连斩` : `${state.enemies.count} 敌阵`;
+
+    if (state.bossIdx >= 0 && state.bossIdx < state.enemies.count) {
+      const hp = Math.max(0, state.enemies.hp[state.bossIdx]);
+      const mhp = state.enemies.maxHp[state.bossIdx];
+      bossHpFillEl.style.width = Math.min(100, (hp / mhp) * 100) + '%';
+      bossHpTxtEl.textContent = `${Math.ceil(hp)} / ${Math.ceil(mhp)}`;
+    }
+  }
+
+  function updateTitleBest() {
+    titleBestEl.textContent = `最高战功 ${records.bestScore} · 斩敌 ${records.bestKills}`;
+  }
+
+  // ===== Lifecycle: Title / Start / Pause / Finish =====
+  function clearArena() {
+    state.enemies.count = 0;
+    state.bullets.count = 0;
+    state.gems.count = 0;
+    state.particles.count = 0;
+    state.dmgTexts.count = 0;
+    state.wheels.length = 0;
+    state.lanterns.length = 0;
+    state.pickups.length = 0;
+    state.effects.length = 0;
+    state.bossIdx = -1;
+    state.bossTriggered = false;
+    state.bossPending = false;
+    state.bossCycle = 0;
+    state.eliteFired = [false, false, false];
+    state.lastWaveIdx = -1;
+    state.pendingLevelUps = 0;
+    state.kills = 0;
+    state.score = 0;
+    state.combo = 0;
+    state.runTime = 0;
+    state.spawnAccum = 0;
+    state.lanternTimer = 10;
+    state.trauma = 0;
+    state.hitstop = 0;
+    state.timeScale = 1;
+    state.slowMoTimer = 0;
+    state.victoryTimer = 0;
+    state.draftLockTimer = 0;
+    if (draftLockTimeout !== null) {
+      clearTimeout(draftLockTimeout);
+      draftLockTimeout = null;
+    }
+    state.camX = 0;
+    state.camY = 0;
+    bossWarnEl.classList.remove('active');
+    bossBarWrapEl.classList.remove('active');
+    evoBannerEl.classList.remove('show');
+    waveToastEl.classList.remove('show');
+  }
+
+  function enterTitle() {
+    clearArena();
+    state.phase = 'title';
+    state.player = createPlayer('wheel');
+    // Equip a flashy showcase build for the live background attract battle!
+    state.player.weapons = { wheel: 3, dagger: 3, thunder: 2, flame: 2 };
+    recalcPlayerStats();
+    // Pre-populate courtyard immediately so title screen is vibrant from frame 1!
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI * 2) / 24 + Math.random() * 0.2;
+      const r = 115 + Math.random() * 135;
+      spawnEnemy(i % 4, Math.cos(a) * r, Math.sin(a) * r, 0.7);
+    }
+    spawnLantern();
+    spawnLantern();
+    updateTitleBest();
+    hudEl.classList.add('hidden');
+    draftEl.classList.add('hidden');
+    pauseEl.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    titleEl.classList.remove('hidden');
+  }
+
+  function startGame() {
+    AudioSys.unlock();
+    clearArena();
+    state.mode = MODES[selectedMode] || MODES.story;
+    state.phase = 'playing';
+    state.player = createPlayer(selectedStarter);
+    recalcPlayerStats();
+
+    // Immediate opening encirclement + 2 lantern urns so combat starts thrillingly within 1 second!
+    for (let i = 0; i < 18; i++) {
+      const a = (i * Math.PI * 2) / 18 + (Math.random() - 0.5) * 0.22;
+      const r = i < 6 ? (85 + Math.random() * 40) : (155 + Math.random() * 95);
+      spawnEnemy(i % 2 === 0 ? 1 : 0, Math.cos(a) * r, Math.sin(a) * r, state.mode.hpMult);
+    }
+    state.lanterns.push({ x: -125, y: -110, hp: 28 }, { x: 132, y: 120, hp: 28 });
+
+    titleEl.classList.add('hidden');
+    pauseEl.classList.add('hidden');
+    resultEl.classList.add('hidden');
+    draftEl.classList.add('hidden');
+    hudEl.classList.remove('hidden');
+
+    refreshSlotUI();
+    updateHudDOM();
+    showToast(`${state.mode.name} · 拔剑破千军！`);
+  }
+
+  function togglePause() {
+    if (state.phase === 'playing') {
+      state.phase = 'paused';
+      state.joy.active = false;
+      state.joy.alpha = 0;
+      document.getElementById('pause-stats').textContent =
+        `存活 ${formatTime(state.runTime)} · 斩敌 ${state.kills} · 战功 ${state.score} · Lv.${state.player.level}`;
+      pauseEl.classList.remove('hidden');
+    } else if (state.phase === 'paused') {
+      pauseEl.classList.add('hidden');
+      state.phase = 'playing';
+    }
+  }
+
+  function finishRun(isVictory) {
+    state.phase = isVictory ? 'victory' : 'gameover';
+    state.victoryTimer = 0;
+    state.slowMoTimer = 0;
+    state.timeScale = 1;
+    state.hitstop = 0;
+    state.joy.active = false;
+    state.joy.alpha = 0;
+    if (draftLockTimeout !== null) {
+      clearTimeout(draftLockTimeout);
+      draftLockTimeout = null;
+    }
+    draftEl.classList.add('hidden');
+    pauseEl.classList.add('hidden');
+
+    if (isVictory) {
+      state.score += Math.round(2000 * state.mode.scoreMult);
+      records.wins++;
+    }
+    updateHudDOM();
+    let isNewBest = false;
+    if (state.score > records.bestScore) {
+      records.bestScore = state.score;
+      isNewBest = true;
+    }
+    if (state.kills > records.bestKills) records.bestKills = state.kills;
+    if (state.runTime > records.bestTime) records.bestTime = Math.floor(state.runTime);
+    saveRecords(records);
+
+    const resTitle = document.getElementById('result-title');
+    resTitle.textContent = isVictory ? '千军皆破 · 功成凯旋' : '血战阵亡 · 侠骨犹存';
+    resTitle.className = 'modal-title ' + (isVictory ? 'victory' : 'defeat');
+    document.getElementById('result-sub').textContent =
+      `${state.mode.name}${isNewBest ? ' · 🏆 刷新最高战功纪录！' : ''}`;
+
+    document.getElementById('res-score').textContent = String(state.score);
+    document.getElementById('res-kills').textContent = String(state.kills);
+    document.getElementById('res-time').textContent = formatTime(state.runTime);
+    document.getElementById('res-level').textContent = `Lv.${state.player.level}`;
+
+    // Build summary chips
+    const bWrap = document.getElementById('result-build');
+    bWrap.innerHTML = '';
+    for (const wid of WEAPON_LIST) {
+      const lv = state.player.weapons[wid] || 0;
+      if (lv === 0) continue;
+      const w = WEAPONS[wid];
+      const sp = document.createElement('span');
+      sp.className = 'build-chip' + (lv === 6 ? ' evo' : '');
+      sp.textContent = lv === 6 ? `⚡ ${w.evoName}` : `${w.name} Lv.${lv}`;
+      bWrap.appendChild(sp);
+    }
+
+    const contBtn = document.getElementById('btn-continue-endless');
+    contBtn.style.display = isVictory && !state.mode.endless ? 'block' : 'none';
+
+    resultEl.classList.remove('hidden');
+  }
+
+  function continueIntoEndless() {
+    state.mode = MODES.endless;
+    state.bossCycle = 1;
+    state.bossTriggered = false;
+    state.victoryTimer = 0;
+    state.slowMoTimer = 0;
+    state.timeScale = 1;
+    state.player.hp = state.player.maxHp;
+    resultEl.classList.add('hidden');
+    state.phase = 'playing';
+    updateHudDOM();
+    showToast('已切换【无尽千军】模式！魔潮持续狂涌！');
+  }
+
+  // ===== Resize & High-DPI Setup =====
+  function handleResize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width));
+    const h = Math.max(520, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.viewW = w;
+    state.viewH = h;
+    state.dpr = dpr;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // ===== Input Handlers (Silky Floating Virtual Joystick + Keyboard) =====
+  function getCanvasCoords(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+  }
+
+  canvas.addEventListener('pointerdown', (ev) => {
+    AudioSys.unlock();
+    if (state.phase !== 'playing') return;
+    if (state.joy.active) return;
+    const pt = getCanvasCoords(ev);
+    state.joy.active = true;
+    state.joy.pointerId = ev.pointerId;
+    state.joy.baseX = pt.x;
+    state.joy.baseY = pt.y;
+    state.joy.knobX = pt.x;
+    state.joy.knobY = pt.y;
+    state.joy.dx = 0;
+    state.joy.dy = 0;
+    try { canvas.setPointerCapture(ev.pointerId); } catch (_) {}
+  });
+
+  canvas.addEventListener('pointermove', (ev) => {
+    if (!state.joy.active || ev.pointerId !== state.joy.pointerId) return;
+    const pt = getCanvasCoords(ev);
+    const rx = pt.x - state.joy.baseX;
+    const ry = pt.y - state.joy.baseY;
+    const dist = Math.hypot(rx, ry);
+    const maxR = state.joy.maxR;
+    if (dist > maxR) {
+      state.joy.knobX = state.joy.baseX + (rx / dist) * maxR;
+      state.joy.knobY = state.joy.baseY + (ry / dist) * maxR;
+    } else {
+      state.joy.knobX = pt.x;
+      state.joy.knobY = pt.y;
+    }
+    if (dist > 6) {
+      const mag = Math.min(1, (dist - 6) / (maxR - 6));
+      state.joy.dx = (rx / dist) * mag;
+      state.joy.dy = (ry / dist) * mag;
+    } else {
+      state.joy.dx = 0;
+      state.joy.dy = 0;
+    }
+  });
+
+  function releaseJoy(ev) {
+    if (!state.joy.active) return;
+    if (ev && ev.pointerId !== undefined && ev.pointerId !== state.joy.pointerId) return;
+    state.joy.active = false;
+    state.joy.pointerId = -1;
+    state.joy.dx = 0;
+    state.joy.dy = 0;
+  }
+
+  canvas.addEventListener('pointerup', releaseJoy);
+  canvas.addEventListener('pointercancel', releaseJoy);
+
+  window.addEventListener('keydown', (ev) => {
+    AudioSys.unlock();
+    state.keys[ev.code] = true;
+    if (ev.code === 'Escape' || ev.code === 'KeyP') {
+      if (state.phase === 'playing' || state.phase === 'paused') togglePause();
+    }
+  });
+  window.addEventListener('keyup', (ev) => {
+    state.keys[ev.code] = false;
+  });
+
+  // ===== Button Bindings =====
+  function syncMuteUI() {
+    const m = AudioSys.isMuted();
+    document.querySelectorAll('.mute-sync').forEach((el) => {
+      el.textContent = m ? '静' : '音';
+      el.classList.toggle('muted', m);
+      el.setAttribute('aria-label', m ? '取消静音' : '静音');
+    });
+  }
+
+  document.getElementById('btn-start').addEventListener('click', startGame);
+  document.getElementById('btn-pause').addEventListener('click', togglePause);
+  document.getElementById('btn-resume').addEventListener('click', togglePause);
+  document.getElementById('btn-restart-pause').addEventListener('click', startGame);
+  document.getElementById('btn-home-pause').addEventListener('click', enterTitle);
+  document.getElementById('btn-replay').addEventListener('click', startGame);
+  document.getElementById('btn-home-result').addEventListener('click', enterTitle);
+  document.getElementById('btn-continue-endless').addEventListener('click', continueIntoEndless);
+
+  document.querySelectorAll('.mute-sync').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      AudioSys.toggleMute();
+      syncMuteUI();
+    });
+  });
+
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedMode = btn.dataset.mode;
+      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('.starter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedStarter = btn.dataset.starter;
+      document.querySelectorAll('.starter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  // ===== Main RAF Loop (Fixed 60Hz Substeps) =====
+  let lastTs = 0;
+  let accum = 0;
+  const STEP = 1 / 60;
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const frameDt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    state.fpsAvg = state.fpsAvg * 0.94 + (1 / frameDt) * 0.06;
+
+    accum += frameDt;
+    let sub = 0;
+    while (accum >= STEP && sub < 3) {
+      stepSim(STEP);
+      accum -= STEP;
+      sub++;
+    }
+
+    Renderer.render(ctx, state);
+    requestAnimationFrame(loop);
+  }
+
+  // ===== Bootstrap =====
+  window.addEventListener('resize', handleResize);
+  Renderer.init();
+  initPetals();
+  handleResize();
+  syncMuteUI();
+  enterTitle();
+  requestAnimationFrame(loop);
+})();
+
+</script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>

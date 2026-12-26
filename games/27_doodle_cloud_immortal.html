@@ -1,0 +1,5727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>御剑登仙步步高</title>
+  <style>
+:root {
+  --xuan: #F4EFE3;
+  --xuan-deep: #E6DFCE;
+  --celadon: #8EBAB0;
+  --celadon-bright: #6DE2C8;
+  --celadon-dark: #2D4B52;
+  --ink: #19262C;
+  --ink-soft: #435A61;
+  --gold: #E7B95A;
+  --gold-bright: #FFF0BE;
+  --cinnabar: #C84336;
+  --cinnabar-dark: #942B22;
+  --font-serif: "STKaiti", "KaiTi", "Songti SC", "SimSun", Georgia, serif;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #142026;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.app-shell {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 25%, #273D44 0%, #101A1F 100%);
+  overflow: hidden;
+}
+
+.stage-frame {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: min(100vw, calc(100dvh * 390 / 844 * 1.15));
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--xuan);
+}
+
+@media (min-aspect-ratio: 3 / 5) {
+  .stage-frame {
+    aspect-ratio: 390 / 844;
+    width: auto;
+    height: 100dvh;
+    max-width: 100vw;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+  }
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* === Gameplay HUD === */
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: max(12px, env(safe-area-inset-top)) 12px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hud-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 14px;
+  background: rgba(20, 34, 40, 0.78);
+  border: 1px solid rgba(231, 185, 90, 0.52);
+  color: #FAF6EB;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.seal-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #D94F41, #A82F25);
+  border: 1.2px solid rgba(255, 240, 200, 0.72);
+  color: #FFF8EB;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.seal-chip.lg {
+  min-width: 40px;
+  height: 40px;
+  font-size: 15px;
+}
+
+.hud-numbers {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.hud-main-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.hud-alt {
+  font-size: 20px;
+  font-weight: 800;
+  color: #FFF6DC;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-realm {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #7CE8D1;
+  white-space: nowrap;
+}
+
+.hud-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(238, 244, 242, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.dot-sep {
+  opacity: 0.5;
+}
+
+.hud-buff {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(20, 34, 40, 0.76);
+  border: 1px solid rgba(109, 226, 200, 0.52);
+  width: fit-content;
+}
+
+.buff-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #F8DE91;
+  white-space: nowrap;
+}
+
+.buff-track {
+  width: 66px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.buff-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #6DE2C8, #E7B95A);
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(231, 185, 90, 0.45);
+  background: rgba(20, 34, 40, 0.76);
+  color: #F6F0E0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn.active {
+  border-color: #6DE2C8;
+  color: #7DF2DA;
+  background: rgba(25, 62, 66, 0.84);
+}
+
+.icon-btn.light-btn {
+  background: rgba(247, 243, 233, 0.82);
+  color: #20363D;
+  border-color: rgba(62, 101, 107, 0.36);
+}
+
+#btn-auto svg {
+  width: 16px;
+  height: 16px;
+  transform: translate(-2px, -2px);
+}
+
+.icon-tag {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Ergonomic Bottom-Right Fire Button (above 760~844px bottom safe zone) */
+.fire-fab {
+  position: absolute;
+  right: 16px;
+  bottom: max(88px, calc(env(safe-area-inset-bottom) + 80px));
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 1.8px solid rgba(231, 185, 90, 0.75);
+  background: radial-gradient(circle at 35% 30%, rgba(44, 88, 92, 0.86), rgba(18, 33, 38, 0.88));
+  color: #FFF4D4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  z-index: 14;
+  box-shadow: 0 6px 18px rgba(14, 24, 28, 0.35);
+  transition: transform 0.08s ease;
+}
+
+.fire-fab:active {
+  transform: scale(0.9);
+  border-color: #7CEFD9;
+}
+
+.fire-label {
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #F6D884;
+}
+
+.hud-tip {
+  position: absolute;
+  left: 50%;
+  bottom: max(32px, calc(env(safe-area-inset-bottom) + 24px));
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(20, 34, 40, 0.72);
+  border: 1px solid rgba(231, 185, 90, 0.42);
+  color: #F5F1E6;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 11;
+  transition: opacity 0.5s ease;
+}
+
+.hud-tip.faded {
+  opacity: 0;
+}
+
+/* === Title Overlay (Open center showcases live animated cultivator & celadon peaks!) === */
+.overlay-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(22px, calc(env(safe-area-inset-bottom) + 14px));
+  z-index: 20;
+  background: linear-gradient(
+    to bottom,
+    rgba(244, 239, 226, 0.55) 0%,
+    rgba(244, 239, 226, 0.08) 32%,
+    rgba(244, 239, 226, 0.02) 56%,
+    rgba(21, 35, 41, 0.56) 100%
+  );
+}
+
+.title-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title-record-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 99px;
+  background: rgba(248, 244, 234, 0.86);
+  border: 1px solid rgba(62, 101, 107, 0.32);
+  font-size: 12px;
+  font-weight: 700;
+  color: #20363D;
+}
+
+.seal-mini {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #C84336;
+  color: #FFF8EC;
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.title-crest {
+  text-align: center;
+  margin-top: 12px;
+  padding: 12px 10px 10px;
+  border-radius: 18px;
+  background: rgba(246, 241, 230, 0.72);
+  border: 1px solid rgba(185, 146, 74, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.title-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: #365C63;
+  margin-bottom: 4px;
+}
+
+.title-main {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #192A30;
+  line-height: 1.15;
+}
+
+.title-stamp {
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1.05;
+  width: 24px;
+  padding: 3px 2px;
+  border-radius: 5px;
+  background: #C84336;
+  color: #FFF8EC;
+  border: 1px solid #F6D884;
+  transform: rotate(4deg);
+  flex-shrink: 0;
+}
+
+.realm-strip {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #3B5B61;
+}
+
+.realm-strip i {
+  font-style: normal;
+  color: #B88B3B;
+  font-weight: 700;
+}
+
+.title-spacer {
+  flex: 1;
+  min-height: 140px;
+}
+
+.title-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(245, 240, 229, 0.90);
+  border: 1.5px solid rgba(196, 156, 78, 0.65);
+  box-shadow: 0 12px 32px rgba(15, 28, 34, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mode-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 6px 8px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(62, 101, 107, 0.24);
+  background: rgba(255, 253, 247, 0.8);
+  color: #21363D;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.mode-card:active {
+  transform: scale(0.96);
+}
+
+.mode-card.selected {
+  border-color: #C84336;
+  background: linear-gradient(180deg, #FFFDF7 0%, #F1F7F4 100%);
+  box-shadow: 0 0 0 2px rgba(200, 67, 54, 0.18);
+}
+
+.mode-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #DCECE7;
+  color: #2B595B;
+}
+
+.mode-tag.hot {
+  background: #F9DFDB;
+  color: #B43227;
+}
+
+.mode-tag.calm {
+  background: #F4E9CE;
+  color: #845A16;
+}
+
+.mode-name {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 800;
+  color: #1A2B31;
+}
+
+.mode-desc {
+  font-size: 10.5px;
+  color: #546E75;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.btn-start {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 18px;
+  border-radius: 15px;
+  border: 1.6px solid #F6D884;
+  background: linear-gradient(135deg, #27535A 0%, #1D3E45 55%, #2C5E61 100%);
+  color: #FFF9EB;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(24, 48, 54, 0.34);
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+
+.btn-start:active {
+  transform: scale(0.97);
+}
+
+.btn-start-seal {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: #C84336;
+  border: 1px solid #F7DA8C;
+  color: #FFF8EB;
+  font-family: var(--font-serif);
+  font-weight: 900;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-start-text {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.title-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #466066;
+}
+
+.title-guide .sep {
+  color: #B88B3B;
+}
+
+/* === Modals (Pause, Settlement, Battle Scroll Preview) === */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(13, 22, 28, 0.66);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.scroll-card {
+  width: 100%;
+  max-width: 344px;
+  padding: 20px 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #F7F3E8 0%, #EAE3D1 100%);
+  border: 2px solid #C99E4E;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+  color: #1A2A30;
+}
+
+.scroll-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.scroll-header h2, .settle-heading h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  color: #18292F;
+}
+
+.scroll-sub {
+  margin: 4px 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4D676E;
+}
+
+.settle-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.new-best-pill {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #C84336;
+  color: #FFF8EB;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.big-seal {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #D54A3C, #A32B21);
+  border: 2px solid #F6D884;
+  color: #FFF8EB;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-5deg);
+  flex-shrink: 0;
+}
+
+.settle-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 12px 10px;
+  margin: 8px 0 12px;
+  border-radius: 14px;
+  background: rgba(27, 46, 53, 0.92);
+  border: 1px solid rgba(231, 185, 90, 0.55);
+}
+
+.hero-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.metric-label {
+  font-size: 11.5px;
+  color: rgba(232, 242, 240, 0.78);
+}
+
+.metric-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: #FAF6EB;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-value.gold {
+  color: #F6D476;
+}
+
+.hero-divider {
+  width: 1px;
+  height: 36px;
+  background: rgba(231, 185, 90, 0.35);
+}
+
+.settle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mini-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgba(142, 186, 176, 0.18);
+  border: 1px solid rgba(62, 101, 107, 0.2);
+}
+
+.mini-stat span {
+  font-size: 11px;
+  color: #506A71;
+}
+
+.mini-stat strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A2C32;
+}
+
+.settle-quote {
+  margin: 0 0 14px;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #36575D;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.action-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-primary, .btn-secondary, .btn-ghost {
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.btn-primary:active, .btn-secondary:active, .btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  border: 1.5px solid #F6D884;
+  background: linear-gradient(135deg, #27535A, #1B3B42);
+  color: #FFF8EB;
+}
+
+.btn-secondary {
+  border: 1.4px solid #C84336;
+  background: rgba(200, 67, 54, 0.1);
+  color: #A42E24;
+  font-size: 14px;
+}
+
+.btn-ghost {
+  border: 1.2px solid rgba(62, 101, 107, 0.34);
+  background: rgba(255, 253, 247, 0.65);
+  color: #2B4950;
+  font-size: 14px;
+}
+
+.preview-card {
+  max-width: 356px;
+  padding: 14px;
+}
+
+.preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.preview-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.btn-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(62, 101, 107, 0.3);
+  background: rgba(255, 255, 255, 0.7);
+  color: #20363D;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.preview-canvas-wrap {
+  width: 100%;
+  max-height: 58dvh;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(185, 146, 74, 0.5);
+  background: #1C2B30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#scroll-preview-img {
+  display: block;
+  max-width: 100%;
+  max-height: 58dvh;
+  object-fit: contain;
+}
+
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div id="stage-frame" class="stage-frame">
+      <canvas id="game-canvas" width="390" height="844" aria-label="御剑登仙步步高游戏画布"></canvas>
+
+      <!-- Top Gameplay HUD -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-left">
+          <div class="hud-stat-pill">
+            <span id="hud-realm-seal" class="seal-chip">炼气</span>
+            <div class="hud-numbers">
+              <div class="hud-main-row">
+                <span id="hud-altitude" class="hud-alt">0m</span>
+                <span id="hud-realm-name" class="hud-realm">炼气青峰</span>
+              </div>
+              <div class="hud-sub-row">
+                <span id="hud-score">灵分 0</span>
+                <span class="dot-sep">·</span>
+                <span id="hud-best">纪录 0m</span>
+              </div>
+            </div>
+          </div>
+          <div id="hud-buff" class="hud-buff hidden">
+            <span id="hud-buff-label" class="buff-label">金莲护体</span>
+            <div class="buff-track"><div id="hud-buff-bar" class="buff-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-auto" class="icon-btn active" type="button" title="自动御剑锁敌" aria-label="切换自动锁敌">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="7"></circle>
+              <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+            </svg>
+            <span class="icon-tag">锁</span>
+          </button>
+          <button id="btn-mute" class="icon-btn" type="button" title="开关音效" aria-label="切换静音">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path d="M18.8 5.8a9 9 0 0 1 0 12.4"></path>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="22" y1="9" x2="16" y2="15"></line>
+              <line x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+          </button>
+          <button id="btn-pause" class="icon-btn" type="button" title="暂停" aria-label="暂停游戏">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" rx="1.2"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1.2"></rect>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Bottom-right ergonomic thumb fire button during gameplay -->
+      <button id="btn-fire" class="fire-fab hidden" type="button" aria-label="发射飞剑剑气">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+          <path d="M16 4L21 15L16 13L11 15L16 4Z" fill="#FFF3C4" stroke="#6DE2C8" stroke-width="1.4"/>
+          <path d="M7 18C10 13 22 13 25 18" stroke="#6DE2C8" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M10 23C13 19.5 19 19.5 22 23" stroke="#E7B95A" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="fire-label">剑气</span>
+      </button>
+
+      <!-- Brief disappearing gameplay control cue -->
+      <div id="hud-tip" class="hud-tip hidden">单指左右拖控御剑 · 轻点斩妖破雷</div>
+
+      <!-- Title Screen Overlay (showcases live animated Xianxia backdrop in center!) -->
+      <section id="overlay-title" class="overlay-title" aria-label="御剑登仙步步高主界面">
+        <div class="title-top-bar">
+          <div class="title-record-chip">
+            <span class="seal-mini">仙录</span>
+            <span id="title-best-text">最高 0m · 炼气青峰</span>
+          </div>
+          <button id="btn-title-mute" class="icon-btn light-btn" type="button" title="开关音效" aria-label="切换声音">
+            <svg id="icon-title-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+            </svg>
+            <svg id="icon-title-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="22" y1="9" x2="16" y2="15"></line>
+              <line x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="title-crest">
+          <div class="title-kicker">宋唐青瓷水墨 · 六境飞升</div>
+          <h1 class="title-main">
+            <span>御剑登仙步步高</span>
+            <em class="title-stamp" aria-hidden="true">仙阶</em>
+          </h1>
+          <div class="realm-strip" aria-label="六重境界">
+            <span>炼气青峰</span><i>›</i><span>筑基云海</span><i>›</i><span>金丹霞光</span><i>›</i><span>元婴星河</span><i>›</i><span>化神天宫</span><i>›</i><span>渡劫九重天</span>
+          </div>
+        </div>
+
+        <div class="title-spacer" aria-hidden="true"></div>
+
+        <div class="title-dock">
+          <div class="mode-row" id="mode-selector" role="radiogroup" aria-label="选择仙途模式">
+            <button class="mode-card selected" type="button" data-mode="standard" role="radio" aria-checked="true">
+              <span class="mode-tag">经典</span>
+              <strong class="mode-name">凡尘登仙</strong>
+              <span class="mode-desc">六境稳步飞升</span>
+            </button>
+            <button class="mode-card" type="button" data-mode="tribulation" role="radio" aria-checked="false">
+              <span class="mode-tag hot">1.5×分</span>
+              <strong class="mode-name">天劫试炼</strong>
+              <span class="mode-desc">雷妖频现赐护盾</span>
+            </button>
+            <button class="mode-card" type="button" data-mode="leisure" role="radio" aria-checked="false">
+              <span class="mode-tag calm">舒畅</span>
+              <strong class="mode-name">御风闲游</strong>
+              <span class="mode-desc">祥云阔灵芝丰</span>
+            </button>
+          </div>
+
+          <button id="btn-start" class="btn-start" type="button">
+            <span class="btn-start-seal">启</span>
+            <span class="btn-start-text">开始御剑登仙</span>
+          </button>
+
+          <div class="title-guide">
+            <span>拖控御剑</span>
+            <span class="sep">·</span>
+            <span>轻点发剑气</span>
+            <span class="sep">·</span>
+            <span>踏妖腾空</span>
+            <span class="sep">·</span>
+            <span>太极瞬移</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Modal -->
+      <section id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="游戏已暂停">
+        <div class="scroll-card">
+          <div class="scroll-header">
+            <span class="seal-chip lg">暂歇</span>
+            <h2>仙途小憩</h2>
+          </div>
+          <p id="pause-meta" class="scroll-sub">当前高度 0m · 炼气青峰</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary" type="button">继续御剑</button>
+            <button id="btn-pause-restart" class="btn-secondary" type="button">重新登仙</button>
+            <button id="btn-pause-home" class="btn-ghost" type="button">返回仙门</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settlement / Game Over Modal -->
+      <section id="modal-gameover" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="本局登仙战绩">
+        <div class="scroll-card settle-card">
+          <div class="settle-top">
+            <div class="settle-heading">
+              <span id="go-new-best" class="new-best-pill hidden">破新纪录</span>
+              <h2 id="go-rank-title">凡山炼气散修</h2>
+              <p id="go-realm-line" class="scroll-sub">登临 炼气青峰 · 凡尘登仙</p>
+            </div>
+            <div id="go-seal" class="big-seal">炼气</div>
+          </div>
+
+          <div class="settle-hero">
+            <div class="hero-metric">
+              <span class="metric-label">登仙高度</span>
+              <strong id="go-meters" class="metric-value">0m</strong>
+            </div>
+            <div class="hero-divider"></div>
+            <div class="hero-metric">
+              <span class="metric-label">仙途灵分</span>
+              <strong id="go-score" class="metric-value gold">0</strong>
+            </div>
+          </div>
+
+          <div class="settle-grid">
+            <div class="mini-stat">
+              <span>历史最高</span>
+              <strong id="go-best">0m</strong>
+            </div>
+            <div class="mini-stat">
+              <span>斩妖破劫</span>
+              <strong id="go-slain">0 尊</strong>
+            </div>
+            <div class="mini-stat">
+              <span>太极穿阵</span>
+              <strong id="go-warps">0 次</strong>
+            </div>
+          </div>
+
+          <p id="go-quote" class="settle-quote">「 青锋初试凌云步，他日必破九重天！ 」</p>
+
+          <div class="modal-actions">
+            <button id="btn-replay" class="btn-primary" type="button">再赴仙途</button>
+            <div class="action-row-2">
+              <button id="btn-export-card" class="btn-secondary" type="button">生成战绩画卷</button>
+              <button id="btn-go-home" class="btn-ghost" type="button">切换仙途</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pure-Canvas Battle Report Scroll Preview Modal -->
+      <section id="modal-scroll" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="战绩画卷预览">
+        <div class="scroll-card preview-card">
+          <div class="preview-head">
+            <h3>登仙战绩画卷</h3>
+            <button id="btn-scroll-close" class="btn-close" type="button" aria-label="关闭">✕</button>
+          </div>
+          <div class="preview-canvas-wrap">
+            <img id="scroll-preview-img" alt="御剑登仙步步高战绩画卷" />
+          </div>
+          <div class="action-row-2">
+            <button id="btn-scroll-download" class="btn-primary" type="button">保存高清画卷</button>
+            <button id="btn-scroll-back" class="btn-secondary" type="button">返回结算</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+/* === config.js === */
+(function (root) {
+  'use strict';
+  const DG = (root.DoodleGame = root.DoodleGame || {});
+
+  const MODES = {
+    standard: {
+      id: 'standard',
+      label: '凡尘登仙',
+      tag: '经典',
+      desc: '六境稳步飞升，平衡体验',
+      scoreMult: 1.0,
+      gapScale: 1.0,
+      hazardScale: 1.0,
+      platWidthBonus: 0,
+      startShield: false,
+      powerupBonus: 1.0
+    },
+    tribulation: {
+      id: 'tribulation',
+      label: '天劫试炼',
+      tag: '1.5×分',
+      desc: '雷云墨妖频现，开局赐金莲护盾',
+      scoreMult: 1.5,
+      gapScale: 1.06,
+      hazardScale: 1.45,
+      platWidthBonus: -4,
+      startShield: true,
+      powerupBonus: 1.15
+    },
+    leisure: {
+      id: 'leisure',
+      label: '御风闲游',
+      tag: '舒畅',
+      desc: '祥云更阔，灵芝太极阵丰沛',
+      scoreMult: 0.85,
+      gapScale: 0.88,
+      hazardScale: 0.65,
+      platWidthBonus: 10,
+      startShield: false,
+      powerupBonus: 1.35
+    }
+  };
+
+  // Six breathtaking Song/Tang Xianxia realms with continuous sky RGB interpolation
+  const REALMS = [
+    {
+      index: 0,
+      name: '炼气青峰',
+      stage: '炼气期',
+      seal: '炼气',
+      minMeters: 0,
+      skyTop: [186, 214, 208],
+      skyMid: [222, 234, 226],
+      skyBot: [244, 239, 226],
+      mountainFar: [148, 178, 174],
+      mountainNear: [95, 134, 132],
+      accent: [122, 172, 162],
+      textDark: true,
+      bannerSub: '踏云辞凡峰 · 青霜初启'
+    },
+    {
+      index: 1,
+      name: '筑基云海',
+      stage: '筑基期',
+      seal: '筑基',
+      minMeters: 260,
+      skyTop: [106, 154, 170],
+      skyMid: [168, 200, 204],
+      skyBot: [228, 236, 231],
+      mountainFar: [96, 136, 148],
+      mountainNear: [62, 102, 114],
+      accent: [143, 198, 190],
+      textDark: true,
+      bannerSub: '云涛翻雪浪 · 灵台既固'
+    },
+    {
+      index: 2,
+      name: '金丹霞光',
+      stage: '金丹期',
+      seal: '金丹',
+      minMeters: 680,
+      skyTop: [74, 102, 132],
+      skyMid: [186, 128, 114],
+      skyBot: [245, 214, 174],
+      mountainFar: [128, 94, 102],
+      mountainNear: [86, 60, 74],
+      accent: [232, 182, 86],
+      textDark: true,
+      bannerSub: '九转丹霞映 · 剑气贯虹'
+    },
+    {
+      index: 3,
+      name: '元婴星河',
+      stage: '元婴期',
+      seal: '元婴',
+      minMeters: 1280,
+      skyTop: [22, 34, 66],
+      skyMid: [44, 68, 104],
+      skyBot: [86, 114, 144],
+      mountainFar: [38, 56, 86],
+      mountainNear: [24, 38, 64],
+      accent: [152, 224, 216],
+      textDark: false,
+      bannerSub: '二十八宿垂 · 元神游太虚'
+    },
+    {
+      index: 4,
+      name: '化神天宫',
+      stage: '化神期',
+      seal: '化神',
+      minMeters: 2050,
+      skyTop: [20, 24, 56],
+      skyMid: [54, 48, 94],
+      skyBot: [108, 86, 124],
+      mountainFar: [48, 44, 82],
+      mountainNear: [30, 28, 58],
+      accent: [238, 198, 106],
+      textDark: false,
+      bannerSub: '玉阙凌霄起 · 化神朝紫微'
+    },
+    {
+      index: 5,
+      name: '渡劫九重天',
+      stage: '渡劫飞升',
+      seal: '九重',
+      minMeters: 3000,
+      skyTop: [12, 14, 34],
+      skyMid: [42, 26, 68],
+      skyBot: [88, 52, 84],
+      mountainFar: [52, 36, 74],
+      mountainNear: [28, 18, 46],
+      accent: [246, 212, 118],
+      textDark: false,
+      bannerSub: '紫电破穹苍 · 御剑登仙阙'
+    }
+  ];
+
+  // Deterministic, honest ranking tiers (zero fake percentages)
+  const RANKS = [
+    {
+      minMeters: 3000,
+      tier: '传世剑尊',
+      title: '九霄渡劫剑尊',
+      seal: '剑尊',
+      color: '#E6B856',
+      accent: '#C84336',
+      quote: '紫电难阻青霜志，一剑横空九重天！'
+    },
+    {
+      minMeters: 1600,
+      tier: '真君境界',
+      title: '星宫化神真君',
+      seal: '真君',
+      color: '#8CD7CE',
+      accent: '#C84336',
+      quote: '踏碎星河访玉阙，群妖闻剑影先散！'
+    },
+    {
+      minMeters: 600,
+      tier: '金丹剑客',
+      title: '云海金丹剑客',
+      seal: '金丹',
+      color: '#D89B48',
+      accent: '#B63E32',
+      quote: '霞光万里御风行，云海之上已无双！'
+    },
+    {
+      minMeters: 0,
+      tier: '初入仙门',
+      title: '凡山炼气散修',
+      seal: '炼气',
+      color: '#6C9B94',
+      accent: '#B63E32',
+      quote: '青锋初试凌云步，他日必破九重天！'
+    }
+  ];
+
+  const Config = {
+    gameId: '27_doodle_cloud_immortal',
+    title: '御剑登仙步步高',
+    storageKey: 'doodle_cloud_immortal_v1',
+
+    // Logical dimensions (9:16 portrait)
+    worldW: 390,
+    baseH: 844,
+    minViewH: 660,
+    maxViewH: 880,
+
+    // 120Hz Physics constants (Blueprint Section 2.2 - 27_doodle_cloud_immortal)
+    fixedDt: 1 / 120,
+    gravity: 1720,
+    bounceVy: 805,          // H_max = 805^2 / (2*1720) = 188.38 px
+    maxGapRatio: 0.72,      // Hard mathematical ceiling: 0.72 * H_max = 135.63 px
+    fallMaxVy: 1020,
+    vxMax: 460,
+    accelX: 2650,
+    reverseBoost: 1.85,
+    dragGain: 1.38,
+    dragResponse: 26,
+    airFriction: 8.5,
+    dragReleaseFriction: 11.0,
+
+    // Bounce & Powerup velocities
+    springVy: 1185,         // 弹力灵芝 (~2.17x H_max)
+    lotusVy: 1350,          // 金莲灵芝台 (~2.81x H_max + 360° sword spin)
+    stompVy: 960,           // 踩妖超级回弹
+    portalExitVy: 890,      // 太极瞬移阵出口初速
+    shieldBounceVy: 810,    // 金莲护盾挡伤续跳
+
+    // Active flight powerups
+    windSwordVy: 640,       // 御剑乘风匀速上升
+    windSwordDuration: 2.8,
+    gourdDashVy: 1160,      // 聚风葫芦冲刺
+    gourdDashDuration: 3.0,
+    shieldDuration: 15.0,   // 金莲护盾有效时长（或抵挡1次伤害）
+
+    // World metrics
+    startY: 140,
+    pxPerMeter: 14,
+    footOffset: 22,
+    footHalfW: 14,
+    coyoteEdgeX: 4,
+    camPivotNormal: 0.44,
+    camPivotBoost: 0.32,
+    fallGracePx: 48,
+
+    // Combat tuning
+    qiDartSpeed: 980,
+    qiManualCooldown: 0.14,
+    qiAutoCooldown: 0.28,
+    qiRadius: 11,
+
+    // Visual Palette
+    palette: {
+      paper: '#F3EFE4',
+      celadonLight: '#C5DDD6',
+      celadon: '#8EBAB0',
+      celadonDeep: '#3E656B',
+      ink: '#1A282E',
+      inkSoft: '#435860',
+      gold: '#E7B95A',
+      goldLight: '#FFF0C2',
+      cinnabar: '#C84336',
+      cinnabarDeep: '#8F2920',
+      jadeGlow: '#6DE2C8',
+      thunderDark: '#36234C',
+      thunderViolet: '#9D6BFF',
+      thunderBolt: '#E9D5FF'
+    },
+
+    MODES,
+    REALMS,
+    RANKS,
+
+    getMode(modeId) {
+      return MODES[modeId] || MODES.standard;
+    },
+
+    getRealmForMeters(meters) {
+      let current = REALMS[0];
+      for (let i = 0; i < REALMS.length; i++) {
+        if (meters >= REALMS[i].minMeters) current = REALMS[i];
+      }
+      return current;
+    },
+
+    // Difficulty curve by altitude meters (0..3000+)
+    getDifficulty(meters, modeCfg) {
+      const m = modeCfg || MODES.standard;
+      const d = Math.max(0, Math.min(1, meters / 2800));
+      let minRatio, maxRatio, solidW, movingW, mistW, decoyProb, moveSpeed, hazardSpacing;
+
+      if (meters < 200) {
+        minRatio = 0.27;
+        maxRatio = 0.43;
+        solidW = 0.86;
+        movingW = 0.14;
+        mistW = 0.0;
+        decoyProb = 0.14;
+        moveSpeed = 58;
+        hazardSpacing = 320;
+      } else if (meters < 600) {
+        minRatio = 0.34;
+        maxRatio = 0.53;
+        solidW = 0.64;
+        movingW = 0.25;
+        mistW = 0.11;
+        decoyProb = 0.25;
+        moveSpeed = 78;
+        hazardSpacing = 260;
+      } else if (meters < 1400) {
+        minRatio = 0.41;
+        maxRatio = 0.61;
+        solidW = 0.46;
+        movingW = 0.36;
+        mistW = 0.18;
+        decoyProb = 0.36;
+        moveSpeed = 98;
+        hazardSpacing = 215;
+      } else if (meters < 2500) {
+        minRatio = 0.47;
+        maxRatio = 0.67;
+        solidW = 0.31;
+        movingW = 0.44;
+        mistW = 0.25;
+        decoyProb = 0.44;
+        moveSpeed = 116;
+        hazardSpacing = 185;
+      } else {
+        minRatio = 0.52;
+        maxRatio = 0.71;
+        solidW = 0.22;
+        movingW = 0.49;
+        mistW = 0.29;
+        decoyProb = 0.48;
+        moveSpeed = 132;
+        hazardSpacing = 165;
+      }
+
+      const scaledMax = Math.min(Config.maxGapRatio, maxRatio * m.gapScale);
+      const scaledMin = Math.min(scaledMax - 0.06, minRatio * m.gapScale);
+
+      return {
+        d,
+        minGapRatio: Math.max(0.22, scaledMin),
+        maxGapRatio: scaledMax,
+        solidW,
+        movingW,
+        mistW,
+        decoyProb: Math.min(0.55, decoyProb * (m.hazardScale > 1 ? 1.1 : 1.0)),
+        moveSpeed: Math.min(135, moveSpeed * (m.hazardScale > 1 ? 1.08 : 1.0)),
+        hazardSpacing: Math.max(135, hazardSpacing / m.hazardScale)
+      };
+    }
+  };
+
+  DG.Config = Config;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+
+/* === physics.js === */
+(function (root) {
+  'use strict';
+  const DG = (root.DoodleGame = root.DoodleGame || {});
+
+  const WORLD_W = 390;
+  const FIXED_DT = 1 / 120;
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  /** Normalize horizontal coordinate into [0, WORLD_W) */
+  function wrapX(x) {
+    return ((x % WORLD_W) + WORLD_W) % WORLD_W;
+  }
+
+  /** Signed shortest displacement from fromX to toX on cylindrical torus [-WORLD_W/2, +WORLD_W/2) */
+  function wrappedDelta(fromX, toX) {
+    let d = ((toX - fromX) % WORLD_W + WORLD_W) % WORLD_W;
+    if (d >= WORLD_W * 0.5) d -= WORLD_W;
+    return d;
+  }
+
+  /** Ghost render offsets when an entity crosses the 0 / WORLD_W seam */
+  function getGhostOffsets(x, visualHalfW) {
+    const offsets = [0];
+    if (x - visualHalfW < 0) offsets.push(WORLD_W);
+    else if (x + visualHalfW > WORLD_W) offsets.push(-WORLD_W);
+    return offsets;
+  }
+
+  /** Theoretical max apex height H_max = vy^2 / (2g) */
+  function calcMaxJumpHeight(vy, g) {
+    return (vy * vy) / (2 * g);
+  }
+
+  /** Discrete 120Hz semi-implicit Euler simulation of apex height & time */
+  function simulateDiscreteApex(vy0, g, dt) {
+    const step = dt || FIXED_DT;
+    let y = 0;
+    let vy = vy0;
+    let maxH = 0;
+    let t = 0;
+    while (vy > 0 && t < 3.0) {
+      vy -= g * step;
+      y += vy * step;
+      t += step;
+      if (y > maxH) maxH = y;
+    }
+    return { maxH, tApex: t };
+  }
+
+  /** Effective horizontal reach across flight window for a given vertical gap dy */
+  function calcMaxHorizontalReach(dy, cfg) {
+    const hMax = calcMaxJumpHeight(cfg.bounceVy, cfg.gravity);
+    const ratio = clamp(dy / hMax, 0, 0.99);
+    const tApex = cfg.bounceVy / cfg.gravity;
+    const tAvail = tApex * (1 + Math.sqrt(Math.max(0, 1 - ratio)));
+    const effectiveT = Math.max(0.24, tAvail - 0.11);
+    return cfg.vxMax * effectiveT;
+  }
+
+  /**
+   * Anti-tunneling swept one-way platform landing test (with torus wrap support).
+   * World Y points UP; landing triggers only while falling (currFootY <= prevFootY).
+   */
+  function checkSweptLanding(prevFootY, currFootY, prevX, currX, plat, footHalfW) {
+    if (currFootY > prevFootY) return false; // Rising never lands on one-way platform
+    const topY = plat.y + plat.h * 0.5;
+    const epsTop = 3.2;
+    const epsBot = 2.4;
+
+    if (prevFootY < topY - epsTop) return false;
+    if (currFootY > topY + epsBot) return false;
+
+    const denom = Math.max(prevFootY - currFootY, 1e-5);
+    const u = clamp((prevFootY - topY) / denom, 0, 1);
+    const dxMove = wrappedDelta(prevX, currX);
+    const xHit = wrapX(prevX + u * dxMove);
+
+    const dist = Math.abs(wrappedDelta(xHit, plat.x));
+    const halfFoot = footHalfW != null ? footHalfW : 14;
+    const coyote = 4;
+    return dist <= plat.w * 0.5 + halfFoot + coyote;
+  }
+
+  /** Single 120Hz physics step for player (pure function, used by game & verification bot) */
+  function stepPlayer(player, input, dt, cfg) {
+    const step = dt || FIXED_DT;
+    const c = cfg || DG.Config;
+
+    // Horizontal steering: relative drag delta OR discrete direction
+    if (input && typeof input.dragDelta === 'number' && Math.abs(input.dragDelta) > 1e-4) {
+      const targetVx = clamp(input.dragDelta * c.dragResponse, -c.vxMax * 1.24, c.vxMax * 1.24);
+      player.vx = targetVx;
+      const consumed = player.vx * step;
+      if (Math.abs(consumed) >= Math.abs(input.dragDelta)) {
+        input.dragDelta = 0;
+      } else {
+        input.dragDelta -= consumed;
+      }
+    } else if (input && input.dir) {
+      const dir = Math.sign(input.dir);
+      const isReversing = player.vx !== 0 && Math.sign(player.vx) !== dir;
+      const acc = c.accelX * (isReversing ? c.reverseBoost : 1.0);
+      player.vx = clamp(player.vx + dir * acc * step, -c.vxMax, c.vxMax);
+    } else {
+      const fric = input && input.fromDrag ? c.dragReleaseFriction : c.airFriction;
+      player.vx *= Math.exp(-fric * step);
+      if (Math.abs(player.vx) < 2) player.vx = 0;
+    }
+
+    // Update facing direction smoothly
+    if (Math.abs(player.vx) > 22) {
+      player.facing = player.vx > 0 ? 1 : -1;
+    }
+
+    // Vertical physics (gravity suspended during active flight powerups or portal warp)
+    if (player.warpTimer > 0) {
+      // Handled by portal interpolation
+    } else if (player.gourdTimer > 0) {
+      const fade = player.gourdTimer < 0.5 ? player.gourdTimer / 0.5 : 1;
+      const targetVy = c.gourdDashVy * (0.58 + 0.42 * fade);
+      player.vy += (targetVy - player.vy) * Math.min(1, 16 * step);
+    } else if (player.windSwordTimer > 0) {
+      const fade = player.windSwordTimer < 0.42 ? player.windSwordTimer / 0.42 : 1;
+      const targetVy = c.windSwordVy * (0.55 + 0.45 * fade);
+      player.vy += (targetVy - player.vy) * Math.min(1, 14 * step);
+    } else {
+      player.vy = Math.max(player.vy - c.gravity * step, -c.fallMaxVy);
+    }
+
+    player.x = wrapX(player.x + player.vx * step);
+    player.y += player.vy * step;
+  }
+
+  /** Area-preserving squash & stretch damped spring oscillator */
+  function stepSquash(player, dt) {
+    const k = 345;
+    const damp = 20;
+    const force = (1.0 - player.sy) * k;
+    player.syVel = (player.syVel + force * dt) * Math.exp(-damp * dt);
+    player.sy = clamp(player.sy + player.syVel * dt, 0.62, 1.42);
+
+    // Subtle freefall stretch blend
+    if (player.vy < -280 && Math.abs(player.syVel) < 1.2) {
+      const fallStretch = 1.0 + 0.13 * clamp((-player.vy - 280) / 720, 0, 1);
+      player.sy += (fallStretch - player.sy) * Math.min(1, 8 * dt);
+    }
+    player.sx = clamp(1.0 / player.sy, 0.72, 1.46);
+  }
+
+  /** Flowing dual Daoist silk ribbons using 4-node trailing spring chain */
+  function createRibbonChain(x, y) {
+    const nodes = [];
+    for (let i = 0; i < 4; i++) {
+      nodes.push({ x: x - i * 5, y: y - i * 4 });
+    }
+    return nodes;
+  }
+
+  function stepRibbons(player, dt, time) {
+    if (!player.ribbons) {
+      player.ribbons = [
+        createRibbonChain(player.x - 8, player.y + 4),
+        createRibbonChain(player.x + 8, player.y + 4)
+      ];
+    }
+    const anchors = [
+      { ox: -9 * player.facing, oy: 4, phase: 0 },
+      { ox: 7 * player.facing, oy: 2, phase: 1.9 }
+    ];
+    const segLen = 9.5;
+    for (let r = 0; r < 2; r++) {
+      const chain = player.ribbons[r];
+      const a = anchors[r];
+      // Pin head node in local player-relative coordinates (so wrap seams never snap!)
+      chain[0].x = a.ox;
+      chain[0].y = a.oy;
+
+      // Trailing wind force opposite to velocity in local space
+      const windX = clamp(-player.vx * 0.048, -22, 22) - player.facing * 5;
+      const windY = clamp(-player.vy * 0.036, -24, 18) - 4;
+
+      for (let i = 1; i < chain.length; i++) {
+        const prev = chain[i - 1];
+        const curr = chain[i];
+        const flutter = Math.sin(time * 13 + i * 1.4 + a.phase) * (2.2 + i * 0.9);
+        const tx = prev.x + windX * 0.42 + flutter;
+        const ty = prev.y + windY * 0.42;
+
+        curr.x += (tx - curr.x) * Math.min(1, 20 * dt);
+        curr.y += (ty - curr.y) * Math.min(1, 20 * dt);
+
+        // Enforce segment length constraint
+        const dx = curr.x - prev.x;
+        const dy = curr.y - prev.y;
+        const len = Math.hypot(dx, dy) || 1;
+        curr.x = prev.x + (dx / len) * segLen;
+        curr.y = prev.y + (dy / len) * segLen;
+      }
+    }
+  }
+
+  DG.Physics = {
+    WORLD_W,
+    FIXED_DT,
+    clamp,
+    wrapX,
+    wrappedDelta,
+    getGhostOffsets,
+    calcMaxJumpHeight,
+    simulateDiscreteApex,
+    calcMaxHorizontalReach,
+    checkSweptLanding,
+    stepPlayer,
+    stepSquash,
+    stepRibbons
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+
+/* === generator.js === */
+(function (root) {
+  'use strict';
+  const DG = (root.DoodleGame = root.DoodleGame || {});
+
+  /** Deterministic Mulberry32 PRNG */
+  function createRng(seed) {
+    let a = (seed >>> 0) || 1;
+    return function next() {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randRange(rng, lo, hi) {
+    return lo + (hi - lo) * rng();
+  }
+
+  function nextId(world) {
+    return ++world.idSeq;
+  }
+
+  function makePlatform(world, opts) {
+    return {
+      id: nextId(world),
+      x: opts.x,
+      y: opts.y,
+      w: opts.w || 68,
+      h: opts.h || 16,
+      kind: opts.kind || 'auspicious_cloud',
+      isSpine: !!opts.isSpine,
+      oneShot: !!opts.oneShot,
+      vx: opts.vx || 0,
+      minX: opts.minX != null ? opts.minX : 48,
+      maxX: opts.maxX != null ? opts.maxX : 342,
+      recoilY: 0,
+      recoilVy: 0,
+      used: false,
+      broken: false,
+      breakTimer: 0,
+      fadeTimer: 0,
+      alpha: 1,
+      attachment: opts.attachment || null, // 'spring_lingzhi' | 'lotus_lingzhi'
+      attAnim: 0,
+      seed: opts.seed || 0
+    };
+  }
+
+  /** Initialize fresh world state with a welcoming, exciting opening ascent */
+  function createWorldState(seed, cfg, modeId) {
+    const C = cfg || DG.Config;
+    const mode = C.getMode(modeId);
+    const rng = createRng(seed || 202627);
+    const world = {
+      seed: seed || 202627,
+      modeId: mode.id,
+      mode,
+      rng,
+      idSeq: 0,
+      platforms: [],
+      powerups: [],
+      portals: [],
+      enemies: [],
+      projectiles: [],
+      lastSpineX: 195,
+      lastSpineY: C.startY,
+      lastSpineOneShot: false,
+      generatedY: C.startY,
+      nextHazardY: C.startY + 340,
+      nextPortalY: C.startY + 1180,
+      nextPowerupY: C.startY + 620,
+      openingLingzhiPlaced: false
+    };
+
+    const wBonus = mode.platWidthBonus || 0;
+
+    // 1. Broad starting auspicious cloud pedestal (impossible to miss on frame 1)
+    world.platforms.push(
+      makePlatform(world, {
+        x: 195,
+        y: C.startY,
+        w: 146 + wBonus,
+        h: 18,
+        kind: 'auspicious_cloud',
+        isSpine: true,
+        seed: rng()
+      })
+    );
+
+    // 2. Curated opening 4 spine clouds (guaranteed smooth rhythm & exciting early preview)
+    const opening = [
+      { x: 142, y: C.startY + 72, kind: 'auspicious_cloud', w: 82 + wBonus, att: null },
+      { x: 248, y: C.startY + 148, kind: 'auspicious_cloud', w: 78 + wBonus, att: 'spring_lingzhi' },
+      { x: 164, y: C.startY + 230, kind: 'flying_sword', w: 72 + wBonus, vx: 62 },
+      { x: 230, y: C.startY + 318, kind: 'auspicious_cloud', w: 74 + wBonus, att: null }
+    ];
+    for (const o of opening) {
+      world.platforms.push(
+        makePlatform(world, {
+          x: o.x,
+          y: o.y,
+          w: o.w,
+          h: o.kind === 'flying_sword' ? 13 : 16,
+          kind: o.kind,
+          isSpine: true,
+          vx: o.vx || 0,
+          attachment: o.att || null,
+          seed: rng()
+        })
+      );
+      world.lastSpineX = o.x;
+      world.lastSpineY = o.y;
+    }
+    world.openingLingzhiPlaced = true;
+    world.generatedY = world.lastSpineY;
+
+    // Add one scenic decoy cracked jade to the side in opening view
+    world.platforms.push(
+      makePlatform(world, {
+        x: 318,
+        y: C.startY + 196,
+        w: 62,
+        h: 14,
+        kind: 'crumbling_jade',
+        isSpine: false,
+        seed: rng()
+      })
+    );
+
+    // Place an early friendly ink demon high enough to be seen & shot cleanly without trapping player
+    world.enemies.push({
+      id: nextId(world),
+      kind: 'ink_demon',
+      x: 92,
+      y: C.startY + 450,
+      baseX: 92,
+      baseY: C.startY + 450,
+      r: 20,
+      hp: 1,
+      maxHp: 1,
+      vx: 36,
+      minX: 54,
+      maxX: 150,
+      phase: rng() * Math.PI * 2,
+      alive: true,
+      hitFlash: 0
+    });
+    world.nextHazardY = C.startY + 860;
+
+    return world;
+  }
+
+  /** Check if a candidate auxiliary position conflicts with any spine platform */
+  function hasClearanceFromSpine(world, x, y, minDx, minDy) {
+    const P = DG.Physics;
+    for (let i = world.platforms.length - 1; i >= 0; i--) {
+      const p = world.platforms[i];
+      if (p.y < y - 220) break;
+      if (Math.abs(p.y - y) < minDy && Math.abs(P.wrappedDelta(x, p.x)) < minDx) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /** Guarantee a solid spine catch platform exists in [minY, maxY] without overlapping neighbors */
+  function ensureSafetyCatch(world, minY, maxY, cfg, preferredX) {
+    const C = cfg || DG.Config;
+    const P = DG.Physics;
+    let oneShotCandidate = null;
+    for (let i = world.platforms.length - 1; i >= 0; i--) {
+      const p = world.platforms[i];
+      if (!p.isSpine || p.broken) continue;
+      if (p.y >= minY && p.y <= maxY) {
+        if (!p.oneShot) return p;
+        oneShotCandidate = p;
+      }
+    }
+    // Upgrade an existing one-shot spine platform in the catch band into a solid auspicious cloud
+    if (oneShotCandidate) {
+      oneShotCandidate.kind = 'auspicious_cloud';
+      oneShotCandidate.oneShot = false;
+      oneShotCandidate.w = Math.max(oneShotCandidate.w, 78 + (world.mode ? world.mode.platWidthBonus : 0));
+      return oneShotCandidate;
+    }
+
+    let catchY = (minY + maxY) * 0.5;
+    // Keep safe vertical clearance from neighboring spine platforms
+    for (let i = 0; i < world.platforms.length; i++) {
+      const p = world.platforms[i];
+      if (p.isSpine && Math.abs(p.y - catchY) < 20) {
+        catchY = p.y > catchY ? p.y - 22 : p.y + 22;
+      }
+    }
+    const catchX = preferredX != null ? P.clamp(preferredX, 64, C.worldW - 64) : 195;
+    const plat = makePlatform(world, {
+      x: catchX,
+      y: catchY,
+      w: 84 + (world.mode ? world.mode.platWidthBonus : 0),
+      h: 16,
+      kind: 'auspicious_cloud',
+      isSpine: true,
+      seed: world.rng()
+    });
+    world.platforms.push(plat);
+    world.platforms.sort((a, b) => a.y - b.y);
+    return plat;
+  }
+
+  /** Spine-First Guaranteed Reachable Procedural Generator */
+  function generateUpTo(world, targetY, cfg) {
+    const C = cfg || DG.Config;
+    const P = DG.Physics;
+    const rng = world.rng;
+    const hMax = P.calcMaxJumpHeight(C.bounceVy, C.gravity);
+    const hardMaxGap = C.maxGapRatio * hMax; // 0.72 * H_max
+    const mode = world.mode || C.MODES.standard;
+    const wBonus = mode.platWidthBonus || 0;
+
+    while (world.lastSpineY < targetY) {
+      const meters = Math.max(0, (world.lastSpineY - C.startY) / C.pxPerMeter);
+      const diff = C.getDifficulty(meters, mode);
+
+      // Theorem 1: Vertical gap strictly <= 0.72 * H_max (even tighter after one-shot mist cloud)
+      let maxRatio = diff.maxGapRatio;
+      if (world.lastSpineOneShot) {
+        maxRatio = Math.min(maxRatio, 0.61);
+      }
+      const minRatio = Math.min(diff.minGapRatio, maxRatio - 0.04);
+      const dy = Math.min(hardMaxGap - 0.5, randRange(rng, minRatio * hMax, maxRatio * hMax));
+      const nextY = world.lastSpineY + dy;
+
+      // Theorem 2: Horizontal position inside reachable flight envelope
+      const maxReach = P.calcMaxHorizontalReach(dy, C);
+      let nextX;
+      if (meters < 1500) {
+        // Beginner-friendly: prefer non-wrapping comfortable jumps before 1500m
+        const safeSpan = Math.min(185, maxReach * 0.72);
+        const lo = Math.max(48, world.lastSpineX - safeSpan);
+        const hi = Math.min(C.worldW - 48, world.lastSpineX + safeSpan);
+        nextX = randRange(rng, lo, hi);
+        // Encourage horizontal variety so platforms don't stack vertically
+        if (Math.abs(nextX - world.lastSpineX) < 34) {
+          nextX = world.lastSpineX > C.worldW * 0.5
+            ? Math.max(52, world.lastSpineX - randRange(rng, 58, 128))
+            : Math.min(C.worldW - 52, world.lastSpineX + randRange(rng, 58, 128));
+        }
+      } else {
+        // Full 360-degree torus reach unlocked beyond 1500m (always mathematically <= 195 < maxReach)
+        nextX = randRange(rng, 48, C.worldW - 48);
+      }
+
+      // Theorem 3: Spine platform type whitelist (NEVER crumbling_jade decoy!)
+      const roll = rng();
+      let kind = 'auspicious_cloud';
+      let oneShot = false;
+      let vx = 0;
+
+      if (roll < diff.solidW) {
+        kind = 'auspicious_cloud';
+      } else if (roll < diff.solidW + diff.movingW) {
+        kind = 'flying_sword';
+        vx = (rng() < 0.5 ? -1 : 1) * randRange(rng, diff.moveSpeed * 0.72, diff.moveSpeed);
+      } else if (!world.lastSpineOneShot) {
+        kind = 'mist_cloud';
+        oneShot = true;
+      } else {
+        kind = 'auspicious_cloud';
+      }
+
+      const platW = Math.max(58, (kind === 'flying_sword' ? 68 : 70) + wBonus - diff.d * 6);
+      const platH = kind === 'flying_sword' ? 13 : 16;
+
+      // Attachment chance on solid / slow moving spine platforms (弹力灵芝 / 金莲灵芝台)
+      let attachment = null;
+      if (!oneShot && kind !== 'mist_cloud') {
+        const attRoll = rng();
+        const boostMult = mode.powerupBonus || 1.0;
+        if (attRoll < 0.085 * boostMult) {
+          attachment = 'spring_lingzhi';
+        } else if (attRoll < 0.125 * boostMult && meters > 120) {
+          attachment = 'lotus_lingzhi';
+        }
+      }
+
+      const spinePlat = makePlatform(world, {
+        x: nextX,
+        y: nextY,
+        w: platW,
+        h: platH,
+        kind,
+        isSpine: true,
+        oneShot,
+        vx,
+        minX: 46,
+        maxX: C.worldW - 46,
+        attachment,
+        seed: rng()
+      });
+      world.platforms.push(spinePlat);
+
+      // Auxiliary Decoy Layer: crumbling_jade (碎玉裂台) strictly offset away from spine
+      if (rng() < diff.decoyProb) {
+        const sideOffset = (rng() < 0.5 ? -1 : 1) * randRange(rng, 88, 155);
+        const decoyX = P.clamp(P.wrapX(nextX + sideOffset), 48, C.worldW - 48);
+        const decoyY = nextY - randRange(rng, 18, Math.max(24, dy * 0.45));
+        if (hasClearanceFromSpine(world, decoyX, decoyY, 74, 34)) {
+          world.platforms.push(
+            makePlatform(world, {
+              x: decoyX,
+              y: decoyY,
+              w: 64,
+              h: 14,
+              kind: 'crumbling_jade',
+              isSpine: false,
+              seed: rng()
+            })
+          );
+        }
+      }
+
+      // Floating Powerups (聚风葫芦冲刺 / 金莲护盾 / 御剑乘风)
+      if (nextY >= world.nextPowerupY && !attachment) {
+        const pRoll = rng();
+        let pKind = 'sword_ride_wind';
+        if (pRoll < 0.34) pKind = 'gourd_dash';
+        else if (pRoll < 0.68) pKind = 'golden_lotus_shield';
+        else pKind = 'sword_ride_wind';
+
+        const px = P.clamp(nextX + randRange(rng, -24, 24), 48, C.worldW - 48);
+        world.powerups.push({
+          id: nextId(world),
+          kind: pKind,
+          x: px,
+          y: nextY + 34,
+          r: 18,
+          collected: false,
+          phase: rng() * Math.PI * 2
+        });
+        const gapFactor = 1 / (mode.powerupBonus || 1.0);
+        world.nextPowerupY = nextY + randRange(rng, 1050, 1650) * gapFactor;
+      }
+
+      // Paired Taiji Portals (太极瞬移阵) — guaranteed catch platform near exit!
+      if (nextY >= world.nextPortalY && meters > 140) {
+        const entryX = nextX > C.worldW * 0.5
+          ? randRange(rng, 58, 130)
+          : randRange(rng, C.worldW - 130, C.worldW - 58);
+        const entryY = nextY + 36;
+        const exitDelta = randRange(rng, 340, 440);
+        const exitY = entryY + exitDelta;
+        const exitX = randRange(rng, 92, C.worldW - 92);
+
+        world.portals.push({
+          id: nextId(world),
+          entryX,
+          entryY,
+          exitX,
+          exitY,
+          r: 24,
+          cooldown: 0,
+          phase: rng() * Math.PI * 2
+        });
+        world.nextPortalY = exitY + randRange(rng, 1450, 2200) / (mode.powerupBonus || 1.0);
+      }
+
+      // Hazards (Ink Sky-Demons & Crackling Purple Thunderclouds)
+      // Strictly never placed directly above the sole spine landing zone!
+      if (nextY >= world.nextHazardY && meters > 95) {
+        const hzMeters = meters;
+        const wantThunder = hzMeters >= 420 && rng() < (mode.id === 'tribulation' ? 0.42 : 0.30);
+        // Place hazard horizontally separated from nextX by >= 98px (with fallback to open side)
+        const dirSide = nextX > C.worldW * 0.5 ? -1 : 1;
+        const hzX = P.clamp(nextX + dirSide * randRange(rng, 104, 152), 52, C.worldW - 52);
+        const hzY = nextY + randRange(rng, 44, 72);
+
+        // Verify safe clearance from spine platform landing box
+        if (Math.abs(hzX - nextX) >= 88) {
+          if (wantThunder) {
+            world.enemies.push({
+              id: nextId(world),
+              kind: 'thundercloud',
+              x: hzX,
+              y: hzY + 18,
+              baseX: hzX,
+              baseY: hzY + 18,
+              w: 76,
+              h: 28,
+              r: 26,
+              hp: 2,
+              maxHp: 2,
+              vx: 24 * (rng() < 0.5 ? -1 : 1),
+              minX: Math.max(54, hzX - 42),
+              maxX: Math.min(C.worldW - 54, hzX + 42),
+              cycle: rng() * 2.4,
+              state: 'calm', // 'calm' -> 'warn' -> 'strike'
+              phase: rng() * Math.PI * 2,
+              alive: true,
+              hitFlash: 0
+            });
+          } else {
+            const isLantern = hzMeters >= 280 && rng() < 0.44;
+            world.enemies.push({
+              id: nextId(world),
+              kind: isLantern ? 'lantern_wraith' : 'ink_demon',
+              x: hzX,
+              y: hzY,
+              baseX: hzX,
+              baseY: hzY,
+              r: 20,
+              hp: 1,
+              maxHp: 1,
+              vx: (isLantern ? 58 : 34) * (rng() < 0.5 ? -1 : 1),
+              minX: Math.max(46, hzX - (isLantern ? 64 : 36)),
+              maxX: Math.min(C.worldW - 46, hzX + (isLantern ? 64 : 36)),
+              phase: rng() * Math.PI * 2,
+              alive: true,
+              hitFlash: 0
+            });
+          }
+        }
+        world.nextHazardY = nextY + randRange(rng, diff.hazardSpacing * 1.4, diff.hazardSpacing * 2.3) * 1.4;
+      }
+
+      world.lastSpineX = nextX;
+      world.lastSpineY = nextY;
+      world.lastSpineOneShot = oneShot;
+    }
+
+    // Verify every portal whose exit has been passed by the spine generator has a guaranteed catch platform
+    for (let i = 0; i < world.portals.length; i++) {
+      const portal = world.portals[i];
+      if (!portal.catchChecked && world.lastSpineY >= portal.exitY) {
+        ensureSafetyCatch(world, portal.exitY - 0.62 * hMax, portal.exitY - 26, C, portal.exitX);
+        portal.catchChecked = true;
+      }
+    }
+
+    world.generatedY = world.lastSpineY;
+  }
+
+  /** Cull old entities safely below the camera view */
+  function cullBelow(world, minY) {
+    world.platforms = world.platforms.filter((p) => p.y > minY && (!p.broken || p.breakTimer < 0.85) && p.alpha > 0.02);
+    world.powerups = world.powerups.filter((p) => !p.collected && p.y > minY);
+    world.portals = world.portals.filter((p) => p.exitY > minY);
+    world.enemies = world.enemies.filter((e) => e.alive && e.y > minY - 60);
+    world.projectiles = world.projectiles.filter((b) => b.alive && b.y > minY - 40);
+  }
+
+  DG.Generator = {
+    createRng,
+    createWorldState,
+    generateUpTo,
+    ensureSafetyCatch,
+    cullBelow
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+
+/* === entities.js === */
+(function (root) {
+  'use strict';
+  const DG = (root.DoodleGame = root.DoodleGame || {});
+
+  /**
+   * Spawn a gleaming flying-sword qi dart aimed toward targetPoint (or nearest demon/thundercloud).
+   */
+  function fireQiDart(game, targetWorldX, targetWorldY, isAuto) {
+    const C = DG.Config;
+    const P = DG.Physics;
+    const player = game.player;
+    const world = game.world;
+
+    let aimX = 0;
+    let aimY = 1;
+    let lockedEnemy = null;
+
+    // 1. If manual tap point provided, aim toward tapped world coordinate (biased upward)
+    if (targetWorldX != null && targetWorldY != null) {
+      const dx = P.wrappedDelta(player.x, targetWorldX);
+      const dy = Math.max(85, targetWorldY - player.y);
+      const len = Math.hypot(dx, dy) || 1;
+      aimX = P.clamp(dx / len, -0.72, 0.72);
+      aimY = Math.sqrt(Math.max(0.25, 1 - aimX * aimX));
+    } else {
+      // 2. Otherwise search for nearest visible threat above player
+      let bestDist = Infinity;
+      const topLim = game.camY + game.viewH - 20;
+      for (let i = 0; i < world.enemies.length; i++) {
+        const e = world.enemies[i];
+        if (!e.alive) continue;
+        if (e.y < player.y + 28 || e.y > topLim) continue;
+        const dx = P.wrappedDelta(player.x, e.x);
+        const dy = e.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < bestDist && dist < 560) {
+          bestDist = dist;
+          lockedEnemy = e;
+        }
+      }
+      if (lockedEnemy) {
+        // Predictive lead for moving demons
+        const leadT = bestDist / C.qiDartSpeed;
+        const predX = P.wrapX(lockedEnemy.x + (lockedEnemy.vx || 0) * leadT * 0.65);
+        const dx = P.wrappedDelta(player.x, predX);
+        const dy = Math.max(60, lockedEnemy.y - player.y);
+        const len = Math.hypot(dx, dy) || 1;
+        aimX = P.clamp(dx / len, -0.78, 0.78);
+        aimY = Math.sqrt(Math.max(0.22, 1 - aimX * aimX));
+      } else if (isAuto) {
+        return false; // Auto-aim only fires when an actual enemy is in sight
+      }
+    }
+
+    world.projectiles.push({
+      id: ++world.idSeq,
+      x: P.wrapX(player.x + aimX * 14),
+      y: player.y + 24,
+      vx: aimX * C.qiDartSpeed,
+      vy: aimY * C.qiDartSpeed,
+      angle: Math.atan2(aimY, aimX),
+      r: C.qiRadius,
+      life: 1.05,
+      alive: true
+    });
+
+    player.castAnim = 0.22;
+    game.addTrauma(0.10);
+    if (DG.Audio) DG.Audio.playQiDart();
+    game.spawnBurst(player.x, player.y + 20, 5, '#6DE2C8', 110, 0.22);
+    return true;
+  }
+
+  /** Step platforms, enemies, powerups, portals, projectiles, and collisions */
+  function stepWorldEntities(game, dt) {
+    const C = DG.Config;
+    const P = DG.Physics;
+    const world = game.world;
+    const player = game.player;
+    const time = game.time;
+
+    // 1. Update platforms (patrol movement, recoil spring, shatter/fade timers)
+    for (let i = 0; i < world.platforms.length; i++) {
+      const p = world.platforms[i];
+      if (p.vx && !p.broken) {
+        p.x += p.vx * dt;
+        if (p.x < p.minX) {
+          p.x = p.minX;
+          p.vx = Math.abs(p.vx);
+        } else if (p.x > p.maxX) {
+          p.x = p.maxX;
+          p.vx = -Math.abs(p.vx);
+        }
+      }
+      // Vertical landing recoil spring
+      if (p.recoilY !== 0 || p.recoilVy !== 0) {
+        p.recoilVy += (-p.recoilY * 290 - p.recoilVy * 20) * dt;
+        p.recoilY += p.recoilVy * dt;
+        if (Math.abs(p.recoilY) < 0.05 && Math.abs(p.recoilVy) < 0.5) {
+          p.recoilY = 0;
+          p.recoilVy = 0;
+        }
+      }
+      if (p.attAnim > 0) {
+        p.attAnim = Math.max(0, p.attAnim - dt * 3.2);
+      }
+      if (p.broken) {
+        p.breakTimer += dt;
+      }
+      if (p.used && p.oneShot) {
+        p.fadeTimer += dt;
+        p.alpha = Math.max(0, 1 - p.fadeTimer * 4.5);
+      }
+    }
+
+    // 2. Active portal warp state
+    if (player.warpTimer > 0) {
+      player.warpTimer = Math.max(0, player.warpTimer - dt);
+      const t = 1 - player.warpTimer / 0.17;
+      const ease = t * t * (3 - 2 * t);
+      player.x = P.wrapX(player.warpFromX + P.wrappedDelta(player.warpFromX, player.warpToX) * ease);
+      player.y = player.warpFromY + (player.warpToY - player.warpFromY) * ease;
+      if (player.warpTimer <= 0) {
+        player.vy = C.portalExitVy;
+        player.invulnTimer = Math.max(player.invulnTimer, 0.50);
+        player.sy = 1.32;
+        player.syVel = 2.0;
+        // Safety catch guarantee right below portal exit
+        const hMax = P.calcMaxJumpHeight(C.bounceVy, C.gravity);
+        DG.Generator.ensureSafetyCatch(world, player.y - 0.58 * hMax, player.y - 28, C, player.x);
+        game.spawnRing(player.x, player.y, '#F3EFE4', 58);
+        game.spawnBurst(player.x, player.y, 16, '#E7B95A', 210, 0.44);
+        game.addCallout(player.x, player.y + 30, '太极挪移!', '#E7B95A');
+        game.addTrauma(0.32);
+      }
+      return;
+    }
+
+    // 3. Decrement powerup & combat timers + safety catch when flight ends
+    const wasBoosting = player.gourdTimer > 0 || player.windSwordTimer > 0;
+    if (player.gourdTimer > 0) {
+      player.gourdTimer = Math.max(0, player.gourdTimer - dt);
+      if (Math.floor(time * 60) !== Math.floor((time - dt) * 60)) {
+        game.spawnParticle(
+          player.x + (Math.random() - 0.5) * 18,
+          player.y - 16,
+          (Math.random() - 0.5) * 70,
+          -260 - Math.random() * 140,
+          4 + Math.random() * 4,
+          Math.random() < 0.4 ? '#E7B95A' : '#80E8D2',
+          0.32
+        );
+      }
+    }
+    if (player.windSwordTimer > 0) {
+      player.windSwordTimer = Math.max(0, player.windSwordTimer - dt);
+      if (Math.floor(time * 40) !== Math.floor((time - dt) * 40)) {
+        game.spawnParticle(
+          player.x + (Math.random() - 0.5) * 26,
+          player.y - 12,
+          (Math.random() - 0.5) * 50,
+          -140,
+          3.5,
+          '#C5F5E8',
+          0.28
+        );
+      }
+    }
+    const stillBoosting = player.gourdTimer > 0 || player.windSwordTimer > 0;
+    if (wasBoosting && !stillBoosting) {
+      // Guarantee safe landing pad right beneath player when flight powerup concludes!
+      const hMax = P.calcMaxJumpHeight(C.bounceVy, C.gravity);
+      DG.Generator.ensureSafetyCatch(world, player.y - 0.55 * hMax, player.y - 26, C, player.x);
+      player.invulnTimer = Math.max(player.invulnTimer, 0.45);
+    }
+
+    if (player.shieldTimer > 0) {
+      player.shieldTimer = Math.max(0, player.shieldTimer - dt);
+    }
+    if (player.invulnTimer > 0) {
+      player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+    }
+    if (player.castAnim > 0) {
+      player.castAnim = Math.max(0, player.castAnim - dt);
+    }
+    if (player.flipTimer > 0) {
+      player.flipTimer = Math.max(0, player.flipTimer - dt);
+    }
+
+    // 4. Swept platform landing (only when falling and not boosting)
+    if (player.vy <= 0 && !stillBoosting) {
+      const prevFoot = player.prevY - C.footOffset;
+      const currFoot = player.y - C.footOffset;
+      for (let i = 0; i < world.platforms.length; i++) {
+        const p = world.platforms[i];
+        if (p.broken || (p.used && p.oneShot)) continue;
+        if (P.checkSweptLanding(prevFoot, currFoot, player.prevX, player.x, p, C.footHalfW)) {
+          if (p.kind === 'crumbling_jade') {
+            // Decoy cracked jade shatters cleanly without granting bounce
+            p.broken = true;
+            p.breakTimer = 0.001;
+            game.addTrauma(0.18);
+            game.spawnBurst(p.x, p.y, 10, '#A7D0C5', 140, 0.38);
+            if (DG.Audio) DG.Audio.playJadeCrack();
+            continue;
+          }
+
+          // Landed solidly!
+          player.y = p.y + p.h * 0.5 + C.footOffset;
+          p.recoilVy = -145;
+          game.bounceCount++;
+
+          if (p.oneShot) {
+            p.used = true;
+            p.fadeTimer = 0.001;
+          }
+
+          if (p.attachment === 'lotus_lingzhi') {
+            player.vy = C.lotusVy;
+            player.sy = 0.70;
+            player.syVel = 9.5;
+            player.flipTimer = 0.52;
+            p.attAnim = 1.0;
+            game.bonusScore += 60;
+            game.addTrauma(0.30);
+            game.spawnRing(p.x, p.y + 12, '#E7B95A', 52);
+            game.spawnBurst(p.x, p.y + 10, 14, '#F5CE72', 190, 0.45);
+            game.addCallout(p.x, p.y + 34, '金莲腾云!', '#E7B95A');
+            if (DG.Audio) DG.Audio.playLotusBounce();
+          } else if (p.attachment === 'spring_lingzhi') {
+            player.vy = C.springVy;
+            player.sy = 0.68;
+            player.syVel = 9.0;
+            p.attAnim = 1.0;
+            game.bonusScore += 35;
+            game.addTrauma(0.20);
+            game.spawnBurst(p.x, p.y + 10, 11, '#7CE3C4', 170, 0.36);
+            game.addCallout(p.x, p.y + 30, '灵芝借力!', '#7CE3C4');
+            if (DG.Audio) DG.Audio.playLingzhiBounce();
+          } else {
+            player.vy = C.bounceVy;
+            player.sy = 0.77;
+            player.syVel = 7.2;
+            const pColor = p.kind === 'flying_sword' ? '#85EFE0' : '#EFECE2';
+            game.spawnBurst(player.x, p.y + p.h * 0.5, 7, pColor, 95, 0.30);
+            if (DG.Audio) {
+              if (p.kind === 'flying_sword') DG.Audio.playSwordBounce(game.bounceCount);
+              else DG.Audio.playCloudBounce(game.bounceCount);
+            }
+          }
+          break;
+        }
+      }
+    }
+
+    // 5. Powerup pickups
+    for (let i = 0; i < world.powerups.length; i++) {
+      const pu = world.powerups[i];
+      if (pu.collected) continue;
+      const dx = P.wrappedDelta(player.x, pu.x);
+      const dy = player.y - pu.y;
+      if (dx * dx + dy * dy <= (pu.r + 22) * (pu.r + 22)) {
+        pu.collected = true;
+        game.bonusScore += 80;
+        if (pu.kind === 'gourd_dash') {
+          player.gourdTimer = C.gourdDashDuration;
+          player.windSwordTimer = 0;
+          player.vy = C.gourdDashVy;
+          game.addTrauma(0.36);
+          game.spawnRing(pu.x, pu.y, '#C84336', 64);
+          game.spawnBurst(pu.x, pu.y, 18, '#E7B95A', 220, 0.45);
+          game.addCallout(pu.x, pu.y + 28, '聚风葫芦 · 御风冲霄!', '#E7B95A');
+          if (DG.Audio) DG.Audio.playGourdDash();
+        } else if (pu.kind === 'golden_lotus_shield') {
+          player.shieldTimer = C.shieldDuration;
+          game.spawnRing(pu.x, pu.y, '#E7B95A', 52);
+          game.spawnBurst(pu.x, pu.y, 14, '#FFF0C2', 160, 0.40);
+          game.addCallout(pu.x, pu.y + 28, '金莲护体!', '#F6D476');
+          if (DG.Audio) DG.Audio.playShieldPickup();
+        } else {
+          player.windSwordTimer = C.windSwordDuration;
+          player.vy = Math.max(player.vy, C.windSwordVy);
+          game.spawnRing(pu.x, pu.y, '#6DE2C8', 54);
+          game.spawnBurst(pu.x, pu.y, 14, '#6DE2C8', 175, 0.38);
+          game.addCallout(pu.x, pu.y + 28, '御剑乘风!', '#6DE2C8');
+          if (DG.Audio) DG.Audio.playWindSword();
+        }
+      }
+    }
+
+    // 6. Paired Taiji Portals (太极瞬移阵)
+    for (let i = 0; i < world.portals.length; i++) {
+      const pt = world.portals[i];
+      if (pt.cooldown > 0) {
+        pt.cooldown = Math.max(0, pt.cooldown - dt);
+        continue;
+      }
+      if (stillBoosting) continue;
+      const dx = P.wrappedDelta(player.x, pt.entryX);
+      const dy = player.y - pt.entryY;
+      if (dx * dx + dy * dy <= (pt.r + 18) * (pt.r + 18)) {
+        pt.cooldown = 2.0;
+        player.warpTimer = 0.17;
+        player.warpFromX = player.x;
+        player.warpFromY = player.y;
+        player.warpToX = pt.exitX;
+        player.warpToY = pt.exitY;
+        game.warpsUsed++;
+        game.bonusScore += 120;
+        game.spawnRing(pt.entryX, pt.entryY, '#6DE2C8', 48);
+        game.spawnBurst(pt.entryX, pt.entryY, 14, '#1A282E', 160, 0.36);
+        if (DG.Audio) DG.Audio.playTaijiWarp();
+        break;
+      }
+    }
+
+    // 7. Update Sword-Qi Darts & Hit Detection
+    for (let i = 0; i < world.projectiles.length; i++) {
+      const b = world.projectiles[i];
+      if (!b.alive) continue;
+      b.x = P.wrapX(b.x + b.vx * dt);
+      b.y += b.vy * dt;
+      b.life -= dt;
+      if (b.life <= 0 || b.y > game.camY + game.viewH + 90) {
+        b.alive = false;
+        continue;
+      }
+
+      for (let j = 0; j < world.enemies.length; j++) {
+        const e = world.enemies[j];
+        if (!e.alive) continue;
+        const dx = P.wrappedDelta(b.x, e.x);
+        const dy = b.y - e.y;
+        const hitR = (e.r || 20) + b.r + 4;
+        if (dx * dx + dy * dy <= hitR * hitR) {
+          b.alive = false;
+          e.hp--;
+          e.hitFlash = 0.16;
+          if (e.hp <= 0) {
+            e.alive = false;
+            game.slainCount++;
+            const pts = e.kind === 'thundercloud' ? 350 : 100;
+            game.bonusScore += pts;
+            game.addTrauma(e.kind === 'thundercloud' ? 0.42 : 0.28);
+            const col = e.kind === 'thundercloud' ? '#B388FF' : '#25353C';
+            game.spawnRing(e.x, e.y, e.kind === 'thundercloud' ? '#E9D5FF' : '#6DE2C8', 46);
+            game.spawnBurst(e.x, e.y, 18, col, 195, 0.45);
+            game.addCallout(
+              e.x,
+              e.y + 18,
+              e.kind === 'thundercloud' ? `破劫 +${pts}` : `剑斩 +${pts}`,
+              e.kind === 'thundercloud' ? '#E5CCFF' : '#7CE3C4'
+            );
+            if (DG.Audio) DG.Audio.playDemonSlain(e.kind === 'thundercloud');
+          } else {
+            game.spawnBurst(b.x, b.y, 8, '#D7BAFF', 130, 0.26);
+            if (DG.Audio) DG.Audio.playThunderCrack();
+          }
+          break;
+        }
+      }
+    }
+
+    // 8. Update Enemies & Thunderclouds + Stomp / Shield / Damage Collision
+    for (let i = 0; i < world.enemies.length; i++) {
+      const e = world.enemies[i];
+      if (!e.alive) continue;
+      if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+
+      if (e.vx) {
+        e.x += e.vx * dt;
+        if (e.x < e.minX) {
+          e.x = e.minX;
+          e.vx = Math.abs(e.vx);
+        } else if (e.x > e.maxX) {
+          e.x = e.maxX;
+          e.vx = -Math.abs(e.vx);
+        }
+      }
+
+      if (e.kind === 'ink_demon') {
+        e.y = e.baseY + Math.abs(Math.sin(time * 4.2 + e.phase)) * 12;
+      } else if (e.kind === 'lantern_wraith') {
+        e.y = e.baseY + Math.sin(time * 2.8 + e.phase) * 14;
+      } else if (e.kind === 'thundercloud') {
+        const prevState = e.state;
+        e.cycle = (e.cycle + dt) % 2.4;
+        if (e.cycle < 1.45) e.state = 'calm';
+        else if (e.cycle < 1.85) e.state = 'warn';
+        else e.state = 'strike';
+
+        if (prevState !== 'strike' && e.state === 'strike') {
+          if (e.y > game.camY && e.y < game.camY + game.viewH && DG.Audio) {
+            DG.Audio.playThunderStrike();
+          }
+        }
+      }
+
+      // Check player collision with enemy/cloud
+      const dx = P.wrappedDelta(player.x, e.x);
+      const dy = player.y - e.y;
+
+      // Active boost (聚风葫芦 / 御剑乘风) crushes any obstacle cleanly!
+      if (stillBoosting) {
+        const smashR = (e.r || 22) + 26;
+        if (dx * dx + dy * dy <= smashR * smashR) {
+          e.alive = false;
+          game.slainCount++;
+          game.bonusScore += 180;
+          game.addTrauma(0.36);
+          game.spawnRing(e.x, e.y, '#E7B95A', 52);
+          game.spawnBurst(e.x, e.y, 18, '#E7B95A', 220, 0.44);
+          game.addCallout(e.x, e.y + 18, '御风破魔 +180', '#E7B95A');
+          if (DG.Audio) DG.Audio.playDemonSlain(true);
+        }
+        continue;
+      }
+
+      // Stomp ink demon or lantern wraith from above for super-bounce!
+      if (e.kind !== 'thundercloud') {
+        const distSq = dx * dx + dy * dy;
+        const hitDist = e.r + 18;
+        if (distSq <= hitDist * hitDist) {
+          const isStomp = player.vy <= 60 && (player.prevY - C.footOffset >= e.y - 4 || dy > 6);
+          if (isStomp) {
+            e.alive = false;
+            game.slainCount++;
+            game.bonusScore += 150;
+            player.vy = C.stompVy;
+            player.sy = 0.70;
+            player.syVel = 9.5;
+            game.hitStop = 0.028;
+            game.addTrauma(0.46);
+            game.spawnRing(e.x, e.y, '#E7B95A', 54);
+            game.spawnBurst(e.x, e.y, 22, '#1A282E', 210, 0.48);
+            game.addCallout(e.x, e.y + 24, '踏妖凌空 +150', '#E7B95A');
+            if (DG.Audio) DG.Audio.playStompDemon();
+          } else {
+            handlePlayerHazardHit(game, e);
+          }
+        }
+      } else {
+        // Thundercloud: cloud body + active lightning strike pillar below
+        const bodyHit = Math.abs(dx) < e.w * 0.42 + 12 && Math.abs(dy) < e.h * 0.48 + 14;
+        const boltHit = e.state === 'strike' && Math.abs(dx) < 20 && player.y < e.y && player.y > e.y - 92;
+        if (bodyHit || boltHit) {
+          handlePlayerHazardHit(game, e);
+        }
+      }
+    }
+
+    // 9. Auto-Aim Qi Dart firing (when enabled and enemy visible above)
+    if (game.autoAim && game.autoShootCooldown <= 0) {
+      if (fireQiDart(game, null, null, true)) {
+        game.autoShootCooldown = C.qiAutoCooldown;
+      }
+    }
+  }
+
+  function handlePlayerHazardHit(game, enemy) {
+    const C = DG.Config;
+    const player = game.player;
+    if (player.invulnTimer > 0) return;
+
+    if (player.shieldTimer > 0) {
+      // Golden Lotus Shield absorbs hit, blasts threat away, and grants recovery bounce!
+      player.shieldTimer = 0;
+      player.invulnTimer = 0.95;
+      player.vy = Math.max(player.vy, C.shieldBounceVy);
+      enemy.alive = false;
+      game.slainCount++;
+      game.bonusScore += 120;
+      game.hitStop = 0.032;
+      game.addTrauma(0.64);
+      game.spawnRing(player.x, player.y, '#E7B95A', 72);
+      game.spawnBurst(player.x, player.y, 24, '#F5CE72', 240, 0.52);
+      game.addCallout(player.x, player.y + 30, '金莲化劫!', '#F6D476');
+      if (DG.Audio) DG.Audio.playShieldBreak();
+      return;
+    }
+
+    // Unshielded knock-out
+    player.knockedOut = true;
+    player.vy = -260;
+    player.vx = (player.x < enemy.x ? -1 : 1) * 140;
+    game.hitStop = 0.04;
+    game.addTrauma(0.88);
+    game.spawnBurst(player.x, player.y, 20, '#C84336', 210, 0.48);
+    if (DG.Audio) DG.Audio.playGameOver();
+  }
+
+  DG.Entities = {
+    fireQiDart,
+    stepWorldEntities
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+
+/* === audio.js === */
+(function (root) {
+  'use strict';
+  const DG = (root.DoodleGame = root.DoodleGame || {});
+
+  // D major pentatonic scale for Song/Tang Guzheng & chime harmony
+  const PENTATONIC = [293.66, 329.63, 392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0];
+
+  let ctx = null;
+  let muted = false;
+  let noiseBuf = null;
+
+  function ensureContext() {
+    if (muted) return null;
+    if (typeof window === 'undefined') return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) {
+      try {
+        ctx = new AC();
+      } catch {
+        return null;
+      }
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function getNoiseBuffer(ac) {
+    if (noiseBuf && noiseBuf.sampleRate === ac.sampleRate) return noiseBuf;
+    const len = Math.floor(ac.sampleRate * 0.4);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    noiseBuf = buf;
+    return buf;
+  }
+
+  function playTone(freqStart, freqEnd, duration, type, gainPeak, delay) {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime + (delay || 0);
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(Math.max(40, freqStart), now);
+    if (freqEnd && freqEnd !== freqStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+    }
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainPeak || 0.12, now + Math.min(0.014, duration * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(g);
+    g.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playNoise(duration, filterType, freq, gainPeak, delay) {
+    const ac = ensureContext();
+    if (!ac) return;
+    const now = ac.currentTime + (delay || 0);
+    const src = ac.createBufferSource();
+    src.buffer = getNoiseBuffer(ac);
+    const filter = ac.createBiquadFilter();
+    filter.type = filterType || 'bandpass';
+    filter.frequency.setValueAtTime(freq || 1200, now);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainPeak || 0.1, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(ac.destination);
+    src.start(now);
+    src.stop(now + duration + 0.02);
+  }
+
+  const Audio = {
+    unlock() {
+      ensureContext();
+    },
+
+    setMuted(flag) {
+      muted = !!flag;
+    },
+
+    isMuted() {
+      return muted;
+    },
+
+    toggleMute() {
+      muted = !muted;
+      if (!muted) ensureContext();
+      return muted;
+    },
+
+    // Guzheng pentatonic cloud step
+    playCloudBounce(stepCount) {
+      const idx = (stepCount || 0) % 6;
+      const base = PENTATONIC[idx] * (0.98 + Math.random() * 0.04);
+      playTone(base, base * 1.03, 0.16, 'triangle', 0.11, 0);
+      playTone(base * 2, base * 2.01, 0.09, 'sine', 0.04, 0);
+    },
+
+    // Crisp jade sword metallic ring + pentatonic pluck
+    playSwordBounce(stepCount) {
+      const idx = ((stepCount || 0) % 5) + 2;
+      const base = PENTATONIC[idx];
+      playTone(base, base * 1.02, 0.17, 'triangle', 0.10, 0);
+      playTone(1580, 1740, 0.14, 'sine', 0.055, 0);
+    },
+
+    // Bouncy Lingzhi spring
+    playLingzhiBounce() {
+      playTone(260, 760, 0.24, 'sine', 0.13, 0);
+      playTone(520, 1040, 0.20, 'triangle', 0.06, 0.03);
+    },
+
+    // Grand Golden Lotus 360° flip arpeggio
+    playLotusBounce() {
+      const notes = [440, 587.33, 783.99, 1174.66];
+      notes.forEach((n, i) => playTone(n, n * 1.01, 0.22, 'triangle', 0.09, i * 0.042));
+      playNoise(0.18, 'highpass', 1800, 0.05, 0);
+    },
+
+    // Cracked jade shatter
+    playJadeCrack() {
+      playNoise(0.08, 'highpass', 1900, 0.12, 0);
+      playTone(1380, 760, 0.09, 'sine', 0.08, 0);
+      playTone(960, 540, 0.08, 'triangle', 0.06, 0.025);
+    },
+
+    // Flying-sword Qi dart slash
+    playQiDart() {
+      const jitter = 0.95 + Math.random() * 0.1;
+      playTone(1950 * jitter, 680 * jitter, 0.085, 'sine', 0.075, 0);
+      playNoise(0.065, 'bandpass', 2400 * jitter, 0.045, 0);
+    },
+
+    // Taiji portal harmonic warp + bronze bell
+    playTaijiWarp() {
+      playTone(240, 980, 0.20, 'sine', 0.11, 0);
+      playTone(587.33, 587.33, 0.36, 'triangle', 0.08, 0.09);
+      playTone(1174.66, 1168, 0.32, 'sine', 0.05, 0.09);
+    },
+
+    // Gourd wind dash
+    playGourdDash() {
+      playNoise(0.35, 'bandpass', 780, 0.12, 0);
+      playTone(329.63, 880, 0.32, 'triangle', 0.11, 0);
+      playTone(659.25, 1318.5, 0.28, 'sine', 0.07, 0.06);
+    },
+
+    // Wind sword flight
+    playWindSword() {
+      const notes = [392, 493.88, 659.25];
+      notes.forEach((n, i) => playTone(n, n * 1.04, 0.20, 'sine', 0.08, i * 0.045));
+      playNoise(0.22, 'bandpass', 1500, 0.05, 0.04);
+    },
+
+    // Golden lotus shield pickup & shatter
+    playShieldPickup() {
+      playTone(587.33, 880, 0.24, 'sine', 0.10, 0);
+      playTone(880, 1174.66, 0.28, 'triangle', 0.07, 0.06);
+    },
+
+    playShieldBreak() {
+      playTone(880, 220, 0.26, 'triangle', 0.14, 0);
+      playNoise(0.18, 'highpass', 1400, 0.11, 0);
+      playTone(587.33, 880, 0.22, 'sine', 0.08, 0.06);
+    },
+
+    // Stomp ink demon super-bounce
+    playStompDemon() {
+      playTone(170, 70, 0.08, 'triangle', 0.15, 0);
+      playTone(330, 740, 0.16, 'sine', 0.12, 0.04);
+      playNoise(0.08, 'bandpass', 900, 0.08, 0);
+    },
+
+    // Slay demon or shatter thundercloud with qi dart
+    playDemonSlain(isThunder) {
+      if (isThunder) {
+        playNoise(0.22, 'bandpass', 620, 0.14, 0);
+        playTone(440, 880, 0.22, 'triangle', 0.10, 0.03);
+      } else {
+        playTone(520, 240, 0.11, 'triangle', 0.10, 0);
+        playNoise(0.09, 'bandpass', 1100, 0.07, 0);
+      }
+    },
+
+    playThunderCrack() {
+      playNoise(0.08, 'highpass', 2000, 0.09, 0);
+      playTone(340, 190, 0.09, 'sawtooth', 0.06, 0);
+    },
+
+    playThunderStrike() {
+      playNoise(0.24, 'lowpass', 520, 0.11, 0);
+      playNoise(0.12, 'highpass', 2400, 0.06, 0);
+    },
+
+    // Realm breakthrough grand pentatonic arpeggio + temple gong
+    playRealmBreakthrough() {
+      const chord = [293.66, 440.0, 587.33, 659.25, 880.0, 1174.66];
+      chord.forEach((f, i) => {
+        playTone(f, f * 1.005, 0.42, 'triangle', 0.095, i * 0.055);
+      });
+      // Deep temple chime
+      playTone(196, 192, 0.65, 'sine', 0.12, 0.12);
+    },
+
+    playGameOver() {
+      const notes = [493.88, 440.0, 329.63, 220.0];
+      notes.forEach((f, i) => playTone(f, f * 0.96, 0.24, 'triangle', 0.09, i * 0.085));
+    }
+  };
+
+  DG.Audio = Audio;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+
+/* === render.js === */
+(function (root) {
+  'use strict';
+  const DG = (root.DoodleGame = root.DoodleGame || {});
+
+  let paperPattern = null;
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function lerpRGB(c1, c2, t) {
+    return [
+      Math.round(lerp(c1[0], c2[0], t)),
+      Math.round(lerp(c1[1], c2[1], t)),
+      Math.round(lerp(c1[2], c2[2], t))
+    ];
+  }
+
+  function rgbStr(c, a) {
+    return a == null ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  }
+
+  function ensurePaperPattern(ctx) {
+    if (paperPattern || typeof document === 'undefined') return paperPattern;
+    const tile = document.createElement('canvas');
+    tile.width = 128;
+    tile.height = 128;
+    const g = tile.getContext('2d');
+    g.clearRect(0, 0, 128, 128);
+    // Subtle Xuan paper fibers (zero perf cost when cached as pattern)
+    let seed = 1337;
+    const rnd = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    for (let i = 0; i < 160; i++) {
+      const x = rnd() * 128;
+      const y = rnd() * 128;
+      const len = 3 + rnd() * 11;
+      const ang = rnd() * Math.PI;
+      g.strokeStyle = rnd() < 0.5 ? 'rgba(92,82,66,0.035)' : 'rgba(255,252,242,0.045)';
+      g.lineWidth = 0.8;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      g.stroke();
+    }
+    paperPattern = ctx.createPattern(tile, 'repeat');
+    return paperPattern;
+  }
+
+  /** Smoothly interpolate sky & terrain palette across all 6 realms */
+  function sampleSkyTheme(meters) {
+    const realms = DG.Config.REALMS;
+    const blendSpan = 160;
+    let idx = 0;
+    for (let i = 0; i < realms.length; i++) {
+      if (meters >= realms[i].minMeters) idx = i;
+    }
+    const curr = realms[idx];
+    const next = realms[Math.min(realms.length - 1, idx + 1)];
+    if (curr === next) {
+      return {
+        idx,
+        tNext: 0,
+        skyTop: curr.skyTop,
+        skyMid: curr.skyMid,
+        skyBot: curr.skyBot,
+        mountainFar: curr.mountainFar,
+        mountainNear: curr.mountainNear,
+        accent: curr.accent,
+        darkFactor: curr.textDark ? 0 : 1
+      };
+    }
+    const startBlend = next.minMeters - blendSpan;
+    const t = meters <= startBlend ? 0 : Math.min(1, (meters - startBlend) / blendSpan);
+    const smooth = t * t * (3 - 2 * t);
+    return {
+      idx,
+      tNext: smooth,
+      skyTop: lerpRGB(curr.skyTop, next.skyTop, smooth),
+      skyMid: lerpRGB(curr.skyMid, next.skyMid, smooth),
+      skyBot: lerpRGB(curr.skyBot, next.skyBot, smooth),
+      mountainFar: lerpRGB(curr.mountainFar, next.mountainFar, smooth),
+      mountainNear: lerpRGB(curr.mountainNear, next.mountainNear, smooth),
+      accent: lerpRGB(curr.accent, next.accent, smooth),
+      darkFactor: lerp(curr.textDark ? 0 : 1, next.textDark ? 0 : 1, smooth)
+    };
+  }
+
+  function worldToScreenY(wy, camY, viewH) {
+    return viewH - (wy - camY);
+  }
+
+  /** Draw multi-layered Song/Tang Xianxia sky & realm parallax backdrop */
+  function drawBackground(ctx, game, theme, meters) {
+    const W = DG.Config.worldW;
+    const H = game.viewH;
+    const camY = game.camY;
+    const time = game.time;
+
+    // 1. Sky vertical 3-stop gradient
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+    skyGrad.addColorStop(0, rgbStr(theme.skyTop));
+    skyGrad.addColorStop(0.52, rgbStr(theme.skyMid));
+    skyGrad.addColorStop(1, rgbStr(theme.skyBot));
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Subtle Xuan paper weave overlay (stronger in mortal/cloud realms)
+    const pat = ensurePaperPattern(ctx);
+    if (pat && theme.darkFactor < 0.85) {
+      ctx.save();
+      ctx.globalAlpha = 1 - theme.darkFactor * 0.7;
+      ctx.translate(0, (camY * 0.12) % 128);
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, -128, W, H + 256);
+      ctx.restore();
+    }
+
+    // 3. Realm-specific celestial backdrop elements
+    // Solar / Moon celestial disk
+    const sunAlpha = Math.max(0.25, 1 - Math.abs(meters - 780) / 1400);
+    const celY = 170 + ((camY * 0.015) % 140);
+    const celX = meters < 1200 ? 306 : 96;
+    ctx.fillStyle = meters >= 520 && meters < 1280
+      ? `rgba(255, 224, 158, ${0.22 * sunAlpha})`
+      : `rgba(252, 246, 228, ${0.18 * sunAlpha})`;
+    ctx.beginPath();
+    ctx.arc(celX, celY, 54, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = meters >= 520 && meters < 1280
+      ? 'rgba(255, 232, 180, 0.76)'
+      : 'rgba(252, 249, 238, 0.72)';
+    ctx.beginPath();
+    ctx.arc(celX, celY, 29, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Star River & 28 Constellations (visible from ~1050m upward)
+    if (meters > 1000) {
+      const starAlpha = Math.min(1, (meters - 1000) / 360);
+      drawConstellations(ctx, W, H, camY, time, starAlpha);
+    }
+
+    // Golden Aurora & Rotating Bagua Mandala (化神天宫 -> 渡劫九重天, 1950m+)
+    if (meters > 1900) {
+      const auraA = Math.min(1, (meters - 1900) / 550);
+      drawCelestialMandalaAndAurora(ctx, W, H, time, auraA, meters >= 2700);
+    }
+
+    // 4. Layered Parallax Song Ink-Wash Mountains (visible in lower realms & cloud seas)
+    const mtnFade = meters < 1300 ? 1 : Math.max(0, 1 - (meters - 1300) / 480);
+    if (mtnFade > 0.02) {
+      drawInkMountains(ctx, W, H, camY, theme, mtnFade, meters);
+    }
+
+    // 5. Floating Jade Palace Silhouettes (化神天宫 1850m - 3400m)
+    if (meters > 1750) {
+      const palAlpha = Math.min(0.62, (meters - 1750) / 500);
+      drawJadePalaceSilhouette(ctx, W, H, camY, time, palAlpha);
+    }
+
+    // 6. Drifting Song Cloud Bands & Gliding Cranes
+    drawParallaxCloudsAndCranes(ctx, W, H, camY, time, theme, meters);
+
+    // 7. Left-edge subtle classical elevation ruler + personal best silk banner line
+    drawAltitudeRulerAndRecord(ctx, W, H, camY, game.bestMeters, theme);
+  }
+
+  function drawConstellations(ctx, W, H, camY, time, alpha) {
+    ctx.save();
+    const scroll = (camY * 0.08) % H;
+    // Deterministic stars
+    const pts = [];
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 89 + 37) % (W - 24)) + 12;
+      const sy = (((i * 151 + 29) + scroll) % (H + 40)) - 20;
+      const tw = 0.45 + 0.55 * Math.sin(time * 2.2 + i * 1.7);
+      const r = i % 5 === 0 ? 2.1 : 1.25;
+      pts.push({ x: sx, y: sy });
+      ctx.fillStyle = i % 4 === 0
+        ? `rgba(246, 220, 146, ${alpha * tw * 0.9})`
+        : `rgba(218, 245, 240, ${alpha * tw * 0.85})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Delicate gold constellation threads
+    ctx.strokeStyle = `rgba(231, 185, 90, ${alpha * 0.22})`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    for (let i = 0; i < 18; i += 3) {
+      const a = pts[i];
+      const b = pts[i + 1];
+      const c = pts[i + 2];
+      if (Math.hypot(a.x - b.x, a.y - b.y) < 130) {
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+      }
+      if (Math.hypot(b.x - c.x, b.y - c.y) < 130) {
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(c.x, c.y);
+      }
+    }
+    ctx.stroke();
+
+    // Distant rotating bronze armillary ring
+    const armY = 250 + ((camY * 0.04) % 240);
+    ctx.translate(295, armY);
+    ctx.rotate(time * 0.14);
+    ctx.strokeStyle = `rgba(231, 185, 90, ${alpha * 0.22})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 56, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 56, 20, 0.55, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 56, 20, -0.55, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCelestialMandalaAndAurora(ctx, W, H, time, alpha, isZenith) {
+    ctx.save();
+    // Flowing golden celestial ribbons
+    for (let k = 0; k < 2; k++) {
+      ctx.strokeStyle = k === 0
+        ? `rgba(238, 198, 106, ${alpha * 0.16})`
+        : `rgba(148, 114, 224, ${alpha * 0.15})`;
+      ctx.lineWidth = 22 - k * 6;
+      ctx.beginPath();
+      const baseY = 190 + k * 140;
+      for (let x = -10; x <= W + 10; x += 26) {
+        const y = baseY + Math.sin(x * 0.015 + time * 0.7 + k * 2) * 32;
+        if (x === -10) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // Rotating Bagua Mandala in deep sky
+    if (isZenith) {
+      ctx.translate(W * 0.5, H * 0.34);
+      ctx.rotate(time * 0.09);
+      ctx.strokeStyle = `rgba(246, 212, 118, ${alpha * 0.18})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 128, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 102, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        ctx.save();
+        ctx.rotate(ang);
+        for (let b = 0; b < 3; b++) {
+          const ry = -110 - b * 5;
+          if ((i + b) % 2 === 0) {
+            ctx.beginPath();
+            ctx.moveTo(-12, ry);
+            ctx.lineTo(12, ry);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(-12, ry);
+            ctx.lineTo(-3, ry);
+            ctx.moveTo(3, ry);
+            ctx.lineTo(12, ry);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawInkMountains(ctx, W, H, camY, theme, alpha, meters) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const parallaxFar = Math.min(320, camY * 0.06);
+    const parallaxNear = Math.min(460, camY * 0.12);
+
+    // Far celadon karst peaks
+    ctx.fillStyle = rgbStr(theme.mountainFar, 0.42);
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, H - 250 + parallaxFar);
+    ctx.quadraticCurveTo(64, H - 365 + parallaxFar, 128, H - 260 + parallaxFar);
+    ctx.quadraticCurveTo(192, H - 410 + parallaxFar, 265, H - 275 + parallaxFar);
+    ctx.quadraticCurveTo(332, H - 385 + parallaxFar, W, H - 250 + parallaxFar);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Near ink-wash cliff silhouette with miniature Daoist pavilion on left ridge
+    const ny = H - 155 + parallaxNear;
+    ctx.fillStyle = rgbStr(theme.mountainNear, 0.56);
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, ny - 55);
+    ctx.quadraticCurveTo(70, ny - 135, 148, ny - 35);
+    ctx.quadraticCurveTo(235, ny - 115, 315, ny - 25);
+    ctx.quadraticCurveTo(360, ny - 85, W, ny - 40);
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tiny Song cliffside pavilion silhouette (visible at low altitude)
+    if (meters < 240 && ny < H + 80) {
+      const px = 72;
+      const py = ny - 96;
+      ctx.fillStyle = rgbStr(theme.mountainNear, 0.85);
+      // Curved double eaves roof
+      ctx.beginPath();
+      ctx.moveTo(px - 18, py);
+      ctx.quadraticCurveTo(px, py - 14, px + 18, py);
+      ctx.lineTo(px + 12, py + 3);
+      ctx.lineTo(px - 12, py + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(px - 8, py + 3, 2, 10);
+      ctx.fillRect(px + 6, py + 3, 2, 10);
+    }
+
+    // Soft mist veil at mountain base
+    const mistG = ctx.createLinearGradient(0, H - 220, 0, H);
+    mistG.addColorStop(0, rgbStr(theme.skyBot, 0));
+    mistG.addColorStop(1, rgbStr(theme.skyBot, 0.65));
+    ctx.fillStyle = mistG;
+    ctx.fillRect(0, H - 220, W, 220);
+    ctx.restore();
+  }
+
+  function drawJadePalaceSilhouette(ctx, W, H, camY, time, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const py = 260 + ((camY * 0.05) % 340);
+    const drawPavilion = (cx, cy, s) => {
+      ctx.fillStyle = 'rgba(22, 24, 52, 0.72)';
+      // Cloud pedestal
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 16 * s, 44 * s, 10 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Main hall
+      ctx.fillRect(cx - 24 * s, cy - 8 * s, 48 * s, 22 * s);
+      // Swept Song roof eaves
+      ctx.beginPath();
+      ctx.moveTo(cx - 38 * s, cy - 6 * s);
+      ctx.quadraticCurveTo(cx, cy - 28 * s, cx + 38 * s, cy - 6 * s);
+      ctx.lineTo(cx + 28 * s, cy - 2 * s);
+      ctx.lineTo(cx - 28 * s, cy - 2 * s);
+      ctx.closePath();
+      ctx.fill();
+      // Gold ridge & warm glowing palace windows
+      ctx.fillStyle = 'rgba(246, 212, 118, 0.8)';
+      ctx.fillRect(cx - 10 * s, cy - 20 * s, 20 * s, 2 * s);
+      ctx.fillRect(cx - 12 * s, cy + 1 * s, 5 * s, 8 * s);
+      ctx.fillRect(cx + 7 * s, cy + 1 * s, 5 * s, 8 * s);
+    };
+    drawPavilion(76, py, 0.9);
+    drawPavilion(314, (py + 210) % (H - 120) + 120, 0.78);
+    ctx.restore();
+  }
+
+  function drawParallaxCloudsAndCranes(ctx, W, H, camY, time, theme, meters) {
+    ctx.save();
+    // 3 soft drifting Song scroll clouds in mid-ground
+    const cloudFill = theme.darkFactor > 0.5
+      ? 'rgba(176, 198, 222, 0.10)'
+      : 'rgba(255, 252, 244, 0.45)';
+    const rimStroke = theme.darkFactor > 0.5
+      ? 'rgba(231, 185, 90, 0.16)'
+      : 'rgba(130, 174, 168, 0.28)';
+
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 124 + time * (7 + i * 2.5)) % (W + 130)) - 65;
+      const cy = (((i * 215) + camY * 0.18) % (H + 140)) - 70;
+      ctx.fillStyle = cloudFill;
+      ctx.strokeStyle = rimStroke;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, cy + 8);
+      ctx.quadraticCurveTo(cx - 34, cy - 10, cx - 12, cy - 6);
+      ctx.quadraticCurveTo(cx + 2, cy - 20, cx + 22, cy - 8);
+      ctx.quadraticCurveTo(cx + 42, cy - 10, cx + 48, cy + 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Graceful ink-and-white celestial cranes gliding across lower/mid realms
+    if (meters < 1450) {
+      const craneAlpha = meters < 900 ? 0.65 : Math.max(0, 0.65 * (1 - (meters - 900) / 550));
+      ctx.strokeStyle = theme.darkFactor > 0.4
+        ? `rgba(246, 240, 226, ${craneAlpha})`
+        : `rgba(38, 62, 68, ${craneAlpha})`;
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const cx = ((time * (22 + i * 5) + i * 145) % (W + 80)) - 40;
+        const cy = 170 + i * 115 + Math.sin(time * 1.4 + i) * 14;
+        const flap = Math.sin(time * 6.2 + i * 1.8) * 5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 10, cy + flap);
+        ctx.quadraticCurveTo(cx - 4, cy - 4, cx, cy);
+        ctx.quadraticCurveTo(cx + 4, cy - 4, cx + 10, cy + flap);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawAltitudeRulerAndRecord(ctx, W, H, camY, bestMeters, theme) {
+    const C = DG.Config;
+    const minM = Math.floor(Math.max(0, (camY - C.startY) / C.pxPerMeter) / 50) * 50;
+    const maxM = minM + 150;
+
+    ctx.save();
+    const tickCol = theme.darkFactor > 0.5 ? 'rgba(232,240,238,0.28)' : 'rgba(34,58,64,0.24)';
+    ctx.strokeStyle = tickCol;
+    ctx.fillStyle = tickCol;
+    ctx.lineWidth = 1;
+    ctx.font = '600 10px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+
+    for (let m = Math.max(50, minM); m <= maxM; m += 50) {
+      const wy = C.startY + m * C.pxPerMeter;
+      const sy = worldToScreenY(wy, camY, H);
+      if (sy < 90 || sy > H - 40) continue;
+      ctx.beginPath();
+      ctx.moveTo(0, sy);
+      ctx.lineTo(11, sy);
+      ctx.stroke();
+      ctx.fillText(`${m}m`, 14, sy + 3.5);
+    }
+
+    // Personal Best Cinnabar Record Line
+    if (bestMeters >= 30) {
+      const recY = C.startY + bestMeters * C.pxPerMeter;
+      const sy = worldToScreenY(recY, camY, H);
+      if (sy > 92 && sy < H - 40) {
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = 'rgba(200, 67, 54, 0.72)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(W, sy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Antique record seal tag on right edge
+        ctx.fillStyle = '#C84336';
+        roundRectPath(ctx, W - 96, sy - 11, 88, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = '#FAF6EB';
+        ctx.font = 'bold 11px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`纪录 ${bestMeters}m`, W - 52, sy + 4);
+      }
+    }
+    ctx.restore();
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  /** Draw all platforms (auspicious cloud, flying sword, mist cloud, cracked jade, lingzhi) */
+  function drawPlatforms(ctx, game) {
+    const H = game.viewH;
+    const camY = game.camY;
+    const time = game.time;
+    const list = game.world.platforms;
+
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const sy = worldToScreenY(p.y + p.recoilY, camY, H);
+      if (sy < -40 || sy > H + 60) continue;
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+
+      if (p.kind === 'auspicious_cloud') {
+        drawAuspiciousCloud(ctx, p.x, sy, p.w, p.h);
+      } else if (p.kind === 'flying_sword') {
+        drawFlyingSwordPlatform(ctx, p.x, sy, p.w, p.h, p.vx >= 0 ? 1 : -1, time);
+      } else if (p.kind === 'mist_cloud') {
+        drawMistCloud(ctx, p.x, sy, p.w, p.h, time);
+      } else if (p.kind === 'crumbling_jade') {
+        drawCrumblingJade(ctx, p.x, sy, p.w, p.h, p.broken, p.breakTimer);
+      }
+
+      // Draw Lingzhi or Golden Lotus attachment sitting atop platform
+      if (p.attachment && !p.broken) {
+        if (p.attachment === 'spring_lingzhi') {
+          drawSpringLingzhi(ctx, p.x, sy - p.h * 0.5, p.attAnim, time);
+        } else if (p.attachment === 'lotus_lingzhi') {
+          drawLotusLingzhi(ctx, p.x, sy - p.h * 0.5, p.attAnim, time);
+        }
+      }
+
+      ctx.restore();
+    }
+  }
+
+  function drawAuspiciousCloud(ctx, x, y, w, h) {
+    const hw = w * 0.5;
+    const hh = h * 0.5;
+
+    // Soft celadon underside shadow
+    ctx.fillStyle = 'rgba(54, 96, 102, 0.26)';
+    roundRectPath(ctx, x - hw + 2, y - hh + 4, w - 4, h, 8);
+    ctx.fill();
+
+    // Main Xuan-paper sculpted Song cloud body
+    const g = ctx.createLinearGradient(0, y - hh - 4, 0, y + hh + 2);
+    g.addColorStop(0, '#FFFDF7');
+    g.addColorStop(0.62, '#EDF3EE');
+    g.addColorStop(1, '#BED6D0');
+    ctx.fillStyle = g;
+
+    ctx.beginPath();
+    ctx.moveTo(x - hw + 8, y + hh);
+    ctx.quadraticCurveTo(x - hw - 4, y + hh - 2, x - hw + 2, y - 2);
+    ctx.quadraticCurveTo(x - hw + 10, y - hh - 5, x - hw * 0.35, y - hh + 1);
+    ctx.quadraticCurveTo(x, y - hh - 8, x + hw * 0.35, y - hh + 1);
+    ctx.quadraticCurveTo(x + hw - 10, y - hh - 5, x + hw - 2, y - 2);
+    ctx.quadraticCurveTo(x + hw + 4, y + hh - 2, x + hw - 8, y + hh);
+    ctx.closePath();
+    ctx.fill();
+
+    // Fine Song ink & celadon outline
+    ctx.strokeStyle = '#31545C';
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+
+    // Gilded upper auspicious scroll highlight
+    ctx.strokeStyle = '#E7B95A';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x - hw * 0.58, y - hh + 2);
+    ctx.quadraticCurveTo(x, y - hh - 3, x + hw * 0.58, y - hh + 2);
+    ctx.stroke();
+
+    // Subtle curled cloud inner spiral accents
+    ctx.strokeStyle = 'rgba(72, 118, 122, 0.45)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(x - hw + 12, y + 1, 4, 0.3, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + hw - 12, y + 1, 4, -Math.PI * 0.45, Math.PI * 0.7);
+    ctx.stroke();
+  }
+
+  function drawFlyingSwordPlatform(ctx, x, y, w, h, dir, time) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+
+    const hw = w * 0.5;
+    // Translucent jade sword-qi wake behind pommel
+    const wakeLen = 18 + Math.sin(time * 16) * 4;
+    ctx.fillStyle = 'rgba(109, 226, 200, 0.28)';
+    ctx.beginPath();
+    ctx.moveTo(-hw + 4, -4);
+    ctx.lineTo(-hw - wakeLen, 0);
+    ctx.lineTo(-hw + 4, 4);
+    ctx.closePath();
+    ctx.fill();
+
+    // Jade blade body
+    const bladeG = ctx.createLinearGradient(-hw, -5, hw, 5);
+    bladeG.addColorStop(0, '#59A89C');
+    bladeG.addColorStop(0.5, '#DDF7F1');
+    bladeG.addColorStop(1, '#79D6C5');
+    ctx.fillStyle = bladeG;
+    ctx.beginPath();
+    ctx.moveTo(-hw + 14, -5);
+    ctx.lineTo(hw - 10, -5);
+    ctx.lineTo(hw + 6, 0);
+    ctx.lineTo(hw - 10, 5);
+    ctx.lineTo(-hw + 14, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#1F3B42';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Center sword spine ridge
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-hw + 16, 0);
+    ctx.lineTo(hw + 1, 0);
+    ctx.stroke();
+
+    // Golden lotus crossguard & handle
+    ctx.fillStyle = '#E7B95A';
+    ctx.strokeStyle = '#6D4B16';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-hw + 15, -8.5);
+    ctx.lineTo(-hw + 19, 0);
+    ctx.lineTo(-hw + 15, 8.5);
+    ctx.lineTo(-hw + 10, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Hilt + cinnabar pommel jewel
+    ctx.fillStyle = '#2B4249';
+    ctx.fillRect(-hw, -2.5, 11, 5);
+    ctx.fillStyle = '#C84336';
+    ctx.beginPath();
+    ctx.arc(-hw - 2, 0, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawMistCloud(ctx, x, y, w, h, time) {
+    const hw = w * 0.5;
+    const hh = h * 0.5;
+    const pulse = 0.72 + 0.14 * Math.sin(time * 5.2 + x * 0.1);
+    ctx.save();
+    ctx.globalAlpha *= pulse;
+
+    ctx.fillStyle = 'rgba(232, 245, 241, 0.76)';
+    roundRectPath(ctx, x - hw, y - hh, w, h, 8);
+    ctx.fill();
+
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#689C98';
+    ctx.lineWidth = 1.5;
+    roundRectPath(ctx, x - hw, y - hh, w, h, 8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Small center diamond rune denoting single-use cloud
+    ctx.fillStyle = '#E7B95A';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 4);
+    ctx.lineTo(x + 4, y);
+    ctx.lineTo(x, y + 4);
+    ctx.lineTo(x - 4, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCrumblingJade(ctx, x, y, w, h, broken, breakTimer) {
+    const hw = w * 0.5;
+    const hh = h * 0.5;
+
+    if (!broken) {
+      // Antique cracked celadon jade slip
+      const g = ctx.createLinearGradient(0, y - hh, 0, y + hh);
+      g.addColorStop(0, '#A9C8BF');
+      g.addColorStop(1, '#6C8E89');
+      ctx.fillStyle = g;
+      roundRectPath(ctx, x - hw, y - hh, w, h, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#2B4146';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Jagged central crack telling players it's fragile!
+      ctx.strokeStyle = '#233238';
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(x - 4, y - hh);
+      ctx.lineTo(x + 3, y - 1);
+      ctx.lineTo(x - 3, y + 3);
+      ctx.lineTo(x + 2, y + hh);
+      ctx.stroke();
+
+      // Secondary hairline cracks
+      ctx.strokeStyle = 'rgba(35,50,56,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x + 3, y - 1);
+      ctx.lineTo(x + 11, y - 3);
+      ctx.moveTo(x - 3, y + 3);
+      ctx.lineTo(x - 10, y + 1);
+      ctx.stroke();
+    } else {
+      // Spinning split jade halves falling cleanly
+      const t = breakTimer;
+      const drop = 240 * t * t;
+      const spread = 46 * t;
+      const alpha = Math.max(0, 1 - t * 1.4);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(x + side * (hw * 0.5 + spread), y + drop);
+        ctx.rotate(side * t * 5.2);
+        ctx.fillStyle = '#8FB2A8';
+        ctx.strokeStyle = '#2B4146';
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(-hw * 0.48, -hh, hw * 0.96, h);
+        ctx.strokeRect(-hw * 0.48, -hh, hw * 0.96, h);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawSpringLingzhi(ctx, x, topY, anim, time) {
+    const stretch = 1 + anim * 0.65;
+    ctx.save();
+    ctx.translate(x, topY);
+    ctx.scale(1 / Math.sqrt(stretch), stretch);
+
+    // Subtle translucent emerald aura halo
+    const auraR = 15 + Math.sin(time * 6) * 2;
+    ctx.fillStyle = 'rgba(109, 226, 200, 0.24)';
+    ctx.beginPath();
+    ctx.arc(0, -10, auraR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Curved spirit stem
+    ctx.fillStyle = '#538E85';
+    ctx.strokeStyle = '#1E3A3F';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-4, 1);
+    ctx.quadraticCurveTo(-2, -7, -3, -12);
+    ctx.lineTo(3, -12);
+    ctx.quadraticCurveTo(2, -7, 4, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Layered Ruyi Lingzhi cap (jade-gold gradient)
+    const capG = ctx.createLinearGradient(0, -21, 0, -9);
+    capG.addColorStop(0, '#FFF1BA');
+    capG.addColorStop(0.55, '#7DE4C8');
+    capG.addColorStop(1, '#3E9084');
+    ctx.fillStyle = capG;
+    ctx.beginPath();
+    ctx.ellipse(0, -13, 14, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner gold ring
+    ctx.strokeStyle = '#E7B95A';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(0, -14, 8, 3.2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLotusLingzhi(ctx, x, topY, anim, time) {
+    const scale = 1 + anim * 0.45;
+    ctx.save();
+    ctx.translate(x, topY - 4);
+    ctx.scale(scale, scale);
+
+    // Golden halo
+    ctx.fillStyle = 'rgba(231, 185, 90, 0.26)';
+    ctx.beginPath();
+    ctx.arc(0, -5, 22 + Math.sin(time * 7) * 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 5 sculpted golden lotus petals
+    const petals = [-0.62, -0.32, 0, 0.32, 0.62];
+    for (let i = 0; i < petals.length; i++) {
+      ctx.save();
+      ctx.rotate(petals[i]);
+      ctx.fillStyle = i === 2 ? '#FFF2C2' : '#E9BC5E';
+      ctx.strokeStyle = '#7C5114';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 3);
+      ctx.quadraticCurveTo(-8, -8, 0, -18);
+      ctx.quadraticCurveTo(8, -8, 0, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /** Draw paired Yin-Yang Taiji Portals */
+  function drawPortals(ctx, game) {
+    const H = game.viewH;
+    const camY = game.camY;
+    const time = game.time;
+    const portals = game.world.portals;
+
+    for (let i = 0; i < portals.length; i++) {
+      const pt = portals[i];
+      const y1 = worldToScreenY(pt.entryY, camY, H);
+      const y2 = worldToScreenY(pt.exitY, camY, H);
+
+      // Subtle dashed spirit link thread if both ends visible
+      if (y1 > -60 && y2 < H + 60) {
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = 'rgba(231, 185, 90, 0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(pt.entryX, y1);
+        ctx.lineTo(pt.exitX, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      if (y1 > -50 && y1 < H + 50) {
+        drawTaijiDisk(ctx, pt.entryX, y1, pt.r, time * 2.1 + pt.phase, true);
+      }
+      if (y2 > -50 && y2 < H + 50) {
+        drawTaijiDisk(ctx, pt.exitX, y2, pt.r * 0.92, -time * 1.8 + pt.phase, false);
+      }
+    }
+  }
+
+  function drawTaijiDisk(ctx, x, y, r, rot, isEntry) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Outer aura ring
+    ctx.fillStyle = isEntry ? 'rgba(109, 226, 200, 0.22)' : 'rgba(231, 185, 90, 0.22)';
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating Bagua outer circle
+    ctx.save();
+    ctx.rotate(-rot * 0.5);
+    ctx.strokeStyle = isEntry ? '#6DE2C8' : '#E7B95A';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (r + 2), Math.sin(a) * (r + 2));
+      ctx.lineTo(Math.cos(a) * (r + 6.5), Math.sin(a) * (r + 6.5));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Rotating Yin-Yang symbol
+    ctx.rotate(rot);
+    const rr = r - 2;
+    ctx.fillStyle = '#FAF6EB';
+    ctx.beginPath();
+    ctx.arc(0, 0, rr, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#1B2A30';
+    ctx.beginPath();
+    ctx.arc(0, 0, rr, -Math.PI * 0.5, Math.PI * 0.5);
+    ctx.arc(0, rr * 0.5, rr * 0.5, Math.PI * 0.5, -Math.PI * 0.5, true);
+    ctx.arc(0, -rr * 0.5, rr * 0.5, Math.PI * 0.5, -Math.PI * 0.5, false);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dots
+    ctx.fillStyle = '#FAF6EB';
+    ctx.beginPath();
+    ctx.arc(0, rr * 0.5, rr * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1B2A30';
+    ctx.beginPath();
+    ctx.arc(0, -rr * 0.5, rr * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#E7B95A';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, rr, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Draw floating collectible powerups */
+  function drawPowerups(ctx, game) {
+    const H = game.viewH;
+    const camY = game.camY;
+    const time = game.time;
+    const list = game.world.powerups;
+
+    for (let i = 0; i < list.length; i++) {
+      const pu = list[i];
+      if (pu.collected) continue;
+      const bob = Math.sin(time * 4.2 + pu.phase) * 5;
+      const sy = worldToScreenY(pu.y + bob, camY, H);
+      if (sy < -40 || sy > H + 40) continue;
+
+      ctx.save();
+      ctx.translate(pu.x, sy);
+
+      // Soft pulsing beacon ring
+      const glowCol = pu.kind === 'gourd_dash'
+        ? 'rgba(200, 67, 54, 0.24)'
+        : pu.kind === 'golden_lotus_shield'
+          ? 'rgba(231, 185, 90, 0.26)'
+          : 'rgba(109, 226, 200, 0.26)';
+      ctx.fillStyle = glowCol;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22 + Math.sin(time * 5 + pu.phase) * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 245, 214, 0.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 18, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (pu.kind === 'gourd_dash') {
+        // 聚风葫芦 (Cinnabar-Gold Daoist Gourd)
+        ctx.fillStyle = '#C84336';
+        ctx.strokeStyle = '#531814';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 6, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -6, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Gold waist sash
+        ctx.strokeStyle = '#F5CF74';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-6, -0.5);
+        ctx.lineTo(6, -0.5);
+        ctx.stroke();
+        // Jade stopper
+        ctx.fillStyle = '#82E4CF';
+        ctx.fillRect(-2.5, -14.5, 5, 3.5);
+      } else if (pu.kind === 'golden_lotus_shield') {
+        // 金莲护盾
+        for (let k = 0; k < 6; k++) {
+          ctx.save();
+          ctx.rotate((k * Math.PI) / 3 + time * 1.1);
+          ctx.fillStyle = k % 2 === 0 ? '#FFEFA8' : '#E7B95A';
+          ctx.strokeStyle = '#7F5414';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-5, -8, 0, -13);
+          ctx.quadraticCurveTo(5, -8, 0, 0);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#FFFDF4';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // 御剑乘风 (Crossed twin jade wind swords)
+        for (const ang of [-0.55, 0.55]) {
+          ctx.save();
+          ctx.rotate(ang);
+          ctx.fillStyle = '#8CF0DD';
+          ctx.strokeStyle = '#1E3E44';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(3, 5);
+          ctx.lineTo(-3, 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#E7B95A';
+          ctx.fillRect(-5, 4, 10, 2.5);
+          ctx.fillRect(-1.5, 6.5, 3, 4.5);
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+  }
+
+  /** Draw Ink Sky-Demons & Crackling Purple Thunderclouds */
+  function drawEnemies(ctx, game) {
+    if (game.state === 'title') return;
+    const H = game.viewH;
+    const camY = game.camY;
+    const time = game.time;
+    const list = game.world.enemies;
+
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      if (!e.alive) continue;
+      const sy = worldToScreenY(e.y, camY, H);
+      if (sy < -80 || sy > H + 120) continue;
+
+      if (e.kind === 'ink_demon') {
+        drawInkDemon(ctx, e.x, sy, time + e.phase, e.hitFlash > 0);
+      } else if (e.kind === 'lantern_wraith') {
+        drawLanternWraith(ctx, e.x, sy, time + e.phase, e.vx >= 0 ? 1 : -1, e.hitFlash > 0);
+      } else if (e.kind === 'thundercloud') {
+        drawThundercloud(ctx, e, sy, time);
+      }
+    }
+  }
+
+  function drawInkDemon(ctx, x, y, t, flash) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Orbiting ink splash motes
+    ctx.fillStyle = 'rgba(26, 40, 46, 0.55)';
+    for (let k = 0; k < 3; k++) {
+      const a = t * 3.1 + (k * Math.PI * 2) / 3;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * 23, Math.sin(a) * 14, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Spiky sumi-e ink body
+    ctx.fillStyle = flash ? '#F8F2E4' : '#1B272D';
+    ctx.strokeStyle = '#53737C';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 2, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Little mischievous ink horns
+    ctx.fillStyle = flash ? '#F8F2E4' : '#1B272D';
+    ctx.beginPath();
+    ctx.moveTo(-12, -8);
+    ctx.lineTo(-17, -20);
+    ctx.lineTo(-4, -13);
+    ctx.moveTo(12, -8);
+    ctx.lineTo(17, -20);
+    ctx.lineTo(4, -13);
+    ctx.fill();
+
+    // Glowing cinnabar eyes
+    ctx.fillStyle = '#F25244';
+    ctx.beginPath();
+    ctx.ellipse(-6, -1, 3.6, 2.8, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(6, -1, 3.6, 2.8, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF5D0';
+    ctx.beginPath();
+    ctx.arc(-5.5, -1.5, 1.2, 0, Math.PI * 2);
+    ctx.arc(6.5, -1.5, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cheeky jagged grin
+    ctx.strokeStyle = '#FAF6EB';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-6, 7);
+    ctx.lineTo(-2, 9.5);
+    ctx.lineTo(2, 7);
+    ctx.lineTo(6, 9.5);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawLanternWraith(ctx, x, y, t, dir, flash) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(dir, 1);
+
+    // Wispy tattered ink cloak
+    ctx.fillStyle = flash ? '#FAF6EB' : '#22313A';
+    ctx.strokeStyle = '#6B9998';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, -4, 14, Math.PI, 0);
+    ctx.lineTo(15, 13);
+    ctx.quadraticCurveTo(8, 7, 3, 15);
+    ctx.quadraticCurveTo(-2, 8, -7, 15);
+    ctx.quadraticCurveTo(-12, 8, -15, 13);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing gold eyes
+    ctx.fillStyle = '#F6CE64';
+    ctx.beginPath();
+    ctx.arc(4, -5, 2.4, 0, Math.PI * 2);
+    ctx.arc(-3, -5, 2.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Swaying jade spirit lantern held forward
+    const sway = Math.sin(t * 5) * 3;
+    ctx.strokeStyle = '#E7B95A';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(10, -2);
+    ctx.lineTo(18 + sway * 0.4, 2);
+    ctx.lineTo(18 + sway, 10);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(109, 226, 200, 0.30)';
+    ctx.beginPath();
+    ctx.arc(18 + sway, 14, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#90F5DF';
+    ctx.beginPath();
+    ctx.arc(18 + sway, 14, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawThundercloud(ctx, e, sy, time) {
+    const x = e.x;
+    const isWarn = e.state === 'warn';
+    const isStrike = e.state === 'strike';
+
+    ctx.save();
+    ctx.translate(x, sy);
+
+    // Vertical purple-gold lightning pillar during strike!
+    if (isStrike) {
+      // Soft outer violet flash band (no shadowBlur!)
+      ctx.fillStyle = 'rgba(157, 107, 255, 0.28)';
+      ctx.fillRect(-16, 8, 32, 92);
+
+      // Jagged main bolt
+      ctx.strokeStyle = '#B88CFF';
+      ctx.lineWidth = 6;
+      drawBoltPath(ctx, 0, 10, 94, time);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FAF5FF';
+      ctx.lineWidth = 2.4;
+      drawBoltPath(ctx, 0, 10, 94, time);
+      ctx.stroke();
+    } else if (isWarn) {
+      // Clear downward warning dashed laser & crackling static sparks
+      const blink = Math.sin(time * 42) > 0 ? 0.85 : 0.35;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = `rgba(218, 178, 255, ${blink})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 12);
+      ctx.lineTo(0, 94);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Menacing multi-lobed dark-violet storm cloud
+    const bodyFill = e.hitFlash > 0
+      ? '#EDE3FF'
+      : isStrike
+        ? '#52347A'
+        : isWarn
+          ? '#462C66'
+          : '#2F2046';
+    ctx.fillStyle = bodyFill;
+    ctx.strokeStyle = isStrike || isWarn ? '#D6B0FF' : '#8A63C4';
+    ctx.lineWidth = 1.8;
+
+    ctx.beginPath();
+    ctx.arc(-22, 3, 14, 0, Math.PI * 2);
+    ctx.arc(-7, -5, 17, 0, Math.PI * 2);
+    ctx.arc(11, -3, 16, 0, Math.PI * 2);
+    ctx.arc(24, 4, 13, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing crackling purple-gold core + HP pips (2 HP to shatter)
+    ctx.fillStyle = isStrike ? '#FFF7D6' : isWarn ? '#E5C6FF' : '#A97BFF';
+    ctx.beginPath();
+    ctx.moveTo(2, -10);
+    ctx.lineTo(-5, 0);
+    ctx.lineTo(1, 0);
+    ctx.lineTo(-3, 9);
+    ctx.lineTo(7, -2);
+    ctx.lineTo(1, -2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tiny HP dots above cloud if damaged
+    if (e.hp < e.maxHp) {
+      ctx.fillStyle = '#F6D476';
+      ctx.beginPath();
+      ctx.arc(0, -24, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawBoltPath(ctx, x0, y0, len, time) {
+    const jitter = Math.floor(time * 28);
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    const segs = 6;
+    for (let i = 1; i <= segs; i++) {
+      const py = y0 + (len * i) / segs;
+      const px = i === segs ? x0 : x0 + (((i * 37 + jitter * 13) % 19) - 9);
+      ctx.lineTo(px, py);
+    }
+  }
+
+  /** Draw Flying-Sword Qi Darts with celadon-gold crescent blade trail */
+  function drawProjectiles(ctx, game) {
+    const H = game.viewH;
+    const camY = game.camY;
+    const P = DG.Physics;
+    const list = game.world.projectiles;
+
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (!b.alive) continue;
+      const sy = worldToScreenY(b.y, camY, H);
+      if (sy < -40 || sy > H + 40) continue;
+
+      const offsets = P.getGhostOffsets(b.x, 18);
+      for (let oi = 0; oi < offsets.length; oi++) {
+        ctx.save();
+        ctx.translate(b.x + offsets[oi], sy);
+        // Convert world velocity angle (Y up) to canvas rotation (Y down)
+        const rot = Math.atan2(-b.vy, b.vx) + Math.PI * 0.5;
+        ctx.rotate(rot);
+
+        // Trailing jade qi comet tail
+        ctx.fillStyle = 'rgba(109, 226, 200, 0.32)';
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(0, 26);
+        ctx.lineTo(6, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Gleaming crescent sword-qi arc
+        ctx.strokeStyle = '#6DE2C8';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 4, 11, -Math.PI * 0.82, -Math.PI * 0.18);
+        ctx.stroke();
+
+        // Bright golden-white inner blade edge
+        ctx.strokeStyle = '#FFF7D6';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(0, 4, 10.5, -Math.PI * 0.78, -Math.PI * 0.22);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+  }
+
+  /**
+   * Draw the Song/Tang Flowing-Ribbon Cultivator riding Jade Sword Aura
+   * with Torus dual-edge ghost rendering (zero clipping across 0/390 seam!).
+   */
+  function drawPlayer(ctx, game, renderX, renderY) {
+    const P = DG.Physics;
+    const player = game.player;
+    const sy = worldToScreenY(renderY, game.camY, game.viewH);
+    const time = game.time;
+
+    // Blink lightly when invulnerable after shield break
+    if (player.invulnTimer > 0 && Math.floor(time * 24) % 2 === 0 && player.gourdTimer <= 0 && player.windSwordTimer <= 0) {
+      return;
+    }
+
+    const offsets = P.getGhostOffsets(renderX, 38);
+    for (let oi = 0; oi < offsets.length; oi++) {
+      const px = renderX + offsets[oi];
+      ctx.save();
+      ctx.translate(px, sy);
+
+      // Warp shrink-glow transition
+      if (player.warpTimer > 0) {
+        ctx.fillStyle = 'rgba(109, 226, 200, 0.45)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FAF6EB';
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        continue;
+      }
+
+      // 360° Lotus sword-spin flip
+      if (player.flipTimer > 0) {
+        const p = 1 - player.flipTimer / 0.52;
+        ctx.rotate(player.facing * p * Math.PI * 2);
+      } else if (player.knockedOut) {
+        ctx.rotate(time * 8);
+      } else {
+        // Subtle aerodynamic lean with horizontal velocity
+        ctx.rotate(P.clamp(player.vx / 1400, -0.22, 0.22));
+      }
+
+      ctx.scale(player.sx, player.sy);
+
+      // 1. Active Gourd Wind Tornado Cone (聚风葫芦冲刺)
+      if (player.gourdTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(109, 226, 200, 0.24)';
+        ctx.beginPath();
+        ctx.moveTo(-24, -18);
+        ctx.lineTo(24, -18);
+        ctx.lineTo(9, 44);
+        ctx.lineTo(-9, 44);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#E7B95A';
+        ctx.lineWidth = 2.0;
+        for (let k = 0; k < 3; k++) {
+          const yy = -6 + k * 15 + ((time * 90) % 14);
+          const rw = 21 - k * 4.5;
+          ctx.beginPath();
+          ctx.ellipse(0, yy, rw, 5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 2. Flowing Silk Ribbons (Verlet 4-node chains behind cultivator!)
+      if (player.ribbons) {
+        for (let r = 0; r < player.ribbons.length; r++) {
+          const chain = player.ribbons[r];
+          ctx.save();
+          ctx.lineCap = 'round';
+          // Celadon silk body
+          ctx.strokeStyle = r === 0 ? '#79CBBF' : '#E9C168';
+          ctx.lineWidth = 4.6;
+          ctx.beginPath();
+          ctx.moveTo(chain[0].x, -chain[0].y);
+          for (let k = 1; k < chain.length - 1; k++) {
+            const xc = (chain[k].x + chain[k + 1].x) * 0.5;
+            const yc = -(chain[k].y + chain[k + 1].y) * 0.5;
+            ctx.quadraticCurveTo(chain[k].x, -chain[k].y, xc, yc);
+          }
+          const last = chain[chain.length - 1];
+          ctx.lineTo(last.x, -last.y);
+          ctx.stroke();
+
+          // Luminous inner highlight thread
+          ctx.strokeStyle = 'rgba(255, 251, 238, 0.72)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 3. Hovering Jade Flying Sword + Jade Sword Aura beneath feet
+      const swordTilt = P.clamp(-player.vy * 0.00018, -0.14, 0.14) * player.facing;
+      ctx.save();
+      ctx.translate(0, 19);
+      ctx.rotate(swordTilt);
+
+      // Tiered translucent jade sword aura (crisp & zero shadowBlur!)
+      ctx.fillStyle = 'rgba(109, 226, 200, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 30, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(231, 185, 90, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 22, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hovering Qing-Shuang Jade Sword
+      ctx.scale(player.facing, 1);
+      ctx.fillStyle = '#CFF6ED';
+      ctx.strokeStyle = '#1E3C42';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-20, -2.5);
+      ctx.lineTo(18, -2.5);
+      ctx.lineTo(27, 0);
+      ctx.lineTo(18, 2.5);
+      ctx.lineTo(-20, 2.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden crossguard & cinnabar tassel
+      ctx.fillStyle = '#E7B95A';
+      ctx.fillRect(-19, -5.5, 4, 11);
+      ctx.fillStyle = '#C84336';
+      ctx.beginPath();
+      ctx.arc(-25, 0, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 4. Song/Tang Cultivator Robe & Sleeves
+      ctx.save();
+      ctx.scale(player.facing, 1);
+
+      // Outer flowing Daoist robe skirt
+      const robeG = ctx.createLinearGradient(0, -6, 0, 18);
+      robeG.addColorStop(0, '#FCF9F0');
+      robeG.addColorStop(0.6, '#E4F0EC');
+      robeG.addColorStop(1, '#98C4BC');
+      ctx.fillStyle = robeG;
+      ctx.strokeStyle = '#1D333A';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-8, -4);
+      ctx.lineTo(8, -4);
+      ctx.quadraticCurveTo(15, 7, 13, 17);
+      ctx.quadraticCurveTo(0, 19, -13, 17);
+      ctx.quadraticCurveTo(-15, 7, -8, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Celadon crossed collar lapel
+      ctx.strokeStyle = '#3C7576';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-5, -3);
+      ctx.lineTo(4, 6);
+      ctx.moveTo(5, -3);
+      ctx.lineTo(-2, 4);
+      ctx.stroke();
+
+      // Cinnabar-gold waist sash
+      ctx.fillStyle = '#C84336';
+      ctx.fillRect(-9.5, 6, 19, 3.6);
+      ctx.fillStyle = '#E7B95A';
+      ctx.fillRect(-2.5, 5.5, 5, 4.6);
+
+      // Sword-finger casting arm when firing qi dart
+      if (player.castAnim > 0) {
+        ctx.fillStyle = '#F7F4EB';
+        ctx.strokeStyle = '#1D333A';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(6, -1);
+        ctx.lineTo(17, -11);
+        ctx.lineTo(13, -15);
+        ctx.lineTo(4, -5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Tiny jade spark at fingertips
+        ctx.fillStyle = '#7CEFD9';
+        ctx.beginPath();
+        ctx.arc(16, -14, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Head & serene hair bun
+      ctx.fillStyle = '#1D292F';
+      ctx.beginPath();
+      ctx.arc(0, -14.5, 11.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Topknot bun
+      ctx.beginPath();
+      ctx.arc(-1, -25.5, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Golden jade hairpin (玉簪)
+      ctx.strokeStyle = '#E7B95A';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-9, -25);
+      ctx.lineTo(7, -26.5);
+      ctx.stroke();
+      ctx.fillStyle = '#79E4CE';
+      ctx.beginPath();
+      ctx.arc(7.5, -26.5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warm ivory face
+      ctx.fillStyle = '#FCEBD7';
+      ctx.beginPath();
+      ctx.arc(1.5, -13.5, 8.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Forehead bangs
+      ctx.fillStyle = '#1D292F';
+      ctx.beginPath();
+      ctx.moveTo(-7, -17);
+      ctx.quadraticCurveTo(2, -22, 10, -15.5);
+      ctx.quadraticCurveTo(3, -17.5, -7, -17);
+      ctx.fill();
+
+      // Expressive ink eyes & subtle rosy blush
+      ctx.fillStyle = '#1B272D';
+      if (player.knockedOut) {
+        ctx.strokeStyle = '#1B272D';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-2.5, -14);
+        ctx.lineTo(0.5, -11);
+        ctx.moveTo(0.5, -14);
+        ctx.lineTo(-2.5, -11);
+        ctx.moveTo(4.5, -14);
+        ctx.lineTo(7.5, -11);
+        ctx.moveTo(7.5, -14);
+        ctx.lineTo(4.5, -11);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-0.5, -12.8, 1.7, 0, Math.PI * 2);
+        ctx.arc(6.0, -12.8, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(0, -13.4, 0.65, 0, Math.PI * 2);
+        ctx.arc(6.5, -13.4, 0.65, 0, Math.PI * 2);
+        ctx.fill();
+        // Tiny cinnabar forehead mark (仙门朱砂点)
+        ctx.fillStyle = '#C84336';
+        ctx.beginPath();
+        ctx.arc(2.8, -16.6, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 5. Twin Orbiting Wind-Swords (御剑乘风)
+      if (player.windSwordTimer > 0) {
+        for (let k = 0; k < 2; k++) {
+          const ang = time * 8.5 + k * Math.PI;
+          const ox = Math.cos(ang) * 30;
+          const oy = Math.sin(ang) * 9 - 2;
+          ctx.save();
+          ctx.translate(ox, oy);
+          ctx.fillStyle = '#8CF5E0';
+          ctx.strokeStyle = '#1E3C42';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(0, -11);
+          ctx.lineTo(3, 6);
+          ctx.lineTo(-3, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 6. Rotating 8-Petal Golden Lotus Shield (金莲护盾)
+      if (player.shieldTimer > 0) {
+        const pulse = 1 + Math.sin(time * 7) * 0.04;
+        const fade = player.shieldTimer < 2.5 ? 0.45 + 0.55 * Math.sin(time * 22) : 1;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.25, fade);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = 'rgba(231, 185, 90, 0.14)';
+        ctx.beginPath();
+        ctx.arc(0, -2, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#F5CF74';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(0, -2, 33, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 8 rotating lotus petals around perimeter
+        ctx.rotate(time * 1.4);
+        ctx.fillStyle = 'rgba(255, 238, 174, 0.78)';
+        for (let k = 0; k < 8; k++) {
+          ctx.save();
+          ctx.rotate((k * Math.PI) / 4);
+          ctx.beginPath();
+          ctx.moveTo(0, -29);
+          ctx.quadraticCurveTo(-4, -36, 0, -40);
+          ctx.quadraticCurveTo(4, -36, 0, -29);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  /** Draw zero-GC particles, shockwave rings, speed lines, floating callouts, and realm banner */
+  function drawEffects(ctx, game) {
+    const W = DG.Config.worldW;
+    const H = game.viewH;
+    const camY = game.camY;
+    const time = game.time;
+
+    // 1. Expanding shockwave rings
+    for (let i = 0; i < game.rings.length; i++) {
+      const r = game.rings[i];
+      const sy = worldToScreenY(r.y, camY, H);
+      const t = 1 - r.life / r.maxLife;
+      const rad = 10 + (r.maxR - 10) * (1 - (1 - t) * (1 - t));
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - t) * 0.85;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 3.2 * (1 - t) + 0.8;
+      ctx.beginPath();
+      ctx.arc(r.x, sy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Pooled particles
+    const pool = game.particles;
+    for (let i = 0; i < pool.length; i++) {
+      const p = pool[i];
+      if (!p.active) continue;
+      const sy = worldToScreenY(p.y, camY, H);
+      if (sy < -20 || sy > H + 20) continue;
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, sy, p.size * (0.45 + 0.55 * alpha), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. High-speed vertical wind lines during Gourd Dash / Wind-Sword flight
+    if (game.player.gourdTimer > 0 || game.player.windSwordTimer > 0) {
+      const isGourd = game.player.gourdTimer > 0;
+      ctx.save();
+      ctx.strokeStyle = isGourd ? 'rgba(246, 212, 118, 0.42)' : 'rgba(140, 240, 221, 0.34)';
+      ctx.lineWidth = isGourd ? 2.2 : 1.5;
+      for (let i = 0; i < 14; i++) {
+        const lx = i < 7 ? 8 + i * 11 : W - 8 - (i - 7) * 11;
+        const ly = ((time * (isGourd ? 1500 : 980) + i * 113) % (H + 120)) - 60;
+        const len = isGourd ? 78 : 50;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx, ly + len);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. Floating callout inscriptions (crisp dark-ink stroke for high contrast on both bright & dark skies)
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.lineJoin = 'round';
+    ctx.miterLimit = 2;
+    ctx.font = 'bold 16px "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", serif';
+    for (let i = 0; i < game.callouts.length; i++) {
+      const c = game.callouts[i];
+      const sy = worldToScreenY(c.y, camY, H);
+      const a = Math.min(1, (c.life / c.maxLife) * 1.6);
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = 'rgba(18, 30, 36, 0.92)';
+      ctx.lineWidth = 3.8;
+      ctx.strokeText(c.text, c.x, sy);
+      ctx.fillStyle = c.color;
+      ctx.fillText(c.text, c.x, sy);
+    }
+    ctx.restore();
+
+    // 5. Realm Breakthrough Fanfare Scroll Banner (突破境界大横幅)
+    if (game.banner && game.banner.timer > 0) {
+      const b = game.banner;
+      const elapsed = b.duration - b.timer;
+      const enter = Math.min(1, elapsed / 0.28);
+      const exit = Math.min(1, b.timer / 0.42);
+      const alpha = enter * exit;
+      const slideY = 112 + (1 - enter) * -22;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const bw = 292;
+      const bh = 66;
+      const bx = (W - bw) * 0.5;
+
+      // Xuan-ink silk scroll ribbon backdrop
+      ctx.fillStyle = 'rgba(22, 35, 42, 0.88)';
+      roundRectPath(ctx, bx, slideY, bw, bh, 12);
+      ctx.fill();
+
+      ctx.strokeStyle = '#E7B95A';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, bx + 2, slideY + 2, bw - 4, bh - 4, 10);
+      ctx.stroke();
+
+      // Square Cinnabar Seal on left
+      ctx.fillStyle = '#C84336';
+      roundRectPath(ctx, bx + 14, slideY + 13, 40, 40, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#FAF5E8';
+      ctx.lineWidth = 1.2;
+      roundRectPath(ctx, bx + 17, slideY + 16, 34, 34, 4);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FAF5E8';
+      ctx.font = 'bold 14px "STKaiti", "KaiTi", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(b.seal, bx + 34, slideY + 38);
+
+      // Realm Title & Sub
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#F6D884';
+      ctx.font = 'bold 21px "STKaiti", "KaiTi", "PingFang SC", serif';
+      ctx.fillText(`突破 · ${b.title}`, bx + 66, slideY + 33);
+
+      ctx.fillStyle = 'rgba(235, 245, 242, 0.88)';
+      ctx.font = '500 12.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(b.sub, bx + 66, slideY + 53);
+
+      ctx.restore();
+    }
+  }
+
+  /** Main frame render entry */
+  function renderFrame(ctx, game, alpha) {
+    const W = DG.Config.worldW;
+    const H = game.viewH;
+    const P = DG.Physics;
+
+    // Interpolated player render position
+    const dxInterp = P.wrappedDelta(game.player.prevX, game.player.x);
+    const rx = P.wrapX(game.player.prevX + dxInterp * alpha);
+    const ry = game.player.prevY + (game.player.y - game.player.prevY) * alpha;
+
+    const meters = Math.max(0, (game.maxY - DG.Config.startY) / DG.Config.pxPerMeter);
+    const theme = sampleSkyTheme(meters);
+
+    // Trauma quadratic camera shake & subtle boost zoom
+    const shakePx = 14 * game.trauma * game.trauma;
+    const sx = shakePx * Math.sin(game.time * 73);
+    const sy = shakePx * Math.cos(game.time * 91);
+
+    ctx.save();
+    drawBackground(ctx, game, theme, meters);
+
+    ctx.translate(W * 0.5 + sx, H * 0.5 + sy);
+    ctx.scale(game.camZoom, game.camZoom);
+    ctx.translate(-W * 0.5, -H * 0.5);
+
+    drawPortals(ctx, game);
+    drawPlatforms(ctx, game);
+    drawPowerups(ctx, game);
+    drawEnemies(ctx, game);
+    drawProjectiles(ctx, game);
+    drawPlayer(ctx, game, rx, ry);
+    drawEffects(ctx, game);
+
+    ctx.restore();
+
+    return theme;
+  }
+
+  DG.Render = {
+    sampleSkyTheme,
+    renderFrame
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+
+/* === card.js === */
+(function (root) {
+  'use strict';
+  const DG = (root.DoodleGame = root.DoodleGame || {});
+
+  /**
+   * Deterministic, completely honest rank & challenge copy (ZERO fake percentages!).
+   */
+  function getRankMeta(meters, slainCount) {
+    const C = DG.Config;
+    const m = Math.max(0, Math.floor(meters || 0));
+    const slain = Math.max(0, Math.floor(slainCount || 0));
+    const realm = C.getRealmForMeters(m);
+    let chosen = C.RANKS[C.RANKS.length - 1];
+    for (let i = 0; i < C.RANKS.length; i++) {
+      if (m >= C.RANKS[i].minMeters) {
+        chosen = C.RANKS[i];
+        break;
+      }
+    }
+    const taunt =
+      `御剑直上 ${m}m 登临【${realm.name}】！` +
+      (slain > 0 ? `沿途剑斩 ${slain} 尊天魔，` : '') +
+      `谁敢来破此登仙纪录？`;
+
+    return {
+      tier: chosen.tier,
+      title: chosen.title,
+      seal: chosen.seal,
+      color: chosen.color,
+      accent: chosen.accent,
+      quote: chosen.quote,
+      realmName: realm.name,
+      realmStage: realm.stage,
+      taunt
+    };
+  }
+
+  /**
+   * Render a crisp 750x1000 Song-era celadon-gold hanging scroll battle report card
+   * entirely offline on Canvas 2D (zero external assets, zero fake percentiles).
+   */
+  function renderBattleScroll(stats) {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 750;
+    canvas.height = 1000;
+    const ctx = canvas.getContext('2d');
+    const C = DG.Config;
+
+    const meters = Math.max(0, Math.floor(stats.meters || 0));
+    const score = Math.max(0, Math.floor(stats.score || 0));
+    const best = Math.max(meters, Math.floor(stats.bestMeters || 0));
+    const slain = Math.max(0, Math.floor(stats.slain || 0));
+    const warps = Math.max(0, Math.floor(stats.warps || 0));
+    const modeLabel = stats.modeLabel || '凡尘登仙';
+    const rank = getRankMeta(meters, slain);
+    const realm = C.getRealmForMeters(meters);
+
+    // 1. Scroll silk border & Xuan paper base
+    ctx.fillStyle = '#24363C';
+    ctx.fillRect(0, 0, 750, 1000);
+
+    // Outer brocade frame
+    const frameGrad = ctx.createLinearGradient(0, 0, 0, 1000);
+    frameGrad.addColorStop(0, '#37535A');
+    frameGrad.addColorStop(0.5, '#253940');
+    frameGrad.addColorStop(1, '#1A292E');
+    ctx.fillStyle = frameGrad;
+    ctx.fillRect(14, 14, 722, 972);
+
+    // Inner Xuan paper scroll surface
+    const paperGrad = ctx.createLinearGradient(0, 42, 0, 958);
+    paperGrad.addColorStop(0, '#ECE7D9');
+    paperGrad.addColorStop(0.5, '#F5F1E6');
+    paperGrad.addColorStop(1, '#E6DFCE');
+    ctx.fillStyle = paperGrad;
+    ctx.fillRect(36, 36, 678, 928);
+
+    // Delicate double gold border
+    ctx.strokeStyle = '#C9A151';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(46, 46, 658, 908);
+    ctx.strokeStyle = 'rgba(62, 101, 107, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(54, 54, 642, 892);
+
+    // 2. Realm miniature sky painting window
+    const skyX = 72;
+    const skyY = 82;
+    const skyW = 606;
+    const skyH = 310;
+    const rgb = (arr) => `rgb(${arr[0]},${arr[1]},${arr[2]})`;
+    const sg = ctx.createLinearGradient(0, skyY, 0, skyY + skyH);
+    sg.addColorStop(0, rgb(realm.skyTop));
+    sg.addColorStop(0.55, rgb(realm.skyMid));
+    sg.addColorStop(1, rgb(realm.skyBot));
+    ctx.fillStyle = sg;
+    ctx.fillRect(skyX, skyY, skyW, skyH);
+
+    // Celestial moon / sun halo
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(skyX, skyY, skyW, skyH);
+    ctx.clip();
+
+    ctx.fillStyle = 'rgba(255, 244, 212, 0.25)';
+    ctx.beginPath();
+    ctx.arc(540, 178, 72, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 246, 224, 0.85)';
+    ctx.beginPath();
+    ctx.arc(540, 178, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ink mountain silhouettes
+    ctx.fillStyle = rgb(realm.mountainFar);
+    ctx.beginPath();
+    ctx.moveTo(skyX, skyY + skyH);
+    ctx.quadraticCurveTo(180, 230, 310, 295);
+    ctx.quadraticCurveTo(450, 210, 580, 278);
+    ctx.lineTo(skyX + skyW, 250);
+    ctx.lineTo(skyX + skyW, skyY + skyH);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = rgb(realm.mountainNear);
+    ctx.beginPath();
+    ctx.moveTo(skyX, skyY + skyH);
+    ctx.quadraticCurveTo(210, 285, 360, 330);
+    ctx.quadraticCurveTo(510, 265, skyX + skyW, 318);
+    ctx.lineTo(skyX + skyW, skyY + skyH);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stylized jade flying sword streak across painting
+    ctx.strokeStyle = 'rgba(109, 226, 200, 0.8)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(140, 270);
+    ctx.quadraticCurveTo(320, 205, 510, 160);
+    ctx.stroke();
+
+    // Flowing cloud accents
+    ctx.fillStyle = 'rgba(248, 245, 236, 0.72)';
+    const drawCloud = (cx, cy, s) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24 * s, 0, Math.PI * 2);
+      ctx.arc(cx - 24 * s, cy + 5 * s, 18 * s, 0, Math.PI * 2);
+      ctx.arc(cx + 25 * s, cy + 6 * s, 17 * s, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawCloud(210, 342, 1.0);
+    drawCloud(480, 355, 1.15);
+    ctx.restore();
+
+    ctx.strokeStyle = '#B9924A';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(skyX, skyY, skyW, skyH);
+
+    // 3. Title & Mode Header inside painting top-left
+    ctx.fillStyle = realm.textDark ? '#1A282E' : '#F6F1E3';
+    ctx.font = 'bold 42px "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('御剑登仙步步高', 96, 146);
+
+    ctx.font = '600 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = realm.textDark ? 'rgba(26,40,46,0.78)' : 'rgba(246,241,227,0.85)';
+    ctx.fillText(`登仙画卷 · ${modeLabel}`, 98, 182);
+
+    // 4. Cinnabar Realm Seal Stamp (朱砂大印)
+    const sealX = 556;
+    const sealY = 434;
+    ctx.save();
+    ctx.translate(sealX, sealY);
+    ctx.rotate(-0.07);
+    ctx.fillStyle = '#C84336';
+    ctx.fillRect(-48, -48, 96, 96);
+    ctx.strokeStyle = '#F5F1E6';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-42, -42, 84, 84);
+    ctx.fillStyle = '#F5F1E6';
+    ctx.font = 'bold 34px "STKaiti", "KaiTi", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(realm.seal[0] || '仙', -18, -16);
+    ctx.fillText(realm.seal[1] || '尊', 18, -16);
+    ctx.fillText('之', -18, 20);
+    ctx.fillText('印', 18, 20);
+    ctx.restore();
+
+    // 5. Primary Altitude & Rank
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#536A70';
+    ctx.font = '600 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('本局登仙高度', 84, 444);
+
+    ctx.fillStyle = '#1A282E';
+    ctx.font = 'bold 86px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(`${meters}m`, 80, 526);
+
+    ctx.fillStyle = '#B63E32';
+    ctx.font = 'bold 34px "STKaiti", "KaiTi", "PingFang SC", serif';
+    ctx.fillText(`【${realm.name} · ${rank.title}】`, 80, 582);
+
+    // Divider line
+    ctx.strokeStyle = 'rgba(185, 146, 74, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(80, 612);
+    ctx.lineTo(670, 612);
+    ctx.stroke();
+
+    // 6. Four Honest Stat Tiles
+    const tiles = [
+      { label: '仙途总分', val: String(score) },
+      { label: '最高纪录', val: `${best}m` },
+      { label: '斩妖破劫', val: `${slain} 尊` },
+      { label: '太极穿阵', val: `${warps} 次` }
+    ];
+    for (let i = 0; i < tiles.length; i++) {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const tx = 80 + col * 304;
+      const ty = 640 + row * 102;
+      ctx.fillStyle = 'rgba(142, 186, 176, 0.16)';
+      ctx.fillRect(tx, ty, 284, 84);
+      ctx.strokeStyle = 'rgba(62, 101, 107, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(tx, ty, 284, 84);
+
+      ctx.fillStyle = '#4B646B';
+      ctx.font = '600 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(tiles[i].label, tx + 22, ty + 32);
+
+      ctx.fillStyle = '#1A282E';
+      ctx.font = 'bold 30px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(tiles[i].val, tx + 22, ty + 68);
+    }
+
+    // 7. Quote & Footer
+    ctx.fillStyle = '#395259';
+    ctx.font = '600 23px "STKaiti", "KaiTi", "PingFang SC", serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`「 ${rank.quote} 」`, 375, 888);
+
+    ctx.fillStyle = '#758A8F';
+    ctx.font = '500 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('宋唐青瓷水墨 · 120Hz 御剑登仙街机 · 零外链纯手绘', 375, 932);
+
+    return canvas;
+  }
+
+  DG.Card = {
+    getRankMeta,
+    renderBattleScroll
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+
+/* === engine.js === */
+(function (root) {
+  'use strict';
+  const DG = (root.DoodleGame = root.DoodleGame || {});
+  if (typeof document === 'undefined') return;
+
+  const $ = (id) => document.getElementById(id);
+
+  const canvas = $('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const frameEl = $('stage-frame');
+
+  // HUD & Overlays
+  const hudEl = $('hud');
+  const hudRealmSeal = $('hud-realm-seal');
+  const hudAltitude = $('hud-altitude');
+  const hudRealmName = $('hud-realm-name');
+  const hudScore = $('hud-score');
+  const hudBest = $('hud-best');
+  const hudBuff = $('hud-buff');
+  const hudBuffLabel = $('hud-buff-label');
+  const hudBuffBar = $('hud-buff-bar');
+  const hudTip = $('hud-tip');
+
+  const btnAuto = $('btn-auto');
+  const btnMute = $('btn-mute');
+  const btnTitleMute = $('btn-title-mute');
+  const btnPause = $('btn-pause');
+  const btnFire = $('btn-fire');
+  const btnStart = $('btn-start');
+  const iconSoundOn = $('icon-sound-on');
+  const iconSoundOff = $('icon-sound-off');
+  const iconTitleSoundOn = $('icon-title-sound-on');
+  const iconTitleSoundOff = $('icon-title-sound-off');
+
+  const overlayTitle = $('overlay-title');
+  const titleBestText = $('title-best-text');
+  const modeSelector = $('mode-selector');
+
+  const modalPause = $('modal-pause');
+  const pauseMeta = $('pause-meta');
+  const btnResume = $('btn-resume');
+  const btnPauseRestart = $('btn-pause-restart');
+  const btnPauseHome = $('btn-pause-home');
+
+  const modalGameOver = $('modal-gameover');
+  const goNewBest = $('go-new-best');
+  const goRankTitle = $('go-rank-title');
+  const goRealmLine = $('go-realm-line');
+  const goSeal = $('go-seal');
+  const goMeters = $('go-meters');
+  const goScore = $('go-score');
+  const goBest = $('go-best');
+  const goSlain = $('go-slain');
+  const goWarps = $('go-warps');
+  const goQuote = $('go-quote');
+  const btnReplay = $('btn-replay');
+  const btnExportCard = $('btn-export-card');
+  const btnGoHome = $('btn-go-home');
+
+  const modalScroll = $('modal-scroll');
+  const scrollPreviewImg = $('scroll-preview-img');
+  const btnScrollClose = $('btn-scroll-close');
+  const btnScrollDownload = $('btn-scroll-download');
+  const btnScrollBack = $('btn-scroll-back');
+
+  const C = DG.Config;
+  const P = DG.Physics;
+  const G = DG.Generator;
+
+  // Persistent localStorage state
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(C.storageKey);
+      if (!raw) return { bestMeters: 0, bestScore: 0, muted: false, modeId: 'standard', autoAim: true };
+      const parsed = JSON.parse(raw);
+      return {
+        bestMeters: Number(parsed.bestMeters) || 0,
+        bestScore: Number(parsed.bestScore) || 0,
+        muted: !!parsed.muted,
+        modeId: C.MODES[parsed.modeId] ? parsed.modeId : 'standard',
+        autoAim: parsed.autoAim !== false
+      };
+    } catch {
+      return { bestMeters: 0, bestScore: 0, muted: false, modeId: 'standard', autoAim: true };
+    }
+  }
+
+  function writeSave() {
+    try {
+      localStorage.setItem(
+        C.storageKey,
+        JSON.stringify({
+          bestMeters: save.bestMeters,
+          bestScore: save.bestScore,
+          muted: save.muted,
+          modeId: game.modeId,
+          autoAim: game.autoAim
+        })
+      );
+    } catch {}
+  }
+
+  const save = loadSave();
+
+  // Zero-GC Particle Pool (240 particles)
+  function createParticlePool(count) {
+    const arr = new Array(count);
+    for (let i = 0; i < count; i++) {
+      arr[i] = { active: false, x: 0, y: 0, vx: 0, vy: 0, size: 3, color: '#fff', life: 0, maxLife: 0.3 };
+    }
+    return arr;
+  }
+
+  const game = {
+    state: 'title', // 'title' | 'playing' | 'paused' | 'gameover'
+    modeId: save.modeId,
+    autoAim: save.autoAim,
+    viewH: C.baseH,
+    dpr: 1,
+    time: 0,
+    playElapsed: 0,
+    hitStop: 0,
+    trauma: 0,
+    camY: 0,
+    camZoom: 1,
+    maxY: C.startY,
+    meters: 0,
+    score: 0,
+    bonusScore: 0,
+    bestMeters: save.bestMeters,
+    passedRecord: false,
+    bounceCount: 0,
+    slainCount: 0,
+    warpsUsed: 0,
+    realmIndex: 0,
+    manualShootCooldown: 0,
+    autoShootCooldown: 0,
+    banner: null,
+    world: null,
+    player: null,
+    particles: createParticlePool(240),
+    particleCursor: 0,
+    rings: [],
+    callouts: [],
+    lastCardDataUrl: '',
+
+    addTrauma(amount) {
+      this.trauma = Math.min(1, this.trauma + amount);
+    },
+
+    spawnParticle(x, y, vx, vy, size, color, life) {
+      const p = this.particles[this.particleCursor];
+      this.particleCursor = (this.particleCursor + 1) % this.particles.length;
+      p.active = true;
+      p.x = x;
+      p.y = y;
+      p.vx = vx;
+      p.vy = vy;
+      p.size = size;
+      p.color = color;
+      p.life = life;
+      p.maxLife = life;
+    },
+
+    spawnBurst(x, y, count, color, speed, life) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const sp = speed * (0.45 + Math.random() * 0.75);
+        this.spawnParticle(
+          x,
+          y,
+          Math.cos(ang) * sp,
+          Math.sin(ang) * sp,
+          2.6 + Math.random() * 3.0,
+          color,
+          life * (0.7 + Math.random() * 0.45)
+        );
+      }
+    },
+
+    spawnRing(x, y, color, maxR) {
+      this.rings.push({ x, y, color, maxR: maxR || 52, life: 0.34, maxLife: 0.34 });
+    },
+
+    addCallout(x, y, text, color) {
+      this.callouts.push({
+        x: P.clamp(x, 62, C.worldW - 62),
+        y,
+        text,
+        color: color || '#FFF4D4',
+        life: 0.95,
+        maxLife: 0.95
+      });
+    }
+  };
+
+  // Input state (Relative Drag + Hold Fallback + Keyboard + Multi-touch Zero-Conflict Fire)
+  const input = {
+    keysLeft: false,
+    keysRight: false,
+    movePointerId: null,
+    downX: 0,
+    downY: 0,
+    lastX: 0,
+    downTime: 0,
+    isDragging: false,
+    holdDir: 0,
+    dragDelta: 0,
+    fromDrag: false
+  };
+
+  function createPlayer(mode) {
+    const p = {
+      x: 195,
+      y: C.startY + 34,
+      prevX: 195,
+      prevY: C.startY + 34,
+      vx: 0,
+      vy: C.bounceVy * 0.95,
+      facing: 1,
+      sx: 1,
+      sy: 1,
+      syVel: 0,
+      gourdTimer: 0,
+      windSwordTimer: 0,
+      shieldTimer: mode && mode.startShield ? C.shieldDuration : 0,
+      invulnTimer: 0,
+      castAnim: 0,
+      flipTimer: 0,
+      warpTimer: 0,
+      warpFromX: 0,
+      warpFromY: 0,
+      warpToX: 0,
+      warpToY: 0,
+      knockedOut: false,
+      ribbons: null
+    };
+    P.stepRibbons(p, 1 / 60, 0);
+    return p;
+  }
+
+  function initWorld(seed) {
+    const mode = C.getMode(game.modeId);
+    const s = seed || ((Date.now() & 0xfffffff) ^ 0x270827);
+    game.world = G.createWorldState(s, C, mode.id);
+    G.generateUpTo(game.world, C.startY + 2600, C);
+    game.player = createPlayer(mode);
+    game.camY = 0;
+    game.camZoom = 1;
+    game.maxY = C.startY;
+    game.meters = 0;
+    game.score = 0;
+    game.bonusScore = 0;
+    game.passedRecord = false;
+    game.bounceCount = 0;
+    game.slainCount = 0;
+    game.warpsUsed = 0;
+    game.realmIndex = 0;
+    game.playElapsed = 0;
+    game.hitStop = 0;
+    game.trauma = 0;
+    game.banner = null;
+    game.rings.length = 0;
+    game.callouts.length = 0;
+    for (let i = 0; i < game.particles.length; i++) game.particles[i].active = false;
+    input.dragDelta = 0;
+    input.holdDir = 0;
+    input.movePointerId = null;
+    input.isDragging = false;
+  }
+
+  function resizeCanvas() {
+    const rect = frameEl.getBoundingClientRect();
+    const cw = Math.max(240, rect.width);
+    const ch = Math.max(420, rect.height);
+    game.viewH = P.clamp(Math.round((C.worldW * ch) / cw), C.minViewH, C.maxViewH);
+    game.dpr = Math.min(2, window.devicePixelRatio || 1);
+
+    canvas.width = Math.round(C.worldW * game.dpr);
+    canvas.height = Math.round(game.viewH * game.dpr);
+    ctx.setTransform(game.dpr, 0, 0, game.dpr, 0, 0);
+  }
+
+  function syncAudioUI() {
+    const muted = DG.Audio.isMuted();
+    iconSoundOn.classList.toggle('hidden', muted);
+    iconSoundOff.classList.toggle('hidden', !muted);
+    iconTitleSoundOn.classList.toggle('hidden', muted);
+    iconTitleSoundOff.classList.toggle('hidden', !muted);
+  }
+
+  function syncAutoUI() {
+    btnAuto.classList.toggle('active', game.autoAim);
+  }
+
+  function syncModeUI() {
+    const cards = modeSelector.querySelectorAll('.mode-card');
+    cards.forEach((btn) => {
+      const sel = btn.dataset.mode === game.modeId;
+      btn.classList.toggle('selected', sel);
+      btn.setAttribute('aria-checked', sel ? 'true' : 'false');
+    });
+  }
+
+  function syncTitleRecord() {
+    const realm = C.getRealmForMeters(save.bestMeters);
+    titleBestText.textContent = `最高 ${save.bestMeters}m · ${realm.name}`;
+  }
+
+  function updateHudDOM() {
+    const realm = C.REALMS[game.realmIndex] || C.REALMS[0];
+    hudRealmSeal.textContent = realm.seal;
+    hudAltitude.textContent = `${game.meters}m`;
+    hudRealmName.textContent = realm.name;
+    hudScore.textContent = `灵分 ${game.score}`;
+    hudBest.textContent = `纪录 ${Math.max(game.bestMeters, game.meters)}m`;
+
+    const pl = game.player;
+    if (pl.gourdTimer > 0) {
+      hudBuff.classList.remove('hidden');
+      hudBuffLabel.textContent = '聚风葫芦';
+      hudBuffBar.style.width = `${Math.round((pl.gourdTimer / C.gourdDashDuration) * 100)}%`;
+    } else if (pl.windSwordTimer > 0) {
+      hudBuff.classList.remove('hidden');
+      hudBuffLabel.textContent = '御剑乘风';
+      hudBuffBar.style.width = `${Math.round((pl.windSwordTimer / C.windSwordDuration) * 100)}%`;
+    } else if (pl.shieldTimer > 0) {
+      hudBuff.classList.remove('hidden');
+      hudBuffLabel.textContent = '金莲护体';
+      hudBuffBar.style.width = `${Math.round((pl.shieldTimer / C.shieldDuration) * 100)}%`;
+    } else {
+      hudBuff.classList.add('hidden');
+    }
+
+    if (game.playElapsed > 3.6 || game.meters >= 35) {
+      hudTip.classList.add('faded');
+    }
+  }
+
+  function triggerRealmBreakthrough(newRealm) {
+    game.banner = {
+      seal: newRealm.seal,
+      title: newRealm.name,
+      sub: newRealm.bannerSub,
+      duration: 2.7,
+      timer: 2.7
+    };
+    game.player.invulnTimer = Math.max(game.player.invulnTimer, 0.55);
+    game.bonusScore += 200;
+    game.addTrauma(0.36);
+    game.spawnRing(game.player.x, game.player.y, '#E7B95A', 92);
+    game.spawnRing(game.player.x, game.player.y, '#6DE2C8', 68);
+    game.spawnBurst(game.player.x, game.player.y, 26, '#F6D884', 240, 0.58);
+    if (DG.Audio) DG.Audio.playRealmBreakthrough();
+
+    // Push away / banish nearby ink demons during realm breakthrough shockwave
+    for (let i = 0; i < game.world.enemies.length; i++) {
+      const e = game.world.enemies[i];
+      if (!e.alive || e.kind === 'thundercloud') continue;
+      if (Math.abs(e.y - game.player.y) < 150) {
+        e.alive = false;
+        game.spawnBurst(e.x, e.y, 12, '#6DE2C8', 170, 0.36);
+      }
+    }
+  }
+
+  function showTitleScreen() {
+    game.state = 'title';
+    initWorld(270927);
+    overlayTitle.classList.remove('hidden');
+    hudEl.classList.add('hidden');
+    btnFire.classList.add('hidden');
+    hudTip.classList.add('hidden');
+    modalPause.classList.add('hidden');
+    modalGameOver.classList.add('hidden');
+    modalScroll.classList.add('hidden');
+    syncTitleRecord();
+  }
+
+  function startRun() {
+    DG.Audio.unlock();
+    initWorld();
+    game.state = 'playing';
+    overlayTitle.classList.add('hidden');
+    modalPause.classList.add('hidden');
+    modalGameOver.classList.add('hidden');
+    modalScroll.classList.add('hidden');
+    hudEl.classList.remove('hidden');
+    btnFire.classList.remove('hidden');
+    hudTip.classList.remove('hidden');
+    hudTip.classList.remove('faded');
+    updateHudDOM();
+    if (DG.Audio) DG.Audio.playCloudBounce(2);
+  }
+
+  function pauseGame() {
+    if (game.state !== 'playing') return;
+    game.state = 'paused';
+    const realm = C.REALMS[game.realmIndex] || C.REALMS[0];
+    pauseMeta.textContent = `当前高度 ${game.meters}m · ${realm.name} · 灵分 ${game.score}`;
+    modalPause.classList.remove('hidden');
+  }
+
+  function resumeGame() {
+    if (game.state !== 'paused') return;
+    game.state = 'playing';
+    modalPause.classList.add('hidden');
+    lastTimeMs = performance.now();
+  }
+
+  function finishRun() {
+    if (game.state === 'gameover') return;
+    game.state = 'gameover';
+    btnFire.classList.add('hidden');
+    hudTip.classList.add('hidden');
+
+    const isNewBest = game.meters > save.bestMeters && game.meters > 0;
+    if (game.meters > save.bestMeters) save.bestMeters = game.meters;
+    if (game.score > save.bestScore) save.bestScore = game.score;
+    game.bestMeters = save.bestMeters;
+    writeSave();
+
+    const mode = C.getMode(game.modeId);
+    const rank = DG.Card.getRankMeta(game.meters, game.slainCount);
+    const realm = C.getRealmForMeters(game.meters);
+
+    goNewBest.classList.toggle('hidden', !isNewBest);
+    goRankTitle.textContent = rank.title;
+    goRealmLine.textContent = `登临 ${realm.name} · ${mode.label}`;
+    goSeal.textContent = realm.seal;
+    goMeters.textContent = `${game.meters}m`;
+    goScore.textContent = String(game.score);
+    goBest.textContent = `${save.bestMeters}m`;
+    goSlain.textContent = `${game.slainCount} 尊`;
+    goWarps.textContent = `${game.warpsUsed} 次`;
+    goQuote.textContent = `「 ${rank.quote} 」`;
+
+    modalGameOver.classList.remove('hidden');
+    if (!game.player.knockedOut && DG.Audio) DG.Audio.playGameOver();
+  }
+
+  function openBattleScroll() {
+    const mode = C.getMode(game.modeId);
+    const cardCanvas = DG.Card.renderBattleScroll({
+      meters: game.meters,
+      score: game.score,
+      bestMeters: save.bestMeters,
+      slain: game.slainCount,
+      warps: game.warpsUsed,
+      modeLabel: mode.label
+    });
+    if (!cardCanvas) return;
+    game.lastCardDataUrl = cardCanvas.toDataURL('image/png');
+    scrollPreviewImg.src = game.lastCardDataUrl;
+    modalScroll.classList.remove('hidden');
+  }
+
+  function downloadBattleScroll() {
+    if (!game.lastCardDataUrl) return;
+    const a = document.createElement('a');
+    a.href = game.lastCardDataUrl;
+    a.download = `御剑登仙步步高_${game.meters}m.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function screenToCanvasCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * C.worldW,
+      y: ((clientY - rect.top) / rect.height) * game.viewH
+    };
+  }
+
+  function manualFireAt(screenX, screenY) {
+    if (game.state !== 'playing' || game.manualShootCooldown > 0) return;
+    let wx = null;
+    let wy = null;
+    if (screenX != null && screenY != null) {
+      wx = screenX;
+      wy = game.camY + (game.viewH - screenY);
+    }
+    DG.Entities.fireQiDart(game, wx, wy, false);
+    game.manualShootCooldown = C.qiManualCooldown;
+  }
+
+  // === Pointer Controls (Relative Drag + Hold Fallback + Multi-Touch Tap-to-Shoot) ===
+  canvas.addEventListener('pointerdown', (ev) => {
+    DG.Audio.unlock();
+    if (game.state !== 'playing') return;
+    const pos = screenToCanvasCoords(ev.clientX, ev.clientY);
+
+    if (input.movePointerId === null) {
+      input.movePointerId = ev.pointerId;
+      input.downX = pos.x;
+      input.downY = pos.y;
+      input.lastX = pos.x;
+      input.downTime = performance.now();
+      input.isDragging = false;
+      input.holdDir = 0;
+      input.fromDrag = true;
+      try { canvas.setPointerCapture(ev.pointerId); } catch {}
+    } else {
+      // Second finger taps anywhere to shoot without disrupting steering!
+      manualFireAt(pos.x, pos.y);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (ev) => {
+    if (game.state !== 'playing' || ev.pointerId !== input.movePointerId) return;
+    const pos = screenToCanvasCoords(ev.clientX, ev.clientY);
+    const dx = pos.x - input.lastX;
+    input.lastX = pos.x;
+    if (!input.isDragging && Math.abs(pos.x - input.downX) > 7) {
+      input.isDragging = true;
+      input.holdDir = 0;
+    }
+    if (input.isDragging) {
+      input.dragDelta += dx * C.dragGain;
+    }
+  });
+
+  function releasePointer(ev) {
+    if (ev.pointerId !== input.movePointerId) return;
+    const elapsed = performance.now() - input.downTime;
+    const pos = screenToCanvasCoords(ev.clientX, ev.clientY);
+    const moved = Math.hypot(pos.x - input.downX, pos.y - input.downY);
+
+    // Short tap with tiny movement launches flying-sword qi dart!
+    if (game.state === 'playing' && !input.isDragging && elapsed < 190 && moved < 12) {
+      manualFireAt(pos.x, pos.y);
+    }
+    input.movePointerId = null;
+    input.isDragging = false;
+    input.holdDir = 0;
+  }
+
+  canvas.addEventListener('pointerup', releasePointer);
+  canvas.addEventListener('pointercancel', releasePointer);
+
+  // Keyboard Support
+  window.addEventListener('keydown', (ev) => {
+    if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') {
+      input.keysLeft = true;
+      input.fromDrag = false;
+    } else if (ev.code === 'ArrowRight' || ev.code === 'KeyD') {
+      input.keysRight = true;
+      input.fromDrag = false;
+    } else if (ev.code === 'Space' || ev.code === 'ArrowUp' || ev.code === 'KeyW') {
+      if (game.state === 'playing') {
+        ev.preventDefault();
+        manualFireAt(null, null);
+      } else if (game.state === 'title' && ev.code === 'Space') {
+        ev.preventDefault();
+        startRun();
+      }
+    } else if (ev.code === 'KeyP' || ev.code === 'Escape') {
+      if (game.state === 'playing') pauseGame();
+      else if (game.state === 'paused') resumeGame();
+    } else if ((ev.code === 'KeyR' || ev.code === 'Enter') && game.state === 'gameover') {
+      startRun();
+    }
+  });
+
+  window.addEventListener('keyup', (ev) => {
+    if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') input.keysLeft = false;
+    else if (ev.code === 'ArrowRight' || ev.code === 'KeyD') input.keysRight = false;
+  });
+
+  // UI Button Wiring
+  btnStart.addEventListener('click', () => startRun());
+  btnReplay.addEventListener('click', () => startRun());
+  btnPauseRestart.addEventListener('click', () => startRun());
+  btnResume.addEventListener('click', () => resumeGame());
+  btnPause.addEventListener('click', () => pauseGame());
+  btnPauseHome.addEventListener('click', () => showTitleScreen());
+  btnGoHome.addEventListener('click', () => showTitleScreen());
+  btnExportCard.addEventListener('click', () => openBattleScroll());
+  btnScrollClose.addEventListener('click', () => modalScroll.classList.add('hidden'));
+  btnScrollBack.addEventListener('click', () => modalScroll.classList.add('hidden'));
+  btnScrollDownload.addEventListener('click', () => downloadBattleScroll());
+
+  btnFire.addEventListener('pointerdown', (ev) => {
+    ev.stopPropagation();
+    DG.Audio.unlock();
+    manualFireAt(null, null);
+  });
+
+  function toggleMute() {
+    save.muted = DG.Audio.toggleMute();
+    writeSave();
+    syncAudioUI();
+  }
+
+  btnMute.addEventListener('click', toggleMute);
+  btnTitleMute.addEventListener('click', toggleMute);
+
+  btnAuto.addEventListener('click', () => {
+    game.autoAim = !game.autoAim;
+    writeSave();
+    syncAutoUI();
+    if (game.state === 'playing') {
+      game.addCallout(game.player.x, game.player.y + 34, game.autoAim ? '御剑锁敌 · 开' : '手动御剑 · 关', '#7CE8D1');
+    }
+  });
+
+  modeSelector.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.mode-card');
+    if (!btn || !btn.dataset.mode) return;
+    game.modeId = btn.dataset.mode;
+    writeSave();
+    syncModeUI();
+    DG.Audio.unlock();
+    DG.Audio.playCloudBounce(3);
+  });
+
+  // Auto-pause cleanly when tab loses focus
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && game.state === 'playing') pauseGame();
+  });
+  window.addEventListener('blur', () => {
+    if (game.state === 'playing') pauseGame();
+  });
+  window.addEventListener('resize', resizeCanvas);
+
+  // === 120Hz Physics Step ===
+  function stepEffects(dt) {
+    game.trauma = Math.max(0, game.trauma - 2.6 * dt);
+    if (game.banner) {
+      game.banner.timer -= dt;
+      if (game.banner.timer <= 0) game.banner = null;
+    }
+
+    for (let i = 0; i < game.particles.length; i++) {
+      const p = game.particles[i];
+      if (!p.active) continue;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy -= 360 * dt;
+      p.life -= dt;
+      if (p.life <= 0) p.active = false;
+    }
+
+    for (let i = game.rings.length - 1; i >= 0; i--) {
+      game.rings[i].life -= dt;
+      if (game.rings[i].life <= 0) game.rings.splice(i, 1);
+    }
+
+    for (let i = game.callouts.length - 1; i >= 0; i--) {
+      const c = game.callouts[i];
+      c.y += 42 * dt;
+      c.life -= dt;
+      if (c.life <= 0) game.callouts.splice(i, 1);
+    }
+  }
+
+  function stepTitleAttract(dt) {
+    game.time += dt;
+    const pl = game.player;
+    pl.prevX = pl.x;
+    pl.prevY = pl.y;
+    // Graceful hovering jump loop above starting auspicious cloud
+    const cycle = (game.time * 1.45) % 1;
+    const arc = 4 * cycle * (1 - cycle);
+    pl.x = 176 + Math.sin(game.time * 0.9) * 20;
+    pl.vx = Math.cos(game.time * 0.9) * 18;
+    pl.facing = pl.vx >= 0 ? 1 : -1;
+    pl.y = C.startY + 32 + arc * 105;
+    pl.vy = (1 - 2 * cycle) * 320;
+    P.stepSquash(pl, dt);
+    P.stepRibbons(pl, dt, game.time);
+
+    // Gently patrol moving sword platform in background preview
+    for (let i = 0; i < game.world.platforms.length; i++) {
+      const p = game.world.platforms[i];
+      if (p.vx) {
+        p.x += p.vx * dt;
+        if (p.x < p.minX || p.x > p.maxX) p.vx = -p.vx;
+      }
+    }
+    // Keep camera framed nicely on the opening mountain scene
+    game.camY = -120;
+    stepEffects(dt);
+  }
+
+  function stepPlaying(dt) {
+    game.time += dt;
+    game.playElapsed += dt;
+    if (game.manualShootCooldown > 0) game.manualShootCooldown = Math.max(0, game.manualShootCooldown - dt);
+    if (game.autoShootCooldown > 0) game.autoShootCooldown = Math.max(0, game.autoShootCooldown - dt);
+
+    // Hold left/right fallback if finger stays steady > 120ms
+    if (input.movePointerId !== null && !input.isDragging && performance.now() - input.downTime > 125) {
+      input.holdDir = input.downX < C.worldW * 0.5 ? -1 : 1;
+    }
+
+    const keyDir = (input.keysRight ? 1 : 0) - (input.keysLeft ? 1 : 0);
+    const stepInput = {
+      dragDelta: input.dragDelta,
+      dir: keyDir !== 0 ? keyDir : input.holdDir,
+      fromDrag: input.fromDrag
+    };
+
+    const pl = game.player;
+    pl.prevX = pl.x;
+    pl.prevY = pl.y;
+
+    if (!pl.knockedOut) {
+      P.stepPlayer(pl, stepInput, dt, C);
+      input.dragDelta = stepInput.dragDelta;
+      DG.Entities.stepWorldEntities(game, dt);
+    } else {
+      // Knocked out tumble downward
+      pl.vy = Math.max(pl.vy - C.gravity * dt, -C.fallMaxVy);
+      pl.x = P.wrapX(pl.x + pl.vx * dt);
+      pl.y += pl.vy * dt;
+    }
+
+    P.stepSquash(pl, dt);
+    P.stepRibbons(pl, dt, game.time);
+
+    // Monotonic camera ascent with dynamic look-ahead pivot during boosts
+    const boosting = pl.gourdTimer > 0 || pl.windSwordTimer > 0;
+    const pivot = boosting ? C.camPivotBoost : C.camPivotNormal;
+    const desiredCamY = pl.y - game.viewH * pivot;
+    if (desiredCamY > game.camY) {
+      game.camY += (desiredCamY - game.camY) * Math.min(1, 22 * dt);
+    }
+    const targetZoom = pl.gourdTimer > 0 ? 0.945 : pl.windSwordTimer > 0 ? 0.97 : 1.0;
+    game.camZoom += (targetZoom - game.camZoom) * Math.min(1, 7 * dt);
+
+    // Track altitude, score, personal record crossing, and realm breakthroughs
+    if (pl.y > game.maxY) {
+      game.maxY = pl.y;
+      const newMeters = Math.floor(Math.max(0, (game.maxY - C.startY) / C.pxPerMeter));
+      if (newMeters > game.meters) {
+        game.meters = newMeters;
+        const mode = C.getMode(game.modeId);
+        game.score = Math.floor((game.meters * 10 + game.bonusScore) * mode.scoreMult);
+
+        // Personal best crossed celebration!
+        if (!game.passedRecord && game.bestMeters >= 30 && game.meters > game.bestMeters) {
+          game.passedRecord = true;
+          game.addCallout(C.worldW * 0.5, pl.y + 42, '破纪录飞升!', '#E7B95A');
+          game.spawnBurst(C.worldW * 0.5, pl.y + 10, 20, '#E7B95A', 210, 0.5);
+          if (DG.Audio) DG.Audio.playRealmBreakthrough();
+        }
+
+        // Check Realm Breakthrough!
+        const nextRealm = C.getRealmForMeters(game.meters);
+        if (nextRealm.index > game.realmIndex) {
+          game.realmIndex = nextRealm.index;
+          triggerRealmBreakthrough(nextRealm);
+        }
+      }
+    } else {
+      const mode = C.getMode(game.modeId);
+      game.score = Math.floor((game.meters * 10 + game.bonusScore) * mode.scoreMult);
+    }
+
+    // Stream new guaranteed-reachable world ahead & cull old entities below
+    if (game.world.generatedY < game.camY + game.viewH + 1600) {
+      G.generateUpTo(game.world, game.camY + game.viewH + 2200, C);
+      G.cullBelow(game.world, game.camY - 220);
+    }
+
+    stepEffects(dt);
+
+    // Fall termination check
+    if (pl.y < game.camY - C.fallGracePx) {
+      finishRun();
+    }
+  }
+
+  // Main Animation Loop (120Hz Fixed Timestep Accumulator + Render Interpolation)
+  let lastTimeMs = performance.now();
+  let accumulator = 0;
+  let hudTick = 0;
+
+  function tick(nowMs) {
+    const rawDt = Math.min(0.05, Math.max(0, (nowMs - lastTimeMs) / 1000));
+    lastTimeMs = nowMs;
+
+    if (game.state === 'playing') {
+      if (game.hitStop > 0) {
+        game.hitStop = Math.max(0, game.hitStop - rawDt);
+        stepEffects(rawDt * 0.5);
+      } else {
+        accumulator += rawDt;
+        while (accumulator >= P.FIXED_DT) {
+          stepPlaying(P.FIXED_DT);
+          accumulator -= P.FIXED_DT;
+          if (game.state !== 'playing') {
+            accumulator = 0;
+            break;
+          }
+        }
+      }
+      hudTick += rawDt;
+      if (hudTick >= 0.06) {
+        hudTick = 0;
+        updateHudDOM();
+      }
+    } else if (game.state === 'title') {
+      stepTitleAttract(rawDt);
+    } else if (game.state === 'gameover') {
+      stepEffects(rawDt);
+    }
+
+    const alpha = game.state === 'playing' ? accumulator / P.FIXED_DT : 1;
+    DG.Render.renderFrame(ctx, game, alpha);
+    requestAnimationFrame(tick);
+  }
+
+  // Boot
+  DG.Audio.setMuted(save.muted);
+  resizeCanvas();
+  syncAudioUI();
+  syncAutoUI();
+  syncModeUI();
+  showTitleScreen();
+  requestAnimationFrame(tick);
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+  </script>
+
+<!-- MOBILE_HUB_ADAPTER -->
+<style>
+  html, body { overscroll-behavior-y: contain; -webkit-tap-highlight-color: transparent; }
+  #mh-back-tab {
+    position: fixed; left: 0; top: 52%; z-index: 2147483647;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 7px 10px 7px 7px; border-radius: 0 999px 999px 0;
+    background: rgba(14, 18, 28, 0.78); color: #f6f8fb;
+    border: 1px solid rgba(255, 255, 255, 0.24); border-left: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font: 600 12px/1 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-decoration: none; touch-action: none; user-select: none; opacity: 0.82;
+    transition: opacity .15s ease;
+  }
+  #mh-back-tab:active { opacity: 1; transform: scale(0.96); }
+</style>
+<a id="mh-back-tab" href="../index.html" aria-label="返回游戏大厅">‹ 大厅</a>
+<script>
+(function(){
+  const tab = document.getElementById('mh-back-tab');
+  if (!tab) return;
+  let dragging = false, moved = false, startY = 0, startTop = 0;
+  tab.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = false; startY = e.clientY;
+    startTop = tab.getBoundingClientRect().top;
+    tab.setPointerCapture(e.pointerId);
+  });
+  tab.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    if (moved) {
+      const nextTop = Math.max(56, Math.min(window.innerHeight - 64, startTop + dy));
+      tab.style.top = nextTop + 'px';
+    }
+  });
+  tab.addEventListener('pointerup', () => { dragging = false; });
+  tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+})();
+</script>
+</body>
+</html>
