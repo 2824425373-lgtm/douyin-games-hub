@@ -195,13 +195,20 @@ button:disabled {
   min-width: 0;
 }
 
+.pt-stage-slot {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
 /* ===== 顶部常驻模式切换胶囊与琴音开关 ===== */
 .pt-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 10px 12px 6px;
+  padding: 7px 12px 4px;
   min-width: 0;
 }
 
@@ -320,45 +327,45 @@ button:disabled {
 }
 
 /* ==========================================================================
-   MODE A: 信息流卡面 (Douyin Feed Interest Card — Fits 390×844 Above the Fold)
+   MODE A: 信息流卡面 (Douyin Feed Interest Card — Fits 375×667 & 390×760 Above the Fold)
    ========================================================================== */
 .pt-card-view {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 6px 14px 16px;
-  gap: 10px;
+  padding: 4px 12px 10px;
+  gap: 7px;
   min-width: 0;
 }
 
 .pt-card-hero {
   display: flex;
-  align-items: stretch;
-  gap: 12px;
-  padding: 4px 2px 2px;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 2px 0;
   min-width: 0;
 }
 
 /* 3:4 假面主角鎏金双框立绘 */
 .pt-portrait-frame {
   position: relative;
-  width: 92px;
-  height: 123px;
+  width: 64px;
+  height: 85px;
   flex-shrink: 0;
-  padding: 2.5px;
-  border-radius: 10px;
+  padding: 2px;
+  border-radius: 9px;
   border: 1.5px solid rgba(226, 184, 102, 0.92);
   background: linear-gradient(145deg, rgba(34, 36, 71, 0.9), rgba(15, 16, 33, 0.96));
   box-shadow:
-    0 10px 26px rgba(4, 4, 14, 0.78),
-    0 0 22px rgba(226, 184, 102, 0.22);
+    0 8px 20px rgba(4, 4, 14, 0.78),
+    0 0 18px rgba(226, 184, 102, 0.22);
 }
 
 .pt-portrait-inner {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: 6.5px;
   border: 1px solid rgba(245, 216, 150, 0.34);
 }
 
@@ -376,36 +383,36 @@ button:disabled {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
+  gap: 3px;
 }
 
 .pt-hero-badges {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
 .pt-brass-chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  padding: 1.5px 7px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--brass-bright);
   background: rgba(226, 184, 102, 0.14);
   border: 1px solid rgba(226, 184, 102, 0.42);
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
 }
 
 .pt-hero-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: 19.5px;
+  font-size: 17.5px;
   font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: 0.4px;
+  line-height: 1.2;
+  letter-spacing: 0.3px;
   color: var(--ivory);
   text-shadow: 0 2px 12px rgba(4, 4, 14, 0.92);
 }
@@ -416,27 +423,30 @@ button:disabled {
 
 .pt-hero-subtitle {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.42;
+  font-size: 11px;
+  line-height: 1.32;
   color: var(--ivory-sub);
   text-shadow: 0 1px 6px rgba(6, 6, 16, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pt-hero-stats {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 5px;
+  margin-top: 1px;
   flex-wrap: wrap;
 }
 
 .pt-stat-tag {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ivory-sub);
   background: rgba(15, 16, 33, 0.72);
   border: 1px solid rgba(226, 184, 102, 0.28);
-  border-radius: 6px;
-  padding: 2px 7px;
+  border-radius: 5px;
+  padding: 1px 6px;
 }
 
 .pt-stat-tag strong {
@@ -447,16 +457,16 @@ button:disabled {
 /* ===== 信息流卡面 4 选 1 投射试戏面板 ===== */
 .pt-teaser-card {
   position: relative;
-  border-radius: 15px;
-  border: 1px solid rgba(226, 184, 102, 0.42);
+  border-radius: 14px;
+  border: 1px solid rgba(226, 184, 102, 0.44);
   background: linear-gradient(180deg, rgba(24, 26, 52, 0.92) 0%, rgba(16, 17, 36, 0.96) 100%);
   box-shadow:
-    0 14px 32px rgba(4, 5, 14, 0.72),
+    0 12px 28px rgba(4, 5, 14, 0.72),
     inset 0 1px 0 rgba(245, 216, 150, 0.18);
-  padding: 13px 13px 12px;
+  padding: 10px 11px 10px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
   min-width: 0;
 }
 
@@ -478,19 +488,19 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2.5px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(216, 90, 111, 0.28), rgba(156, 40, 64, 0.34));
   border: 1px solid rgba(216, 90, 111, 0.65);
   color: #ffd5dc;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   white-space: nowrap;
 }
 
 .pt-teaser-index {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ivory-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -499,12 +509,12 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid rgba(226, 184, 102, 0.56);
   background: rgba(34, 36, 71, 0.86);
   color: var(--brass-bright);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
   transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
@@ -521,9 +531,9 @@ button:disabled {
 
 .pt-teaser-prompt {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
-  line-height: 1.48;
+  line-height: 1.4;
   color: var(--ivory);
   letter-spacing: 0.2px;
 }
@@ -531,26 +541,26 @@ button:disabled {
 .pt-teaser-options {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5.5px;
 }
 
 .pt-teaser-opt {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   width: 100%;
-  padding: 9px 11px;
-  border-radius: 10px;
-  border: 1px solid rgba(226, 184, 102, 0.22);
-  background: rgba(15, 16, 33, 0.78);
+  padding: 7.5px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(226, 184, 102, 0.24);
+  background: rgba(15, 16, 33, 0.82);
   text-align: left;
-  transition: all 0.16s ease;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
   min-width: 0;
 }
 
 .pt-teaser-opt:hover {
-  border-color: rgba(226, 184, 102, 0.52);
-  background: rgba(30, 32, 64, 0.88);
+  border-color: rgba(226, 184, 102, 0.56);
+  background: rgba(30, 32, 64, 0.9);
 }
 
 .pt-teaser-opt:active {
@@ -559,22 +569,40 @@ button:disabled {
 
 .pt-teaser-opt.selected {
   border: 1.5px solid var(--brass-bright);
-  background: linear-gradient(135deg, rgba(181, 45, 70, 0.34) 0%, rgba(34, 30, 62, 0.96) 100%);
+  background: linear-gradient(135deg, rgba(181, 45, 70, 0.4) 0%, rgba(36, 30, 66, 0.96) 100%);
   box-shadow:
-    0 4px 16px rgba(181, 45, 70, 0.24),
-    inset 0 0 0 1px rgba(245, 216, 150, 0.18);
-  padding: 8.5px 10.5px;
+    0 4px 16px rgba(181, 45, 70, 0.32),
+    inset 0 0 0 1px rgba(245, 216, 150, 0.22);
+  padding: 7px 9.5px;
+}
+
+.pt-teaser-opt.just-picked {
+  animation: ptOptionPulse 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ptOptionPulse {
+  0% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 0 rgba(245, 216, 150, 0.55);
+  }
+  55% {
+    transform: scale(1.012);
+    box-shadow: 0 0 0 6px rgba(245, 216, 150, 0);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .pt-opt-key {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 21px;
+  height: 21px;
+  border-radius: 5.5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--serif);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--brass);
   background: rgba(226, 184, 102, 0.12);
@@ -589,9 +617,9 @@ button:disabled {
 }
 
 .pt-opt-label {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
-  line-height: 1.36;
+  line-height: 1.32;
   color: var(--ivory-sub);
   flex: 1;
   min-width: 0;
@@ -602,84 +630,126 @@ button:disabled {
   font-weight: 600;
 }
 
-/* 即时原型吐槽预览匣 */
-.pt-roast-preview {
-  border-radius: 11px;
-  border: 1px solid rgba(216, 90, 111, 0.44);
-  border-left: 3px solid var(--brass);
-  background: linear-gradient(135deg, rgba(46, 20, 42, 0.86) 0%, rgba(19, 20, 42, 0.94) 100%);
-  padding: 10px 11px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  animation: ptFadeSlide 0.24s ease both;
+.pt-opt-status {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brass-bright);
+  flex-shrink: 0;
+  min-width: 0;
 }
 
-@keyframes ptFadeSlide {
+/* 即时原型吐槽预览匣 */
+.pt-roast-preview {
+  border-radius: 10px;
+  border: 1px solid rgba(226, 184, 102, 0.28);
+  background: rgba(14, 15, 32, 0.86);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pt-roast-preview.has-selection {
+  border: 1px solid rgba(245, 216, 150, 0.56);
+  border-left: 3px solid var(--brass-bright);
+  background: linear-gradient(135deg, rgba(64, 22, 48, 0.92) 0%, rgba(20, 22, 46, 0.96) 100%);
+  box-shadow: 0 6px 18px rgba(181, 45, 70, 0.22);
+}
+
+.pt-roast-preview.roast-pop {
+  animation: ptRoastPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ptRoastPop {
   from {
-    opacity: 0;
-    transform: translateY(5px);
+    opacity: 0.45;
+    transform: translateY(4px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
+}
+
+.pt-roast-idle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: var(--ivory-sub);
+  line-height: 1.35;
+}
+
+.pt-roast-idle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass-bright);
+  box-shadow: 0 0 8px var(--brass);
+  flex-shrink: 0;
 }
 
 .pt-roast-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .pt-roast-title-wrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
 .pt-roast-title {
   font-family: var(--serif);
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--brass-bright);
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
 }
 
 .pt-roast-badge {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--ivory);
   background: linear-gradient(135deg, #c23550, #8f2238);
   border: 1px solid rgba(245, 216, 150, 0.65);
   border-radius: 4px;
-  padding: 1.5px 6px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+
+.pt-roast-reclick {
+  font-size: 10px;
+  color: var(--ivory-muted);
   white-space: nowrap;
 }
 
 .pt-roast-line {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.48;
+  font-size: 12px;
+  line-height: 1.4;
   color: var(--ivory);
 }
 
 .pt-axis-sparks {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
-  margin-top: 1px;
 }
 
 .pt-spark-chip {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--brass-bright);
-  background: rgba(226, 184, 102, 0.13);
-  border: 1px solid rgba(226, 184, 102, 0.3);
+  background: rgba(226, 184, 102, 0.14);
+  border: 1px solid rgba(226, 184, 102, 0.34);
   border-radius: 5px;
   padding: 1px 6px;
 }
@@ -687,54 +757,31 @@ button:disabled {
 .pt-spark-chip.crimson {
   color: #ffc5d0;
   background: rgba(216, 90, 111, 0.18);
-  border-color: rgba(216, 90, 111, 0.42);
+  border-color: rgba(216, 90, 111, 0.44);
 }
 
-/* 三幕剧场进阶路径条 (对标大唐浮生阶梯，平衡首屏下三分之一构图) */
-.pt-journey-card {
-  border-radius: 12px;
-  border: 1px solid rgba(226, 184, 102, 0.28);
-  background: linear-gradient(180deg, rgba(22, 24, 48, 0.88) 0%, rgba(15, 16, 33, 0.94) 100%);
-  padding: 9px 11px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.pt-journey-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-}
-
-.pt-journey-title {
-  font-weight: 700;
-  color: var(--brass-bright);
-  letter-spacing: 0.4px;
-}
-
-.pt-journey-sub {
-  color: var(--ivory-muted);
-}
-
-.pt-journey-steps {
+/* 紧凑三幕进阶路径单行条 */
+.pt-journey-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 1px solid rgba(226, 184, 102, 0.24);
+  background: rgba(18, 20, 42, 0.86);
 }
 
 .pt-journey-node {
   flex: 1;
   text-align: center;
-  padding: 4.5px 4px;
-  border-radius: 7px;
-  font-size: 10.5px;
+  padding: 3px 3px;
+  border-radius: 6px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--ivory-sub);
   background: rgba(15, 16, 33, 0.82);
-  border: 1px solid rgba(226, 184, 102, 0.24);
+  border: 1px solid rgba(226, 184, 102, 0.22);
   white-space: nowrap;
 }
 
@@ -758,43 +805,68 @@ button:disabled {
 
 /* 底部猩红鎏金主按钮区 */
 .pt-card-footer {
-  margin-top: auto;
+  margin-top: 2px;
   padding-top: 2px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-}
-
-.pt-footer-whisper {
-  text-align: center;
-  font-size: 11px;
-  color: var(--ivory-muted);
-  letter-spacing: 0.3px;
+  gap: 5px;
 }
 
 .pt-cta-primary {
   position: relative;
   width: 100%;
-  min-height: 50px;
-  padding: 12px 18px;
-  border-radius: 13px;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #d84b66 0%, #a82641 52%, #7e1931 100%);
   border: 1.5px solid var(--brass-bright);
   box-shadow:
-    0 10px 26px rgba(168, 38, 65, 0.46),
+    0 8px 22px rgba(168, 38, 65, 0.46),
     0 0 0 1px rgba(15, 16, 33, 0.6),
     inset 0 1px 0 rgba(255, 236, 192, 0.48),
-    inset 0 0 0 2.5px rgba(245, 216, 150, 0.16);
+    inset 0 0 0 2px rgba(245, 216, 150, 0.16);
   color: var(--ivory);
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   transition: transform 0.14s ease, filter 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pt-cta-primary.cta-ready {
+  background: linear-gradient(135deg, #e2536e 0%, #b72a47 50%, #861c34 100%);
+  box-shadow:
+    0 0 0 2px rgba(245, 216, 150, 0.38),
+    0 10px 26px rgba(216, 90, 111, 0.56),
+    inset 0 1px 0 rgba(255, 240, 200, 0.65);
+}
+
+@media (min-height: 780px) {
+  .pt-card-view {
+    padding: 8px 14px 16px;
+    gap: 10px;
+  }
+  .pt-portrait-frame {
+    width: 80px;
+    height: 106px;
+  }
+  .pt-teaser-card {
+    padding: 12px 13px;
+    gap: 9px;
+  }
+  .pt-teaser-opt {
+    padding: 9px 11px;
+  }
+  .pt-teaser-opt.selected {
+    padding: 8.5px 10.5px;
+  }
+  .pt-cta-primary {
+    min-height: 50px;
+  }
 }
 
 .pt-cta-primary:hover {
@@ -1039,25 +1111,25 @@ button:disabled {
 }
 
 /* ==========================================================================
-   MODE B: 活跃答题剧场 (Active Question Screen — preview_landing.png)
+   MODE B: 活跃答题剧场 (Active Question Screen + Fixed Bottom Feedback Dock)
    ========================================================================== */
 .pt-quiz-view {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 4px 14px 18px;
-  gap: 11px;
+  padding: 4px 12px 136px;
+  gap: 8px;
   min-width: 0;
 }
 
 .pt-quiz-header {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 13px;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 12px;
   border: 1px solid rgba(226, 184, 102, 0.32);
-  background: rgba(18, 20, 42, 0.86);
+  background: rgba(18, 20, 42, 0.88);
   backdrop-filter: blur(8px);
 }
 
@@ -1072,17 +1144,18 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--brass-bright);
-  padding: 3px 8px;
+  padding: 2.5px 8px;
   border-radius: 999px;
   border: 1px solid rgba(226, 184, 102, 0.36);
   background: rgba(226, 184, 102, 0.1);
+  flex-shrink: 0;
 }
 
 .pt-quiz-deck-label {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--ivory-sub);
   white-space: nowrap;
@@ -1093,7 +1166,7 @@ button:disabled {
 
 .pt-quiz-step {
   font-family: var(--serif);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--brass-bright);
   font-variant-numeric: tabular-nums;
@@ -1102,7 +1175,7 @@ button:disabled {
 
 .pt-progress-track {
   position: relative;
-  height: 5px;
+  height: 4.5px;
   border-radius: 999px;
   background: rgba(247, 240, 226, 0.12);
   overflow: hidden;
@@ -1113,24 +1186,39 @@ button:disabled {
   border-radius: 999px;
   background: linear-gradient(90deg, var(--brass) 0%, var(--crimson) 100%);
   box-shadow: 0 0 10px rgba(216, 90, 111, 0.6);
-  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* 剧场舞台题卡 */
 .pt-stage-card {
   position: relative;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1.5px solid rgba(226, 184, 102, 0.46);
   background:
     radial-gradient(ellipse at 50% 0%, rgba(216, 90, 111, 0.16) 0%, transparent 62%),
     linear-gradient(180deg, rgba(25, 27, 54, 0.94) 0%, rgba(16, 17, 36, 0.98) 100%);
-  padding: 16px 15px 15px;
+  padding: 12px 13px 11px;
   box-shadow:
-    0 16px 36px rgba(4, 5, 14, 0.72),
+    0 12px 28px rgba(4, 5, 14, 0.72),
     inset 0 1px 0 rgba(245, 216, 150, 0.24);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+.pt-stage-enter {
+  animation: ptStageEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ptStageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .pt-stage-meta {
@@ -1143,36 +1231,37 @@ button:disabled {
 .pt-stage-act-tag {
   font-size: 11px;
   color: var(--brass);
-  letter-spacing: 0.6px;
+  letter-spacing: 0.5px;
   font-weight: 600;
 }
 
 .pt-question-prompt {
   margin: 0;
   font-family: var(--serif);
-  font-size: 17.5px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 1.52;
+  line-height: 1.46;
   color: var(--ivory);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
 }
 
 .pt-scene-hint {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 7px;
-  padding: 8px 10px;
-  border-radius: 9px;
-  background: rgba(15, 16, 33, 0.72);
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(15, 16, 33, 0.74);
   border: 1px solid rgba(226, 184, 102, 0.22);
   border-left: 2.5px solid var(--crimson);
-  font-size: 12px;
-  line-height: 1.48;
+  font-size: 11.5px;
+  line-height: 1.42;
   color: var(--ivory-sub);
 }
 
-.pt-scene-hint-dot {
+.pt-scene-hint-label {
   color: var(--brass-bright);
+  font-weight: 700;
   flex-shrink: 0;
 }
 
@@ -1180,27 +1269,26 @@ button:disabled {
 .pt-choice-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 7px;
 }
 
 .pt-choice-btn {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 12px 13px;
-  border-radius: 12px;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 11px;
   border: 1px solid rgba(226, 184, 102, 0.28);
   background: linear-gradient(180deg, rgba(26, 28, 56, 0.92), rgba(18, 20, 42, 0.96));
   text-align: left;
-  transition: all 0.18s ease;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
   min-width: 0;
 }
 
 .pt-choice-btn:hover:not(:disabled) {
   border-color: rgba(245, 216, 150, 0.65);
   background: linear-gradient(180deg, rgba(36, 39, 76, 0.96), rgba(24, 26, 54, 0.98));
-  transform: translateY(-1px);
 }
 
 .pt-choice-btn:active:not(:disabled) {
@@ -1209,25 +1297,25 @@ button:disabled {
 
 .pt-choice-btn.picked {
   border: 1.5px solid var(--brass-bright);
-  background: linear-gradient(135deg, rgba(181, 45, 70, 0.42) 0%, rgba(34, 28, 62, 0.96) 100%);
+  background: linear-gradient(135deg, rgba(181, 45, 70, 0.44) 0%, rgba(34, 28, 62, 0.96) 100%);
   box-shadow:
-    0 6px 20px rgba(181, 45, 70, 0.28),
-    inset 0 0 0 1px rgba(245, 216, 150, 0.22);
+    0 6px 20px rgba(181, 45, 70, 0.34),
+    inset 0 0 0 1px rgba(245, 216, 150, 0.24);
 }
 
 .pt-choice-btn.dimmed {
-  opacity: 0.46;
+  opacity: 0.44;
 }
 
 .pt-choice-key {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6.5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--brass-bright);
   background: rgba(226, 184, 102, 0.12);
@@ -1242,78 +1330,150 @@ button:disabled {
 }
 
 .pt-choice-text {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 1.46;
+  line-height: 1.4;
   color: var(--ivory);
   flex: 1;
   min-width: 0;
 }
 
-/* 实时微吐槽滑入反馈面板 */
-.pt-micro-roast-panel {
-  border-radius: 13px;
-  border: 1.5px solid rgba(226, 184, 102, 0.56);
-  background: linear-gradient(135deg, rgba(56, 20, 44, 0.94) 0%, rgba(22, 23, 48, 0.98) 100%);
-  padding: 13px 14px;
+/* 固定在手机底部视口内的旁白浮条与自动推进条 */
+.pt-quiz-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  z-index: 45;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1.5px solid var(--brass-bright);
+  border-left: 1px solid rgba(226, 184, 102, 0.32);
+  border-right: 1px solid rgba(226, 184, 102, 0.32);
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(180deg, rgba(46, 18, 42, 0.98) 0%, rgba(16, 17, 36, 0.99) 100%);
+  box-shadow:
+    0 -12px 32px rgba(4, 4, 14, 0.88),
+    inset 0 1px 0 rgba(245, 216, 150, 0.28);
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  box-shadow: 0 12px 28px rgba(6, 5, 16, 0.68);
-  animation: ptSlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  gap: 7px;
+  animation: ptDockRise 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes ptSlideIn {
+@keyframes ptDockRise {
   from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    opacity: 0.2;
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
-.pt-micro-roast-head {
+.pt-dock-countdown-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(247, 240, 226, 0.14);
+  overflow: hidden;
+}
+
+.pt-dock-countdown-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--brass-bright) 0%, var(--crimson) 100%);
+  animation-name: ptCountdownShrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes ptCountdownShrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.pt-dock-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
+.pt-dock-kicker-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pt-dock-sparks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .pt-micro-roast-kicker {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--brass-bright);
-  letter-spacing: 0.6px;
+  letter-spacing: 0.4px;
   white-space: nowrap;
 }
 
-.pt-micro-roast-tag {
+.pt-dock-auto-hint {
   font-size: 10.5px;
   color: var(--ivory-muted);
   white-space: nowrap;
 }
 
-.pt-micro-roast-quote {
+.pt-dock-quote {
   margin: 0;
   font-family: var(--serif);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.42;
   color: var(--ivory);
+}
+
+.pt-dock-next-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d84b66 0%, #a82641 55%, #7e1931 100%);
+  border: 1.5px solid var(--brass-bright);
+  color: var(--ivory);
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(168, 38, 65, 0.42);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.pt-dock-next-btn:active {
+  transform: scale(0.985);
 }
 
 /* 底部实时五维脉冲条 */
 .pt-axis-meter-bar {
-  margin-top: auto;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 8px 10px;
+  border-radius: 11px;
   border: 1px solid rgba(226, 184, 102, 0.24);
   background: rgba(16, 17, 36, 0.88);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
+  gap: 6px;
 }
 
 .pt-meter-cell {
@@ -1807,6 +1967,10 @@ button:disabled {
   white-space: nowrap;
 }
 
+.pt-toast.above-dock {
+  bottom: 148px;
+}
+
   </style>
 </head>
 <body>
@@ -2145,7 +2309,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
     var state = {
       mode: 'card', // 'card' | 'landing'
       teaserIndex: 0,
-      selectedTeaserOptionId: bank.cardTeasers[0].options[0].id,
+      selectedTeaserOptionId: null,
       hasTouchedTeaser: false,
 
       landingPhase: 'lobby', // 'lobby' | 'quiz' | 'result'
@@ -2185,13 +2349,14 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
     }
 
     function getSelectedTeaserOption() {
+      if (!state.selectedTeaserOptionId) return null;
       var teaser = getCurrentTeaser();
       for (var i = 0; i < teaser.options.length; i++) {
         if (teaser.options[i].id === state.selectedTeaserOptionId) {
           return teaser.options[i];
         }
       }
-      return teaser.options[0];
+      return null;
     }
 
     function getLiveQuizAxes() {
@@ -2238,7 +2403,8 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
       },
       swapTeaser: function () {
         state.teaserIndex = (state.teaserIndex + 1) % bank.cardTeasers.length;
-        state.selectedTeaserOptionId = bank.cardTeasers[state.teaserIndex].options[0].id;
+        state.selectedTeaserOptionId = null;
+        state.hasTouchedTeaser = false;
         emit();
       },
       enterLandingFromCard: function () {
@@ -2812,6 +2978,49 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
 
   function mountPsychApp(rootEl, engine, audio, assets) {
     var bank = engine.bank;
+    var AUTO_ADVANCE_MS = 1100;
+    var autoAdvanceTimer = null;
+    var dockNonce = 0;
+
+    function clearAutoAdvance() {
+      if (autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
+    }
+
+    function advanceQuizQuestion() {
+      clearAutoAdvance();
+      var finished = engine.nextQuestionOrFinish();
+      if (finished) {
+        audio.playReveal();
+        setTimeout(function () { audio.playStamp(); }, 340);
+        global.scrollTo && global.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        audio.playSwap();
+        if (global.scrollY && global.scrollY > 12) {
+          global.scrollTo && global.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      }
+    }
+
+    function scheduleAutoAdvance(expectedDeckId, expectedQuestionIndex) {
+      clearAutoAdvance();
+      autoAdvanceTimer = setTimeout(function () {
+        autoAdvanceTimer = null;
+        var cur = engine.getState();
+        if (
+          cur.mode === 'landing' &&
+          cur.landingPhase === 'quiz' &&
+          cur.session &&
+          cur.session.deckId === expectedDeckId &&
+          cur.questionIndex === expectedQuestionIndex &&
+          cur.pendingOptionIndex !== null
+        ) {
+          advanceQuizQuestion();
+        }
+      }, AUTO_ADVANCE_MS);
+    }
 
     function renderTopbar(state) {
       var muted = audio.isMuted();
@@ -2819,35 +3028,57 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
       return (
         '<header class="pt-topbar">' +
           '<div class="pt-mode-switcher" role="tablist" aria-label="视图模式切换">' +
-            '<button type="button" class="pt-mode-pill ' + (state.mode === 'card' ? 'active' : '') + '" data-action="mode" data-mode="card" role="tab" aria-selected="' + (state.mode === 'card') + '">🎴 信息流卡面</button>' +
-            '<button type="button" class="pt-mode-pill ' + (state.mode === 'landing' ? 'active' : '') + '" data-action="mode" data-mode="landing" role="tab" aria-selected="' + (state.mode === 'landing') + '">🎭 完整落地页测验</button>' +
+            '<button type="button" class="pt-mode-pill ' + (state.mode === 'card' ? 'active' : '') + '" data-action="mode" data-mode="card" role="tab" aria-selected="' + (state.mode === 'card') + '">信息流卡面</button>' +
+            '<button type="button" class="pt-mode-pill ' + (state.mode === 'landing' ? 'active' : '') + '" data-action="mode" data-mode="landing" role="tab" aria-selected="' + (state.mode === 'landing') + '">完整测验</button>' +
           '</div>' +
           '<div class="pt-top-actions">' +
-            '<button type="button" class="pt-icon-pill" id="btn-drawer" data-action="open-drawer" title="12重暗面图鉴">📜 ' + unlockedCount + '/' + bank.archetypes.length + '</button>' +
-            '<button type="button" class="pt-icon-pill ' + (muted ? 'muted' : '') + '" id="btn-mute" data-action="toggle-mute" aria-label="音效开关">' + (muted ? '🔇 静音' : '🔊 琴音') + '</button>' +
+            '<button type="button" class="pt-icon-pill" id="btn-drawer" data-action="open-drawer" title="12重暗面图鉴">图鉴 ' + unlockedCount + '/' + bank.archetypes.length + '</button>' +
+            '<button type="button" class="pt-icon-pill ' + (muted ? 'muted' : '') + '" id="btn-mute" data-action="toggle-mute" aria-label="音效开关">' + (muted ? '静音' : '琴音') + '</button>' +
           '</div>' +
         '</header>'
+      );
+    }
+
+    function renderTeaserRoastInner(selected) {
+      if (!selected) {
+        return (
+          '<div class="pt-roast-idle">' +
+            '<span class="pt-roast-idle-dot"></span>' +
+            '<span>直觉判词待触发：任选上方一项，立刻揭开潜意识底色</span>' +
+          '</div>'
+        );
+      }
+      var sparks = topAxisSparks(selected.weights, bank.axes);
+      var sparksHtml = sparks.map(function (sp, idx) {
+        return '<span class="pt-spark-chip ' + (idx === 1 ? 'crimson' : '') + '">' + esc(sp.label) + ' +' + sp.val + '</span>';
+      }).join('');
+      return (
+        '<div class="pt-roast-top">' +
+          '<div class="pt-roast-title-wrap">' +
+            '<span class="pt-roast-title">「' + esc(selected.previewTitle) + '」</span>' +
+            '<span class="pt-roast-badge">' + esc(selected.badge) + '</span>' +
+          '</div>' +
+          '<span class="pt-roast-reclick">再点已选项直进测验</span>' +
+        '</div>' +
+        '<p class="pt-roast-line">' + esc(selected.previewLine) + '</p>' +
+        '<div class="pt-axis-sparks">' + sparksHtml + '</div>'
       );
     }
 
     function renderFeedCard(state) {
       var teaser = engine.getCurrentTeaser();
       var selected = engine.getSelectedTeaserOption();
-      var sparks = topAxisSparks(selected.weights, bank.axes);
       var keyLetters = ['A', 'B', 'C', 'D'];
 
       var optionsHtml = teaser.options.map(function (opt, idx) {
-        var isSel = opt.id === selected.id;
+        var isSel = !!(selected && opt.id === selected.id);
         return (
-          '<button type="button" class="pt-teaser-opt ' + (isSel ? 'selected' : '') + '" data-action="pick-teaser" data-opt-id="' + esc(opt.id) + '" data-idx="' + idx + '">' +
+          '<button type="button" class="pt-teaser-opt ' + (isSel ? 'selected' : '') + '" data-action="pick-teaser" data-opt-id="' + esc(opt.id) + '" data-idx="' + idx + '" aria-pressed="' + isSel + '">' +
             '<span class="pt-opt-key">' + keyLetters[idx] + '</span>' +
             '<span class="pt-opt-label">' + esc(opt.label) + '</span>' +
+            '<span class="pt-opt-status">' + (isSel ? '已选' : '') + '</span>' +
           '</button>'
         );
-      }).join('');
-
-      var sparksHtml = sparks.map(function (sp, idx) {
-        return '<span class="pt-spark-chip ' + (idx === 1 ? 'crimson' : '') + '">' + esc(sp.label) + ' +' + sp.val + '</span>';
       }).join('');
 
       return (
@@ -2867,7 +3098,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
               '<p class="pt-hero-subtitle">' + esc(bank.subtitle) + '</p>' +
               '<div class="pt-hero-stats">' +
                 '<span class="pt-stat-tag"><strong>3幕 36题</strong> 情景投射</span>' +
-                '<span class="pt-stat-tag">五维雷达 · 档案长图</span>' +
+                '<span class="pt-stat-tag">五维雷达 · 印章档案</span>' +
               '</div>' +
             '</div>' +
           '</section>' +
@@ -2877,48 +3108,34 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
           '<section class="pt-teaser-card" aria-label="信息流即时试戏">' +
             '<div class="pt-teaser-head">' +
               '<div class="pt-teaser-tag-group">' +
-                '<span class="pt-scene-pill">✦ 试戏 · ' + esc(teaser.sceneTag) + '</span>' +
+                '<span class="pt-scene-pill">试戏 · ' + esc(teaser.sceneTag) + '</span>' +
                 '<span class="pt-teaser-index">' + (state.teaserIndex + 1) + '/' + bank.cardTeasers.length + '</span>' +
               '</div>' +
-              '<button type="button" class="pt-swap-btn" id="btn-swap-teaser" data-action="swap-teaser">↻ 换一题</button>' +
+              '<button type="button" class="pt-swap-btn" id="btn-swap-teaser" data-action="swap-teaser">换一题</button>' +
             '</div>' +
 
             '<p class="pt-teaser-prompt">' + esc(teaser.prompt) + '</p>' +
 
             '<div class="pt-teaser-options">' + optionsHtml + '</div>' +
 
-            '<div class="pt-roast-preview" id="teaser-roast-preview">' +
-              '<div class="pt-roast-top">' +
-                '<div class="pt-roast-title-wrap">' +
-                  '<span class="pt-roast-title">「' + esc(selected.previewTitle) + '」</span>' +
-                '</div>' +
-                '<span class="pt-roast-badge">' + esc(selected.badge) + '</span>' +
-              '</div>' +
-              '<p class="pt-roast-line">' + esc(selected.previewLine) + '</p>' +
-              '<div class="pt-axis-sparks">' + sparksHtml + '</div>' +
+            '<div class="pt-roast-preview ' + (selected ? 'has-selection' : 'is-idle') + '" id="teaser-roast-preview">' +
+              renderTeaserRoastInner(selected) +
             '</div>' +
           '</section>' +
 
-          '<section class="pt-journey-card" aria-label="完整测验三幕路径">' +
-            '<div class="pt-journey-head">' +
-              '<span class="pt-journey-title">三幕深度剧场路径</span>' +
-              '<span class="pt-journey-sub">支持单幕精测 · 15题三幕混抽</span>' +
-            '</div>' +
-            '<div class="pt-journey-steps">' +
-              '<span class="pt-journey-node active">社交面具</span>' +
-              '<span class="pt-journey-arrow">→</span>' +
-              '<span class="pt-journey-node">高压防御</span>' +
-              '<span class="pt-journey-arrow">→</span>' +
-              '<span class="pt-journey-node">亲密投射</span>' +
-              '<span class="pt-journey-arrow">→</span>' +
-              '<span class="pt-journey-node finale">印章档案</span>' +
-            '</div>' +
-          '</section>' +
+          '<div class="pt-journey-strip" aria-label="完整测验三幕路径">' +
+            '<span class="pt-journey-node active">社交面具</span>' +
+            '<span class="pt-journey-arrow">→</span>' +
+            '<span class="pt-journey-node">高压防御</span>' +
+            '<span class="pt-journey-arrow">→</span>' +
+            '<span class="pt-journey-node">亲密投射</span>' +
+            '<span class="pt-journey-arrow">→</span>' +
+            '<span class="pt-journey-node finale">印章档案</span>' +
+          '</div>' +
 
           '<footer class="pt-card-footer">' +
-            '<div class="pt-footer-whisper">点击选项立现潜意识底色 · 进入剧场解锁五维雷达与专属印章档案</div>' +
-            '<button type="button" class="pt-cta-primary" id="btn-start" data-action="start-landing">' +
-              '<span>揭开你的潜意识档案 →</span>' +
+            '<button type="button" class="pt-cta-primary ' + (selected ? 'cta-ready' : '') + '" id="btn-start" data-action="start-landing">' +
+              '<span id="btn-start-label">' + (selected ? '继续进入深度测验 →' : '揭开你的潜意识档案 →') + '</span>' +
             '</button>' +
           '</footer>' +
         '</main>'
@@ -2936,7 +3153,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
           '<button type="button" class="pt-deck-card" data-action="start-deck" data-deck-id="' + esc(deck.id) + '">' +
             '<div class="pt-deck-row">' +
               '<span class="pt-deck-act">' + romans[idx] + ' · ' + esc(deck.badge) + '</span>' +
-              '<span class="pt-brass-chip">' + (done ? '✓ 已通幕 · 可重测' : deck.questions.length + ' 题 · ' + esc(deck.duration)) + '</span>' +
+              '<span class="pt-brass-chip">' + (done ? '已通幕 · 可重测' : deck.questions.length + ' 题 · ' + esc(deck.duration)) + '</span>' +
             '</div>' +
             '<h3 class="pt-deck-name">' + esc(deck.name) + '</h3>' +
             '<p class="pt-deck-tagline">' + esc(deck.tagline) + '</p>' +
@@ -2948,10 +3165,10 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
         );
       }).join('');
 
-      var carryHtml = state.hasTouchedTeaser
+      var carryHtml = (state.hasTouchedTeaser && selectedTeaser)
         ? (
           '<div class="pt-carry-banner">' +
-            '<span>已携信息流试戏直觉入场：<strong>「' + esc(selectedTeaser.previewTitle) + '」</strong></span>' +
+            '<span>已携试戏直觉入场：<strong>「' + esc(selectedTeaser.previewTitle) + '」</strong></span>' +
             '<span class="pt-roast-badge">' + esc(selectedTeaser.badge) + '</span>' +
           '</div>'
         )
@@ -2975,7 +3192,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
 
           '<section class="pt-featured-deck">' +
             '<div class="pt-featured-top">' +
-              '<span class="pt-scene-pill">★ 旗舰推荐 · 深度全景</span>' +
+              '<span class="pt-scene-pill">旗舰推荐 · 深度全景</span>' +
               '<span class="pt-brass-chip">15 题混抽 · 约 3 分钟</span>' +
             '</div>' +
             '<h2 class="pt-featured-title">全三幕深度联测 (15题混抽)</h2>' +
@@ -2987,7 +3204,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
 
           '<div class="pt-section-label">' +
             '<span>分幕剧目 · 单幕精测</span>' +
-            '<span>每幕 12 题 · 即时潜意识微吐槽</span>' +
+            '<span>每幕 12 题 · 选后即弹旁白并自动切题</span>' +
           '</div>' +
 
           '<div class="pt-deck-list">' + decksHtml + '</div>' +
@@ -3001,8 +3218,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
       var idx = state.questionIndex;
       var q = session.questions[idx];
       var pickedIdx = state.pendingOptionIndex;
-      var pickedOpt = pickedIdx !== null ? q.options[pickedIdx] : null;
-      var pct = Math.round(((idx + (pickedOpt ? 1 : 0.15)) / total) * 100);
+      var pct = Math.round(((idx + (pickedIdx !== null ? 1 : 0.15)) / total) * 100);
       var liveAxes = engine.getLiveQuizAxes();
 
       var choicesHtml = q.options.map(function (opt, oIdx) {
@@ -3011,39 +3227,17 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
           cls += (oIdx === pickedIdx ? ' picked' : ' dimmed');
         }
         return (
-          '<button type="button" class="' + cls + '" data-action="pick-quiz-opt" data-opt-idx="' + oIdx + '">' +
+          '<button type="button" class="' + cls + '" data-action="pick-quiz-opt" data-opt-idx="' + oIdx + '" aria-pressed="' + (oIdx === pickedIdx) + '">' +
             '<span class="pt-choice-key">' + esc(opt.key) + '</span>' +
             '<span class="pt-choice-text">' + esc(opt.text) + '</span>' +
           '</button>'
         );
       }).join('');
 
-      var roastHtml = '';
-      if (pickedOpt) {
-        var sparks = topAxisSparks(pickedOpt.weights, bank.axes);
-        var sparkChips = sparks.map(function (sp, i) {
-          return '<span class="pt-spark-chip ' + (i === 1 ? 'crimson' : '') + '">' + esc(sp.label) + ' +' + sp.val + '</span>';
-        }).join('');
-        var isLast = idx + 1 >= total;
-        roastHtml = (
-          '<section class="pt-micro-roast-panel" id="quiz-micro-roast">' +
-            '<div class="pt-micro-roast-head">' +
-              '<span class="pt-micro-roast-kicker">✦ 剧场旁白 · 潜意识微吐槽</span>' +
-              '<span class="pt-micro-roast-tag">已计入五维雷达</span>' +
-            '</div>' +
-            '<p class="pt-micro-roast-quote">「' + esc(pickedOpt.microRoast) + '」</p>' +
-            '<div class="pt-axis-sparks">' + sparkChips + '</div>' +
-            '<button type="button" class="pt-cta-primary" id="btn-next-question" data-action="next-question" style="min-height:44px;font-size:14.5px">' +
-              '<span>' + (isLast ? '落幕揭晓潜意识档案 →' : '进入下一情景 (' + (idx + 2) + '/' + total + ') →') + '</span>' +
-            '</button>' +
-          '</section>'
-        );
-      }
-
       var metersHtml = bank.axes.map(function (ax) {
         var v = Math.max(12, Math.min(100, Number(liveAxes[ax.key] || 16)));
         return (
-          '<div class="pt-meter-cell">' +
+          '<div class="pt-meter-cell" data-axis="' + esc(ax.key) + '">' +
             '<span class="pt-meter-name">' + esc(ax.label) + '</span>' +
             '<div class="pt-meter-track"><div class="pt-meter-fill" style="width:' + v + '%"></div></div>' +
           '</div>'
@@ -3058,27 +3252,62 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
               '<span class="pt-quiz-deck-label">' + esc(session.deckName) + '</span>' +
               '<span class="pt-quiz-step">' + String(idx + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0') + '</span>' +
             '</div>' +
-            '<div class="pt-progress-track"><div class="pt-progress-fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="pt-progress-track"><div class="pt-progress-fill" id="quiz-progress-fill" style="width:' + pct + '%"></div></div>' +
           '</section>' +
 
-          '<section class="pt-stage-card">' +
+          '<section class="pt-stage-card pt-stage-enter">' +
             '<div class="pt-stage-meta">' +
               '<span class="pt-scene-pill"># ' + esc(q.tag) + '</span>' +
               '<span class="pt-stage-act-tag">' + esc(q.deckBadge || session.deckBadge) + '</span>' +
             '</div>' +
             '<h2 class="pt-question-prompt">' + esc(q.prompt) + '</h2>' +
             '<div class="pt-scene-hint">' +
-              '<span class="pt-scene-hint-dot">🕯️</span>' +
-              '<span>潜台词：' + esc(q.sceneHint) + '</span>' +
+              '<span class="pt-scene-hint-label">潜台词</span>' +
+              '<span>' + esc(q.sceneHint) + '</span>' +
             '</div>' +
           '</section>' +
 
-          '<section class="pt-choice-list" aria-label="情景选择">' + choicesHtml + '</section>' +
+          '<section class="pt-choice-list pt-stage-enter" aria-label="情景选择">' + choicesHtml + '</section>' +
 
-          roastHtml +
-
-          '<section class="pt-axis-meter-bar" aria-label="实时五维脉冲">' + metersHtml + '</section>' +
+          '<section class="pt-axis-meter-bar" id="quiz-axis-meters" aria-label="实时五维脉冲">' + metersHtml + '</section>' +
         '</main>'
+      );
+    }
+
+    function renderQuizDock(state) {
+      if (state.mode !== 'landing' || state.landingPhase !== 'quiz' || !state.session || state.pendingOptionIndex === null) {
+        return '';
+      }
+      var session = state.session;
+      var idx = state.questionIndex;
+      var total = session.questions.length;
+      var q = session.questions[idx];
+      var pickedOpt = q && q.options[state.pendingOptionIndex];
+      if (!pickedOpt) return '';
+
+      var isLast = idx + 1 >= total;
+      var sparks = topAxisSparks(pickedOpt.weights, bank.axes).slice(0, 2);
+      var sparkChips = sparks.map(function (sp, i) {
+        return '<span class="pt-spark-chip ' + (i === 1 ? 'crimson' : '') + '">' + esc(sp.label) + ' +' + sp.val + '</span>';
+      }).join('');
+
+      return (
+        '<aside class="pt-quiz-dock" id="quiz-feedback-dock" role="status" aria-live="polite">' +
+          '<div class="pt-dock-countdown-track">' +
+            '<div class="pt-dock-countdown-fill" style="animation-duration:' + AUTO_ADVANCE_MS + 'ms"></div>' +
+          '</div>' +
+          '<div class="pt-dock-head">' +
+            '<div class="pt-dock-kicker-group">' +
+              '<span class="pt-micro-roast-kicker">剧场旁白</span>' +
+              '<div class="pt-dock-sparks">' + sparkChips + '</div>' +
+            '</div>' +
+            '<span class="pt-dock-auto-hint">' + (isLast ? '即将揭晓档案' : '自动推进下一题') + '</span>' +
+          '</div>' +
+          '<p class="pt-dock-quote" id="quiz-micro-roast">「' + esc(pickedOpt.microRoast) + '」</p>' +
+          '<button type="button" class="pt-dock-next-btn" id="btn-next-question" data-action="next-question">' +
+            '<span>' + (isLast ? '立即揭晓档案 →' : '立即下一题 →') + '</span>' +
+          '</button>' +
+        '</aside>'
       );
     }
 
@@ -3097,7 +3326,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
       }).join('');
 
       var strengthsHtml = (arch.strengths || []).map(function (st) {
-        return '<span class="pt-strength-pill">✦ ' + esc(st) + '</span>';
+        return '<span class="pt-strength-pill">' + esc(st) + '</span>';
       }).join('');
 
       return (
@@ -3124,18 +3353,18 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
             '</section>' +
 
             '<section class="pt-analysis-block">' +
-              '<div class="pt-analysis-title">◆ 潜意识底色判词</div>' +
+              '<div class="pt-analysis-title">底色判词</div>' +
               '<p class="pt-analysis-text">' + esc(arch.summary) + '</p>' +
               '<div class="pt-strengths-row">' + strengthsHtml + '</div>' +
             '</section>' +
 
             '<section class="pt-analysis-block">' +
-              '<div class="pt-analysis-title">◇ 暗面盲区提醒</div>' +
+              '<div class="pt-analysis-title">暗面盲区提醒</div>' +
               '<p class="pt-analysis-text">' + esc(arch.blindSpot) + '</p>' +
             '</section>' +
 
             '<section class="pt-secret-box">' +
-              '<div class="pt-analysis-title">✦ 心底未说出口的潜台词</div>' +
+              '<div class="pt-analysis-title">心底未说出口的潜台词</div>' +
               '<p class="pt-secret-text">“' + esc(arch.secretSentence) + '”</p>' +
             '</section>' +
 
@@ -3153,11 +3382,11 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
 
           '<section class="pt-result-actions">' +
             '<button type="button" class="pt-cta-primary" id="btn-save-poster" data-action="export-poster">' +
-              '<span>🖼️ 生成高清档案长图 (750×1260 PNG)</span>' +
+              '<span>生成高清档案长图 (750×1260 PNG)</span>' +
             '</button>' +
             '<div class="pt-result-subactions">' +
-              '<button type="button" class="pt-cta-secondary" data-action="open-drawer">📜 暗面图鉴 (' + unlockedCount + '/' + bank.archetypes.length + ')</button>' +
-              '<button type="button" class="pt-cta-secondary" data-action="back-lobby">↻ 重选剧幕再测</button>' +
+              '<button type="button" class="pt-cta-secondary" data-action="open-drawer">暗面图鉴 (' + unlockedCount + '/' + bank.archetypes.length + ')</button>' +
+              '<button type="button" class="pt-cta-secondary" data-action="back-lobby">重选剧幕再测</button>' +
             '</div>' +
           '</section>' +
         '</main>'
@@ -3188,7 +3417,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
         '<div class="pt-modal-backdrop" id="drawer-overlay" data-action="close-drawer-bg">' +
           '<div class="pt-drawer" role="dialog" aria-label="12重潜意识暗面图鉴">' +
             '<div class="pt-drawer-head">' +
-              '<h2 class="pt-drawer-title">📜 12 重潜意识暗面图鉴 (' + unlockedCount + '/' + bank.archetypes.length + ')</h2>' +
+              '<h2 class="pt-drawer-title">12 重潜意识暗面图鉴 (' + unlockedCount + '/' + bank.archetypes.length + ')</h2>' +
               '<button type="button" class="pt-close-btn" data-action="close-drawer" aria-label="关闭">✕</button>' +
             '</div>' +
             '<div class="pt-drawer-body">' +
@@ -3206,45 +3435,232 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
         '<div class="pt-modal-backdrop center" id="poster-overlay" data-action="close-poster-bg">' +
           '<div class="pt-poster-dialog" role="dialog" aria-label="高清潜意识档案卡预览">' +
             '<div class="pt-drawer-head" style="padding:0 0 8px">' +
-              '<h2 class="pt-drawer-title">🖼️ 750×1260 高清档案长图</h2>' +
+              '<h2 class="pt-drawer-title">750×1260 高清档案长图</h2>' +
               '<button type="button" class="pt-close-btn" data-action="close-poster" aria-label="关闭">✕</button>' +
             '</div>' +
             '<div class="pt-poster-preview-wrap">' +
               '<img src="' + state.posterDataUrl + '" alt="高清人格档案卡" />' +
             '</div>' +
-            '<a class="pt-cta-primary" style="text-decoration:none;min-height:44px;font-size:14.5px" download="潜意识档案_' + esc(state.result ? state.result.archetype.name : 'card') + '.png" href="' + state.posterDataUrl + '">⬇ 立即保存高清 PNG 到本地</a>' +
+            '<a class="pt-cta-primary" style="text-decoration:none;min-height:44px;font-size:14.5px" download="潜意识档案_' + esc(state.result ? state.result.archetype.name : 'card') + '.png" href="' + state.posterDataUrl + '">立即保存高清 PNG 到本地</a>' +
           '</div>' +
         '</div>'
       );
     }
 
-    function render(state) {
-      var bodyHtml = '';
-      if (state.mode === 'card') {
-        bodyHtml = renderFeedCard(state);
-      } else if (state.landingPhase === 'quiz') {
-        bodyHtml = renderQuizActive(state);
-      } else if (state.landingPhase === 'result' && state.result) {
-        bodyHtml = renderResultDossier(state);
-      } else {
-        bodyHtml = renderLandingLobby(state);
+    // Mount persistent shell skeleton ONCE to eliminate backdrop/portrait repaint flicker
+    rootEl.innerHTML =
+      '<div class="pt-shell">' +
+        '<div class="pt-backdrop mode-card" id="pt-backdrop">' +
+          '<img class="pt-backdrop-img" src="' + assets.bg + '" alt="" aria-hidden="true" />' +
+          '<div class="pt-backdrop-veil"></div>' +
+          '<div class="pt-motes"></div>' +
+        '</div>' +
+        '<div class="pt-foreground">' +
+          '<div id="pt-topbar-slot"></div>' +
+          '<div id="pt-stage-slot" class="pt-stage-slot"></div>' +
+        '</div>' +
+        '<div id="pt-dock-slot"></div>' +
+        '<div id="pt-modal-slot"></div>' +
+        '<div id="pt-toast-slot"></div>' +
+      '</div>';
+
+    var backdropEl = rootEl.querySelector('#pt-backdrop');
+    var topbarSlot = rootEl.querySelector('#pt-topbar-slot');
+    var stageSlot = rootEl.querySelector('#pt-stage-slot');
+    var dockSlot = rootEl.querySelector('#pt-dock-slot');
+    var modalSlot = rootEl.querySelector('#pt-modal-slot');
+    var toastSlot = rootEl.querySelector('#pt-toast-slot');
+
+    var last = {
+      mode: null,
+      landingPhase: null,
+      teaserIndex: null,
+      lobbySig: null,
+      quizDeckId: null,
+      quizQuestionIndex: null,
+      resultSig: null,
+      topbarSig: null,
+      dockSig: null,
+      modalSig: null,
+      toastText: null
+    };
+
+    function patchFeedCardSelection(state) {
+      var selected = engine.getSelectedTeaserOption();
+      var selectedId = selected ? selected.id : null;
+      var optBtns = stageSlot.querySelectorAll('.pt-teaser-opt');
+      for (var i = 0; i < optBtns.length; i++) {
+        var btn = optBtns[i];
+        var isSel = btn.getAttribute('data-opt-id') === selectedId;
+        btn.classList.toggle('selected', isSel);
+        btn.classList.remove('just-picked');
+        btn.setAttribute('aria-pressed', String(isSel));
+        var stEl = btn.querySelector('.pt-opt-status');
+        if (stEl) stEl.textContent = isSel ? '已选' : '';
+        if (isSel) {
+          void btn.offsetWidth;
+          btn.classList.add('just-picked');
+        }
       }
 
-      rootEl.innerHTML =
-        '<div class="pt-shell">' +
-          '<div class="pt-backdrop mode-' + state.mode + '">' +
-            '<img class="pt-backdrop-img" src="' + assets.bg + '" alt="" aria-hidden="true" />' +
-            '<div class="pt-backdrop-veil"></div>' +
-            '<div class="pt-motes"></div>' +
-          '</div>' +
-          '<div class="pt-foreground">' +
-            renderTopbar(state) +
-            bodyHtml +
-          '</div>' +
-          renderDrawer(state) +
-          renderPosterModal(state) +
-          (state.toastText ? '<div class="pt-toast">' + esc(state.toastText) + '</div>' : '') +
-        '</div>';
+      var roastEl = stageSlot.querySelector('#teaser-roast-preview');
+      if (roastEl) {
+        roastEl.classList.remove('roast-pop');
+        roastEl.classList.toggle('has-selection', !!selected);
+        roastEl.classList.toggle('is-idle', !selected);
+        roastEl.innerHTML = renderTeaserRoastInner(selected);
+        void roastEl.offsetWidth;
+        roastEl.classList.add('roast-pop');
+      }
+
+      var ctaBtn = stageSlot.querySelector('#btn-start');
+      var ctaLabel = stageSlot.querySelector('#btn-start-label');
+      if (ctaBtn && ctaLabel) {
+        ctaLabel.textContent = selected ? '继续进入深度测验 →' : '揭开你的潜意识档案 →';
+        ctaBtn.classList.toggle('cta-ready', !!selected);
+      }
+    }
+
+    function patchQuizSelection(state) {
+      var session = state.session;
+      if (!session) return;
+      var total = session.questions.length;
+      var idx = state.questionIndex;
+      var pickedIdx = state.pendingOptionIndex;
+      var pct = Math.round(((idx + (pickedIdx !== null ? 1 : 0.15)) / total) * 100);
+      var liveAxes = engine.getLiveQuizAxes();
+
+      var choiceBtns = stageSlot.querySelectorAll('.pt-choice-btn');
+      for (var i = 0; i < choiceBtns.length; i++) {
+        var btn = choiceBtns[i];
+        var oIdx = Number(btn.getAttribute('data-opt-idx'));
+        var isPicked = pickedIdx !== null && oIdx === pickedIdx;
+        var isDimmed = pickedIdx !== null && oIdx !== pickedIdx;
+        btn.classList.toggle('picked', isPicked);
+        btn.classList.toggle('dimmed', isDimmed);
+        btn.setAttribute('aria-pressed', String(isPicked));
+      }
+
+      var progressFill = stageSlot.querySelector('#quiz-progress-fill');
+      if (progressFill) {
+        progressFill.style.width = pct + '%';
+      }
+
+      var meterCells = stageSlot.querySelectorAll('#quiz-axis-meters .pt-meter-cell');
+      for (var m = 0; m < meterCells.length; m++) {
+        var key = meterCells[m].getAttribute('data-axis');
+        var fill = meterCells[m].querySelector('.pt-meter-fill');
+        if (fill && key) {
+          var v = Math.max(12, Math.min(100, Number(liveAxes[key] || 16)));
+          fill.style.width = v + '%';
+        }
+      }
+    }
+
+    function render(state) {
+      // 1. Backdrop mode class
+      if (backdropEl) {
+        backdropEl.className = 'pt-backdrop mode-' + state.mode;
+      }
+
+      // 2. Topbar (only when signature changes)
+      var topbarSig = state.mode + '|' + (audio.isMuted() ? '1' : '0') + '|' + engine.getUnlockedCount();
+      if (topbarSig !== last.topbarSig) {
+        topbarSlot.innerHTML = renderTopbar(state);
+        last.topbarSig = topbarSig;
+      }
+
+      // 3. Stage view (incremental in-place patch for card & quiz option clicks)
+      if (state.mode === 'card') {
+        if (last.mode === 'card' && last.teaserIndex === state.teaserIndex) {
+          patchFeedCardSelection(state);
+        } else {
+          stageSlot.innerHTML = renderFeedCard(state);
+        }
+        last.mode = 'card';
+        last.landingPhase = null;
+        last.teaserIndex = state.teaserIndex;
+        last.quizDeckId = null;
+        last.quizQuestionIndex = null;
+        last.resultSig = null;
+        last.lobbySig = null;
+      } else if (state.landingPhase === 'quiz' && state.session) {
+        var deckId = state.session.deckId;
+        var qIdx = state.questionIndex;
+        if (
+          last.mode === 'landing' &&
+          last.landingPhase === 'quiz' &&
+          last.quizDeckId === deckId &&
+          last.quizQuestionIndex === qIdx
+        ) {
+          patchQuizSelection(state);
+        } else {
+          stageSlot.innerHTML = renderQuizActive(state);
+        }
+        last.mode = 'landing';
+        last.landingPhase = 'quiz';
+        last.quizDeckId = deckId;
+        last.quizQuestionIndex = qIdx;
+        last.teaserIndex = null;
+        last.resultSig = null;
+        last.lobbySig = null;
+      } else if (state.landingPhase === 'result' && state.result) {
+        var resSig = state.result.archetype.id + '|' + state.result.deckId + '|' + state.result.questionCount + '|' + engine.getUnlockedCount();
+        if (last.mode !== 'landing' || last.landingPhase !== 'result' || last.resultSig !== resSig) {
+          stageSlot.innerHTML = renderResultDossier(state);
+          last.resultSig = resSig;
+        }
+        last.mode = 'landing';
+        last.landingPhase = 'result';
+        last.teaserIndex = null;
+        last.quizDeckId = null;
+        last.quizQuestionIndex = null;
+        last.lobbySig = null;
+      } else {
+        var selTeaser = engine.getSelectedTeaserOption();
+        var lobbySig =
+          (state.hasTouchedTeaser && selTeaser ? selTeaser.id : '') + '|' +
+          engine.getUnlockedCount() + '|' +
+          Object.keys(state.archive.completedDecks || {}).sort().join(',');
+        if (last.mode !== 'landing' || last.landingPhase !== 'lobby' || last.lobbySig !== lobbySig) {
+          stageSlot.innerHTML = renderLandingLobby(state);
+          last.lobbySig = lobbySig;
+        }
+        last.mode = 'landing';
+        last.landingPhase = 'lobby';
+        last.teaserIndex = null;
+        last.quizDeckId = null;
+        last.quizQuestionIndex = null;
+        last.resultSig = null;
+      }
+
+      // 4. Fixed bottom quiz feedback dock
+      var hasDock = state.mode === 'landing' && state.landingPhase === 'quiz' && state.session && state.pendingOptionIndex !== null;
+      var dockSig = hasDock
+        ? (state.session.deckId + '|' + state.questionIndex + '|' + state.pendingOptionIndex + '|' + dockNonce)
+        : '';
+      if (dockSig !== last.dockSig) {
+        dockSlot.innerHTML = hasDock ? renderQuizDock(state) : '';
+        last.dockSig = dockSig;
+      }
+
+      // 5. Drawer & Poster modal
+      var modalSig =
+        (state.drawerOpen ? 'D:' + engine.getUnlockedCount() : 'D:0') + '|' +
+        (state.posterDataUrl ? 'P:' + (state.result ? state.result.archetype.id : '1') : 'P:0');
+      if (modalSig !== last.modalSig) {
+        modalSlot.innerHTML = renderDrawer(state) + renderPosterModal(state);
+        last.modalSig = modalSig;
+      }
+
+      // 6. Toast
+      var toastSig = (state.toastText || '') + '|' + (hasDock ? 'dock' : 'base');
+      if (toastSig !== last.toastText) {
+        toastSlot.innerHTML = state.toastText
+          ? '<div class="pt-toast ' + (hasDock ? 'above-dock' : '') + '">' + esc(state.toastText) + '</div>'
+          : '';
+        last.toastText = toastSig;
+      }
     }
 
     rootEl.addEventListener('click', function (ev) {
@@ -3257,6 +3673,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
 
       switch (action) {
         case 'mode': {
+          clearAutoAdvance();
           var nextMode = target.getAttribute('data-mode');
           audio.playSwap();
           engine.setMode(nextMode);
@@ -3271,6 +3688,13 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
         case 'pick-teaser': {
           var optId = target.getAttribute('data-opt-id');
           var idx = Number(target.getAttribute('data-idx') || 0);
+          var curState = engine.getState();
+          if (curState.selectedTeaserOptionId === optId) {
+            audio.playChime();
+            engine.enterLandingFromCard();
+            global.scrollTo && global.scrollTo({ top: 0, behavior: 'smooth' });
+            break;
+          }
           audio.playChoice(idx);
           engine.selectTeaserOption(optId);
           break;
@@ -3281,12 +3705,14 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
           break;
         }
         case 'start-landing': {
+          clearAutoAdvance();
           audio.playChime();
           engine.enterLandingFromCard();
           global.scrollTo && global.scrollTo({ top: 0, behavior: 'smooth' });
           break;
         }
         case 'start-deck': {
+          clearAutoAdvance();
           var deckId = target.getAttribute('data-deck-id');
           audio.playChime();
           engine.startDeck(deckId);
@@ -3294,28 +3720,29 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
           break;
         }
         case 'back-lobby': {
+          clearAutoAdvance();
           audio.playSwap();
           engine.returnToLobby();
           break;
         }
         case 'pick-quiz-opt': {
           var oIdx = Number(target.getAttribute('data-opt-idx'));
+          var stBefore = engine.getState();
+          if (stBefore.landingPhase !== 'quiz' || !stBefore.session) break;
           audio.playChoice(oIdx);
-          engine.pickQuizOption(oIdx);
-          break;
-        }
-        case 'next-question': {
-          var finished = engine.nextQuestionOrFinish();
-          if (finished) {
-            audio.playReveal();
-            setTimeout(function () { audio.playStamp(); }, 340);
-            global.scrollTo && global.scrollTo({ top: 0, behavior: 'smooth' });
-          } else {
-            audio.playSwap();
+          dockNonce += 1;
+          var picked = engine.pickQuizOption(oIdx);
+          if (picked) {
+            scheduleAutoAdvance(stBefore.session.deckId, stBefore.questionIndex);
           }
           break;
         }
+        case 'next-question': {
+          advanceQuizQuestion();
+          break;
+        }
         case 'open-drawer': {
+          clearAutoAdvance();
           audio.playSwap();
           engine.setDrawerOpen(true);
           break;
@@ -3326,6 +3753,7 @@ window.__PSYCH_ASSETS__ = {"bg":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQAB
           break;
         }
         case 'inspect-arch': {
+          clearAutoAdvance();
           var archId = target.getAttribute('data-arch-id');
           audio.playStamp();
           engine.inspectUnlockedArchetype(archId);
