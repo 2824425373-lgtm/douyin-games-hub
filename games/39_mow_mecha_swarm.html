@@ -1357,26 +1357,26 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
   };
 
   const ENEMY_DEFS = [
-    { type: 0, name: '酸液异虫', radius: 11, speed: 70, hpBase: 24, dmg: 9, xp: 2, kbRes: 0.05, nukeGain: 0.72, color: '#8338ec', glow: '#7dff3b' },
-    { type: 1, name: '酸液喷吐虫', radius: 13, speed: 54, hpBase: 44, dmg: 12, xp: 4, kbRes: 0.22, nukeGain: 0.95, color: '#2b9348', glow: '#b5ff47' },
-    { type: 2, name: '重甲冲锋虫', radius: 16, speed: 60, hpBase: 125, dmg: 18, xp: 7, kbRes: 0.58, nukeGain: 1.35, color: '#3b4a7a', glow: '#ff4d6d' },
-    { type: 3, name: '自爆毒孢虫', radius: 13, speed: 78, hpBase: 46, dmg: 16, xp: 5, kbRes: 0.15, nukeGain: 1.05, color: '#c44512', glow: '#ffb703' },
+    { type: 0, name: '酸液异虫', radius: 10.5, speed: 72, hpBase: 24, dmg: 9, xp: 2, kbRes: 0.05, nukeGain: 0.48, color: '#8338ec', glow: '#7dff3b' },
+    { type: 1, name: '酸液喷吐虫', radius: 12.5, speed: 55, hpBase: 44, dmg: 12, xp: 3, kbRes: 0.22, nukeGain: 0.64, color: '#2b9348', glow: '#b5ff47' },
+    { type: 2, name: '重甲冲锋虫', radius: 15.5, speed: 62, hpBase: 125, dmg: 18, xp: 5, kbRes: 0.58, nukeGain: 0.92, color: '#3b4a7a', glow: '#ff4d6d' },
+    { type: 3, name: '自爆毒孢虫', radius: 12.5, speed: 80, hpBase: 46, dmg: 16, xp: 4, kbRes: 0.15, nukeGain: 0.72, color: '#c44512', glow: '#ffb703' },
     { type: 4, name: '重甲精英冲锋虫', radius: 24, speed: 52, hpBase: 1100, dmg: 24, xp: 28, kbRes: 0.80, nukeGain: 12.0, color: '#9d174d', glow: '#ff5c93' },
     { type: 5, name: '虚空虫后', radius: 36, speed: 48, hpBase: 5200, dmg: 32, xp: 90, kbRes: 0.93, nukeGain: 18.0, color: '#5b167a', glow: '#ff2e63' },
   ];
 
-  // 10-Wave Survival Table (each wave 24s)
+  // 10-Wave Survival Table (each wave 24s) - V4 high-density swarm progression (55-90+ simultaneous bugs mid-to-late)
   const WAVE_CONFIGS = [
-    { wave: 1,  spawnRate: 1.9, maxAlive: 52,  hpScale: 1.15, weights: [0.92, 0.08, 0.00, 0.00], eliteHp: 0,    bossHp: 0,     bossName: '' },
-    { wave: 2,  spawnRate: 2.7, maxAlive: 78,  hpScale: 1.52, weights: [0.74, 0.20, 0.00, 0.06], eliteHp: 0,    bossHp: 0,     bossName: '' },
-    { wave: 3,  spawnRate: 3.5, maxAlive: 105, hpScale: 1.95, weights: [0.60, 0.18, 0.08, 0.14], eliteHp: 1250, bossHp: 0,     bossName: '' },
-    { wave: 4,  spawnRate: 4.3, maxAlive: 132, hpScale: 2.48, weights: [0.52, 0.16, 0.18, 0.14], eliteHp: 0,    bossHp: 0,     bossName: '' },
-    { wave: 5,  spawnRate: 5.0, maxAlive: 155, hpScale: 3.15, weights: [0.52, 0.16, 0.16, 0.16], eliteHp: 0,    bossHp: 6200,  bossName: '前哨虚空虫后' },
-    { wave: 6,  spawnRate: 6.0, maxAlive: 180, hpScale: 3.95, weights: [0.46, 0.16, 0.22, 0.16], eliteHp: 0,    bossHp: 0,     bossName: '' },
-    { wave: 7,  spawnRate: 6.9, maxAlive: 205, hpScale: 4.85, weights: [0.44, 0.15, 0.24, 0.17], eliteHp: 4200, bossHp: 0,     bossName: '' },
-    { wave: 8,  spawnRate: 7.9, maxAlive: 230, hpScale: 5.70, weights: [0.42, 0.15, 0.25, 0.18], eliteHp: 0,    bossHp: 0,     bossName: '' },
-    { wave: 9,  spawnRate: 8.8, maxAlive: 255, hpScale: 6.50, weights: [0.40, 0.14, 0.27, 0.19], eliteHp: 6200, bossHp: 0,     bossName: '' },
-    { wave: 10, spawnRate: 9.4, maxAlive: 275, hpScale: 7.20, weights: [0.40, 0.14, 0.27, 0.19], eliteHp: 0,    bossHp: 21500, bossName: '深空虚空虫后' },
+    { wave: 1,  spawnRate: 2.3,  maxAlive: 72,  hpScale: 0.96, weights: [0.90, 0.10, 0.00, 0.00], eliteHp: 0,    bossHp: 0,     bossName: '', surgeCount: 0 },
+    { wave: 2,  spawnRate: 3.6,  maxAlive: 105, hpScale: 1.15, weights: [0.74, 0.18, 0.00, 0.08], eliteHp: 0,    bossHp: 0,     bossName: '', surgeCount: 24 },
+    { wave: 3,  spawnRate: 4.9,  maxAlive: 135, hpScale: 1.40, weights: [0.60, 0.16, 0.10, 0.14], eliteHp: 1250, bossHp: 0,     bossName: '', surgeCount: 30 },
+    { wave: 4,  spawnRate: 6.3,  maxAlive: 165, hpScale: 1.70, weights: [0.54, 0.15, 0.17, 0.14], eliteHp: 0,    bossHp: 0,     bossName: '', surgeCount: 38 },
+    { wave: 5,  spawnRate: 7.6,  maxAlive: 195, hpScale: 2.08, weights: [0.52, 0.15, 0.17, 0.16], eliteHp: 0,    bossHp: 6200,  bossName: '前哨虚空虫后', surgeCount: 40 },
+    { wave: 6,  spawnRate: 9.4,  maxAlive: 225, hpScale: 2.52, weights: [0.48, 0.15, 0.21, 0.16], eliteHp: 0,    bossHp: 0,     bossName: '', surgeCount: 48 },
+    { wave: 7,  spawnRate: 11.2, maxAlive: 255, hpScale: 2.98, weights: [0.46, 0.14, 0.23, 0.17], eliteHp: 4200, bossHp: 0,     bossName: '', surgeCount: 54 },
+    { wave: 8,  spawnRate: 13.0, maxAlive: 280, hpScale: 3.46, weights: [0.44, 0.14, 0.24, 0.18], eliteHp: 0,    bossHp: 0,     bossName: '', surgeCount: 60 },
+    { wave: 9,  spawnRate: 14.6, maxAlive: 305, hpScale: 3.92, weights: [0.42, 0.14, 0.25, 0.19], eliteHp: 6200, bossHp: 0,     bossName: '', surgeCount: 66 },
+    { wave: 10, spawnRate: 16.0, maxAlive: 330, hpScale: 4.24, weights: [0.42, 0.14, 0.25, 0.19], eliteHp: 0,    bossHp: 21500, bossName: '深空虚空虫后', surgeCount: 72 },
   ];
 
   function getWaveConfig(waveNum) {
@@ -1384,21 +1384,22 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
     const extra = waveNum - SURVIVAL_WAVES;
     const base = WAVE_CONFIGS[SURVIVAL_WAVES - 1];
     const hpMul = Math.pow(1.24, extra);
-    const rateMul = Math.min(1.65, Math.pow(1.08, extra));
+    const rateMul = Math.min(1.65, Math.pow(1.07, extra));
     return {
       wave: waveNum,
       spawnRate: base.spawnRate * rateMul,
-      maxAlive: Math.min(285, base.maxAlive + extra * 3),
+      maxAlive: Math.min(360, base.maxAlive + extra * 4),
       hpScale: base.hpScale * hpMul,
-      weights: [0.36, 0.15, 0.30, 0.19],
+      weights: [0.38, 0.14, 0.29, 0.19],
       eliteHp: waveNum % 2 === 1 ? Math.round(5600 * hpMul) : 0,
       bossHp: waveNum % 5 === 0 ? Math.round(18500 * hpMul) : 0,
       bossName: waveNum % 5 === 0 ? `强化虚空虫后 MK-${Math.floor(waveNum / 5)}` : '',
+      surgeCount: Math.min(84, 64 + extra * 3),
     };
   }
 
   function xpForLevel(lv) {
-    return Math.floor(11 + 7 * lv + 1.15 * lv * lv);
+    return Math.floor(13 + 8 * lv + 1.35 * lv * lv);
   }
 
   function weaponBaseEffDps(id, lv) {
@@ -2271,19 +2272,19 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       ctx.translate(cx, cy);
       if (rot) ctx.rotate(rot);
       if (alpha !== undefined && alpha < 0.999) ctx.globalAlpha *= alpha;
-      ctx.imageSmoothingEnabled = false;
       ctx.drawImage(seq.frames[idx], -dw * 0.5, -dh * 0.5, dw, dh);
       ctx.restore();
       return true;
     }
 
     const glows = {
-      cyan: createRadialGlow(64, 'rgba(130, 248, 255, 0.92)', 'rgba(34, 230, 255, 0.30)'),
-      orange: createRadialGlow(64, 'rgba(255, 224, 120, 0.92)', 'rgba(255, 110, 24, 0.32)'),
-      acid: createRadialGlow(64, 'rgba(186, 255, 102, 0.85)', 'rgba(92, 224, 34, 0.24)'),
-      violet: createRadialGlow(64, 'rgba(240, 175, 255, 0.92)', 'rgba(168, 56, 255, 0.34)'),
-      red: createRadialGlow(64, 'rgba(255, 148, 170, 0.90)', 'rgba(255, 42, 85, 0.30)'),
-      gold: createRadialGlow(64, 'rgba(255, 250, 196, 0.95)', 'rgba(255, 196, 36, 0.38)'),
+      cyan: createRadialGlow(64, 'rgba(130, 248, 255, 0.88)', 'rgba(34, 230, 255, 0.26)'),
+      orange: createRadialGlow(64, 'rgba(255, 224, 120, 0.88)', 'rgba(255, 110, 24, 0.28)'),
+      acid: createRadialGlow(64, 'rgba(140, 255, 56, 0.92)', 'rgba(57, 255, 20, 0.34)'),
+      magenta: createRadialGlow(64, 'rgba(255, 130, 238, 0.94)', 'rgba(255, 36, 200, 0.38)'),
+      violet: createRadialGlow(64, 'rgba(240, 175, 255, 0.88)', 'rgba(168, 56, 255, 0.30)'),
+      red: createRadialGlow(64, 'rgba(255, 148, 170, 0.88)', 'rgba(255, 42, 85, 0.28)'),
+      gold: createRadialGlow(64, 'rgba(255, 250, 196, 0.92)', 'rgba(255, 196, 36, 0.34)'),
     };
 
     function drawGlow(glowImg, x, y, radius, alpha) {
@@ -2295,25 +2296,30 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
     function drawCharSprite(key, size, useFlash) {
       const sp = charBank[key];
       if (!sp || !sp.ready) return false;
-      const img = useFlash ? sp.flash : sp.normal;
       const ratio = sp.w / Math.max(1, sp.h);
       const dh = size;
       const dw = size * ratio;
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(img, -dw * 0.5, -dh * 0.5, dw, dh);
+      // Always render crisp detailed unit first; overlay soft white hit-flash at 0.56 alpha instead of blinding solid cutout
+      ctx.drawImage(sp.normal, -dw * 0.5, -dh * 0.5, dw, dh);
+      if (useFlash) {
+        const prevA = ctx.globalAlpha;
+        ctx.globalAlpha = prevA * 0.56;
+        ctx.drawImage(sp.flash, -dw * 0.5, -dh * 0.5, dw, dh);
+        ctx.globalAlpha = prevA;
+      }
       return true;
     }
 
     // Strict mapping of all 6 enemy classes to the 4 custom transparent bug sprites
     const ENEMY_VIS = [
-      { key: 'mob_acid_bug',         size: 42, glow: glows.acid },   // 0: SWARMER
-      { key: 'mob_acid_bug',         size: 50, glow: glows.acid },   // 1: SPITTER
-      { key: 'elite_charger_beetle', size: 58, glow: glows.orange }, // 2: BEETLE (charger)
-      { key: 'mob_spore_tick',       size: 48, glow: glows.violet }, // 3: BANELING (spore self-destruct)
-      { key: 'elite_charger_beetle', size: 80, glow: glows.red },    // 4: ELITE
-      { key: 'boss_brood_queen',     size: 122, glow: glows.violet },// 5: BOSS
+      { key: 'mob_acid_bug',         size: 38, glow: glows.acid },   // 0: SWARMER (crisp silhouette for 60-90+ swarm clarity)
+      { key: 'mob_acid_bug',         size: 46, glow: glows.acid },   // 1: SPITTER
+      { key: 'elite_charger_beetle', size: 54, glow: glows.orange }, // 2: BEETLE (charger)
+      { key: 'mob_spore_tick',       size: 44, glow: glows.violet }, // 3: BANELING (spore self-destruct)
+      { key: 'elite_charger_beetle', size: 76, glow: glows.red },    // 4: ELITE
+      { key: 'boss_brood_queen',     size: 120, glow: glows.violet },// 5: BOSS
     ];
-    const ENDLESS_BOSS_VIS = { key: 'boss_brood_queen', size: 134, glow: glows.red };
+    const ENDLESS_BOSS_VIS = { key: 'boss_brood_queen', size: 130, glow: glows.red };
 
     function getEnemyVisual(type, wave) {
       if (type === 5 && wave > 10) return ENDLESS_BOSS_VIS;
@@ -2373,16 +2379,16 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         ctx.restore();
       }
 
-      // 4. Dual-shoulder firing recoil offset + pixel spark_burst muzzle flashes
-      const facing = Math.cos(p.aimAngle) >= 0 ? 1 : -1;
-      const recoilMag = Math.max(p.recoilL, p.recoilR) * 0.55;
+      // 4. Chassis horizontal facing strictly locked to movement direction (p.facing, never jittered by auto-aim!)
+      const facing = p.facing || 1;
+      const recoilMag = Math.max(p.recoilL, p.recoilR) * 0.45;
       const recoilX = -Math.cos(p.aimAngle) * recoilMag;
       const recoilY = -Math.sin(p.aimAngle) * recoilMag;
-      const moveBob = p.moving ? Math.abs(Math.sin(p.walkPhase)) * -3.4 : Math.sin(state.time * 4.2) * 1.1;
-      const breathX = 1 + Math.sin(state.time * 4.2) * 0.022;
-      const breathY = 1 - Math.sin(state.time * 4.2) * 0.022;
-      const tilt = p.moving ? Math.max(-0.14, Math.min(0.14, p.vx * 0.0011)) : 0;
-      const heroSize = overdrive ? 76 : 70;
+      const moveBob = p.moving ? Math.abs(Math.sin(p.walkPhase)) * -3.0 : Math.sin(state.time * 4.2) * 1.0;
+      const breathX = 1 + Math.sin(state.time * 4.2) * 0.018;
+      const breathY = 1 - Math.sin(state.time * 4.2) * 0.018;
+      const tilt = p.moving ? Math.max(-0.12, Math.min(0.12, p.vx * 0.0009)) : 0;
+      const heroSize = overdrive ? 74 : 70;
 
       ctx.save();
       ctx.translate(sx + recoilX, sy - 4 + moveBob + recoilY);
@@ -2391,26 +2397,26 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       drawCharSprite('hero_mecha', heroSize, hurtBlink);
       ctx.restore();
 
-      // Dual-shoulder additive pixel muzzle flashes when firing
+      // Compact dual-shoulder muzzle flashes (tightened ~30% so hero silhouette stays crisp)
       if (p.muzzleFlashL > 0 || p.muzzleFlashR > 0) {
         const mfIdx = Math.floor(state.time * 28);
         const cosA = Math.cos(p.aimAngle);
         const sinA = Math.sin(p.aimAngle);
-        const perpX = -sinA * 15;
-        const perpY = cosA * 15;
+        const perpX = -sinA * 14;
+        const perpY = cosA * 14;
         if (p.muzzleFlashL > 0) {
-          drawPixelFrame('spark_burst', mfIdx, sx + cosA * 26 - perpX, sy - 4 + sinA * 26 - perpY, 38, 38, p.aimAngle, 0.96, true);
+          drawPixelFrame('spark_burst', mfIdx, sx + cosA * 24 - perpX, sy - 4 + sinA * 24 - perpY, 26, 26, p.aimAngle, 0.78, true);
         }
         if (p.muzzleFlashR > 0) {
-          drawPixelFrame('spark_burst', mfIdx + 3, sx + cosA * 26 + perpX, sy - 4 + sinA * 26 + perpY, 38, 38, p.aimAngle, 0.96, true);
+          drawPixelFrame('spark_burst', mfIdx + 3, sx + cosA * 24 + perpX, sy - 4 + sinA * 24 + perpY, 26, 26, p.aimAngle, 0.78, true);
         }
       }
 
-      // Overdrive reactor aura (additive)
+      // Subtle overdrive reactor aura (compact & low alpha so it never washes out the mech)
       if (overdrive) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        drawGlow(glows.gold, sx, sy, 48, 0.44);
+        drawGlow(glows.gold, sx, sy, 36, 0.28);
         ctx.restore();
       }
     }
@@ -2420,6 +2426,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       const H = state.viewH;
       const camX = state.camX + state.shakeX;
       const camY = state.camY + state.shakeY;
+      ctx.imageSmoothingEnabled = false;
 
       // 1. Pre-baked Deep-Space Outpost Steel Deck
       const tileSize = 256;
@@ -2431,25 +2438,116 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         }
       }
 
-      // 2. Deck Scorch Zones & Plasma Napalm Pools (custom emp_hex_blast / orbital_nova + spark_burst in lighter mode)
+      // 2a. UNDER-UNIT GROUND AURAS: Napalm Pools, Scorch Zones & Persistent EMP Range Ring (0.28–0.42 opacity, strictly BELOW units!)
+      if (state.player && state.player.weapons.emp > 0 && state.phase === 'playing') {
+        const empLv = state.player.weapons.emp;
+        const empCfg = root.MECHA_DATA.WEAPONS.emp.levels[empLv - 1];
+        const empArea = 1 + state.player.passives.nuke_matrix * 0.12;
+        const empR = empCfg.radius * empArea * 0.86;
+        const px = state.player.x - camX;
+        const py = state.player.y - camY;
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.beginPath(); ctx.arc(px, py, empR, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(77, 196, 255, 0.30)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.arc(px, py, empR, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
       if (state.hazards.length > 0) {
         for (let i = 0; i < state.hazards.length; i++) {
           const hz = state.hazards[i];
           const sx = hz.x - camX;
           const sy = hz.y - camY;
-          if (sx < -120 || sx > W + 120 || sy < -120 || sy > H + 120) continue;
+          if (sx < -100 || sx > W + 100 || sy < -100 || sy > H + 100) continue;
           const ratio = Math.max(0, Math.min(1, hz.life / hz.maxLife));
-          const frameT = Math.floor(state.time * 12 + i * 2);
+          const frameT = Math.floor(state.time * 10 + i * 2);
           if (hz.kind === 'napalm') {
-            drawPixelFrame('emp_hex_blast', frameT, sx, sy, hz.radius * 2.25, hz.radius * 2.25, state.time * 0.8 + i, Math.min(0.88, ratio * 0.95), true);
-            for (let k = 0; k < 2; k++) {
-              const ang = i * 2.1 + k * Math.PI + state.time * 1.4;
-              const dist = hz.radius * 0.36;
-              drawPixelFrame('spark_burst', frameT + k * 3, sx + Math.cos(ang) * dist, sy + Math.sin(ang) * dist, 44, 44, ang, Math.min(0.95, ratio * 1.15), true);
-            }
+            const drawR = hz.radius * 0.82;
+            ctx.save();
+            ctx.fillStyle = `rgba(255, 92, 16, ${0.16 * ratio})`;
+            ctx.beginPath(); ctx.arc(sx, sy, drawR, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = `rgba(255, 168, 56, ${0.38 * ratio})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(sx, sy, drawR, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+            drawPixelFrame('emp_hex_blast', frameT, sx, sy, drawR * 1.85, drawR * 1.85, state.time * 0.6 + i, Math.min(0.36, ratio * 0.38), true);
           } else {
-            drawPixelFrame('orbital_nova', frameT, sx, sy, hz.radius * 2.6, hz.radius * 2.6, state.time * 2 + i, ratio * 0.82, true);
+            drawPixelFrame('orbital_nova', frameT, sx, sy, hz.radius * 1.7, hz.radius * 1.7, state.time * 1.5 + i, ratio * 0.32, true);
           }
+        }
+      }
+
+      // 2b. UNDER-UNIT EXPANDING SHOCKWAVE RINGS (EMP / Nuke / Boss / Blast rings strictly beneath enemies & mecha, 0.28–0.42 opacity!)
+      for (let i = 0; i < state.rings.length; i++) {
+        const rg = state.rings[i];
+        const sx = rg.x - camX;
+        const sy = rg.y - camY;
+        const p = Math.min(0.999, Math.max(0, 1 - rg.life / rg.maxLife));
+        const r = rg.maxR * (0.32 + 0.68 * Math.pow(p, 0.65)) * 0.78;
+        const a = Math.max(0, 1 - p);
+        const f6 = Math.floor(p * 6);
+        const f8 = Math.floor(p * 8);
+
+        if (rg.color === 'nuke') {
+          drawPixelFrame('orbital_nova', f6, sx, sy, r * 1.80, r * 1.80, p * 0.8, Math.min(0.42, a * 0.52), true);
+          drawPixelFrame('cyan_shockwave', f8, sx, sy, r * 1.90, r * 1.90, -p * 1.0, Math.min(0.40, a * 0.48), true);
+        } else if (rg.color === 'emp') {
+          ctx.save();
+          ctx.strokeStyle = `rgba(92, 218, 255, ${0.42 * a})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          drawPixelFrame('emp_hex_blast', f6, sx, sy, r * 1.78, r * 1.78, p * 0.5, Math.min(0.36, a * 0.42), true);
+        } else if (rg.color === 'boss') {
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 58, 180, ${0.42 * a})`;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          drawPixelFrame('orbital_nova', f6, sx, sy, r * 1.65, r * 1.65, -p * 1.0, Math.min(0.36, a * 0.42), true);
+        } else {
+          drawPixelFrame('emp_hex_blast', f6, sx, sy, r * 1.60, r * 1.60, p * 0.9, Math.min(0.38, a * 0.44), true);
+        }
+      }
+
+      // 2c. UNDER-UNIT BOSS VOID SHOCKWAVE RIFTS (High-Contrast Red Warning Circles on Deck!)
+      if (state.bossRifts && state.bossRifts.length > 0) {
+        for (let i = 0; i < state.bossRifts.length; i++) {
+          const rf = state.bossRifts[i];
+          const sx = rf.x - camX;
+          const sy = rf.y - camY;
+          if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) continue;
+          ctx.save();
+          if (!rf.detonated) {
+            const prog = Math.max(0, Math.min(1, 1 - rf.timer / rf.maxTimer));
+            // Translucent crimson warning footprint
+            ctx.fillStyle = `rgba(255, 28, 68, ${0.14 + prog * 0.14})`;
+            ctx.beginPath(); ctx.arc(sx, sy, rf.radius, 0, Math.PI * 2); ctx.fill();
+            // Expanding inner countdown fill showing exact detonation timing
+            ctx.fillStyle = `rgba(255, 56, 110, ${0.22 + prog * 0.22})`;
+            ctx.beginPath(); ctx.arc(sx, sy, Math.max(4, rf.radius * prog), 0, Math.PI * 2); ctx.fill();
+            // Razor-sharp pulsing crimson outer ring + subtle white inner highlight
+            ctx.strokeStyle = '#ff2a55';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(sx, sy, rf.radius, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 215, 224, 0.72)';
+            ctx.lineWidth = 1.1;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.arc(sx, sy, rf.radius - 3.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            const a = Math.max(0, rf.timer / 0.24);
+            ctx.fillStyle = `rgba(255, 62, 148, ${0.42 * a})`;
+            ctx.beginPath(); ctx.arc(sx, sy, rf.radius * (1.06 - a * 0.12), 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = `rgba(255, 230, 240, ${0.85 * a})`;
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(sx, sy, rf.radius, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.restore();
         }
       }
 
@@ -2557,9 +2655,9 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         drawCharSprite(vis.key, vis.size, fl);
         ctx.restore();
 
-        // EMP slowed arc indicator
+        // Compact EMP slowed arc indicator (never obscures bug silhouette)
         if (ep.slowT[i] > 0) {
-          drawPixelFrame('chain_lightning', Math.floor(state.time * 16 + i), sx, sy, vis.size * 0.95, vis.size * 0.95, state.time * 2 + i, 0.72, true);
+          drawPixelFrame('chain_lightning', Math.floor(state.time * 16 + i), sx, sy, vis.size * 0.58, vis.size * 0.58, state.time * 2 + i, 0.40, true);
         }
 
         // Elite / Armored Charger HP bar when damaged
@@ -2596,7 +2694,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       // 7. Player Heavy Mecha
       drawMech(state, camX, camY);
 
-      // 8. Orbiting Custom Sawblade Drones (drone_sawblade) & Ion Laser Beams (railgun_beam + chain_lightning)
+      // 8. Orbiting Custom Sawblade Drones (tightened ~26% for crisp clarity) & Ion Laser Beams
       if (state.drones.length > 0) {
         const droneFrame = Math.floor(state.time * 14);
         for (let i = 0; i < state.drones.length; i++) {
@@ -2610,43 +2708,14 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
             const ang = Math.atan2(ty - dy, tx - dx);
             const mx = (dx + tx) * 0.5;
             const my = (dy + ty) * 0.5;
-            drawPixelFrame('railgun_beam', droneFrame + i, mx, my, dist + 16, 30, ang, 0.94, true);
-            drawPixelFrame('chain_lightning', droneFrame + i * 2, mx, my, dist, 24, ang, 0.70, true);
-            drawPixelFrame('spark_burst', droneFrame + i, tx, ty, 38, 38, ang, 0.92, true);
+            drawPixelFrame('railgun_beam', droneFrame + i, mx, my, dist + 10, 18, ang, 0.82, true);
+            drawPixelFrame('spark_burst', droneFrame + i, tx, ty, 24, 24, ang, 0.76, true);
           }
-          // Custom 6-frame orbiting sawblade ring
-          drawPixelFrame('drone_sawblade', droneFrame + i * 2, dx, dy, 54, 54, state.time * 5.2 + i, 0.98, true);
+          drawPixelFrame('drone_sawblade', droneFrame + i * 2, dx, dy, 38, 38, state.time * 5.2 + i, 0.92, true);
         }
       }
 
-      // 9. Expanding Shockwaves: Custom emp_hex_blast, orbital_nova, cyan_shockwave & chain_lightning
-      for (let i = 0; i < state.rings.length; i++) {
-        const rg = state.rings[i];
-        const sx = rg.x - camX;
-        const sy = rg.y - camY;
-        const p = Math.min(0.999, Math.max(0, 1 - rg.life / rg.maxLife));
-        const r = rg.maxR * (0.30 + 0.70 * Math.pow(p, 0.65));
-        const a = Math.max(0, 1 - p);
-        const f6 = Math.floor(p * 6);
-        const f8 = Math.floor(p * 8);
-
-        if (rg.color === 'nuke') {
-          drawPixelFrame('orbital_nova', f6, sx, sy, r * 2.05, r * 2.05, p * 0.9, Math.min(1, a * 1.45), true);
-          drawPixelFrame('cyan_shockwave', f8, sx, sy, r * 2.15, r * 2.15, -p * 1.1, Math.min(0.95, a * 1.3), true);
-        } else if (rg.color === 'emp') {
-          drawPixelFrame('emp_hex_blast', f6, sx, sy, r * 2.25, r * 2.25, p * 0.65, Math.min(1, a * 1.45), true);
-          drawPixelFrame('cyan_shockwave', f8, sx, sy, r * 2.05, r * 2.05, -p * 0.8, Math.min(0.85, a * 1.25), true);
-          drawPixelFrame('chain_lightning', f8, sx, sy, r * 1.85, r * 1.85, p * 1.4, Math.min(0.80, a * 1.2), true);
-        } else if (rg.color === 'boss') {
-          drawPixelFrame('orbital_nova', f6, sx, sy, r * 2.0, r * 2.0, -p * 1.2, Math.min(0.96, a * 1.35), true);
-          drawPixelFrame('cyan_shockwave', f8, sx, sy, r * 2.1, r * 2.1, p * 0.9, Math.min(0.82, a * 1.2), true);
-        } else {
-          drawPixelFrame('emp_hex_blast', f6, sx, sy, r * 2.05, r * 2.05, p * 1.0, Math.min(1, a * 1.38), true);
-          drawPixelFrame('spark_burst', f8, sx, sy, r * 1.65, r * 1.65, -p * 0.9, Math.min(0.90, a * 1.25), true);
-        }
-      }
-
-      // Custom Dual-Shoulder Railgun Ion Beams (railgun_beam + chain_lightning)
+      // 9. Custom Dual-Shoulder Railgun Ion Beams (tightened & sharper)
       for (let i = 0; i < state.beams.length; i++) {
         const b = state.beams[i];
         const a = Math.max(0, b.life / b.maxLife);
@@ -2661,103 +2730,173 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         const dy = y2 - y1;
         const len = Math.max(36, Math.hypot(dx, dy));
         const ang = Math.atan2(dy, dx);
-        const beamH = Math.max(54, b.width * 2.3);
+        const beamH = Math.max(36, b.width * 1.55);
 
-        const segs = Math.max(2, Math.min(4, Math.ceil(len / 135)));
-        const segLen = (len / segs) * 1.10;
+        const segs = Math.max(2, Math.min(4, Math.ceil(len / 140)));
+        const segLen = (len / segs) * 1.08;
         for (let s = 0; s < segs; s++) {
           const frac = (s + 0.5) / segs;
           const px = x1 + dx * frac;
           const py = y1 + dy * frac;
-          drawPixelFrame('railgun_beam', f6 + s, px, py, segLen, beamH, ang, Math.min(1, a * 1.48), true);
-          drawPixelFrame('chain_lightning', f8 + s, px, py, segLen * 0.95, beamH * 0.72, ang, Math.min(0.75, a * 1.15), true);
+          drawPixelFrame('railgun_beam', f6 + s, px, py, segLen, beamH, ang, Math.min(0.92, a * 1.25), true);
+          drawPixelFrame('chain_lightning', f8 + s, px, py, segLen * 0.92, beamH * 0.55, ang, Math.min(0.45, a * 0.72), true);
         }
-        drawPixelFrame('spark_burst', f8, x1, y1, 58, 58, ang, Math.min(1, a * 1.4), true);
+        drawPixelFrame('spark_burst', f8, x1, y1, 38, 38, ang, Math.min(0.88, a * 1.15), true);
       }
 
-      // SUPER WEAPON: Death Star Sweeping Annihilation Beam (railgun_beam + orbital_nova + chain_lightning)
+      // SUPER WEAPON: Death Star Sweeping Annihilation Beam (tightened ~28% so units remain crisp)
       if (state.deathstar.activeT > 0) {
         const ds = state.deathstar;
         const cA = Math.cos(ds.angle), sA = Math.sin(ds.angle);
-        const sx0 = state.player.x - camX + cA * 28;
-        const sy0 = state.player.y - camY + sA * 28;
+        const sx0 = state.player.x - camX + cA * 26;
+        const sy0 = state.player.y - camY + sA * 26;
         const ex = state.player.x - camX + cA * ds.length;
         const ey = state.player.y - camY + sA * ds.length;
-        const pulse = 0.92 + Math.sin(state.time * 40) * 0.10;
+        const pulse = 0.92 + Math.sin(state.time * 40) * 0.08;
         const w = ds.width * pulse;
         const dsFrame = Math.floor(state.time * 16);
 
-        drawPixelFrame('orbital_nova', dsFrame, sx0, sy0, 96, 96, state.time * 4.5, 0.94, true);
+        drawPixelFrame('orbital_nova', dsFrame, sx0, sy0, 66, 66, state.time * 4.5, 0.68, true);
 
         const segs = 4;
-        const segLen = (ds.length / segs) * 1.12;
-        const beamH = Math.max(82, w * 1.9);
+        const segLen = (ds.length / segs) * 1.10;
+        const beamH = Math.max(54, w * 1.32);
         for (let s = 0; s < segs; s++) {
           const frac = (s + 0.5) / segs;
           const px = sx0 + (ex - sx0) * frac;
           const py = sy0 + (ey - sy0) * frac;
-          drawPixelFrame('railgun_beam', dsFrame + s, px, py, segLen, beamH, ds.angle, 0.98, true);
-          drawPixelFrame('chain_lightning', dsFrame + s * 2, px, py, segLen, beamH * 0.75, ds.angle, 0.82, true);
+          drawPixelFrame('railgun_beam', dsFrame + s, px, py, segLen, beamH, ds.angle, 0.88, true);
+          drawPixelFrame('chain_lightning', dsFrame + s * 2, px, py, segLen, beamH * 0.62, ds.angle, 0.52, true);
         }
-        drawPixelFrame('orbital_nova', dsFrame + 2, ex, ey, 140, 140, -state.time * 5.2, 0.98, true);
-        drawPixelFrame('emp_hex_blast', dsFrame + 1, ex, ey, 118, 118, ds.angle, 0.84, true);
+        drawPixelFrame('orbital_nova', dsFrame + 2, ex, ey, 96, 96, -state.time * 5.2, 0.72, true);
       }
 
-      // 10. Player Projectiles Batch (Additive Multi-Frame Custom Pixel VFX: railgun_beam / emp_hex_blast / spark_burst)
+      // 10. Player Projectiles Batch (compact, razor-sharp readability)
       const bp = state.bullets;
       const projFrame = Math.floor(state.time * 18);
       for (let i = 0; i < bp.count; i++) {
         const sx = bp.x[i] - camX;
         const sy = bp.y[i] - camY;
-        if (sx < -48 || sx > W + 48 || sy < -48 || sy > H + 48) continue;
+        if (sx < -42 || sx > W + 42 || sy < -42 || sy > H + 42) continue;
         const kind = bp.kind[i];
         const ang = Math.atan2(bp.vy[i], bp.vx[i]);
 
         if (kind === 0) {
-          // Gatling ion tracer bolt
-          drawPixelFrame('railgun_beam', projFrame + i, sx, sy, 48, 22, ang, 0.96, true);
+          drawPixelFrame('railgun_beam', projFrame + i, sx, sy, 34, 15, ang, 0.90, true);
         } else if (kind === 1) {
-          // Homing micro-missile with hex warhead + spark plume
-          drawPixelFrame('emp_hex_blast', projFrame + i, sx, sy, 34, 34, ang, 0.95, true);
-          drawPixelFrame('spark_burst', projFrame + i + 2, sx - Math.cos(ang) * 10, sy - Math.sin(ang) * 10, 28, 28, ang, 0.90, true);
+          drawPixelFrame('emp_hex_blast', projFrame + i, sx, sy, 24, 24, ang, 0.88, true);
+          drawPixelFrame('spark_burst', projFrame + i + 2, sx - Math.cos(ang) * 8, sy - Math.sin(ang) * 8, 18, 18, ang, 0.78, true);
         } else {
-          // Napalm plasma canister
-          drawPixelFrame('orbital_nova', projFrame + i, sx, sy, 40, 40, state.time * 6 + i, 0.96, true);
+          drawPixelFrame('orbital_nova', projFrame + i, sx, sy, 28, 28, state.time * 6 + i, 0.88, true);
         }
       }
 
-      // 10b. Active Multi-Frame Pixel VFX Bursts (all rendered in 'lighter' mode)
+      // 10b. Active Multi-Frame Pixel VFX Bursts (compact & controlled alpha)
       const bursts = state.vfxBursts;
       if (bursts && bursts.length > 0) {
         for (let i = 0; i < bursts.length; i++) {
           const vb = bursts[i];
           const sx = vb.x - camX;
           const sy = vb.y - camY;
-          const margin = vb.size + 32;
+          const margin = vb.size + 28;
           if (sx < -margin || sx > W + margin || sy < -margin || sy > H + margin) continue;
           const seq = pixelVfx[vb.seq];
           if (!seq || seq.count === 0) continue;
           const prog = Math.min(0.999, Math.max(0, 1 - vb.life / vb.maxLife));
           const fIdx = Math.floor(prog * seq.count);
           const sc = 1 + vb.grow * prog;
-          const fade = prog > 0.72 ? (1 - prog) / 0.28 : 1;
+          const fade = prog > 0.68 ? (1 - prog) / 0.32 : 1;
           drawPixelFrame(vb.seq, fIdx, sx, sy, vb.size * sc, vb.size * sc, vb.rot, vb.alpha * fade, true);
         }
       }
 
-      // 11. Enemy Acid Projectiles & 12. Sparks Debris Particles Batch
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
+      // 11. High-Contrast Enemy & Boss Bullet-Hell Projectiles (Neon Toxic-Green / Hot-Magenta Core + Crisp White Rim!)
       const eb = state.enemyBullets;
-      for (let i = 0; i < eb.count; i++) {
-        const sx = eb.x[i] - camX;
-        const sy = eb.y[i] - camY;
-        if (sx < -24 || sx > W + 24 || sy < -24 || sy > H + 24) continue;
-        drawGlow(glows.acid, sx, sy, 15, 0.84);
-        ctx.fillStyle = '#d9ff70';
-        ctx.beginPath(); ctx.arc(sx, sy, eb.r[i], 0, Math.PI * 2); ctx.fill();
+      if (eb.count > 0) {
+        // 11a. Compact additive glow halos
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < eb.count; i++) {
+          const sx = eb.x[i] - camX;
+          const sy = eb.y[i] - camY;
+          if (sx < -28 || sx > W + 28 || sy < -28 || sy > H + 28) continue;
+          const st = eb.style[i];
+          if (st === 2) {
+            // Magenta sniper plasma tail + glow
+            ctx.strokeStyle = 'rgba(255, 56, 212, 0.65)';
+            ctx.lineWidth = 4.2;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx - eb.vx[i] * 0.055, sy - eb.vy[i] * 0.055);
+            ctx.stroke();
+            drawGlow(glows.magenta, sx, sy, eb.r[i] * 2.35, 0.78);
+          } else if (st === 1) {
+            drawGlow(glows.acid, sx, sy, eb.r[i] * 2.25, 0.76);
+          } else {
+            drawGlow(glows.acid, sx, sy, 13, 0.65);
+          }
+        }
+        ctx.restore();
+
+        // 11b. Batched opaque high-contrast cores + crisp pure-white rims (3 batched fill passes instead of 180+ individual strokes!)
+        // Pass 1: Pure white crisp outer rims for all enemy bullets
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        for (let i = 0; i < eb.count; i++) {
+          const sx = eb.x[i] - camX;
+          const sy = eb.y[i] - camY;
+          if (sx < -24 || sx > W + 24 || sy < -24 || sy > H + 24) continue;
+          const rimR = eb.r[i] + (eb.style[i] >= 1 ? 1.85 : 1.3);
+          ctx.moveTo(sx + rimR, sy);
+          ctx.arc(sx, sy, rimR, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        // Pass 2a: Toxic green cores (style 0 & 1)
+        ctx.fillStyle = '#39ff14';
+        ctx.beginPath();
+        for (let i = 0; i < eb.count; i++) {
+          if (eb.style[i] === 2) continue;
+          const sx = eb.x[i] - camX;
+          const sy = eb.y[i] - camY;
+          if (sx < -24 || sx > W + 24 || sy < -24 || sy > H + 24) continue;
+          const rad = eb.r[i];
+          ctx.moveTo(sx + rad, sy);
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        // Pass 2b: Hot magenta sniper plasma cores (style 2)
+        ctx.fillStyle = '#ff24c8';
+        ctx.beginPath();
+        for (let i = 0; i < eb.count; i++) {
+          if (eb.style[i] !== 2) continue;
+          const sx = eb.x[i] - camX;
+          const sy = eb.y[i] - camY;
+          if (sx < -24 || sx > W + 24 || sy < -24 || sy > H + 24) continue;
+          const rad = eb.r[i];
+          ctx.moveTo(sx + rad, sy);
+          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        // Pass 3: Luminous specular inner cores
+        ctx.fillStyle = '#f8ffe6';
+        ctx.beginPath();
+        for (let i = 0; i < eb.count; i++) {
+          const sx = eb.x[i] - camX;
+          const sy = eb.y[i] - camY;
+          if (sx < -24 || sx > W + 24 || sy < -24 || sy > H + 24) continue;
+          const cr = eb.r[i] * 0.44;
+          ctx.moveTo(sx + cr, sy);
+          ctx.arc(sx, sy, cr, 0, Math.PI * 2);
+        }
+        ctx.fill();
       }
 
+      // 12. Sparks Debris Particles Batch
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
       const pt = state.particles;
       for (let i = 0; i < pt.count; i++) {
         const sx = pt.x[i] - camX;
@@ -2765,23 +2904,23 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
         const a = Math.max(0, pt.life[i] / pt.maxLife[i]);
         const cId = pt.color[i];
-        ctx.globalAlpha = a;
+        ctx.globalAlpha = a * 0.85;
         ctx.fillStyle = cId === 0 ? '#ffb703' : (cId === 1 ? '#22e6ff' : (cId === 2 ? '#80ff40' : (cId === 3 ? '#d96bff' : '#ff4d6d')));
-        const sz = pt.size[i] * (0.45 + 0.65 * a);
+        const sz = pt.size[i] * (0.45 + 0.55 * a);
         ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
       }
       ctx.globalAlpha = 1;
       ctx.restore();
 
-      // 13. Floating Damage Numbers (3 fast buckets, 0 shadowBlur)
+      // 13. Compact Floating Damage Numbers (3 crisp buckets, never obscuring mech or swarm!)
       const dtPool = state.dmgTexts;
       if (dtPool.count > 0) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const styles = [
-          { font: '800 13px "Segoe UI", system-ui, sans-serif', fill: '#e8f7ff', accent: null },
-          { font: '900 18px "Segoe UI", system-ui, sans-serif', fill: '#ffe14d', accent: '#22e6ff' },
-          { font: '900 21px "Segoe UI", system-ui, sans-serif', fill: '#6ff7ff', accent: '#ffd84d' },
+          { font: '700 10.5px "Segoe UI", system-ui, sans-serif', fill: '#e8f7ff', accent: null, alphaScale: 0.85 },
+          { font: '800 13px "Segoe UI", system-ui, sans-serif', fill: '#ffe14d', accent: '#22e6ff', alphaScale: 0.94 },
+          { font: '900 15px "Segoe UI", system-ui, sans-serif', fill: '#6ff7ff', accent: '#ffd84d', alphaScale: 0.98 },
         ];
         for (let b = 0; b < 3; b++) {
           ctx.font = styles[b].font;
@@ -2789,16 +2928,16 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
             if (dtPool.style[i] !== b) continue;
             const sx = dtPool.x[i] - camX;
             const sy = dtPool.y[i] - camY;
-            if (sx < -44 || sx > W + 44 || sy < -44 || sy > H + 44) continue;
+            if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
             const ratio = Math.max(0, dtPool.life[i] / dtPool.maxLife[i]);
-            const a = Math.min(1, ratio * 1.65);
+            const a = Math.min(1, ratio * 1.65) * styles[b].alphaScale;
             ctx.globalAlpha = a;
             const txt = dtPool.text[i];
             ctx.fillStyle = 'rgba(4, 10, 20, 0.92)';
-            ctx.fillText(txt, sx + 1.5, sy + 1.8);
+            ctx.fillText(txt, sx + 1.2, sy + 1.4);
             if (styles[b].accent) {
               ctx.fillStyle = styles[b].accent;
-              ctx.fillText(txt, sx - 0.9, sy - 0.9);
+              ctx.fillText(txt, sx - 0.7, sy - 0.7);
             }
             ctx.fillStyle = styles[b].fill;
             ctx.fillText(txt, sx, sy);
@@ -2862,10 +3001,10 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
 
   const MAX_ENEMIES = 512;
   const MAX_BULLETS = 384;
-  const MAX_EBULLETS = 96;
+  const MAX_EBULLETS = 240;
   const MAX_GEMS = 384;
-  const MAX_PARTICLES = 256;
-  const MAX_DMG_TEXTS = 96;
+  const MAX_PARTICLES = 220;
+  const MAX_DMG_TEXTS = 36;
   const STORAGE_KEY = 'mecha_swarm_39_records_v1';
 
   // Custom inline SVG emblems for 3-choice upgrade cards (zero lazy emoji graphics)
@@ -2919,6 +3058,10 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       cdy: new Float32Array(MAX_ENEMIES),
       dmgAcc: new Float32Array(MAX_ENEMIES),
       dmgAccT: new Float32Array(MAX_ENEMIES),
+      bossPattern: new Uint8Array(MAX_ENEMIES),
+      bossSub: new Uint8Array(MAX_ENEMIES),
+      bossSubT: new Float32Array(MAX_ENEMIES),
+      bossSpin: new Float32Array(MAX_ENEMIES),
     };
   }
 
@@ -2941,6 +3084,10 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       p.chargeT[idx] = p.chargeT[last]; p.cdx[idx] = p.cdx[last];
       p.cdy[idx] = p.cdy[last]; p.dmgAcc[idx] = p.dmgAcc[last];
       p.dmgAccT[idx] = p.dmgAccT[last];
+      p.bossPattern[idx] = p.bossPattern[last];
+      p.bossSub[idx] = p.bossSub[last];
+      p.bossSubT[idx] = p.bossSubT[last];
+      p.bossSpin[idx] = p.bossSpin[last];
     }
     p.count--;
   }
@@ -2981,6 +3128,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
   function createEBulletPool() {
     return {
       count: 0,
+      style: new Uint8Array(MAX_EBULLETS), // 0=spitter acid, 1=boss toxic green orb, 2=boss magenta plasma sniper
       x: new Float32Array(MAX_EBULLETS),
       y: new Float32Array(MAX_EBULLETS),
       vx: new Float32Array(MAX_EBULLETS),
@@ -2994,6 +3142,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
   function swapRemoveEBullet(p, idx) {
     const last = p.count - 1;
     if (idx !== last) {
+      p.style[idx] = p.style[last];
       p.x[idx] = p.x[last]; p.y[idx] = p.y[last];
       p.vx[idx] = p.vx[last]; p.vy[idx] = p.vy[last];
       p.r[idx] = p.r[last]; p.dmg[idx] = p.dmg[last];
@@ -3258,6 +3407,8 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       supplyTimer: 16,
       eliteSpawnedWave: 0,
       bossSpawnedWave: 0,
+      surgeSpawnedWave: 0,
+      dmgTextCd: 0,
       bossActiveId: 0,
       bossDisplayName: '',
       kills: 0,
@@ -3274,6 +3425,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       rings: [],
       beams: [],
       hazards: [],
+      bossRifts: [],
       vfxBursts: [],
       thrusterTrail: [],
       deathFlies: [],
@@ -3299,8 +3451,9 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         lv: 1,
         xp: 0,
         nextXp: DATA.xpForLevel(1),
-        legAngle: -Math.PI * 0.5,
-        aimAngle: -Math.PI * 0.5,
+        facing: 1,
+        legAngle: 0,
+        aimAngle: 0,
         walkPhase: 0,
         moving: false,
         invulnT: 0,
@@ -3339,6 +3492,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
     }
 
     function showToast(msg, dur = 1.9) {
+      elToast.style.opacity = '';
       elToast.textContent = msg;
       elToast.classList.add('show');
       state.toastTimer = dur;
@@ -3375,11 +3529,18 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
 
     function spawnDmgText(x, y, text, style) {
       const pool = state.dmgTexts;
+      // Throttle normal white damage numbers so screen never clutters with overlapping text
+      if (style === 0) {
+        if (state.dmgTextCd > 0 || pool.count >= 20) return;
+        state.dmgTextCd = 0.055;
+      } else if (style === 1 && pool.count >= 30) {
+        return;
+      }
       let idx = pool.count < MAX_DMG_TEXTS ? pool.count++ : (pool.cursor++ % MAX_DMG_TEXTS);
-      pool.x[idx] = x + (Math.random() - 0.5) * 14;
-      pool.y[idx] = y - 10;
-      pool.vy[idx] = style === 2 ? -56 : (style === 1 ? -48 : -38);
-      pool.life[idx] = style >= 1 ? 0.65 : 0.48;
+      pool.x[idx] = x + (Math.random() - 0.5) * 10;
+      pool.y[idx] = y - 14;
+      pool.vy[idx] = style === 2 ? -48 : (style === 1 ? -42 : -34);
+      pool.life[idx] = style >= 1 ? 0.52 : 0.38;
       pool.maxLife[idx] = pool.life[idx];
       pool.style[idx] = style;
       pool.text[idx] = text;
@@ -3463,8 +3624,56 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       ep.cdy[idx] = 0;
       ep.dmgAcc[idx] = 0;
       ep.dmgAccT[idx] = 0;
+      ep.bossPattern[idx] = 0;
+      ep.bossSub[idx] = 0;
+      ep.bossSubT[idx] = 0;
+      ep.bossSpin[idx] = 0;
       state.grid.dirty = true;
       return idx;
+    }
+
+    function spawnPerimeterPos(padMin, padMax) {
+      const p = state.player;
+      const hw = state.viewW * 0.5;
+      const hh = state.viewH * 0.5;
+      const pad = padMin + Math.random() * (padMax - padMin);
+      const edge = Math.random();
+      if (edge < 0.28) {
+        // Top flank
+        return { x: p.x + (Math.random() * 2 - 1) * (hw + pad * 0.4), y: p.y - hh - pad };
+      } else if (edge < 0.56) {
+        // Bottom flank
+        return { x: p.x + (Math.random() * 2 - 1) * (hw + pad * 0.4), y: p.y + hh + pad };
+      } else if (edge < 0.78) {
+        // Left flank
+        return { x: p.x - hw - pad, y: p.y + (Math.random() * 2 - 1) * (hh * 0.88) };
+      }
+      // Right flank
+      return { x: p.x + hw + pad, y: p.y + (Math.random() * 2 - 1) * (hh * 0.88) };
+    }
+
+    function triggerSwarmSurge(count) {
+      const cfg = DATA.getWaveConfig(state.wave);
+      const p = state.player;
+      const hw = state.viewW * 0.5;
+      const hh = state.viewH * 0.5;
+      const toSpawn = Math.min(count, Math.max(0, cfg.maxAlive - state.enemies.count));
+      if (toSpawn <= 0) return;
+      // Coordinated 360-degree oval encirclement hugging the portrait viewport perimeter
+      const rx = hw + 28;
+      const ry = hh * 0.86 + 24;
+      for (let i = 0; i < toSpawn; i++) {
+        const ang = (i / toSpawn) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+        const jitter = 0.94 + Math.random() * 0.22;
+        const sx = p.x + Math.cos(ang) * rx * jitter;
+        const sy = p.y + Math.sin(ang) * ry * jitter;
+        const t = pickWaveEnemyType(cfg);
+        spawnEnemy(t, sx, sy, 0);
+      }
+      if (state.phase === 'playing') {
+        showToast(`虫潮预警 · ${toSpawn} 只异虫集群合围逼近`, 2.3);
+        audio.sfxBossWarn();
+      }
     }
 
     function pickWaveEnemyType(cfg) {
@@ -3516,6 +3725,8 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       state.supplyTimer = 15;
       state.eliteSpawnedWave = 0;
       state.bossSpawnedWave = 0;
+      state.surgeSpawnedWave = 0;
+      state.dmgTextCd = 0;
       state.bossActiveId = 0;
       state.bossDisplayName = '';
       state.kills = 0;
@@ -3533,6 +3744,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       state.rings.length = 0;
       state.beams.length = 0;
       state.hazards.length = 0;
+      state.bossRifts.length = 0;
       state.vfxBursts.length = 0;
       state.thrusterTrail.length = 0;
       state.deathFlies.length = 0;
@@ -3560,6 +3772,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
 
       elBossWrap.classList.remove('show');
       elBossBanner.classList.remove('show');
+      elMoveHint.style.opacity = '';
       elMoveHint.classList.remove('faded');
       updateHud(true);
     }
@@ -3578,7 +3791,8 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
     }
 
     function spawnVfxBurst(seq, x, y, size, dur, rot, opts) {
-      if (state.vfxBursts.length >= 42) {
+      const cap = state.enemies.count > 60 ? 22 : 28;
+      if (state.vfxBursts.length >= cap) {
         if (seq === 'spark_burst') return;
         state.vfxBursts.shift();
       }
@@ -3586,11 +3800,11 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         seq,
         x,
         y,
-        size: size || 56,
-        life: dur || 0.30,
-        maxLife: dur || 0.30,
+        size: size || 40,
+        life: dur || 0.24,
+        maxLife: dur || 0.24,
         rot: rot || 0,
-        alpha: (opts && opts.alpha) || 1,
+        alpha: (opts && opts.alpha !== undefined) ? opts.alpha : 0.84,
         grow: (opts && opts.grow) || 0,
       });
     }
@@ -3605,25 +3819,25 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       if (ep.type[idx] === 2 && ep.shredT[idx] <= 0) dmg *= 0.80; // armored beetle plating
 
       ep.hp[idx] -= dmg;
-      ep.flash[idx] = 0.055;
+      ep.flash[idx] = 0.042;
       state.totalDamage += dmg;
 
       const kbFactor = (1 - ep.kbRes[idx]) * stats.kbMul;
       ep.kx[idx] += kbX * kbFactor;
       ep.ky[idx] += kbY * kbFactor;
 
-      // Coalesced damage numbers + crisp pixel hit sparks
+      // Coalesced compact damage numbers + crisp tight hit sparks
       if (isSuper || isCrit) {
-        spawnDmgText(ep.x[idx], ep.y[idx] - ep.radius[idx] * 0.4, Math.round(dmg) + (isCrit ? '!' : ''), isSuper ? 2 : 1);
-        if (state.vfxBursts.length < 32) {
-          spawnVfxBurst('spark_burst', ep.x[idx], ep.y[idx], isSuper ? 64 : 46, 0.28, Math.random() * 6.28);
+        spawnDmgText(ep.x[idx], ep.y[idx] - ep.radius[idx] * 0.72, Math.round(dmg) + (isCrit ? '!' : ''), isSuper ? 2 : 1);
+        if (state.vfxBursts.length < 18) {
+          spawnVfxBurst('spark_burst', ep.x[idx], ep.y[idx], isSuper ? 44 : 32, 0.20, Math.random() * 6.28, { alpha: 0.78 });
         }
       } else {
         ep.dmgAcc[idx] += dmg;
         if (ep.dmgAccT[idx] <= 0) {
-          ep.dmgAccT[idx] = 0.06;
-          if (state.vfxBursts.length < 20) {
-            spawnVfxBurst('spark_burst', ep.x[idx], ep.y[idx], 36, 0.22, Math.random() * 6.28, { alpha: 0.85 });
+          ep.dmgAccT[idx] = 0.18;
+          if (state.vfxBursts.length < 12) {
+            spawnVfxBurst('spark_burst', ep.x[idx], ep.y[idx], 24, 0.16, Math.random() * 6.28, { alpha: 0.68 });
           }
         }
       }
@@ -3678,27 +3892,26 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       const stats = getStatMultipliers();
       state.player.nukeCharge = Math.min(100, state.player.nukeCharge + nukeVal * stats.nukeMul);
 
-      // Visual splatter / explosion + custom multi-frame pixel VFX
+      // Visual splatter / explosion + compact multi-frame pixel VFX (~28% tighter)
       if (type === 3) {
-        // Spore tick chain explosion deferred to flat queue so nested AoE/QUERY_BUF/swapRemoveEnemy never clobber
-        burstParticles(x, y, 14, 0, 55, 190, 5.5);
-        state.rings.push({ x, y, maxR: 76, life: 0.28, maxLife: 0.28, color: 'orange' });
-        spawnVfxBurst('emp_hex_blast', x, y, 132, 0.42, Math.random() * 6.28, { grow: 0.24 });
+        burstParticles(x, y, 10, 0, 55, 175, 4.5);
+        state.rings.push({ x, y, maxR: 62, life: 0.24, maxLife: 0.24, color: 'orange' });
+        spawnVfxBurst('emp_hex_blast', x, y, 92, 0.34, Math.random() * 6.28, { grow: 0.18, alpha: 0.70 });
         if (state.phase === 'playing') audio.sfxExplosion(false);
-        addTrauma(0.18);
+        addTrauma(0.15);
         state.pendingBlasts.push({ x, y, r: 72, dmg: 48 + state.wave * 10, kb: 140 });
       } else if (type >= 4) {
-        burstParticles(x, y, type === 5 ? 36 : 22, type === 5 ? 4 : 3, 70, 260, 6.5);
-        state.rings.push({ x, y, maxR: type === 5 ? 170 : 112, life: 0.40, maxLife: 0.40, color: type === 5 ? 'nuke' : 'orange' });
-        spawnVfxBurst('orbital_nova', x, y, type === 5 ? 255 : 168, type === 5 ? 0.72 : 0.52, 0, { grow: 0.32 });
-        spawnVfxBurst('cyan_shockwave', x, y, type === 5 ? 215 : 138, 0.52, 0, { grow: 0.28 });
+        burstParticles(x, y, type === 5 ? 28 : 16, type === 5 ? 4 : 3, 65, 230, 5.5);
+        state.rings.push({ x, y, maxR: type === 5 ? 132 : 88, life: 0.34, maxLife: 0.34, color: type === 5 ? 'nuke' : 'orange' });
+        spawnVfxBurst('orbital_nova', x, y, type === 5 ? 178 : 118, type === 5 ? 0.56 : 0.42, 0, { grow: 0.22, alpha: 0.78 });
+        spawnVfxBurst('cyan_shockwave', x, y, type === 5 ? 150 : 98, 0.42, 0, { grow: 0.20, alpha: 0.68 });
         if (state.phase === 'playing') audio.sfxExplosion(true);
-        addTrauma(type === 5 ? 0.65 : 0.35);
-        state.hitStop = type === 5 ? 0.055 : 0.032;
+        addTrauma(type === 5 ? 0.55 : 0.30);
+        state.hitStop = type === 5 ? 0.048 : 0.028;
       } else {
-        burstParticles(x, y, 6, type === 1 ? 2 : (type === 2 ? 0 : 2), 40, 140, 3.8);
-        if (state.vfxBursts.length < 28) {
-          spawnVfxBurst('spark_burst', x, y, 48, 0.26, Math.random() * 6.28);
+        burstParticles(x, y, 4, type === 1 ? 2 : (type === 2 ? 0 : 2), 36, 125, 3.2);
+        if (state.vfxBursts.length < 18) {
+          spawnVfxBurst('spark_burst', x, y, 32, 0.20, Math.random() * 6.28, { alpha: 0.72 });
         }
       }
 
@@ -3772,6 +3985,53 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       return best;
     }
 
+    // Score targets by proximity + threat tier (Boss/Elite/Charger prioritized inside range)
+    function findBestTarget(qx, qy, maxDist, preferHighThreat) {
+      const ep = state.enemies;
+      const maxD2 = maxDist * maxDist;
+      let best = -1;
+      let bestScore = -1e9;
+      for (let i = 0; i < ep.count; i++) {
+        const dx = ep.x[i] - qx;
+        const dy = ep.y[i] - qy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > maxD2) continue;
+        const dist = Math.sqrt(d2);
+        let score = -dist;
+        if (preferHighThreat) {
+          const t = ep.type[i];
+          if (t === 5) score += 260;
+          else if (t === 4) score += 180;
+          else if (t === 2) score += 75;
+          else if (t === 3) score += 55;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = i;
+        }
+      }
+      return best;
+    }
+
+    // Gather up to K distinct nearest/high-threat targets within range for multi-lock salvos
+    function gatherLockedTargets(qx, qy, maxDist, maxK) {
+      const ep = state.enemies;
+      const maxD2 = maxDist * maxDist;
+      const cands = [];
+      for (let i = 0; i < ep.count; i++) {
+        const dx = ep.x[i] - qx;
+        const dy = ep.y[i] - qy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > maxD2) continue;
+        const t = ep.type[i];
+        const threatBonus = t === 5 ? 210 : (t === 4 ? 140 : (t === 2 ? 55 : 0));
+        cands.push({ idx: i, score: threatBonus - Math.sqrt(d2) });
+      }
+      cands.sort((a, b) => b.score - a.score);
+      if (cands.length > maxK) cands.length = maxK;
+      return cands;
+    }
+
     function fireWeapons(dt) {
       const p = state.player;
       const ep = state.enemies;
@@ -3783,36 +4043,37 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       p.muzzleFlashL = Math.max(0, p.muzzleFlashL - dt);
       p.muzzleFlashR = Math.max(0, p.muzzleFlashR - dt);
 
-      // Smoothly aim upper torso toward nearest threat
-      const nearest = findNearestEnemy(p.x, p.y, 440);
+      // Auto-lock turret aimAngle independently from chassis facing (chassis facing follows movement only)
+      const nearest = findNearestEnemy(p.x, p.y, 520);
+      const priorityTarget = findBestTarget(p.x, p.y, 520, true);
       if (nearest !== -1) {
         const targetAng = Math.atan2(ep.y[nearest] - p.y, ep.x[nearest] - p.x);
         let diff = targetAng - p.aimAngle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        p.aimAngle += diff * Math.min(1, dt * 14);
+        p.aimAngle += diff * Math.min(1, dt * 18);
       } else if (p.moving) {
         let diff = p.legAngle - p.aimAngle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        p.aimAngle += diff * Math.min(1, dt * 8);
+        p.aimAngle += diff * Math.min(1, dt * 10);
       }
 
-      // 1. GATLING STORM (加特林风暴)
+      // 1. GATLING STORM (加特林风暴) — strict auto-lock onto nearest enemy
       if (p.weapons.gatling > 0) {
         p.cds.gatling -= dt;
         if (p.cds.gatling <= 0 && nearest !== -1) {
           const cfg = DATA.WEAPONS.gatling.levels[p.weapons.gatling - 1];
           p.cds.gatling = cfg.cd * stats.cdScale;
-          const baseAng = p.aimAngle;
+          const baseAng = Math.atan2(ep.y[nearest] - p.y, ep.x[nearest] - p.x);
           const side = p.barrelToggle++ % 2 === 0 ? -1 : 1;
-          if (side < 0) { p.recoilL = 4.5; p.muzzleFlashL = 0.055; }
-          else { p.recoilR = 4.5; p.muzzleFlashR = 0.055; }
+          if (side < 0) { p.recoilL = 4.0; p.muzzleFlashL = 0.048; }
+          else { p.recoilR = 4.0; p.muzzleFlashR = 0.048; }
 
-          const perpX = -Math.sin(baseAng) * (15 * side);
-          const perpY = Math.cos(baseAng) * (15 * side);
-          const muzX = p.x + Math.cos(baseAng) * 24 + perpX;
-          const muzY = p.y + Math.sin(baseAng) * 24 + perpY;
+          const perpX = -Math.sin(baseAng) * (14 * side);
+          const perpY = Math.cos(baseAng) * (14 * side);
+          const muzX = p.x + Math.cos(baseAng) * 22 + perpX;
+          const muzY = p.y + Math.sin(baseAng) * 22 + perpY;
 
           for (let b = 0; b < cfg.count; b++) {
             if (state.bullets.count >= MAX_BULLETS) break;
@@ -3832,41 +4093,44 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
             state.bullets.lastHitId[bi] = 0;
             state.bullets.targetId[bi] = 0;
           }
-          // Eject brass shell spark
-          spawnParticle(p.x + perpX, p.y + perpY, -Math.sin(baseAng) * side * 70 + (Math.random() - 0.5) * 30, Math.cos(baseAng) * side * 70 + (Math.random() - 0.5) * 30, 0.25, 2.5, 0);
+          spawnParticle(p.x + perpX, p.y + perpY, -Math.sin(baseAng) * side * 65 + (Math.random() - 0.5) * 26, Math.cos(baseAng) * side * 65 + (Math.random() - 0.5) * 26, 0.22, 2.2, 0);
           if (state.phase === 'playing') audio.sfxGatling();
         }
       }
 
-      // 2. HOMING MICRO-MISSILES (追踪微型导弹)
+      // 2. HOMING MICRO-MISSILES (追踪微型导弹) — multi-lock nearest/high-threat targets
       if (p.weapons.missile > 0) {
         p.cds.missile -= dt;
         if (p.cds.missile <= 0 && ep.count > 0) {
-          const cfg = DATA.WEAPONS.missile.levels[p.weapons.missile - 1];
-          p.cds.missile = cfg.cd * stats.cdScale;
-          for (let m = 0; m < cfg.count; m++) {
-            if (state.bullets.count >= MAX_BULLETS) break;
-            const spreadA = p.aimAngle + ((m - (cfg.count - 1) * 0.5) * 0.42) + (Math.random() - 0.5) * 0.15;
-            const bi = state.bullets.count++;
-            const pick = ep.count > 0 ? Math.floor(Math.random() * ep.count) : -1;
-            state.bullets.kind[bi] = 1;
-            state.bullets.x[bi] = p.x;
-            state.bullets.y[bi] = p.y;
-            state.bullets.vx[bi] = Math.cos(spreadA) * cfg.speed * 0.72;
-            state.bullets.vy[bi] = Math.sin(spreadA) * cfg.speed * 0.72;
-            state.bullets.dmg[bi] = cfg.dmg;
-            state.bullets.radius[bi] = 8;
-            state.bullets.pierce[bi] = 1;
-            state.bullets.life[bi] = 2.1;
-            state.bullets.blastR[bi] = cfg.radius * stats.areaMul;
-            state.bullets.lastHitId[bi] = 0;
-            state.bullets.targetId[bi] = pick >= 0 ? ep.id[pick] : 0;
+          const targets = gatherLockedTargets(p.x, p.y, 500, 8);
+          if (targets.length > 0) {
+            const cfg = DATA.WEAPONS.missile.levels[p.weapons.missile - 1];
+            p.cds.missile = cfg.cd * stats.cdScale;
+            for (let m = 0; m < cfg.count; m++) {
+              if (state.bullets.count >= MAX_BULLETS) break;
+              const pickIdx = targets[m % targets.length].idx;
+              const lockAng = Math.atan2(ep.y[pickIdx] - p.y, ep.x[pickIdx] - p.x);
+              const spreadA = lockAng + ((m - (cfg.count - 1) * 0.5) * 0.26);
+              const bi = state.bullets.count++;
+              state.bullets.kind[bi] = 1;
+              state.bullets.x[bi] = p.x;
+              state.bullets.y[bi] = p.y;
+              state.bullets.vx[bi] = Math.cos(spreadA) * cfg.speed * 0.80;
+              state.bullets.vy[bi] = Math.sin(spreadA) * cfg.speed * 0.80;
+              state.bullets.dmg[bi] = cfg.dmg;
+              state.bullets.radius[bi] = 8;
+              state.bullets.pierce[bi] = 1;
+              state.bullets.life[bi] = 2.1;
+              state.bullets.blastR[bi] = cfg.radius * stats.areaMul;
+              state.bullets.lastHitId[bi] = 0;
+              state.bullets.targetId[bi] = ep.id[pickIdx];
+            }
+            if (state.phase === 'playing') audio.sfxMissileLaunch();
           }
-          if (state.phase === 'playing') audio.sfxMissileLaunch();
         }
       }
 
-      // 3. ORBITING LASER DRONES (激光环绕无人机)
+      // 3. ORBITING LASER DRONES (激光环绕无人机 / 浮游刃) — auto-lock nearest threat
       if (p.weapons.drone > 0 && state.drones.length > 0) {
         const cfg = DATA.WEAPONS.drone.levels[p.weapons.drone - 1];
         const n = state.drones.length;
@@ -3882,7 +4146,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
             const tIdx = findNearestEnemy(d.x, d.y, cfg.range * stats.areaMul);
             if (tIdx !== -1) {
               d.cd = cfg.cd * stats.cdScale;
-              d.beamT = 0.13;
+              d.beamT = 0.12;
               d.tx = ep.x[tIdx];
               d.ty = ep.y[tIdx];
               d.angle = Math.atan2(d.ty - d.y, d.tx - d.x);
@@ -3891,141 +4155,145 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
               flushPendingBlasts();
               if (state.phase === 'playing') audio.sfxDroneZap();
             } else {
-              d.cd = 0.1;
+              d.cd = 0.08;
             }
           }
         }
       }
 
-      // 4. EMP SHOCKWAVE RING (电磁脉冲冲击环)
+      // 4. EMP SHOCKWAVE RING (电磁脉冲冲击环) — auto-fires only when enemies enter range
       if (p.weapons.emp > 0) {
         p.cds.emp -= dt;
         if (p.cds.emp <= 0) {
           const cfg = DATA.WEAPONS.emp.levels[p.weapons.emp - 1];
           const rad = cfg.radius * stats.areaMul;
-          p.cds.emp = cfg.cd * stats.cdScale;
-          state.rings.push({ x: p.x, y: p.y, maxR: rad, life: 0.36, maxLife: 0.36, color: 'emp' });
-          const hits = queryRadiusDescending(state.grid, ep, p.x, p.y, rad, 48, AOE_QUERY_BUF);
-          for (let i = 0; i < hits; i++) {
-            const ei = AOE_QUERY_BUF[i];
-            if (ei >= ep.count) continue;
-            const dx = ep.x[ei] - p.x;
-            const dy = ep.y[ei] - p.y;
-            const len = Math.hypot(dx, dy) || 1;
-            ep.slowT[ei] = 2.6;
-            ep.slowF[ei] = 1 - cfg.slow;
-            ep.stunT[ei] = Math.max(ep.stunT[ei], ep.type[ei] === 5 ? cfg.stun * 0.3 : cfg.stun);
-            ep.shredT[ei] = 4.0;
-            ep.chargeState[ei] = 0; // Interrupt armored charger!
-            ep.chargeT[ei] = 0;
-            if (ep.type[ei] === 2) ep.atkCd[ei] = Math.max(ep.atkCd[ei], 2.0);
-            damageEnemy(ei, cfg.dmg, (dx / len) * 180, (dy / len) * 180, false, false);
+          const checkNear = findNearestEnemy(p.x, p.y, rad * 1.15);
+          if (checkNear !== -1) {
+            p.cds.emp = cfg.cd * stats.cdScale;
+            state.rings.push({ x: p.x, y: p.y, maxR: rad, life: 0.36, maxLife: 0.36, color: 'emp' });
+            const hits = queryRadiusDescending(state.grid, ep, p.x, p.y, rad, 56, AOE_QUERY_BUF);
+            for (let i = 0; i < hits; i++) {
+              const ei = AOE_QUERY_BUF[i];
+              if (ei >= ep.count) continue;
+              const dx = ep.x[ei] - p.x;
+              const dy = ep.y[ei] - p.y;
+              const len = Math.hypot(dx, dy) || 1;
+              ep.slowT[ei] = 2.6;
+              ep.slowF[ei] = 1 - cfg.slow;
+              ep.stunT[ei] = Math.max(ep.stunT[ei], ep.type[ei] === 5 ? cfg.stun * 0.3 : cfg.stun);
+              ep.shredT[ei] = 4.0;
+              ep.chargeState[ei] = 0;
+              ep.chargeT[ei] = 0;
+              if (ep.type[ei] === 2) ep.atkCd[ei] = Math.max(ep.atkCd[ei], 2.0);
+              damageEnemy(ei, cfg.dmg, (dx / len) * 180, (dy / len) * 180, false, false);
+            }
+            flushPendingBlasts();
+            if (state.phase === 'playing') audio.sfxEmp();
+          } else {
+            p.cds.emp = 0.12;
           }
-          flushPendingBlasts();
-          if (state.phase === 'playing') audio.sfxEmp();
         }
       }
 
-      // 5. ORBITAL RAIL-LANCE (轨道贯穿光矛)
+      // 5. ORBITAL RAIL-LANCE (轨道贯穿光矛) — auto-locks highest-threat/nearest target within beam length
       if (p.weapons.railgun > 0) {
         p.cds.railgun -= dt;
         if (p.cds.railgun <= 0 && ep.count > 0) {
           const cfg = DATA.WEAPONS.railgun.levels[p.weapons.railgun - 1];
-          p.cds.railgun = cfg.cd * stats.cdScale;
-          // Aim at nearest elite/boss or dense target
-          let aimIdx = nearest;
-          for (let i = 0; i < ep.count; i++) {
-            if (ep.type[i] >= 4) { aimIdx = i; break; }
-          }
-          const ang = aimIdx >= 0 ? Math.atan2(ep.y[aimIdx] - p.y, ep.x[aimIdx] - p.x) : p.aimAngle;
-          const beamLen = cfg.length;
-          const beamW = cfg.width * stats.areaMul;
-          const ux = Math.cos(ang);
-          const uy = Math.sin(ang);
-          const x2 = p.x + ux * beamLen;
-          const y2 = p.y + uy * beamLen;
+          const aimIdx = findBestTarget(p.x, p.y, cfg.length * 0.96, true);
+          if (aimIdx !== -1) {
+            p.cds.railgun = cfg.cd * stats.cdScale;
+            const ang = Math.atan2(ep.y[aimIdx] - p.y, ep.x[aimIdx] - p.x);
+            const beamLen = cfg.length;
+            const beamW = cfg.width * stats.areaMul;
+            const ux = Math.cos(ang);
+            const uy = Math.sin(ang);
+            const x2 = p.x + ux * beamLen;
+            const y2 = p.y + uy * beamLen;
 
-          state.beams.push({ x1: p.x + ux * 16, y1: p.y + uy * 16, x2, y2, width: beamW, life: 0.28, maxLife: 0.28 });
-          addTrauma(0.24);
-          if (state.phase === 'playing') audio.sfxRailgun();
+            state.beams.push({ x1: p.x + ux * 16, y1: p.y + uy * 16, x2, y2, width: beamW, life: 0.25, maxLife: 0.25 });
+            addTrauma(0.20);
+            if (state.phase === 'playing') audio.sfxRailgun();
 
-          // Infinite pierce line collision
-          for (let i = ep.count - 1; i >= 0; i--) {
-            const rx = ep.x[i] - p.x;
-            const ry = ep.y[i] - p.y;
-            const proj = rx * ux + ry * uy;
-            if (proj < 0 || proj > beamLen) continue;
-            const perp = Math.abs(rx * (-uy) + ry * ux);
-            if (perp <= beamW * 0.55 + ep.radius[i]) {
-              burstParticles(ep.x[i], ep.y[i], 4, 1, 50, 140, 3.5);
-              damageEnemy(i, cfg.dmg, ux * 160, uy * 160, false, false);
+            for (let i = ep.count - 1; i >= 0; i--) {
+              const rx = ep.x[i] - p.x;
+              const ry = ep.y[i] - p.y;
+              const proj = rx * ux + ry * uy;
+              if (proj < 0 || proj > beamLen) continue;
+              const perp = Math.abs(rx * (-uy) + ry * ux);
+              if (perp <= beamW * 0.55 + ep.radius[i]) {
+                burstParticles(ep.x[i], ep.y[i], 3, 1, 45, 125, 3.0);
+                damageEnemy(i, cfg.dmg, ux * 160, uy * 160, false, false);
+              }
             }
+            flushPendingBlasts();
+          } else {
+            p.cds.railgun = 0.12;
           }
-          flushPendingBlasts();
         }
       }
 
-      // 6. NAPALM INCENDIARY SHELLS (燃烧凝固弹)
+      // 6. NAPALM INCENDIARY SHELLS (燃烧凝固弹) — auto-locks nearest/high-threat clusters
       if (p.weapons.napalm > 0) {
         p.cds.napalm -= dt;
         if (p.cds.napalm <= 0 && ep.count > 0) {
-          const cfg = DATA.WEAPONS.napalm.levels[p.weapons.napalm - 1];
-          p.cds.napalm = cfg.cd * stats.cdScale;
-          for (let c = 0; c < cfg.count; c++) {
-            if (state.bullets.count >= MAX_BULLETS) break;
-            const pick = ep.count > 0 ? Math.floor(Math.random() * ep.count) : -1;
-            let tx = p.x + Math.cos(p.aimAngle) * 140;
-            let ty = p.y + Math.sin(p.aimAngle) * 140;
-            if (pick >= 0) {
+          const targets = gatherLockedTargets(p.x, p.y, 320, 6);
+          if (targets.length > 0) {
+            const cfg = DATA.WEAPONS.napalm.levels[p.weapons.napalm - 1];
+            p.cds.napalm = cfg.cd * stats.cdScale;
+            for (let c = 0; c < cfg.count; c++) {
+              if (state.bullets.count >= MAX_BULLETS) break;
+              const pick = targets[c % targets.length].idx;
               const dx = ep.x[pick] - p.x;
               const dy = ep.y[pick] - p.y;
               const d = Math.hypot(dx, dy);
-              const clamped = Math.min(220, Math.max(75, d));
-              tx = p.x + (dx / (d || 1)) * clamped;
-              ty = p.y + (dy / (d || 1)) * clamped;
+              const clamped = Math.min(220, Math.max(68, d));
+              const tx = p.x + (dx / (d || 1)) * clamped;
+              const ty = p.y + (dy / (d || 1)) * clamped;
+              const ang = Math.atan2(ty - p.y, tx - p.x);
+              const dist = Math.hypot(tx - p.x, ty - p.y);
+              const flightTime = Math.max(0.26, dist / 340);
+              const bi = state.bullets.count++;
+              state.bullets.kind[bi] = 2;
+              state.bullets.x[bi] = p.x;
+              state.bullets.y[bi] = p.y;
+              state.bullets.vx[bi] = Math.cos(ang) * (dist / flightTime);
+              state.bullets.vy[bi] = Math.sin(ang) * (dist / flightTime);
+              state.bullets.dmg[bi] = cfg.dmg;
+              state.bullets.radius[bi] = 8;
+              state.bullets.pierce[bi] = 1;
+              state.bullets.life[bi] = flightTime;
+              state.bullets.blastR[bi] = cfg.radius * stats.areaMul;
+              state.bullets.burnTick[bi] = cfg.burnTick;
+              state.bullets.burnDur[bi] = cfg.dur;
             }
-            const ang = Math.atan2(ty - p.y, tx - p.x);
-            const dist = Math.hypot(tx - p.x, ty - p.y);
-            const flightTime = Math.max(0.28, dist / 330);
-            const bi = state.bullets.count++;
-            state.bullets.kind[bi] = 2;
-            state.bullets.x[bi] = p.x;
-            state.bullets.y[bi] = p.y;
-            state.bullets.vx[bi] = Math.cos(ang) * (dist / flightTime);
-            state.bullets.vy[bi] = Math.sin(ang) * (dist / flightTime);
-            state.bullets.dmg[bi] = cfg.dmg;
-            state.bullets.radius[bi] = 8;
-            state.bullets.pierce[bi] = 1;
-            state.bullets.life[bi] = flightTime;
-            state.bullets.blastR[bi] = cfg.radius * stats.areaMul;
-            state.bullets.burnTick[bi] = cfg.burnTick;
-            state.bullets.burnDur[bi] = cfg.dur;
+            if (state.phase === 'playing') audio.sfxNapalm();
+          } else {
+            p.cds.napalm = 0.12;
           }
-          if (state.phase === 'playing') audio.sfxNapalm();
         }
       }
 
-      // 7. SUPER WEAPON: DEATH STAR ANNIHILATION BEAM (死星聚能射线)
+      // 7. SUPER WEAPON: DEATH STAR ANNIHILATION BEAM (死星聚能射线) — starts locked on highest-threat target
       if (p.weapons.deathstar > 0) {
         const cfg = DATA.WEAPONS.deathstar.levels[0];
         const ds = state.deathstar;
         if (ds.activeT > 0) {
           ds.activeT -= dt;
-          ds.angle += dt * 2.45; // Sweeps 360+ degrees!
+          ds.angle += dt * 2.45;
           ds.width = cfg.width * stats.areaMul;
           ds.length = cfg.length;
           ds.tickAcc += dt;
 
-          // Leave glowing scorch pools along sweep tip
-          if (Math.random() < dt * 11 && state.hazards.length < 48) {
-            const dist = 120 + Math.random() * 165;
+          if (Math.random() < dt * 7 && state.hazards.length < 32) {
+            const dist = 110 + Math.random() * 155;
             state.hazards.push({
               kind: 'scorch',
               x: p.x + Math.cos(ds.angle) * dist,
               y: p.y + Math.sin(ds.angle) * dist,
-              radius: 24,
-              life: 1.4,
-              maxLife: 1.4,
+              radius: 20,
+              life: 1.2,
+              maxLife: 1.2,
               burnTick: 0,
               tickAcc: 0,
             });
@@ -4042,7 +4310,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
               if (proj < 0 || proj > ds.length) continue;
               const perp = Math.abs(rx * (-uy) + ry * ux);
               if (perp <= ds.width * 0.56 + ep.radius[i]) {
-                burstParticles(ep.x[i], ep.y[i], 3, 3, 45, 130, 4);
+                burstParticles(ep.x[i], ep.y[i], 2, 3, 40, 115, 3.2);
                 damageEnemy(i, cfg.dmg, ux * 110, uy * 110, true, Math.random() < 0.45);
               }
             }
@@ -4053,11 +4321,12 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
           }
         } else {
           ds.cdT -= dt;
-          if (ds.cdT <= 0) {
+          if (ds.cdT <= 0 && ep.count > 0) {
             ds.activeT = cfg.dur;
-            ds.angle = p.aimAngle - 0.5;
+            const lockIdx = priorityTarget !== -1 ? priorityTarget : nearest;
+            ds.angle = lockIdx !== -1 ? Math.atan2(ep.y[lockIdx] - p.y, ep.x[lockIdx] - p.x) - 0.35 : p.aimAngle - 0.35;
             ds.tickAcc = 0;
-            addTrauma(0.32);
+            addTrauma(0.26);
             if (state.phase === 'playing') audio.sfxDeathStar();
           }
         }
@@ -4113,10 +4382,10 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
             const bx = bp.x[i], by = bp.y[i], br = bp.blastR[i], bdmg = bp.dmg[i];
             const btick = bp.burnTick[i], bdur = bp.burnDur[i];
             swapRemoveBullet(bp, i);
-            state.rings.push({ x: bx, y: by, maxR: br, life: 0.28, maxLife: 0.28, color: 'orange' });
-            spawnVfxBurst('emp_hex_blast', bx, by, br * 1.95, 0.44, Math.random() * 6.28, { grow: 0.24 });
-            burstParticles(bx, by, 10, 0, 40, 140, 4.5);
-            if (state.hazards.length < 48) {
+            state.rings.push({ x: bx, y: by, maxR: br * 0.78, life: 0.24, maxLife: 0.24, color: 'orange' });
+            spawnVfxBurst('emp_hex_blast', bx, by, br * 1.38, 0.34, Math.random() * 6.28, { grow: 0.16, alpha: 0.65 });
+            burstParticles(bx, by, 7, 0, 36, 125, 3.8);
+            if (state.hazards.length < 36) {
               state.hazards.push({ kind: 'napalm', x: bx, y: by, radius: br, life: bdur, maxLife: bdur, burnTick: btick, tickAcc: 0 });
             }
             const hits = queryRadiusDescending(state.grid, ep, bx, by, br, 28, AOE_QUERY_BUF);
@@ -4150,12 +4419,12 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
               // Missile AoE detonation!
               const bx = bp.x[i], by = bp.y[i], br = bp.blastR[i], bdmg = bp.dmg[i];
               swapRemoveBullet(bp, i);
-              state.rings.push({ x: bx, y: by, maxR: br, life: 0.28, maxLife: 0.28, color: 'orange' });
-              spawnVfxBurst('emp_hex_blast', bx, by, br * 2.0, 0.42, Math.random() * 6.28, { grow: 0.25 });
-              spawnVfxBurst('spark_burst', bx, by, br * 1.4, 0.28, Math.random() * 6.28);
-              burstParticles(bx, by, 10, 0, 50, 165, 4.5);
+              state.rings.push({ x: bx, y: by, maxR: br * 0.78, life: 0.24, maxLife: 0.24, color: 'orange' });
+              spawnVfxBurst('emp_hex_blast', bx, by, br * 1.42, 0.32, Math.random() * 6.28, { grow: 0.16, alpha: 0.68 });
+              spawnVfxBurst('spark_burst', bx, by, br * 0.95, 0.22, Math.random() * 6.28, { alpha: 0.68 });
+              burstParticles(bx, by, 7, 0, 45, 145, 3.8);
               if (state.phase === 'playing') audio.sfxExplosion(false);
-              addTrauma(0.11);
+              addTrauma(0.09);
               const splash = queryRadiusDescending(state.grid, ep, bx, by, br, 24, AOE_QUERY_BUF);
               for (let s = 0; s < splash; s++) {
                 const ei = AOE_QUERY_BUF[s];
@@ -4221,6 +4490,44 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       }
     }
 
+    function spawnEBullet(x, y, vx, vy, r, dmg, life, style) {
+      const eb = state.enemyBullets;
+      if (eb.count >= MAX_EBULLETS) return;
+      const bi = eb.count++;
+      eb.style[bi] = style || 0;
+      eb.x[bi] = x;
+      eb.y[bi] = y;
+      eb.vx[bi] = vx;
+      eb.vy[bi] = vy;
+      eb.r[bi] = r;
+      eb.dmg[bi] = dmg;
+      eb.life[bi] = life;
+    }
+
+    function updateBossRifts(dt) {
+      const p = state.player;
+      for (let i = state.bossRifts.length - 1; i >= 0; i--) {
+        const rf = state.bossRifts[i];
+        rf.timer -= dt;
+        if (rf.timer <= 0) {
+          if (!rf.detonated) {
+            rf.detonated = true;
+            rf.timer = 0.24; // brief crisp detonation flash
+            const dx = p.x - rf.x;
+            const dy = p.y - rf.y;
+            if (dx * dx + dy * dy <= (rf.radius + p.radius - 6) * (rf.radius + p.radius - 6)) {
+              hurtPlayer(rf.dmg);
+            }
+            burstParticles(rf.x, rf.y, 10, 4, 60, 165, 4.2);
+            addTrauma(0.14);
+            if (state.phase === 'playing') audio.sfxExplosion(false);
+          } else {
+            state.bossRifts.splice(i, 1);
+          }
+        }
+      }
+    }
+
     function updateEnemies(dt) {
       const ep = state.enemies;
       const p = state.player;
@@ -4237,7 +4544,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         if (ep.dmgAccT[i] > 0) {
           ep.dmgAccT[i] -= dt;
           if (ep.dmgAccT[i] <= 0 && ep.dmgAcc[i] >= 1) {
-            spawnDmgText(ep.x[i], ep.y[i] - ep.radius[i] * 0.5, String(Math.round(ep.dmgAcc[i])), 0);
+            spawnDmgText(ep.x[i], ep.y[i] - ep.radius[i] * 0.72, String(Math.round(ep.dmgAcc[i])), 0);
             ep.dmgAcc[i] = 0;
           }
         }
@@ -4246,12 +4553,11 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         const dy = p.y - ep.y[i];
         const dist2 = dx * dx + dy * dy;
 
-        // Despawn-wrap far normal enemies back ahead of player so swarm stays dense 360°
-        if (dist2 > 345000 && ep.type[i] < 4) {
-          const wrapA = Math.atan2(p.vy || (Math.random() - 0.5), p.vx || (Math.random() - 0.5)) + (Math.random() - 0.5) * 2.4;
-          const wrapR = 350 + Math.random() * 85;
-          ep.x[i] = p.x + Math.cos(wrapA) * wrapR;
-          ep.y[i] = p.y + Math.sin(wrapA) * wrapR;
+        // Despawn-wrap far normal enemies back onto viewport perimeter so swarm stays densely visible
+        if (dist2 > 290000 && ep.type[i] < 4) {
+          const pos = spawnPerimeterPos(22, 56);
+          ep.x[i] = pos.x;
+          ep.y[i] = pos.y;
           ep.chargeState[i] = 0;
           ep.chargeT[i] = 0;
           ep.vx[i] = 0;
@@ -4275,33 +4581,21 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
           ep.vy[i] = uy * ep.speed[i] * 0.18 * ep.slowF[i];
           ep.angle[i] = Math.atan2(uy, ux);
           ep.atkCd[i] -= dt;
-          if (ep.atkCd[i] <= 0 && state.enemyBullets.count < MAX_EBULLETS) {
+          if (ep.atkCd[i] <= 0) {
             ep.atkCd[i] = 2.4 + Math.random() * 0.8;
-            const eb = state.enemyBullets;
-            const bi = eb.count++;
-            eb.x[bi] = ep.x[i] + ux * 12;
-            eb.y[bi] = ep.y[i] + uy * 12;
-            eb.vx[bi] = ux * 168;
-            eb.vy[bi] = uy * 168;
-            eb.r[bi] = 5.2;
-            eb.dmg[bi] = ep.dmg[i];
-            eb.life[bi] = 2.4;
+            spawnEBullet(ep.x[i] + ux * 12, ep.y[i] + uy * 12, ux * 168, uy * 168, 5.2, ep.dmg[i], 2.4, 0);
           }
         } else if (type === 2) {
-          // Armored Beetle explicit 4-state telegraphed charge:
-          // 0=chase, 1=telegraph, 2=dash, 3=recovery/cooldown -> back to 0
           const cState = ep.chargeState[i];
           if (cState === 1) {
-            // Telegraph lock phase (0.72s)
             ep.vx[i] = 0;
             ep.vy[i] = 0;
             ep.chargeT[i] -= dt;
             if (ep.chargeT[i] <= 0) {
               ep.chargeState[i] = 2;
-              ep.chargeT[i] = 0.53; // launch dash for 0.53s!
+              ep.chargeT[i] = 0.53;
             }
           } else if (cState === 2) {
-            // High-speed dash phase (0.53s)
             ep.vx[i] = ep.cdx[i] * ep.speed[i] * 3.1 * ep.slowF[i];
             ep.vy[i] = ep.cdy[i] * ep.speed[i] * 3.1 * ep.slowF[i];
             ep.chargeT[i] -= dt;
@@ -4311,7 +4605,6 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
               ep.atkCd[i] = 4.0;
             }
           } else if (cState === 3) {
-            // Post-dash cooldown / recovery deceleration (0.42s) -> back to 0
             ep.vx[i] *= 0.84;
             ep.vy[i] *= 0.84;
             ep.chargeT[i] -= dt;
@@ -4320,7 +4613,6 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
               ep.chargeT[i] = 0;
             }
           } else {
-            // 0 = normal chase
             ep.vx[i] = ux * ep.speed[i] * ep.slowF[i];
             ep.vy[i] = uy * ep.speed[i] * ep.slowF[i];
             ep.angle[i] = Math.atan2(uy, ux);
@@ -4338,33 +4630,135 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
           ep.vy[i] = uy * ep.speed[i] * ep.slowF[i];
           ep.angle[i] = Math.atan2(uy, ux);
 
-          // Boss & Elite radial acid barrage + minion spawns
-          if (type >= 4) {
+          if (type === 4) {
+            // Elite radial acid burst
             ep.atkCd[i] -= dt;
             if (ep.atkCd[i] <= 0) {
-              ep.atkCd[i] = type === 5 ? 3.2 : 4.2;
-              const shots = type === 5 ? 10 : 6;
+              ep.atkCd[i] = 3.8;
               const baseA = Math.atan2(uy, ux);
-              for (let s = 0; s < shots; s++) {
-                if (state.enemyBullets.count >= MAX_EBULLETS) break;
-                const a = baseA + (s / shots) * Math.PI * 2;
-                const eb = state.enemyBullets;
-                const bi = eb.count++;
-                eb.x[bi] = ep.x[i] + Math.cos(a) * ep.radius[i];
-                eb.y[bi] = ep.y[i] + Math.sin(a) * ep.radius[i];
-                eb.vx[bi] = Math.cos(a) * 142;
-                eb.vy[bi] = Math.sin(a) * 142;
-                eb.r[bi] = type === 5 ? 6.4 : 5.2;
-                eb.dmg[bi] = ep.dmg[i] * 0.75;
-                eb.life[bi] = 2.8;
+              for (let s = 0; s < 8; s++) {
+                const a = baseA + (s / 8) * Math.PI * 2;
+                spawnEBullet(ep.x[i] + Math.cos(a) * ep.radius[i], ep.y[i] + Math.sin(a) * ep.radius[i], Math.cos(a) * 145, Math.sin(a) * 145, 5.4, ep.dmg[i] * 0.72, 2.7, 0);
               }
-              if (type === 5) {
-                state.rings.push({ x: ep.x[i], y: ep.y[i], maxR: 135, life: 0.42, maxLife: 0.42, color: 'boss' });
+            }
+          } else if (type === 5) {
+            // DEEP-SPACE BROOD QUEEN BOSS: 4 high-pressure bullet-hell patterns
+            const enraged = ep.hp[i] < ep.maxHp[i] * 0.60 || state.wave >= 10;
+            const bx = ep.x[i];
+            const by = ep.y[i];
+            const bRad = ep.radius[i];
+
+            // Active multi-step sub-pattern execution (spiral venom / double-ring / double-fan)
+            if (ep.bossSub[i] > 0) {
+              ep.bossSubT[i] -= dt;
+              if (ep.bossSubT[i] <= 0) {
+                const pat = ep.bossPattern[i];
+                if (pat === 0) {
+                  // Second offset 14-shot toxic acid ring
+                  const off = Math.PI / 14;
+                  for (let s = 0; s < 14; s++) {
+                    const a = ep.bossSpin[i] + off + (s / 14) * Math.PI * 2;
+                    spawnEBullet(bx + Math.cos(a) * bRad * 0.8, by + Math.sin(a) * bRad * 0.8, Math.cos(a) * 146, Math.sin(a) * 146, 6.2, ep.dmg[i] * 0.70, 3.3, 1);
+                  }
+                  ep.bossSub[i] = 0;
+                  ep.bossPattern[i] = 1;
+                } else if (pat === 1) {
+                  // Second aimed 5-way magenta plasma fan
+                  const aimA = Math.atan2(p.y - by, p.x - bx);
+                  for (let s = -2; s <= 2; s++) {
+                    const a = aimA + s * 0.21;
+                    spawnEBullet(bx + Math.cos(a) * bRad * 0.8, by + Math.sin(a) * bRad * 0.8, Math.cos(a) * 208, Math.sin(a) * 208, 6.6, ep.dmg[i] * 0.78, 3.0, 2);
+                  }
+                  ep.bossSub[i] = 0;
+                  ep.bossPattern[i] = 2;
+                } else if (pat === 2) {
+                  // Twin/Triple-arm rotating spiral venom barrage tick
+                  const arms = enraged ? 3 : 2;
+                  ep.bossSpin[i] += 0.34;
+                  for (let arm = 0; arm < arms; arm++) {
+                    const a = ep.bossSpin[i] + (arm * Math.PI * 2) / arms;
+                    spawnEBullet(bx + Math.cos(a) * bRad * 0.75, by + Math.sin(a) * bRad * 0.75, Math.cos(a) * 158, Math.sin(a) * 158, 6.0, ep.dmg[i] * 0.66, 3.4, 1);
+                  }
+                  ep.bossSub[i]--;
+                  if (ep.bossSub[i] <= 0) {
+                    ep.bossPattern[i] = 3;
+                  } else {
+                    ep.bossSubT[i] = 0.14;
+                  }
+                } else {
+                  ep.bossSub[i] = 0;
+                  ep.bossPattern[i] = 0;
+                }
               }
-              if (type === 5 && ep.count < 240) {
-                for (let m = 0; m < 4; m++) {
-                  const ma = Math.random() * Math.PI * 2;
-                  spawnEnemy(0, ep.x[i] + Math.cos(ma) * 44, ep.y[i] + Math.sin(ma) * 44, 0);
+            } else {
+              ep.atkCd[i] -= dt;
+              if (ep.atkCd[i] <= 0) {
+                const pat = ep.bossPattern[i];
+                const aimA = Math.atan2(uy, ux);
+
+                if (pat === 0) {
+                  // Pattern 0: 14-Shot Radial Acid Nova (bright toxic-green ring)
+                  ep.bossSpin[i] = aimA;
+                  for (let s = 0; s < 14; s++) {
+                    const a = aimA + (s / 14) * Math.PI * 2;
+                    spawnEBullet(bx + Math.cos(a) * bRad * 0.8, by + Math.sin(a) * bRad * 0.8, Math.cos(a) * 154, Math.sin(a) * 154, 6.4, ep.dmg[i] * 0.72, 3.3, 1);
+                  }
+                  state.rings.push({ x: bx, y: by, maxR: 105, life: 0.34, maxLife: 0.34, color: 'boss' });
+                  if (enraged) {
+                    ep.bossSub[i] = 1;
+                    ep.bossSubT[i] = 0.42;
+                    ep.atkCd[i] = 2.05;
+                  } else {
+                    ep.bossPattern[i] = 1;
+                    ep.atkCd[i] = 2.25;
+                  }
+                } else if (pat === 1) {
+                  // Pattern 1: 5-Spread Aimed Magenta Sniper Plasma Volley
+                  for (let s = -2; s <= 2; s++) {
+                    const a = aimA + s * 0.22;
+                    spawnEBullet(bx + Math.cos(a) * bRad * 0.8, by + Math.sin(a) * bRad * 0.8, Math.cos(a) * 202, Math.sin(a) * 202, 6.8, ep.dmg[i] * 0.80, 3.0, 2);
+                  }
+                  if (enraged) {
+                    ep.bossSub[i] = 1;
+                    ep.bossSubT[i] = 0.36;
+                    ep.atkCd[i] = 1.95;
+                  } else {
+                    ep.bossPattern[i] = 2;
+                    ep.atkCd[i] = 2.15;
+                  }
+                } else if (pat === 2) {
+                  // Pattern 2: Rotating Spiral Venom Barrage (multi-tick)
+                  ep.bossSpin[i] = aimA;
+                  ep.bossSub[i] = enraged ? 9 : 7;
+                  ep.bossSubT[i] = 0.02;
+                  ep.atkCd[i] = 2.10;
+                } else {
+                  // Pattern 3: Void Shockwave Rifts with Red Warning Circles
+                  const riftCount = enraged ? 5 : 3;
+                  for (let r = 0; r < riftCount; r++) {
+                    if (state.bossRifts.length >= 10) break;
+                    const ang = (r / riftCount) * Math.PI * 2 + Math.random() * 0.45;
+                    const d = r === 0 ? 18 : 74 + Math.random() * 68;
+                    state.bossRifts.push({
+                      x: p.x + Math.cos(ang) * d,
+                      y: p.y + Math.sin(ang) * d,
+                      radius: 44,
+                      timer: 1.15,
+                      maxTimer: 1.15,
+                      dmg: ep.dmg[i] * 0.92,
+                      detonated: false,
+                    });
+                  }
+                  ep.bossPattern[i] = 0;
+                  ep.atkCd[i] = 2.15;
+                }
+
+                // Reinforce swarm minions during Boss fight
+                if (ep.count < 260 && Math.random() < 0.65) {
+                  for (let m = 0; m < 6; m++) {
+                    const ma = (m / 6) * Math.PI * 2 + Math.random() * 0.3;
+                    spawnEnemy(m % 3 === 0 ? 3 : 0, bx + Math.cos(ma) * 56, by + Math.sin(ma) * 56, 0);
+                  }
                 }
               }
             }
@@ -4716,13 +5110,13 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       addTrauma(0.95);
       audio.sfxNuke();
 
-      state.rings.push({ x: p.x, y: p.y, maxR: 480, life: 0.56, maxLife: 0.56, color: 'nuke' });
-      state.rings.push({ x: p.x, y: p.y, maxR: 340, life: 0.42, maxLife: 0.42, color: 'emp' });
-      spawnVfxBurst('orbital_nova', p.x, p.y, 410, 0.78, 0, { grow: 0.35 });
-      spawnVfxBurst('emp_hex_blast', p.x, p.y, 340, 0.62, 0, { grow: 0.38 });
-      spawnVfxBurst('cyan_shockwave', p.x, p.y, 380, 0.58, 0, { grow: 0.40 });
-      burstParticles(p.x, p.y, 44, 0, 120, 360, 6.5);
-      burstParticles(p.x, p.y, 26, 1, 90, 290, 5.0);
+      state.rings.push({ x: p.x, y: p.y, maxR: 360, life: 0.50, maxLife: 0.50, color: 'nuke' });
+      state.rings.push({ x: p.x, y: p.y, maxR: 255, life: 0.38, maxLife: 0.38, color: 'emp' });
+      spawnVfxBurst('orbital_nova', p.x, p.y, 285, 0.62, 0, { grow: 0.25, alpha: 0.74 });
+      spawnVfxBurst('emp_hex_blast', p.x, p.y, 240, 0.52, 0, { grow: 0.28, alpha: 0.66 });
+      spawnVfxBurst('cyan_shockwave', p.x, p.y, 265, 0.48, 0, { grow: 0.30, alpha: 0.68 });
+      burstParticles(p.x, p.y, 32, 0, 110, 320, 5.2);
+      burstParticles(p.x, p.y, 20, 1, 85, 250, 4.2);
 
       // Wipe all normal enemies on screen, 25% maxHP true damage to Elites & Bosses
       const ep = state.enemies;
@@ -4793,6 +5187,12 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         }
       }
 
+      // Coordinated Swarm Surge ("虫潮预警") mid-wave for dense 55-90+ alien encirclement
+      if (curCfg.surgeCount > 0 && state.surgeSpawnedWave !== state.wave && state.waveTimer >= 9.5) {
+        state.surgeSpawnedWave = state.wave;
+        triggerSwarmSurge(curCfg.surgeCount);
+      }
+
       // Periodic Tactical Supply Drop (Magnet / Repair pod)
       state.supplyTimer -= dt;
       if (state.supplyTimer <= 0) {
@@ -4803,15 +5203,20 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         spawnGem(state.player.x + Math.cos(a) * d, state.player.y + Math.sin(a) * d, 0, podTier);
       }
 
-      // Continuous swarm spawning
+      // Continuous high-density pack spawning hugging portrait viewport perimeter
       state.spawnAcc += curCfg.spawnRate * dt;
-      while (state.spawnAcc >= 1) {
-        state.spawnAcc -= 1;
-        if (state.enemies.count < curCfg.maxAlive) {
-          const a = Math.random() * Math.PI * 2;
-          const dist = 285 + Math.random() * 115;
-          const t = pickWaveEnemyType(curCfg);
-          spawnEnemy(t, state.player.x + Math.cos(a) * dist, state.player.y + Math.sin(a) * dist, 0);
+      const packSize = state.wave >= 7 ? 3 : (state.wave >= 3 ? 2 : 1);
+      while (state.spawnAcc >= packSize) {
+        state.spawnAcc -= packSize;
+        if (state.enemies.count >= curCfg.maxAlive) break;
+        const anchor = spawnPerimeterPos(22, 62);
+        const packType = pickWaveEnemyType(curCfg);
+        for (let k = 0; k < packSize; k++) {
+          if (state.enemies.count >= curCfg.maxAlive) break;
+          const ox = (Math.random() - 0.5) * 38;
+          const oy = (Math.random() - 0.5) * 38;
+          const t = k === 0 ? packType : (Math.random() < 0.65 ? packType : pickWaveEnemyType(curCfg));
+          spawnEnemy(t, anchor.x + ox, anchor.y + oy, 0);
         }
       }
     }
@@ -4851,6 +5256,11 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         p.moving = true;
         p.walkPhase += dt * 13 * factor;
 
+        // Lock chassis horizontal facing strictly to actual horizontal movement (no auto-aim jitter!)
+        if (Math.abs(nx) > 0.12) {
+          p.facing = nx > 0 ? 1 : -1;
+        }
+
         const targetLeg = Math.atan2(ny, nx);
         let diff = targetLeg - p.legAngle;
         while (diff > Math.PI) diff -= Math.PI * 2;
@@ -4884,6 +5294,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
 
     function updateVfx(dt) {
       if (state.nukeFlash > 0) state.nukeFlash = Math.max(0, state.nukeFlash - dt * 2.1);
+      if (state.dmgTextCd > 0) state.dmgTextCd = Math.max(0, state.dmgTextCd - dt);
 
       // Screen shake trauma decay
       if (state.trauma > 0) {
@@ -5076,7 +5487,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       elResult.classList.add('show');
     }
 
-    function startGame(mode) {
+    function startGame(mode, silent) {
       audio.unlock();
       state.phase = 'playing';
       elTitle.classList.remove('show');
@@ -5085,7 +5496,9 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       elDraft.classList.remove('show');
       elHud.classList.add('active');
       resetWorld(false, mode || selectedMode);
-      showToast(state.mode === 'survival' ? '第 1 波虫潮来袭，滑动屏幕操控机甲' : '无尽虫潮启动，每 5 波刷新强化虫后', 2.2);
+      if (!silent) {
+        showToast(state.mode === 'survival' ? '第 1 波虫潮来袭，滑动屏幕操控机甲' : '无尽虫潮启动，每 5 波刷新强化虫后', 2.2);
+      }
     }
 
     function openPause() {
@@ -5297,6 +5710,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         fireWeapons(dt);
         updateBullets(dt);
         updateHazards(dt);
+        updateBossRifts(dt);
         updateEnemies(dt);
         updateEnemyBullets(dt);
         updateGems(dt);
@@ -5359,9 +5773,14 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
         xp: p ? p.xp : 0,
         hp: p ? Math.round(p.hp) : 0,
         maxHp: p ? p.maxHp : 0,
+        facing: p ? p.facing : 1,
+        playerX: p ? Math.round(p.x) : 0,
+        playerY: p ? Math.round(p.y) : 0,
         weapons: p ? Object.assign({}, p.weapons) : {},
         passives: p ? Object.assign({}, p.passives) : {},
         enemyCount: state.enemies.count,
+        enemyBulletCount: state.enemyBullets.count,
+        bossRiftCount: state.bossRifts.length,
         droneCount: state.drones.length,
         beamCount: state.beams.length,
         ringCount: state.rings.length,
@@ -5373,66 +5792,118 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
     }
 
     function setupCombatShowcase() {
-      startGame('survival');
+      startGame('survival', true);
       state.wave = 10;
-      state.waveTimer = 10;
+      state.waveTimer = 12;
       state.bossSpawnedWave = 10;
       state.eliteSpawnedWave = 10;
-      state.kills = 486;
-      state.runTime = 226;
+      state.surgeSpawnedWave = 10;
+      state.kills = 742;
+      state.runTime = 228;
+      state.hasMoved = true;
+      elMoveHint.classList.add('faded');
+      elMoveHint.style.opacity = '0';
       elToast.classList.remove('show');
+      elToast.style.opacity = '0';
       elBossBanner.classList.remove('show');
       state.toastTimer = 0;
       state.bossBannerTimer = 0;
 
       const p = state.player;
-      p.lv = 18;
+      p.lv = 19;
       p.nextXp = DATA.xpForLevel(p.lv);
-      p.xp = Math.round(p.nextXp * 0.64);
+      p.xp = Math.round(p.nextXp * 0.68);
       p.maxHp = 230;
-      p.hp = 184;
+      p.hp = 186;
       p.nukeCharge = 100;
-      p.overdriveT = 4.0;
-      p.aimAngle = Math.PI * 0.42;
+      p.overdriveT = 3.5;
+      p.facing = 1;
+      p.aimAngle = Math.PI * 0.44;
       p.weapons = { gatling: 5, missile: 4, drone: 5, emp: 4, railgun: 5, napalm: 3, deathstar: 1 };
       p.passives = { fusion_core: 3, overclock: 3, magnet_core: 2, titanium_armor: 3, thruster: 2, nuke_matrix: 2 };
       syncDrones();
 
-      // Arrange crisp showcase frame: all 5 custom units fully unobstructed below HUD
+      // Clear & stage high-density 68+ alien swarm encircling the mech + Deep-Space Brood Queen Boss bullet-hell
       state.enemies.count = 0;
-      const bossIdx = spawnEnemy(5, p.x + 12, p.y + 186, 21500);
+      state.enemyBullets.count = 0;
+      state.bossRifts.length = 0;
+      state.hazards.length = 0;
+      state.rings.length = 0;
+      state.beams.length = 0;
+      state.vfxBursts.length = 0;
+
+      const bx = p.x + 8;
+      const by = p.y + 215;
+      const bossIdx = spawnEnemy(5, bx, by, 21500);
       if (bossIdx !== -1) {
         state.bossActiveId = state.enemies.id[bossIdx];
         state.bossDisplayName = '深空虫后';
-        state.enemies.hp[bossIdx] = 13200;
+        state.enemies.hp[bossIdx] = 12800;
         elBossName.textContent = '目标锁定 · 深空虫后';
         elBossWrap.classList.add('show');
       }
-      const ringSpecs = [
-        [2, -108, 62], [2, 114, 72], [4, -112, -96],
-        [3, -72, 146], [3, 98, 152], [3, 128, -42],
-        [0, -138, -28], [0, -64, -124], [0, 74, -118], [0, 134, 16],
-        [1, -126, 12], [1, 112, -96], [1, -46, 238], [1, 68, 242],
-        [0, -142, 128], [0, 142, 122], [0, -12, -132], [0, 26, 264],
-      ];
-      for (let i = 0; i < ringSpecs.length; i++) {
-        const [t, ox, oy] = ringSpecs[i];
-        spawnEnemy(t, p.x + ox, p.y + oy, 0);
-      }
 
-      // Trigger simultaneous custom VFX showcase: railgun_beam, drone_sawblade, emp_hex_blast, orbital_nova
-      state.beams.push({ x1: p.x, y1: p.y + 14, x2: p.x + 12, y2: p.y + 320, width: 32, life: 0.26, maxLife: 0.28 });
-      state.rings.push({ x: p.x, y: p.y, maxR: 138, life: 0.22, maxLife: 0.36, color: 'emp' });
-      spawnVfxBurst('orbital_nova', p.x + 12, p.y + 178, 172, 0.50, 0.2, { grow: 0.18 });
-      spawnVfxBurst('emp_hex_blast', p.x - 108, p.y + 62, 118, 0.42, 0.4, { grow: 0.14 });
-      spawnVfxBurst('emp_hex_blast', p.x + 114, p.y - 94, 116, 0.42, -0.3, { grow: 0.14 });
-      state.deathstar.activeT = 2.4;
-      state.deathstar.angle = -Math.PI * 0.26;
-      state.deathstar.length = 225;
+      // 72 advancing alien swarm units in cohesive flanking rings (clear breathing pocket around Hero Mecha & Boss)
+      const swarmRings = [
+        { count: 16, rx: 118, ry: 108, types: [0, 0, 3, 2, 0, 1, 0, 3] },
+        { count: 26, rx: 160, ry: 182, types: [0, 2, 0, 1, 3, 0, 0, 2] },
+        { count: 32, rx: 186, ry: 274, types: [0, 0, 1, 2, 0, 3, 0, 0] },
+      ];
+      for (let r = 0; r < swarmRings.length; r++) {
+        const spec = swarmRings[r];
+        for (let k = 0; k < spec.count; k++) {
+          const ang = (k / spec.count) * Math.PI * 2 + r * 0.21;
+          const ex = p.x + Math.cos(ang) * (spec.rx + ((k * 17) % 18) - 9);
+          const ey = p.y + Math.sin(ang) * (spec.ry + ((k * 23) % 22) - 11);
+          // Leave clean sightline pocket directly on top of Boss body and top HUD
+          if (Math.hypot(ex - bx, ey - by) < 70) continue;
+          if (ey < p.y - 210) continue;
+          const t = spec.types[k % spec.types.length];
+          spawnEnemy(t, ex, ey, 0);
+        }
+      }
+      // 2 Armored Elites flanking upper-left & upper-right
+      spawnEnemy(4, p.x - 122, p.y - 108, 4200);
+      spawnEnemy(4, p.x + 128, p.y - 96, 4200);
+
+      // Boss Bullet-Hell Showcase: 14-shot toxic-green radial ring + spiral venom arms + 5-way hot-magenta plasma fan + 3 red Void Rifts!
+      for (let s = 0; s < 14; s++) {
+        const a = (s / 14) * Math.PI * 2 + 0.12;
+        spawnEBullet(bx + Math.cos(a) * 66, by + Math.sin(a) * 66, Math.cos(a) * 150, Math.sin(a) * 150, 6.2, 22, 3.2, 1);
+      }
+      for (let arm = 0; arm < 3; arm++) {
+        for (let step = 1; step <= 3; step++) {
+          const a = arm * ((Math.PI * 2) / 3) + step * 0.28 + 0.35;
+          const dist = 84 + step * 26;
+          spawnEBullet(bx + Math.cos(a) * dist, by + Math.sin(a) * dist, Math.cos(a) * 155, Math.sin(a) * 155, 5.6, 20, 3.0, 1);
+        }
+      }
+      const aimToPlayer = Math.atan2(p.y - by, p.x - bx);
+      for (let s = -2; s <= 2; s++) {
+        const a = aimToPlayer + s * 0.21;
+        spawnEBullet(bx + Math.cos(a) * 112, by + Math.sin(a) * 112, Math.cos(a) * 204, Math.sin(a) * 204, 6.8, 25, 3.0, 2);
+      }
+      state.bossRifts.push(
+        { x: p.x - 86, y: p.y + 68, radius: 42, timer: 0.52, maxTimer: 1.15, dmg: 28, detonated: false },
+        { x: p.x + 92, y: p.y + 52, radius: 42, timer: 0.72, maxTimer: 1.15, dmg: 28, detonated: false },
+        { x: p.x + 14, y: p.y - 92, radius: 42, timer: 0.36, maxTimer: 1.15, dmg: 28, detonated: false }
+      );
+
+      // Clean under-unit EMP ring + Napalm pool + crisp Railgun beam + Drones (unobstructed Hero & Boss)
+      state.rings.push({ x: p.x, y: p.y, maxR: 136, life: 0.24, maxLife: 0.36, color: 'emp' });
+      state.hazards.push({ kind: 'napalm', x: p.x + 112, y: p.y - 34, radius: 56, life: 2.2, maxLife: 3.3, burnTick: 16, tickAcc: 0 });
+      state.beams.push({ x1: p.x + 18, y1: p.y - 4, x2: p.x + 178, y2: p.y - 126, width: 26, life: 0.22, maxLife: 0.25 });
+      spawnVfxBurst('emp_hex_blast', p.x - 122, p.y - 108, 86, 0.34, 0.3, { grow: 0.14, alpha: 0.68 });
+      spawnDmgText(p.x - 122, p.y - 134, '218!', 1);
+      spawnDmgText(p.x + 128, p.y - 122, '164', 0);
+
       for (let i = 0; i < state.drones.length; i++) {
-        state.drones[i].beamT = 0.22;
-        state.drones[i].tx = p.x + (i % 2 === 0 ? -108 : 114);
-        state.drones[i].ty = p.y + (i < 3 ? -96 : 152);
+        const orbAng = 0.6 + (i * Math.PI * 2) / state.drones.length;
+        state.drones[i].x = p.x + Math.cos(orbAng) * 62;
+        state.drones[i].y = p.y + Math.sin(orbAng) * 62;
+        state.drones[i].beamT = i % 2 === 0 ? 0.12 : 0;
+        state.drones[i].tx = p.x + (i % 2 === 0 ? -118 : 124);
+        state.drones[i].ty = p.y + (i < 3 ? -96 : 112);
       }
       updateHud(true);
       return getDebugSnapshot();
@@ -5477,6 +5948,7 @@ window.MECHA_PIXEL_VFX = {"railgun_beam":["data:image/webp;base64,UklGRvAQAABXRU
       triggerNuke,
       spawnEnemy,
       spawnRingWave,
+      triggerSwarmSurge,
       startGame,
       syncDrones,
       spawnVfxBurst,

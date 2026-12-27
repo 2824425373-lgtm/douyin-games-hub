@@ -1299,12 +1299,12 @@ const WEAPONS = {
     evoAoeFactor: 3.15,
     levels: [
       null,
-      { count: 2, dmg: 18, dur: 2.8, cd: 4.2, radius: 66, speed: 3.6, kb: 125, desc: '祭出 2 组太极飞剑环绕周身绞杀' },
-      { count: 3, dmg: 23, dur: 3.0, cd: 4.1, radius: 72, speed: 3.9, kb: 140, desc: '飞剑 +1 · 伤害 +28% · 扩大剑阵半径' },
-      { count: 4, dmg: 29, dur: 3.2, cd: 4.0, radius: 78, speed: 4.2, kb: 155, desc: '飞剑 +1 · 伤害 +26% · 震退近身魔卒' },
-      { count: 4, dmg: 36, dur: 3.4, cd: 3.9, radius: 84, speed: 4.5, kb: 170, desc: '伤害 +24% · 剑阵延长 · 转速提升' },
-      { count: 5, dmg: 44, dur: 3.6, cd: 3.8, radius: 90, speed: 4.8, kb: 188, desc: '5 组青金飞剑高速回旋，滴水不漏' },
-      { count: 6, dmg: 82, dur: 999, cd: 3.8, radius: 106, speed: 6.2, kb: 260, desc: '【超武】永续展开太极八卦剑阵，6 组高速飞剑护体绞杀魔教军团' },
+      { count: 2, dmg: 14, dur: 2.4, cd: 4.5, radius: 58, speed: 3.0, kb: 82, desc: '祭出 2 枚太极飞剑环绕护身，需配合走位拉扯' },
+      { count: 3, dmg: 21, dur: 2.8, cd: 4.2, radius: 66, speed: 3.5, kb: 105, desc: '飞剑 +1 · 伤害 +50% · 扩大环绕半径' },
+      { count: 4, dmg: 29, dur: 3.1, cd: 4.0, radius: 76, speed: 4.1, kb: 140, desc: '飞剑 +1 · 伤害 +38% · 震退近身魔卒' },
+      { count: 4, dmg: 36, dur: 3.4, cd: 3.9, radius: 84, speed: 4.4, kb: 165, desc: '飞剑 +1 · 转速与范围全面提升' },
+      { count: 5, dmg: 44, dur: 3.6, cd: 3.8, radius: 92, speed: 4.9, kb: 188, desc: '5 枚青金飞剑高速回旋，外圈护体成阵' },
+      { count: 6, dmg: 84, dur: 999, cd: 3.8, radius: 108, speed: 6.4, kb: 260, desc: '【超武】永续展开太极八卦剑阵，6 枚高速飞剑外圈绞杀魔教军团' },
     ],
   },
   dagger: {
@@ -1320,9 +1320,9 @@ const WEAPONS = {
     evoAoeFactor: 1.75,
     levels: [
       null,
-      { count: 1, dmg: 22, cd: 0.72, pierce: 1, speed: 540, kb: 70, desc: '自动锁敌斩出红莲剑气弧光' },
-      { count: 2, dmg: 27, cd: 0.67, pierce: 1, speed: 560, kb: 78, desc: '剑气 +1 · 伤害 +23% · 冷却缩短' },
-      { count: 3, dmg: 34, cd: 0.61, pierce: 2, speed: 585, kb: 88, desc: '3 道红莲剑弧齐发，穿透 2 名敌卒' },
+      { count: 1, dmg: 20, cd: 0.76, pierce: 1, speed: 540, kb: 66, desc: '自动锁敌斩出红莲剑气弧光' },
+      { count: 2, dmg: 25, cd: 0.69, pierce: 1, speed: 560, kb: 76, desc: '剑气 +1 · 伤害 +25% · 冷却缩短' },
+      { count: 3, dmg: 32, cd: 0.62, pierce: 2, speed: 585, kb: 88, desc: '3 道红莲剑弧齐发，穿透 2 名敌卒' },
       { count: 4, dmg: 42, cd: 0.55, pierce: 2, speed: 610, kb: 96, desc: '剑气 +1 · 疾速连斩不绝' },
       { count: 5, dmg: 50, cd: 0.49, pierce: 3, speed: 640, kb: 108, desc: '5 道业火剑弧贯穿 3 敌，高效点杀' },
       { count: 3, dmg: 56, cd: 0.14, pierce: 4, speed: 740, kb: 115, critBonus: 0.25, desc: '【超武】连绵不绝的红莲业火剑雨弹幕，暴击 +25% 专破重甲' },
@@ -1383,7 +1383,7 @@ const WEAPONS = {
     evoAoeFactor: 2.85,
     levels: [
       null,
-      { count: 2, dmg: 24, cd: 1.28, pierce: 2, slow: 0.30, speed: 430, kb: 82, desc: '挥出玄墨龙气贯穿敌阵，寒墨减速 30%' },
+      { count: 2, dmg: 24, cd: 1.28, pierce: 2, slow: 0.30, speed: 430, kb: 82, desc: '寻敌挥出玄墨龙气贯穿敌阵，寒墨减速 30%' },
       { count: 3, dmg: 31, cd: 1.20, pierce: 3, slow: 0.35, speed: 450, kb: 92, desc: '墨龙 +1 · 穿透 +1 · 寒墨滞敌增强' },
       { count: 4, dmg: 40, cd: 1.14, pierce: 3, slow: 0.40, speed: 470, kb: 102, desc: '4 道玄墨龙气扇形冲阵，迟滞敌势' },
       { count: 5, dmg: 50, cd: 1.07, pierce: 4, slow: 0.45, speed: 495, kb: 112, desc: '5 道穿透墨龙，控场兼顾清群' },
@@ -1404,12 +1404,12 @@ const WEAPONS = {
     evoAoeFactor: 3.10,
     levels: [
       null,
-      { count: 1, dmg: 35, len: 116, wid: 28, cd: 1.08, kb: 155, desc: '沿剑侠朝向劈出赤焰斩芒，撕裂直线敌阵' },
-      { count: 1, dmg: 47, len: 130, wid: 32, cd: 1.02, kb: 175, desc: '斩芒加长 · 伤害 +34% · 重击破防' },
-      { count: 2, dmg: 60, len: 144, wid: 34, cd: 0.96, kb: 195, desc: '前后双向莲火重斩，破开合围阵势' },
+      { count: 1, dmg: 28, len: 104, wid: 26, cd: 1.22, kb: 135, desc: '锁定近敌劈出赤焰斩芒，撕裂直线敌阵' },
+      { count: 1, dmg: 42, len: 122, wid: 30, cd: 1.08, kb: 165, desc: '斩芒加长 · 伤害 +50% · 重击破防' },
+      { count: 2, dmg: 58, len: 140, wid: 34, cd: 0.96, kb: 195, desc: '前后双面寻敌重斩，破开合围阵势' },
       { count: 2, dmg: 76, len: 158, wid: 38, cd: 0.90, kb: 215, desc: '双弧奔涌 · 剑气宽度与伤害大增' },
       { count: 2, dmg: 96, len: 174, wid: 42, cd: 0.84, kb: 240, desc: '双翼红莲罡气，一斩扫出通路' },
-      { count: 2, dmg: 195, len: 245, wid: 52, cd: 0.64, critBonus: 0.35, kb: 320, desc: '【超武】前后唤出墨龙伴随红莲巨斩，暴击 +35% 势如破竹' },
+      { count: 2, dmg: 195, len: 245, wid: 52, cd: 0.64, critBonus: 0.35, kb: 320, desc: '【超武】寻敌唤出墨龙伴随红莲巨斩，暴击 +35% 势如破竹' },
     ],
   },
 };
@@ -1438,9 +1438,9 @@ const ELITE_EVENTS = [
 
 // 10 smooth 24-second waves across 4 minutes (0..240s), followed seamlessly by Wave 11+ Endless!
 const WAVES = [
-  { start: 0,   end: 24,  name: '古刹初战', targetCount: 46,  spawnRate: 2.5, hpScale: 1.00, weights: [[0, 0.72], [1, 0.28]] },
-  { start: 24,  end: 48,  name: '血煞合围', targetCount: 74,  spawnRate: 3.2, hpScale: 1.12, weights: [[0, 0.44], [1, 0.26], [2, 0.26], [3, 0.04]] },
-  { start: 48,  end: 72,  name: '狂徒突阵', targetCount: 102, spawnRate: 3.9, hpScale: 1.24, weights: [[0, 0.30], [1, 0.16], [2, 0.36], [3, 0.18]] },
+  { start: 0,   end: 24,  name: '古刹初战', targetCount: 46,  spawnRate: 1.85, hpScale: 1.00, weights: [[0, 0.72], [1, 0.28]] },
+  { start: 24,  end: 48,  name: '血煞合围', targetCount: 74,  spawnRate: 2.65, hpScale: 1.12, weights: [[0, 0.44], [1, 0.26], [2, 0.26], [3, 0.04]] },
+  { start: 48,  end: 72,  name: '狂徒突阵', targetCount: 102, spawnRate: 3.65, hpScale: 1.24, weights: [[0, 0.30], [1, 0.16], [2, 0.36], [3, 0.18]] },
   { start: 72,  end: 96,  name: '黑甲铁骑', targetCount: 132, spawnRate: 4.8, hpScale: 1.38, weights: [[0, 0.18], [2, 0.38], [3, 0.38], [4, 0.06]] },
   { start: 96,  end: 120, name: '血莲侵阵', targetCount: 162, spawnRate: 5.6, hpScale: 1.54, weights: [[1, 0.14], [2, 0.24], [3, 0.44], [4, 0.18]] },
   { start: 120, end: 144, name: '重刀压境', targetCount: 190, spawnRate: 6.3, hpScale: 1.72, weights: [[2, 0.20], [3, 0.38], [4, 0.30], [5, 0.12]] },
@@ -2033,7 +2033,13 @@ const Renderer = (() => {
   const CHAR_DIM_BOSS = 160;
   const CHAR_DIM_STD = 112;
   let floorTile = null;
+  let floorPattern = null;
   let taijiTile = null;
+  let taijiGroundRing = null;
+  let lotusGroundRing = null;
+  let jadeSwordSprite = null;
+  let goldSwordSprite = null;
+  let bossOrbSprite = null;
   let pickupAtlas = null;
   let glows = null;
   let wuxiaChars = null;
@@ -2042,14 +2048,14 @@ const Renderer = (() => {
 
   // Map enemy archetype IDs (0..7) -> Custom Wuxia V3 transparent character sprites
   const ENEMY_CHAR_MAP = [
-    { key: 'mob_cultist',     size: 46, ringCol: 'rgba(185, 28, 28, 0.34)', elite: false }, // 0: 血煞魔卒
-    { key: 'mob_cultist',     size: 40, ringCol: 'rgba(244, 63, 94, 0.44)', elite: false }, // 1: 轻功血影
-    { key: 'mob_cultist',     size: 54, ringCol: 'rgba(239, 68, 68, 0.48)', elite: false }, // 2: 血煞狂徒
-    { key: 'elite_saber',     size: 56, ringCol: 'rgba(148, 163, 184, 0.42)', elite: false }, // 3: 黑甲刀卒
-    { key: 'elite_lotus',     size: 56, ringCol: 'rgba(244, 63, 94, 0.56)', elite: false }, // 4: 血莲护法
-    { key: 'elite_saber',     size: 68, ringCol: 'rgba(245, 158, 11, 0.56)', elite: false }, // 5: 黑甲重刀客
-    { key: 'elite_lotus',     size: 80, ringCol: '#ff574d', elite: true },                   // 6: 魔教大护法
-    { key: 'boss_demon_lord', size: 124, ringCol: '#facc15', elite: true },                  // 7: 玄甲魔尊·项天煞
+    { key: 'mob_cultist',     size: 42, ringCol: 'rgba(185, 28, 28, 0.30)', elite: false }, // 0: 血煞魔卒
+    { key: 'mob_cultist',     size: 38, ringCol: 'rgba(244, 63, 94, 0.38)', elite: false }, // 1: 轻功血影
+    { key: 'mob_cultist',     size: 46, ringCol: 'rgba(239, 68, 68, 0.42)', elite: false }, // 2: 血煞狂徒
+    { key: 'elite_saber',     size: 50, ringCol: 'rgba(148, 163, 184, 0.38)', elite: false }, // 3: 黑甲刀卒
+    { key: 'elite_lotus',     size: 50, ringCol: 'rgba(244, 63, 94, 0.48)', elite: false }, // 4: 血莲护法
+    { key: 'elite_saber',     size: 60, ringCol: 'rgba(245, 158, 11, 0.50)', elite: false }, // 5: 黑甲重刀客
+    { key: 'elite_lotus',     size: 74, ringCol: '#ff574d', elite: true },                   // 6: 魔教大护法
+    { key: 'boss_demon_lord', size: 118, ringCol: '#facc15', elite: true },                  // 7: 玄甲魔尊·项天煞
   ];
 
   function makeCanvas(w, h) {
@@ -2119,7 +2125,7 @@ const Renderer = (() => {
     return bank;
   }
 
-  // Decode custom Wuxia V3 24-frame martial arts VFX sequences once at boot (0 runtime shadowBlur)
+  // Decode custom Wuxia V3 24-frame martial arts VFX sequences & pre-scale to fast 128px canvases
   function initPixelVfxBank() {
     const bank = {};
     if (typeof WUXIA_VFX_ASSETS === 'undefined') return bank;
@@ -2129,10 +2135,16 @@ const Renderer = (() => {
       const uris = WUXIA_VFX_ASSETS[k] || [];
       const entry = { frames: new Array(uris.length), readyFlags: new Array(uris.length).fill(false), count: uris.length, readyCount: 0 };
       bank[k] = entry;
+      const targetDim = k === 'impact_flashes' ? 64 : 128;
       for (let f = 0; f < uris.length; f++) {
         const img = new Image();
         const fi = f;
         img.onload = () => {
+          const c = makeCanvas(targetDim, targetDim);
+          const cc = c.getContext('2d');
+          cc.imageSmoothingEnabled = true;
+          cc.drawImage(img, 0, 0, targetDim, targetDim);
+          entry.frames[fi] = c;
           entry.readyFlags[fi] = true;
           entry.readyCount++;
         };
@@ -2153,7 +2165,6 @@ const Renderer = (() => {
     ctx.translate(cx, cy);
     if (rot) ctx.rotate(rot);
     if (alpha !== undefined && alpha < 0.999) ctx.globalAlpha *= alpha;
-    ctx.imageSmoothingEnabled = false;
     if (anchorBottom) {
       ctx.drawImage(seq.frames[idx], -dw * 0.5, -dh * 0.88, dw, dh);
     } else {
@@ -2294,6 +2305,33 @@ const Renderer = (() => {
       ctx.ellipse(0, 0, 4.4, 2.1, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+    }
+
+    // Baked warm lantern stone braziers directly in floorTile (zero runtime lighter-blend cost)
+    const braziers = [[128, 384], [384, 128]];
+    for (let b = 0; b < braziers.length; b++) {
+      const bx = braziers[b][0];
+      const by = braziers[b][1];
+      const bg = ctx.createRadialGradient(bx, by, 4, bx, by, 76);
+      bg.addColorStop(0, 'rgba(255, 168, 72, 0.22)');
+      bg.addColorStop(0.42, 'rgba(218, 62, 54, 0.11)');
+      bg.addColorStop(1, 'rgba(218, 62, 54, 0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(bx, by, 76, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(20, 26, 38, 0.85)';
+      ctx.strokeStyle = 'rgba(242, 196, 100, 0.30)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 134, 68, 0.72)';
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     return c;
@@ -2567,10 +2605,245 @@ const Renderer = (() => {
     return c;
   }
 
+  // Pre-bake hollow-center 256x256 Taiji Bagua Ground Ring (drawn UNDER hero feet; center 100% clear!)
+  function bakeTaijiGroundRing() {
+    const S = 256;
+    const c = makeCanvas(S, S);
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(S * 0.5, S * 0.5);
+
+    // Outer bronze-gold & celadon Bagua rings (radius 86..120, hollow center r < 68!)
+    ctx.strokeStyle = 'rgba(242, 196, 100, 0.85)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 118, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(60, 212, 168, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 108, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(242, 196, 100, 0.58)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 76, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Eight Bagua Trigrams engraved on the outer rim only
+    const trigrams = [
+      [1, 1, 1], [0, 1, 1], [1, 0, 1], [0, 0, 1],
+      [1, 1, 0], [0, 1, 0], [1, 0, 0], [0, 0, 0],
+    ];
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 4);
+      ctx.strokeStyle = 'rgba(60, 212, 168, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(76, 0);
+      ctx.lineTo(108, 0);
+      ctx.stroke();
+
+      ctx.rotate(Math.PI / 8);
+      ctx.strokeStyle = 'rgba(255, 226, 148, 0.88)';
+      ctx.lineWidth = 2.6;
+      const bars = trigrams[i];
+      for (let b = 0; b < 3; b++) {
+        const rr = -84 - b * 7;
+        ctx.beginPath();
+        if (bars[b] === 1) {
+          ctx.moveTo(-11, rr);
+          ctx.lineTo(11, rr);
+        } else {
+          ctx.moveTo(-11, rr);
+          ctx.lineTo(-2.5, rr);
+          ctx.moveTo(2.5, rr);
+          ctx.lineTo(11, rr);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+    return c;
+  }
+
+  // Pre-bake hollow-center 256x256 Golden Lotus Ground Ring (for W4 如来金莲印 under hero feet)
+  function bakeLotusGroundRing() {
+    const S = 256;
+    const c = makeCanvas(S, S);
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(S * 0.5, S * 0.5);
+
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 114, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.65)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 86, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 12 lotus petals exclusively on outer rim (r = 86..118, hollow center!)
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.82)';
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 12; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI * 2) / 12);
+      ctx.beginPath();
+      ctx.moveTo(86, -8);
+      ctx.quadraticCurveTo(106, -12, 118, 0);
+      ctx.quadraticCurveTo(106, 12, 86, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    return c;
+  }
+
+  // Pre-bake crisp 48x48 Wuxia Flying Sword blade pointing along +X (tangent to orbit)
+  function bakeFlyingSwordSprite(isEvo) {
+    const S = 48;
+    const c = makeCanvas(S, S);
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(S * 0.5, S * 0.5);
+
+    // Subtle sword aura halo behind blade
+    const aura = ctx.createRadialGradient(4, 0, 2, 2, 0, 22);
+    aura.addColorStop(0, isEvo ? 'rgba(254, 240, 138, 0.65)' : 'rgba(122, 240, 204, 0.55)');
+    aura.addColorStop(0.55, isEvo ? 'rgba(245, 158, 11, 0.22)' : 'rgba(60, 212, 168, 0.18)');
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(-24, -24, 48, 48);
+
+    // Crimson silk tassel trailing behind hilt
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-16, 0);
+    ctx.quadraticCurveTo(-20, -3.5, -23, -1);
+    ctx.stroke();
+
+    // Sword blade (pointed right along +X)
+    const bladeGrad = ctx.createLinearGradient(-8, -4, 22, 4);
+    if (isEvo) {
+      bladeGrad.addColorStop(0, '#f59e0b');
+      bladeGrad.addColorStop(0.45, '#fef08a');
+      bladeGrad.addColorStop(1, '#ffffff');
+    } else {
+      bladeGrad.addColorStop(0, '#0ea5a0');
+      bladeGrad.addColorStop(0.45, '#a7f3d0');
+      bladeGrad.addColorStop(1, '#ffffff');
+    }
+    ctx.fillStyle = bladeGrad;
+    ctx.strokeStyle = isEvo ? '#92400e' : '#0f3d3e';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-7, -3.4);
+    ctx.lineTo(15, -2.5);
+    ctx.lineTo(22.5, 0);
+    ctx.lineTo(15, 2.5);
+    ctx.lineTo(-7, 3.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Center ridge highlight
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-5, 0);
+    ctx.lineTo(19, 0);
+    ctx.stroke();
+
+    // Bronze cloud crossguard & grip
+    ctx.fillStyle = '#f5c24c';
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(-10, -6.5, 3.6, 13, 1.5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(-16, -2, 6, 4);
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(-16.5, 0, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    return c;
+  }
+
+  // Pre-bake 40x40 high-contrast Boss Demon-Flame Danmaku Orb (unmistakable vs player skills!)
+  function bakeBossOrbSprite() {
+    const S = 40;
+    const c = makeCanvas(S, S);
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.translate(S * 0.5, S * 0.5);
+
+    // Outer scarlet warning glow
+    const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 19);
+    halo.addColorStop(0, 'rgba(255, 62, 62, 0.92)');
+    halo.addColorStop(0.55, 'rgba(220, 28, 38, 0.48)');
+    halo.addColorStop(1, 'rgba(180, 10, 20, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, 19, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dark obsidian contrast ring so orb pops over bright VFX
+    ctx.fillStyle = '#24050a';
+    ctx.beginPath();
+    ctx.arc(0, 0, 11.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Vivid scarlet-crimson orb body
+    const body = ctx.createRadialGradient(-1.5, -1.5, 1.5, 0, 0, 10);
+    body.addColorStop(0, '#fff7d6');
+    body.addColorStop(0.35, '#ff7b3b');
+    body.addColorStop(0.75, '#e11d48');
+    body.addColorStop(1, '#7f1d1d');
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(0, 0, 9.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp bright gold-white hot core
+    ctx.fillStyle = '#fffbeb';
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    return c;
+  }
+
   function init() {
     if (initialized) return;
     floorTile = bakeFloorTile();
     taijiTile = bakeTaijiMedallion();
+    taijiGroundRing = bakeTaijiGroundRing();
+    lotusGroundRing = bakeLotusGroundRing();
+    jadeSwordSprite = bakeFlyingSwordSprite(false);
+    goldSwordSprite = bakeFlyingSwordSprite(true);
+    bossOrbSprite = bakeBossOrbSprite();
     pickupAtlas = bakePickupAtlas();
     wuxiaChars = initWuxiaCharSprites();
     pixelVfx = initPixelVfxBank();
@@ -2611,24 +2884,24 @@ const Renderer = (() => {
     const t = state.time;
     const invulnBlink = p.invuln > 0 && ((t * 28) | 0) % 2 === 0;
 
-    // 1. Rotating jade-gold武侠气场 foot aura ring
+    // 1. Subtle crisp jade-gold foot aura ring under hero
     ctx.save();
-    ctx.translate(sx, sy + 12);
-    ctx.scale(1, 0.45);
-    ctx.rotate(t * 1.4);
-    ctx.strokeStyle = 'rgba(60, 212, 168, 0.52)';
-    ctx.lineWidth = 2.4;
+    ctx.translate(sx, sy + 13);
+    ctx.scale(1, 0.44);
+    ctx.rotate(t * 1.3);
+    ctx.strokeStyle = 'rgba(60, 212, 168, 0.42)';
+    ctx.lineWidth = 2.0;
     ctx.beginPath();
-    ctx.arc(0, 0, 24, 0, Math.PI * 2);
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(242, 196, 100, 0.65)';
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(242, 196, 100, 0.54)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(0, 0, 18, 0, Math.PI * 1.4);
+    ctx.arc(0, 0, 16, 0, Math.PI * 1.35);
     ctx.stroke();
     ctx.restore();
 
-    if (invulnBlink) ctx.globalAlpha = 0.58;
+    if (invulnBlink) ctx.globalAlpha = 0.74;
 
     // 2. Flowing crimson-gold silk scarf behind hero
     const scarf = p.scarf;
@@ -2643,7 +2916,7 @@ const Renderer = (() => {
         const b = scarf[i + 1];
         const frac = 1 - i / scarf.length;
         ctx.strokeStyle = i === scarf.length - 2 ? '#f5c24c' : '#e03131';
-        ctx.lineWidth = 2.6 + frac * 5.8;
+        ctx.lineWidth = 2.2 + frac * 4.8;
         ctx.beginPath();
         ctx.moveTo(a.x + offX, a.y + offY);
         ctx.lineTo(b.x + offX, b.y + offY);
@@ -2652,35 +2925,23 @@ const Renderer = (() => {
       ctx.restore();
     }
 
-    // 3. Animated crimson lotus blade-qi sweep around swordsman's facing direction
-    const heroSlashF = Math.floor(t * 11);
-    drawPixelFrame(
-      ctx,
-      'crimson_lotus_slash',
-      heroSlashF,
-      sx + Math.cos(p.faceAngle) * 16,
-      sy + Math.sin(p.faceAngle) * 16,
-      74, 74,
-      p.faceAngle,
-      0.72
-    );
-
-    // 4. Custom Wuxia V3 青衣斗笠剑侠 (`hero_swordsman`)
+    // 3. Custom Wuxia V3 青衣斗笠剑侠 (`hero_swordsman`, original faces +X right)
+    // Strictly unobstructed silhouette: facingDir = -1 faces left, +1 faces right
     ctx.save();
     ctx.translate(sx, sy);
-    const bob = p.moving ? Math.sin(t * 15) * 2.8 : Math.sin(t * 4.2) * 1.1;
-    const strideTilt = p.moving ? Math.sin(t * 15) * 0.065 : 0;
-    const stretchY = p.moving ? (1 + Math.sin(t * 30) * 0.03) : 1;
+    const bob = p.moving ? Math.sin(t * 15) * 2.5 : Math.sin(t * 4.2) * 1.0;
+    const strideTilt = p.moving ? Math.sin(t * 15) * 0.055 : 0;
+    const stretchY = p.moving ? (1 + Math.sin(t * 30) * 0.028) : 1;
     ctx.translate(0, bob - 4);
-    const flip = p.faceX < 0 ? -1 : 1;
+    const flip = (p.facingDir !== undefined ? p.facingDir : p.faceX) < 0 ? -1 : 1;
 
     const heroSp = wuxiaChars && wuxiaChars.hero_swordsman;
     ctx.save();
     ctx.rotate(strideTilt);
     ctx.scale(flip, stretchY);
     if (heroSp && heroSp.ready) {
-      const sz = 62;
-      ctx.drawImage(invulnBlink ? heroSp.flash : heroSp.norm, -sz * 0.5, -sz * 0.5, sz, sz);
+      const sz = 64;
+      ctx.drawImage(heroSp.norm, -sz * 0.5, -sz * 0.5, sz, sz);
     } else {
       ctx.fillStyle = '#3cd4a8';
       ctx.beginPath();
@@ -2740,9 +3001,18 @@ const Renderer = (() => {
     const TS = 512;
     const ox = -(((camX - halfW) % TS) + TS) % TS;
     const oy = -(((camY - halfH) % TS) + TS) % TS;
-    for (let y = oy - TS; y < H + TS; y += TS) {
-      for (let x = ox - TS; x < W + TS; x += TS) {
-        ctx.drawImage(floorTile, x | 0, y | 0);
+    if (!floorPattern) floorPattern = ctx.createPattern(floorTile, 'repeat');
+    if (floorPattern) {
+      ctx.save();
+      ctx.translate(ox | 0, oy | 0);
+      ctx.fillStyle = floorPattern;
+      ctx.fillRect(-TS, -TS, W + TS * 2, H + TS * 2);
+      ctx.restore();
+    } else {
+      for (let y = oy - TS; y < H + TS; y += TS) {
+        for (let x = ox - TS; x < W + TS; x += TS) {
+          ctx.drawImage(floorTile, x | 0, y | 0);
+        }
       }
     }
 
@@ -2760,52 +3030,11 @@ const Renderer = (() => {
       }
     }
 
-    // World-space courtyard stone braziers & warm amber-crimson lantern pools (every 384px)
-    const LGRID = 384;
-    const gx0 = Math.floor((camX - halfW - 140) / LGRID);
-    const gx1 = Math.ceil((camX + halfW + 140) / LGRID);
-    const gy0 = Math.floor((camY - halfH - 140) / LGRID);
-    const gy1 = Math.ceil((camY + halfH + 140) / LGRID);
-    ctx.globalCompositeOperation = 'lighter';
-    for (let gy = gy0; gy <= gy1; gy++) {
-      for (let gx = gx0; gx <= gx1; gx++) {
-        const sx = gx * LGRID + 192 - camX + halfW;
-        const sy = gy * LGRID + 192 - camY + halfH;
-        const flicker = 0.88 + 0.12 * Math.sin(t * 3.8 + gx * 1.7 + gy * 2.3);
-        const rad = 112 * flicker;
-        ctx.globalAlpha = 0.22 * flicker;
-        ctx.drawImage(glows.crimson, sx - rad, sy - rad, rad * 2, rad * 2);
-        ctx.globalAlpha = 0.17 * flicker;
-        ctx.drawImage(glows.gold, sx - rad * 0.55, sy - rad * 0.55, rad * 1.1, rad * 1.1);
-      }
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
-
-    // Brazier stone pedestals
-    for (let gy = gy0; gy <= gy1; gy++) {
-      for (let gx = gx0; gx <= gx1; gx++) {
-        const sx = gx * LGRID + 192 - camX + halfW;
-        const sy = gy * LGRID + 192 - camY + halfH;
-        ctx.fillStyle = 'rgba(20, 26, 38, 0.78)';
-        ctx.strokeStyle = 'rgba(242, 196, 100, 0.26)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(sx, sy, 10, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(255, 134, 68, 0.65)';
-        ctx.beginPath();
-        ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // ===== LAYER 2: GROUND AURAS, LIGHTNING POOLS & BOSS TELEGRAPHS =====
+    // ===== LAYER 2: GROUND AURAS (UNDER HERO & ENEMIES), LIGHTNING POOLS & BOSS TELEGRAPHS =====
     const heroSX = state.player.x - camX + halfW;
     const heroSY = state.player.y - camY + halfH;
 
-    // W4: 如来金莲印 / 金色如来神掌 (Golden Lotus Mandala Aura + periodic Golden Buddha Palm!)
+    // W4: 如来金莲印 / 金色如来神掌 — Hollow-center ground lotus ring (never occludes hero!)
     const flameLv = state.player.weapons.flame || 0;
     if (flameLv > 0) {
       const fStat = WEAPONS.flame.levels[flameLv];
@@ -2813,29 +3042,39 @@ const Renderer = (() => {
       const isEvo = flameLv === 6;
 
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = isEvo ? 0.34 : 0.20;
-      ctx.drawImage(glows.gold, heroSX - fRad * 1.12, heroSY - fRad * 1.12, fRad * 2.24, fRad * 2.24);
+      ctx.translate(heroSX, heroSY);
+      ctx.rotate(t * (isEvo ? 0.55 : 0.35));
+      ctx.globalAlpha = isEvo ? 0.24 : 0.16;
+      ctx.drawImage(lotusGroundRing, -fRad, -fRad, fRad * 2, fRad * 2);
       ctx.restore();
 
-      // Golden lotus mandala ring pulsing around hero
-      const palmFrame = Math.floor(t * (isEvo ? 9 : 6));
-      drawPixelFrame(ctx, 'buddha_palm', palmFrame % 2, heroSX, heroSY, fRad * 2.05, fRad * 2.05, t * 0.45, isEvo ? 0.56 : 0.36);
-
-      // Orbiting crimson lotus flame arcs on perimeter
+      // Compact perimeter lotus embers on outer rim only
       const count = isEvo ? 6 : 4;
-      const fSz = isEvo ? 58 : 44;
-      const rot = t * (isEvo ? 2.0 : 1.3);
-      const slashFrame = Math.floor(t * 12);
+      const fSz = isEvo ? 36 : 28;
+      const rot = t * (isEvo ? 1.8 : 1.2);
+      const slashFrame = Math.floor(t * 11);
       for (let i = 0; i < count; i++) {
         const a = rot + (i * Math.PI * 2) / count;
         const fx = heroSX + Math.cos(a) * fRad;
         const fy = heroSY + Math.sin(a) * fRad;
-        drawPixelFrame(ctx, 'crimson_lotus_slash', slashFrame + i * 2, fx, fy, fSz, fSz, a + Math.PI * 0.5, isEvo ? 0.90 : 0.78);
+        drawPixelFrame(ctx, 'crimson_lotus_slash', slashFrame + i * 2, fx, fy, fSz, fSz, a + Math.PI * 0.5, isEvo ? 0.62 : 0.48);
       }
     }
 
-    // Active Ground Effects (telegraphs & thunder pools)
+    // W1: 太极飞剑阵 / 太极八卦剑阵 — Hollow-center Bagua ground formation UNDER shadows/enemies/hero!
+    if (state.wheels.length > 0) {
+      const anyEvo = state.wheels[0].evo;
+      const orbR = state.wheels[0].orbitR || 76;
+      ctx.save();
+      ctx.translate(heroSX, heroSY);
+      ctx.rotate(t * (anyEvo ? 1.2 : 0.75));
+      // Strictly alpha <= 0.26 and completely hollow center so hero silhouette stays 100% crisp!
+      ctx.globalAlpha = anyEvo ? 0.26 : 0.20;
+      ctx.drawImage(taijiGroundRing, -orbR * 1.06, -orbR * 1.06, orbR * 2.12, orbR * 2.12);
+      ctx.restore();
+    }
+
+    // Active Ground Effects (crisp Boss/Elite red warning telegraphs & thunder pools)
     const fxList = state.effects;
     for (let i = 0; i < fxList.length; i++) {
       const e = fxList[i];
@@ -2845,33 +3084,70 @@ const Renderer = (() => {
 
       if (e.kind === 'telegraph_circle') {
         const fillProg = 1 - lifeRatio;
-        ctx.strokeStyle = 'rgba(255, 75, 75, 0.85)';
-        ctx.lineWidth = 2;
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.10)';
         ctx.beginPath();
         ctx.arc(ex, ey, e.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(224, 48, 48, 0.28)';
+        ctx.fill();
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.24)';
         ctx.beginPath();
         ctx.arc(ex, ey, e.r * fillProg, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 76, 76, 0.88)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(ex, ey, e.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(254, 226, 138, 0.78)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(ex, ey, Math.max(4, e.r * fillProg), 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (e.kind === 'ring') {
+        // Ground shockwave rings & Buddha Palm ripples render UNDER hero & enemies so hero stays 100% clear!
+        const a = Math.max(0, e.t / e.maxT);
+        const prog = Math.min(0.999, Math.max(0, 1 - a));
+        const curRad = e.r * (0.42 + prog * 0.58);
+        ctx.save();
+        ctx.globalAlpha = a * 0.56;
+        ctx.strokeStyle = e.color || '#facc15';
+        ctx.lineWidth = Math.max(1.5, (e.lw || 4) * a);
+        ctx.beginPath();
+        ctx.arc(ex, ey, Math.max(6, curRad), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       } else if (e.kind === 'telegraph_line') {
         ctx.save();
         ctx.translate(ex, ey);
         ctx.rotate(e.angle);
-        ctx.fillStyle = 'rgba(255, 68, 68, 0.25)';
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.24)';
         ctx.fillRect(0, -e.w * 0.5, e.len, e.w);
-        ctx.strokeStyle = 'rgba(255, 196, 120, 0.85)';
-        ctx.lineWidth = 1.5;
+        ctx.fillStyle = 'rgba(255, 92, 92, 0.28)';
+        ctx.fillRect(0, -e.w * 0.5, e.len * (1 - lifeRatio), e.w);
+        ctx.strokeStyle = 'rgba(255, 196, 120, 0.90)';
+        ctx.lineWidth = 1.8;
         ctx.strokeRect(0, -e.w * 0.5, e.len, e.w);
         ctx.restore();
       } else if (e.kind === 'thunder_pool') {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.42 * lifeRatio;
-        ctx.drawImage(glows.purple, ex - e.r, ey - e.r, e.r * 2, e.r * 2);
-        ctx.restore();
         const pf = Math.floor(t * 10 + i * 2);
-        drawPixelFrame(ctx, 'purple_thunder', pf, ex, ey, e.r * 1.85, e.r * 1.85, t * 1.2 + i, Math.min(1, lifeRatio * 1.2));
+        drawPixelFrame(ctx, 'purple_thunder', pf, ex, ey, e.r * 1.25, e.r * 1.25, t * 1.1 + i, Math.min(0.48, lifeRatio * 0.56));
+      }
+    }
+
+        // Ground-level Buddha Palm bursts render beneath hero in Layer 2!
+    const burstsPre = state.vfxBursts;
+    if (burstsPre && burstsPre.length > 0) {
+      for (let i = 0; i < burstsPre.length; i++) {
+        const vb = burstsPre[i];
+        if (vb.seq !== 'buddha_palm') continue;
+        const bx = vb.x - camX + halfW;
+        const by = vb.y - camY + halfH;
+        const seq = pixelVfx && pixelVfx[vb.seq];
+        if (!seq || seq.count === 0) continue;
+        const prog = Math.min(0.999, Math.max(0, 1 - vb.life / vb.maxLife));
+        const fIdx = Math.floor(prog * seq.count);
+        const sc = 1 + vb.grow * prog;
+        const fade = prog > 0.70 ? (1 - prog) / 0.30 : 1;
+        drawPixelFrame(ctx, vb.seq, fIdx, bx, by, vb.size * sc, vb.h * sc, vb.rot, Math.min(0.42, vb.alpha * 0.55) * fade, vb.anchorBottom);
       }
     }
 
@@ -2901,11 +3177,9 @@ const Renderer = (() => {
       const lx = l.x - camX + halfW;
       const ly = l.y - camY + halfH;
       if (lx < -40 || lx > W + 40 || ly < -40 || ly > H + 40) continue;
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.48 + 0.14 * Math.sin(t * 6 + i);
-      ctx.drawImage(glows.crimson, lx - 34, ly - 34, 68, 68);
+      ctx.globalAlpha = 0.36 + 0.10 * Math.sin(t * 6 + i);
+      ctx.drawImage(glows.crimson, lx - 30, ly - 30, 60, 60);
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
       const bob = Math.sin(t * 4 + i) * 2;
       ctx.drawImage(pickupAtlas, 7 * 48, 0, 48, 48, lx - 18, ly - 20 + bob, 36, 36);
     }
@@ -2937,183 +3211,176 @@ const Renderer = (() => {
       if (px < -40 || px > W + 40 || py < -40 || py > H + 40) continue;
       const bob = Math.sin(t * 5.2 + i) * 3;
       const glowTex = pk.kind === 'chest' ? glows.gold : pk.kind === 'magnet' ? glows.jade : pk.kind === 'peach' ? glows.crimson : glows.purple;
-      const gRad = pk.kind === 'chest' ? 42 : 28;
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.62 + 0.2 * Math.sin(t * 7 + i);
+      const gRad = pk.kind === 'chest' ? 38 : 26;
+      ctx.globalAlpha = 0.46 + 0.14 * Math.sin(t * 7 + i);
       ctx.drawImage(glowTex, px - gRad, py - gRad + bob, gRad * 2, gRad * 2);
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
       const cellIdx = pk.kind === 'magnet' ? 3 : pk.kind === 'peach' ? 4 : pk.kind === 'bomb' ? 5 : 6;
       const sz = pk.kind === 'chest' ? 40 : 32;
       ctx.drawImage(pickupAtlas, cellIdx * 48, 0, 48, 48, px - sz * 0.5, py - sz * 0.5 + bob, sz, sz);
     }
 
-    // ===== LAYER 4: CUSTOM WUXIA V3 DEMON LEGION (HIT FLASH + ELASTIC STRIDE + BOSS HALO) =====
-    for (let i = 0; i < ep.count; i++) {
-      const ex = ep.x[i] - camX + halfW;
-      const ey = ep.y[i] - camY + halfH;
-      if (ex < -84 || ex > W + 84 || ey < -84 || ey > H + 84) continue;
+    // ===== LAYER 4: CUSTOM WUXIA V3 DEMON LEGION (MOBS FIRST, THEN ELITES & BOSS ON TOP) =====
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < ep.count; i++) {
+        const isPriority = (ep.flags[i] & 3) !== 0;
+        if ((pass === 0 && isPriority) || (pass === 1 && !isPriority)) continue;
 
-      const typeId = ep.type[i];
-      const cfg = ENEMY_CHAR_MAP[typeId] || ENEMY_CHAR_MAP[0];
-      const r = ep.radius[i];
-      const flash = ep.flash[i] > 0;
-      const isBoss = (ep.flags[i] & 2) !== 0;
-      const isElite = (ep.flags[i] & 1) !== 0;
+        const ex = ep.x[i] - camX + halfW;
+        const ey = ep.y[i] - camY + halfH;
+        if (ex < -84 || ex > W + 84 || ey < -84 || ey > H + 84) continue;
 
-      // Ground role aura / Boss dharma halo ring
-      if (isBoss || isElite) {
-        ctx.save();
-        ctx.translate(ex, ey + r * 0.42);
-        ctx.scale(1, 0.50);
-        ctx.rotate(t * (isBoss ? 1.8 : -1.4));
-        ctx.strokeStyle = isBoss ? '#facc15' : '#ff574d';
-        ctx.lineWidth = isBoss ? 3.4 : 2.2;
-        ctx.globalAlpha = 0.85;
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 1.24, 0, Math.PI * 2);
-        ctx.stroke();
-        if (isBoss) {
-          ctx.strokeStyle = '#ff4d4d';
-          ctx.lineWidth = 2.0;
+        const typeId = ep.type[i];
+        const cfg = ENEMY_CHAR_MAP[typeId] || ENEMY_CHAR_MAP[0];
+        const r = ep.radius[i];
+        const flash = ep.flash[i] > 0;
+        const isBoss = (ep.flags[i] & 2) !== 0;
+        const isElite = (ep.flags[i] & 1) !== 0;
+
+        // Ground role aura / Boss dharma halo ring
+        if (isBoss || isElite) {
+          ctx.save();
+          ctx.translate(ex, ey + r * 0.42);
+          ctx.scale(1, 0.50);
+          ctx.rotate(t * (isBoss ? 1.8 : -1.4));
+          ctx.strokeStyle = isBoss ? '#facc15' : '#ff574d';
+          ctx.lineWidth = isBoss ? 3.2 : 2.0;
+          ctx.globalAlpha = 0.85;
           ctx.beginPath();
-          ctx.arc(0, 0, r * 1.46, 0, Math.PI * 1.5);
+          ctx.arc(0, 0, r * 1.22, 0, Math.PI * 2);
+          ctx.stroke();
+          if (isBoss) {
+            ctx.strokeStyle = '#ff4d4d';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 1.44, 0, Math.PI * 1.5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (cfg.ringCol && ep.count <= 32) {
+          ctx.strokeStyle = cfg.ringCol;
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.ellipse(ex, ey + r * 0.72, r * 0.92, r * 0.36, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
+
+        // Compute juicy running bounce + knockback squash-and-stretch deformation
+        const kMag = Math.abs(ep.kx[i]) + Math.abs(ep.ky[i]);
+        const kbFactor = Math.min(0.22, kMag * 0.0011);
+        const runBounce = Math.abs(Math.sin(t * 8.5 + ep.animPhase[i]));
+        const sxScale = flash ? (isBoss ? 1.06 : 1.15) : (1 + kbFactor + runBounce * 0.035);
+        const syScale = flash ? (isBoss ? 0.95 : 0.86) : (1 - kbFactor * 0.68 - runBounce * 0.025);
+        // Original enemy sprites face +X (right): faceDir = -1 faces left, +1 faces right
+        const fDir = ep.faceDir ? ep.faceDir[i] : (ep.x[i] > state.player.x ? -1 : 1);
+        const flip = fDir < 0 ? -1 : 1;
+        const wobble = -runBounce * (isBoss ? 3.4 : 2.2);
+        const drawSize = cfg.size;
+
+        // Alternate elite visual between heavy saber & crimson lotus warden
+        const charKey = (typeId === 6 && ep.skillKind[i] === 1) ? 'elite_saber' : cfg.key;
+        const sp = wuxiaChars && wuxiaChars[charKey];
+        ctx.save();
+        ctx.translate(ex, ey + wobble - 3);
+        ctx.scale(flip * sxScale, syScale);
+        if (sp && sp.ready) {
+          if (isBoss) {
+            // Keep Boss armor & flame blade always recognizable; overlay subtle flash tint on hit!
+            ctx.drawImage(sp.norm, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+            if (flash) {
+              ctx.globalAlpha = 0.30;
+              ctx.drawImage(sp.flash, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+              ctx.globalAlpha = 1;
+            }
+          } else {
+            ctx.drawImage(flash ? sp.flash : sp.norm, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+          }
+        } else {
+          ctx.fillStyle = flash ? '#ffffff' : '#b91c1c';
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
-      } else if (cfg.ringCol) {
-        ctx.strokeStyle = cfg.ringCol;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.ellipse(ex, ey + r * 0.72, r * 0.96, r * 0.38, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
 
-      // Compute juicy running bounce + knockback squash-and-stretch deformation
-      const kMag = Math.abs(ep.kx[i]) + Math.abs(ep.ky[i]);
-      const kbFactor = Math.min(0.24, kMag * 0.0012);
-      const runBounce = Math.abs(Math.sin(t * 8.5 + ep.animPhase[i]));
-      const sxScale = flash ? 1.20 : (1 + kbFactor + runBounce * 0.04);
-      const syScale = flash ? 0.82 : (1 - kbFactor * 0.72 - runBounce * 0.03);
-      const flip = ep.x[i] > state.player.x ? -1 : 1;
-      const wobble = -runBounce * (isBoss ? 3.8 : 2.6);
-      const drawSize = cfg.size;
+        // Frost / Ink-Dragon slow aura ring
+        if (ep.slowT[i] > 0) {
+          ctx.strokeStyle = 'rgba(125, 211, 252, 0.72)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(ex, ey, r * 0.94, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
-      // Alternate elite visual between heavy saber & crimson lotus warden
-      const charKey = (typeId === 6 && ep.skillKind[i] === 1) ? 'elite_saber' : cfg.key;
-      const sp = wuxiaChars && wuxiaChars[charKey];
-      ctx.save();
-      ctx.translate(ex, ey + wobble - 3);
-      ctx.scale(flip * sxScale, syScale);
-      if (sp && sp.ready) {
-        ctx.drawImage(flash ? sp.flash : sp.norm, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
-      } else {
-        ctx.fillStyle = flash ? '#ffffff' : '#b91c1c';
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // Frost / Ink-Dragon slow aura ring
-      if (ep.slowT[i] > 0) {
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.78)';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(ex, ey, r * 0.96, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Elite overhead compact HP bar
-      if (isElite && !isBoss) {
-        const bw = 50;
-        const hpRatio = Math.max(0, ep.hp[i] / ep.maxHp[i]);
-        const barY = ey - drawSize * 0.52 - 8;
-        ctx.fillStyle = 'rgba(0,0,0,0.82)';
-        ctx.fillRect(ex - bw * 0.5, barY, bw, 5);
-        ctx.fillStyle = '#fb923c';
-        ctx.fillRect(ex - bw * 0.5 + 1, barY + 1, (bw - 2) * hpRatio, 3);
+        // Elite overhead compact HP bar
+        if (isElite && !isBoss) {
+          const bw = 46;
+          const hpRatio = Math.max(0, ep.hp[i] / ep.maxHp[i]);
+          const barY = ey - drawSize * 0.50 - 7;
+          ctx.fillStyle = 'rgba(0,0,0,0.82)';
+          ctx.fillRect(ex - bw * 0.5, barY, bw, 5);
+          ctx.fillStyle = '#fb923c';
+          ctx.fillRect(ex - bw * 0.5 + 1, barY + 1, (bw - 2) * hpRatio, 3);
+        }
       }
     }
 
-    // ===== LAYER 5: HERO SWORDSMAN (青衣斗笠剑侠) =====
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.28;
-    ctx.drawImage(glows.jade, heroSX - 40, heroSY - 40, 80, 80);
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'source-over';
+    // ===== LAYER 5: HERO SWORDSMAN (青衣斗笠剑侠 — CLEAN & UNOBSTRUCTED) =====
     drawHero(ctx, state, heroSX, heroSY);
 
-    // ===== LAYER 6: PURE WUXIA MARTIAL ARTS VFX (太极八卦剑阵 / 墨龙出海 / 红莲剑气 / 紫霄雷符 / 如来神掌) =====
-    // W1: 太极飞剑阵 / 太极八卦剑阵 — Center rotating Taiji Bagua Sword Ring + orbiting sword clusters!
+    // ===== LAYER 6: COMPACT WUXIA SKILL VFX + OUTER ORBITING SWORDS + HIGH-CLARITY BOSS DANMAKU =====
+    // W1: Outer Orbiting Flying Swords (ground Bagua ring already rendered cleanly in Layer 2!)
     if (state.wheels.length > 0) {
-      const anyEvo = state.wheels[0].evo;
-      const orbR = state.wheels[0].orbitR || 80;
-      const taijiF = Math.floor(t * 10);
-
-      // Center rotating Taiji Bagua formation under/around swordsman (balanced alpha so hero pops cleanly)
-      drawPixelFrame(ctx, 'taiji_sword_ring', taijiF, heroSX, heroSY, orbR * 2.24, orbR * 2.24, t * (anyEvo ? 2.4 : 1.5), anyEvo ? 0.56 : 0.44);
-
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < state.wheels.length; i++) {
         const wh = state.wheels[i];
-        const wx = wh.x - camX + halfW;
-        const wy = wh.y - camY + halfH;
         const evo = wh.evo;
-
         if (wh.orbitR) {
           drawCrescentArcRibbon(
             ctx, heroSX, heroSY, wh.orbitR,
-            wh.ang - 0.65, wh.ang - 0.02,
-            evo ? 'rgba(242, 196, 100, 0.34)' : 'rgba(60, 212, 168, 0.28)',
-            evo ? 'rgba(250, 204, 21, 0.58)' : 'rgba(122, 240, 204, 0.52)',
-            'rgba(255, 252, 232, 0.86)',
-            evo ? 11.5 : 8.5
+            wh.ang - 0.52, wh.ang - 0.02,
+            evo ? 'rgba(242, 196, 100, 0.24)' : 'rgba(60, 212, 168, 0.20)',
+            evo ? 'rgba(250, 204, 21, 0.52)' : 'rgba(122, 240, 204, 0.46)',
+            'rgba(255, 252, 232, 0.82)',
+            evo ? 6.4 : 4.6
           );
         }
-        const gSz = evo ? 34 : 24;
-        ctx.globalAlpha = evo ? 0.56 : 0.38;
-        ctx.drawImage(evo ? glows.gold : glows.jade, wx - gSz, wy - gSz, gSz * 2, gSz * 2);
-        ctx.globalAlpha = 1;
       }
-      ctx.restore();
 
       for (let i = 0; i < state.wheels.length; i++) {
         const wh = state.wheels[i];
         const wx = wh.x - camX + halfW;
         const wy = wh.y - camY + halfH;
         const evo = wh.evo;
-        const swSz = evo ? 66 : 50;
-        drawPixelFrame(ctx, 'taiji_sword_ring', taijiF + i, wx, wy, swSz, swSz, wh.ang + t * 5, 0.96);
-        if (evo) {
-          drawPixelFrame(ctx, 'crimson_lotus_slash', Math.floor(t * 14) + i * 2, wx, wy, 56, 56, wh.ang + Math.PI * 0.5, 0.78);
-        }
+        const swSz = evo ? 42 : 34;
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(wh.ang + Math.PI * 0.5);
+        ctx.drawImage(evo ? goldSwordSprite : jadeSwordSprite, -swSz * 0.5, -swSz * 0.5, swSz, swSz);
+        ctx.restore();
       }
     }
 
-    // Projectiles (0=红莲飞剑, 1=红莲业火剑雨, 2/3=玄墨飞龙/墨龙出海, 4=墨龙残影, 5=魔尊血莲斩)
+    // Player Projectiles (tightened 25-35% for clean visual hierarchy; Boss bullets drawn last!)
     const bp = state.bullets;
     const projFrameBase = Math.floor(t * 14);
     for (let i = 0; i < bp.count; i++) {
+      const kind = bp.kind[i];
+      if (kind === 5) continue;
       const bx = bp.x[i] - camX + halfW;
       const by = bp.y[i] - camY + halfH;
-      if (bx < -56 || bx > W + 56 || by < -56 || by > H + 56) continue;
-      const kind = bp.kind[i];
+      if (bx < -48 || bx > W + 48 || by < -48 || by > H + 48) continue;
       const ang = Math.atan2(bp.vy[i], bp.vx[i]);
       let drawn = false;
 
       if (kind === 0) {
-        drawn = drawPixelFrame(ctx, 'crimson_lotus_slash', projFrameBase + i, bx, by, 44, 44, ang, 0.96);
+        drawn = drawPixelFrame(ctx, 'crimson_lotus_slash', projFrameBase + i, bx, by, 30, 30, ang, 0.88);
       } else if (kind === 1) {
-        drawn = drawPixelFrame(ctx, 'crimson_lotus_slash', projFrameBase + i, bx, by, 54, 54, ang, 1.0);
+        drawn = drawPixelFrame(ctx, 'crimson_lotus_slash', projFrameBase + i, bx, by, 38, 38, ang, 0.92);
       } else if (kind === 2 || kind === 3) {
-        const sz = kind === 3 ? 88 : 64;
-        drawn = drawPixelFrame(ctx, 'ink_dragon', projFrameBase + i, bx, by, sz, sz, ang, 0.98);
+        const sz = kind === 3 ? 60 : 44;
+        drawn = drawPixelFrame(ctx, 'ink_dragon', projFrameBase + i, bx, by, sz, sz, ang, 0.92);
       } else if (kind === 4) {
-        drawn = drawPixelFrame(ctx, 'ink_dragon', projFrameBase + i, bx, by, 48, 48, ang, 0.92);
-      } else if (kind === 5) {
-        drawn = drawPixelFrame(ctx, 'crimson_lotus_slash', projFrameBase + i, bx, by, 68, 68, ang, 1.0);
+        drawn = drawPixelFrame(ctx, 'ink_dragon', projFrameBase + i, bx, by, 34, 34, ang, 0.85);
       }
 
       if (!drawn) {
@@ -3122,13 +3389,13 @@ const Renderer = (() => {
         ctx.rotate(ang);
         ctx.fillStyle = kind === 2 || kind === 3 ? '#38bdf8' : '#ff4d4d';
         ctx.beginPath();
-        ctx.arc(0, 0, kind === 3 ? 11 : 7, 0, Math.PI * 2);
+        ctx.arc(0, 0, kind === 3 ? 9 : 6, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     }
 
-    // Active Combat Visual Effects (紫霄九天雷符 / 墨龙红莲斩 / 如来神掌冲击环)
+    // Active Combat Visual Effects (tightened 25-35% so enemies & hero stay crisp)
     for (let i = 0; i < fxList.length; i++) {
       const e = fxList[i];
       const ex = e.x - camX + halfW;
@@ -3139,23 +3406,16 @@ const Renderer = (() => {
       if (e.kind === 'thunder') {
         const evo = e.evo;
         const fIdx = Math.floor(prog * 3);
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = a * 0.65;
-        ctx.drawImage(glows.purple, ex - e.r * 1.15, ey - e.r * 1.15, e.r * 2.3, e.r * 2.3);
-        ctx.restore();
-
-        const beamW = Math.max(104, e.r * (evo ? 2.1 : 1.75));
-        const beamH = evo ? 295 : 240;
-        const okBeam = drawPixelFrame(ctx, 'purple_thunder', fIdx, ex, ey + 22, beamW, beamH, 0, Math.min(1, a * 1.45), true);
+        const beamW = Math.max(70, e.r * (evo ? 1.40 : 1.18));
+        const beamH = evo ? 215 : 175;
+        const okBeam = drawPixelFrame(ctx, 'purple_thunder', fIdx, ex, ey + 16, beamW, beamH, 0, Math.min(0.88, a * 1.25), true);
         if (!okBeam) {
           ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = a;
           ctx.strokeStyle = '#a78bfa';
-          ctx.lineWidth = 8 * a;
+          ctx.lineWidth = 6 * a;
           ctx.beginPath();
-          ctx.moveTo(ex, ey - 240);
+          ctx.moveTo(ex, ey - 180);
           ctx.lineTo(ex, ey);
           ctx.stroke();
           ctx.restore();
@@ -3165,47 +3425,34 @@ const Renderer = (() => {
         const ty = e.ty - camY + halfH;
         const mx = (ex + tx) * 0.5;
         const my = (ey + ty) * 0.5;
-        const dist = Math.max(40, Math.hypot(tx - ex, ty - ey));
+        const dist = Math.max(36, Math.hypot(tx - ex, ty - ey));
         const ang = Math.atan2(ty - ey, tx - ex);
         const fIdx = Math.floor(prog * 3);
-        drawPixelFrame(ctx, 'purple_thunder', fIdx, mx, my, dist * 1.12, 68, ang, Math.min(1, a * 1.4));
+        drawPixelFrame(ctx, 'purple_thunder', fIdx, mx, my, dist * 1.05, 46, ang, Math.min(0.86, a * 1.2));
       } else if (e.kind === 'spear') {
         const evo = e.evo;
         const fIdx = Math.floor(prog * 6);
-        const midX = ex + Math.cos(e.angle) * (e.len * 0.52);
-        const midY = ey + Math.sin(e.angle) * (e.len * 0.52);
-        const tipX = ex + Math.cos(e.angle) * (e.len * 0.85);
-        const tipY = ey + Math.sin(e.angle) * (e.len * 0.85);
+        const midX = ex + Math.cos(e.angle) * (e.len * 0.50);
+        const midY = ey + Math.sin(e.angle) * (e.len * 0.50);
+        const tipX = ex + Math.cos(e.angle) * (e.len * 0.82);
+        const tipY = ey + Math.sin(e.angle) * (e.len * 0.82);
         if (evo) {
-          // Super-weapon 墨龙红莲斩: giant ink_dragon + crimson_lotus_slash!
-          drawPixelFrame(ctx, 'ink_dragon', fIdx, midX, midY, e.len * 1.05, Math.max(115, e.w * 2.4), e.angle, Math.min(1, a * 1.45));
-          drawPixelFrame(ctx, 'crimson_lotus_slash', fIdx, tipX, tipY, 118, 118, e.angle, Math.min(1, a * 1.4));
+          drawPixelFrame(ctx, 'ink_dragon', fIdx, midX, midY, e.len * 0.86, Math.max(76, e.w * 1.62), e.angle, Math.min(0.88, a * 1.25));
+          drawPixelFrame(ctx, 'crimson_lotus_slash', fIdx, tipX, tipY, 78, 78, e.angle, Math.min(0.84, a * 1.2));
         } else {
-          drawPixelFrame(ctx, 'crimson_lotus_slash', fIdx, midX, midY, e.len * 1.08, Math.max(72, e.w * 2.1), e.angle, Math.min(1, a * 1.45));
+          drawPixelFrame(ctx, 'crimson_lotus_slash', fIdx, midX, midY, e.len * 0.84, Math.max(50, e.w * 1.48), e.angle, Math.min(0.86, a * 1.25));
         }
       } else if (e.kind === 'ring') {
-        const fIdx = Math.floor(prog * 6);
-        const curDiam = e.r * (0.95 + prog * 1.05);
-        const seqName = e.r >= 150 ? 'buddha_palm' : 'crimson_lotus_slash';
-        const okRing = drawPixelFrame(ctx, seqName, fIdx, ex, ey, curDiam, curDiam, prog * 0.3, Math.min(1, a * 1.35));
-        if (!okRing) {
-          ctx.save();
-          ctx.globalAlpha = a * 0.85;
-          ctx.strokeStyle = e.color || '#facc15';
-          ctx.lineWidth = (e.lw || 5) * a;
-          ctx.beginPath();
-          ctx.arc(ex, ey, Math.max(6, curDiam * 0.45), 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+        // Rendered cleanly on ground layer (Layer 2) so hero is never obscured!
       }
     }
 
-    // ===== LAYER 6b: MULTI-FRAME PIXEL VFX BURSTS (Hit Sparks, Star Explosions, Skybeams) =====
+    // ===== LAYER 6b: COMPACT MULTI-FRAME PIXEL VFX BURSTS =====
     const bursts = state.vfxBursts;
     if (bursts && bursts.length > 0) {
       for (let i = 0; i < bursts.length; i++) {
         const vb = bursts[i];
+        if (vb.seq === 'buddha_palm') continue;
         const bx = vb.x - camX + halfW;
         const by = vb.y - camY + halfH;
         const margin = Math.max(vb.size, vb.h) + 20;
@@ -3215,9 +3462,26 @@ const Renderer = (() => {
         const prog = Math.min(0.999, Math.max(0, 1 - vb.life / vb.maxLife));
         const fIdx = Math.floor(prog * seq.count);
         const sc = 1 + vb.grow * prog;
-        const fade = prog > 0.72 ? (1 - prog) / 0.28 : 1;
+        const fade = prog > 0.70 ? (1 - prog) / 0.30 : 1;
         drawPixelFrame(ctx, vb.seq, fIdx, bx, by, vb.size * sc, vb.h * sc, vb.rot, vb.alpha * fade, vb.anchorBottom);
       }
+    }
+
+    // ===== LAYER 6c: BOSS DEMON-FLAME DANMAKU ORBS (TOP OF VFX FOR 100% DODGE READABILITY) =====
+    for (let i = 0; i < bp.count; i++) {
+      if (bp.kind[i] !== 5) continue;
+      const bx = bp.x[i] - camX + halfW;
+      const by = bp.y[i] - camY + halfH;
+      if (bx < -36 || bx > W + 36 || by < -36 || by > H + 36) continue;
+      // Subtle crimson velocity streak behind orb
+      ctx.strokeStyle = 'rgba(255, 77, 77, 0.55)';
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx - bp.vx[i] * 0.065, by - bp.vy[i] * 0.065);
+      ctx.stroke();
+      ctx.drawImage(bossOrbSprite, bx - 14, by - 14, 28, 28);
     }
 
     // ===== LAYER 7: PARTICLES + PARALLAX FALLING PETALS (ZERO save/restore!) =====
@@ -3239,33 +3503,27 @@ const Renderer = (() => {
     }
     ctx.globalAlpha = 1;
 
-    // Parallax drifting courtyard petals & golden embers
+    // Parallax drifting courtyard petals & golden embers (zero save/restore for locked 60fps!)
     const petals = state.petals;
     for (let i = 0; i < petals.length; i++) {
       const pt = petals[i];
       const px = (((pt.x - camX * 1.15) % (W + 60)) + (W + 60)) % (W + 60) - 30;
       const py = (((pt.y - camY * 1.15) % (H + 60)) + (H + 60)) % (H + 60) - 30;
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(pt.rot + t * pt.spin);
-      ctx.fillStyle = pt.ember ? 'rgba(255, 210, 114, 0.58)' : 'rgba(235, 72, 86, 0.55)';
-      ctx.beginPath();
-      ctx.ellipse(0, 0, pt.sz, pt.sz * 0.48, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      ctx.fillStyle = pt.ember ? 'rgba(255, 210, 114, 0.48)' : 'rgba(235, 72, 86, 0.44)';
+      ctx.fillRect(px, py, pt.sz * 1.1, pt.sz * 0.65);
     }
 
-    // ===== LAYER 8: HIGH-DEFINITION GOLD / JADE CRIT DAMAGE NUMBERS (Zero-lag fast ink backing) =====
+    // ===== LAYER 8: COMPACT CRISP DAMAGE NUMBERS (Zero-lag fast ink backing) =====
     const dp = state.dmgTexts;
     if (dp.count > 0) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const styles = [
-        { font: '800 13px system-ui, sans-serif', fill: '#f8fafc', shadow: '#070a10' }, // 0: normal
-        { font: '900 18px system-ui, sans-serif', fill: '#ffe066', shadow: '#3d0e0e' }, // 1: gold crit!
-        { font: '900 20px system-ui, sans-serif', fill: '#5efce8', shadow: '#0c2330' }, // 2: jade super-weapon!
-        { font: '900 16px system-ui, sans-serif', fill: '#4ade80', shadow: '#052412' }, // 3: heal
-        { font: '900 16px system-ui, sans-serif', fill: '#ff5c5c', shadow: '#260606' }, // 4: hero hurt
+        { font: '800 11px system-ui, sans-serif', fill: '#f1f5f9', shadow: '#070a10' }, // 0: normal
+        { font: '900 14px system-ui, sans-serif', fill: '#ffe066', shadow: '#3d0e0e' }, // 1: gold crit
+        { font: '900 15px system-ui, sans-serif', fill: '#5efce8', shadow: '#0c2330' }, // 2: jade super-weapon
+        { font: '900 13px system-ui, sans-serif', fill: '#4ade80', shadow: '#052412' }, // 3: heal
+        { font: '900 14px system-ui, sans-serif', fill: '#ff5c5c', shadow: '#260606' }, // 4: hero hurt
       ];
       for (let bucket = 0; bucket < 5; bucket++) {
         const st = styles[bucket];
@@ -3427,7 +3685,7 @@ const Renderer = (() => {
   const MAX_BULLETS = 384;
   const MAX_GEMS = 384;
   const MAX_PARTICLES = 256;
-  const MAX_DMG_TEXTS = 96;
+  const MAX_DMG_TEXTS = 56;
 
   // ===== SoA TypedArray Entity Pools (Zero GC) =====
   function createEnemyPool() {
@@ -3457,6 +3715,7 @@ const Renderer = (() => {
       burnT: new Float32Array(MAX_ENEMIES),
       burnDps: new Float32Array(MAX_ENEMIES),
       animPhase: new Float32Array(MAX_ENEMIES),
+      faceDir: new Int8Array(MAX_ENEMIES),
       dmgAccum: new Float32Array(MAX_ENEMIES),
       dmgAccumT: new Float32Array(MAX_ENEMIES),
       skillCd: new Float32Array(MAX_ENEMIES),
@@ -3490,6 +3749,7 @@ const Renderer = (() => {
       p.burnT[idx] = p.burnT[last];
       p.burnDps[idx] = p.burnDps[last];
       p.animPhase[idx] = p.animPhase[last];
+      p.faceDir[idx] = p.faceDir[last];
       p.dmgAccum[idx] = p.dmgAccum[last];
       p.dmgAccumT[idx] = p.dmgAccumT[last];
       p.skillCd[idx] = p.skillCd[last];
@@ -3727,6 +3987,7 @@ const Renderer = (() => {
     screenFlash: 0,
     screenFlashColor: '#fff5d6',
     spawnAccum: 0,
+    hordeSurgeTimer: 0,
     lanternTimer: 0,
     coalesceTimer: 0,
     eliteFired: [false, false, false],
@@ -3734,6 +3995,8 @@ const Renderer = (() => {
     bossWarnTimer: 0,
     bossPending: false,
     bossCycle: 0,
+    bossSkillStep: 0,
+    bossVolleys: [],
     nextEndlessBossAt: 180,
     bossIdx: -1,
     bossName: '',
@@ -3779,7 +4042,7 @@ const Renderer = (() => {
   // Initialize parallax drifting petals & embers
   function initPetals() {
     state.petals = [];
-    for (let i = 0; i < 34; i++) {
+    for (let i = 0; i < 18; i++) {
       state.petals.push({
         x: Math.random() * 900,
         y: Math.random() * 1400,
@@ -3803,7 +4066,10 @@ const Renderer = (() => {
       vy: 0,
       faceX: 1,
       faceY: 0,
+      facingDir: 1,
       faceAngle: 0,
+      lastAutoAimAngle: 0,
+      lastMeleeAimAngle: 0,
       moving: false,
       hp: 120,
       maxHp: 120,
@@ -3913,13 +4179,13 @@ const Renderer = (() => {
 
   function coalesceGroundGems() {
     const gp = state.gems;
-    if (gp.count < 220) return;
+    if (gp.count < 96) return;
     let absorbed = 0;
     let totalVal = 0;
-    let targetX = state.player.x + 180;
+    let targetX = state.player.x + 160;
     let targetY = state.player.y;
-    for (let i = gp.count - 1; i >= 0 && absorbed < 12; i--) {
-      if (gp.state[i] === 0 && gp.tier[i] === 0) {
+    for (let i = gp.count - 1; i >= 0 && absorbed < 16; i--) {
+      if (gp.state[i] === 0 && gp.tier[i] <= 1) {
         totalVal += gp.val[i];
         targetX = gp.x[i];
         targetY = gp.y[i];
@@ -3945,13 +4211,20 @@ const Renderer = (() => {
         gp.vy[i] = (dy / d) * 105;
       }
     }
-    state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: 290, t: 0.45, maxT: 0.45, color: '#3cd4a8', lw: 5 });
-    spawnDmgText(p.x, p.y - 24, '吸星大法!', 3);
+    state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: 240, t: 0.42, maxT: 0.42, color: '#3cd4a8', lw: 4 });
+    spawnDmgText(p.x, p.y - 24, '吸星大法', 3);
     if (state.phase === 'playing') AudioSys.magnet();
   }
 
   function spawnVfxBurst(seq, x, y, size, dur, rot, opts) {
-    if (state.vfxBursts.length >= 40) {
+    if (seq === 'impact_flashes') {
+      let impactCnt = 0;
+      for (let i = 0; i < state.vfxBursts.length; i++) {
+        if (state.vfxBursts[i].seq === 'impact_flashes') impactCnt++;
+      }
+      if (impactCnt >= 10) return;
+    }
+    if (state.vfxBursts.length >= 28) {
       if (seq === 'impact_flashes') return;
       state.vfxBursts.shift();
     }
@@ -3959,12 +4232,12 @@ const Renderer = (() => {
       seq,
       x,
       y,
-      size: size || 56,
-      h: (opts && opts.h) || (size || 56),
-      life: dur || 0.32,
-      maxLife: dur || 0.32,
+      size: size || 44,
+      h: (opts && opts.h) || (size || 44),
+      life: dur || 0.28,
+      maxLife: dur || 0.28,
       rot: rot || 0,
-      alpha: (opts && opts.alpha) || 1,
+      alpha: (opts && opts.alpha) || 0.88,
       grow: (opts && opts.grow) || 0,
       anchorBottom: !!(opts && opts.anchorBottom),
     });
@@ -3973,16 +4246,17 @@ const Renderer = (() => {
   function triggerBombTalisman() {
     const ep = state.enemies;
     const p = state.player;
+    const aim = findAutoAim(460);
     state.hitstop = 0.05;
-    state.trauma = Math.min(1, state.trauma + 0.72);
-    state.screenFlash = 0.36;
+    state.trauma = Math.min(1, state.trauma + 0.65);
+    state.screenFlash = 0.30;
     state.screenFlashColor = '#ffe4a3';
-    state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: 420, t: 0.62, maxT: 0.62, color: '#facc15', lw: 9 });
-    spawnVfxBurst('buddha_palm', p.x, p.y, 370, 0.78, 0, { grow: 0.18 });
-    spawnVfxBurst('ink_dragon', p.x, p.y, 260, 0.64, p.faceAngle, { grow: 0.25 });
+    state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: 300, t: 0.54, maxT: 0.54, color: '#facc15', lw: 7 });
+    spawnVfxBurst('buddha_palm', p.x, p.y, 250, 0.66, 0, { grow: 0.14, alpha: 0.72 });
+    spawnVfxBurst('ink_dragon', p.x, p.y, 180, 0.56, aim.angle, { grow: 0.20, alpha: 0.82 });
     for (let b = 0; b < 4; b++) {
       const ba = b * Math.PI * 0.5 + 0.4;
-      spawnVfxBurst('purple_thunder', p.x + Math.cos(ba) * 118, p.y + Math.sin(ba) * 118, 138, 0.56, 0, { h: 270, anchorBottom: true });
+      spawnVfxBurst('purple_thunder', p.x + Math.cos(ba) * 112, p.y + Math.sin(ba) * 112, 96, 0.48, 0, { h: 195, anchorBottom: true, alpha: 0.82 });
     }
     if (state.phase === 'playing') AudioSys.bomb();
     for (let i = ep.count - 1; i >= 0; i--) {
@@ -4041,9 +4315,10 @@ const Renderer = (() => {
     ep.burnT[i] = 0;
     ep.burnDps[i] = 0;
     ep.animPhase[i] = Math.random() * 6.28;
+    ep.faceDir[i] = (state.player && x > state.player.x) ? -1 : 1;
     ep.dmgAccum[i] = 0;
     ep.dmgAccumT[i] = 0;
-    ep.skillCd[i] = def.isBoss ? 2.4 : (customElite ? 2.8 : 999);
+    ep.skillCd[i] = def.isBoss ? 1.45 : (customElite ? 2.6 : 999);
     ep.skillKind[i] = def.isBoss ? 4 : (customElite ? (customElite.skill === 'dash' ? 1 : customElite.skill === 'slam' ? 2 : 3) : 0);
     return i;
   }
@@ -4112,19 +4387,15 @@ const Renderer = (() => {
     // Coalesce rapid non-crit white damage numbers
     if (isCrit || isEvo) {
       spawnDmgText(ep.x[idx], ep.y[idx] - ep.radius[idx] * 0.6, Math.round(dmg) + (isCrit ? '!' : ''), isEvo ? 2 : 1);
-      if (state.vfxBursts.length < 30) {
-        spawnVfxBurst('impact_flashes', ep.x[idx], ep.y[idx], isEvo ? 62 : 48, 0.28, Math.random() * 6.28);
-      }
+      spawnVfxBurst('impact_flashes', ep.x[idx], ep.y[idx], isEvo ? 28 : 24, 0.20, Math.random() * 6.28, { alpha: 0.68 });
       if (state.phase === 'playing') AudioSys.hit(true);
     } else {
       ep.dmgAccum[idx] += dmg;
       if (ep.dmgAccumT[idx] <= 0) {
         spawnDmgText(ep.x[idx], ep.y[idx] - ep.radius[idx] * 0.5, String(Math.round(ep.dmgAccum[idx])), 0);
         ep.dmgAccum[idx] = 0;
-        ep.dmgAccumT[idx] = 0.055;
-        if (state.vfxBursts.length < 22) {
-          spawnVfxBurst('impact_flashes', ep.x[idx], ep.y[idx], 38, 0.22, Math.random() * 6.28, { alpha: 0.85 });
-        }
+        ep.dmgAccumT[idx] = 0.095;
+        spawnVfxBurst('impact_flashes', ep.x[idx], ep.y[idx], 19, 0.17, Math.random() * 6.28, { alpha: 0.56 });
         if (state.phase === 'playing') AudioSys.hit(false);
       }
     }
@@ -4157,17 +4428,17 @@ const Renderer = (() => {
       AudioSys.iceShatter();
     }
 
-    // Death ink + crimson ember splash + Wuxia VFX burst
-    spawnParticles(ex, ey, isBoss ? 48 : isElite ? 26 : 6, isBoss ? '#facc15' : '#ff574d', isBoss ? 240 : 125, isBoss ? 7 : 4.2, isBoss ? 0.7 : 0.32);
-    spawnParticles(ex, ey, isBoss ? 24 : 4, '#2a3347', 95, 5, 0.36);
+    // Death ink + crimson ember splash + compact Wuxia VFX burst
+    spawnParticles(ex, ey, isBoss ? 36 : isElite ? 18 : 4, isBoss ? '#facc15' : '#ff574d', isBoss ? 220 : 110, isBoss ? 6 : 3.4, isBoss ? 0.65 : 0.28);
+    spawnParticles(ex, ey, isBoss ? 18 : 3, '#2a3347', 85, 4.2, 0.30);
     if (isBoss) {
-      spawnVfxBurst('buddha_palm', ex, ey, 280, 0.76, 0, { grow: 0.22 });
-      spawnVfxBurst('ink_dragon', ex, ey, 230, 0.64, 0, { grow: 0.28 });
+      spawnVfxBurst('buddha_palm', ex, ey, 200, 0.68, 0, { grow: 0.18, alpha: 0.78 });
+      spawnVfxBurst('ink_dragon', ex, ey, 165, 0.58, 0, { grow: 0.22, alpha: 0.84 });
     } else if (isElite) {
-      spawnVfxBurst('buddha_palm', ex, ey, 175, 0.56, 0, { grow: 0.2 });
-      spawnVfxBurst('crimson_lotus_slash', ex, ey, 148, 0.46, 0, { grow: 0.25 });
-    } else if (state.vfxBursts.length < 28) {
-      spawnVfxBurst('impact_flashes', ex, ey, 46, 0.24, Math.random() * 6.28);
+      spawnVfxBurst('buddha_palm', ex, ey, 125, 0.48, 0, { grow: 0.16, alpha: 0.74 });
+      spawnVfxBurst('crimson_lotus_slash', ex, ey, 102, 0.38, 0, { grow: 0.18, alpha: 0.78 });
+    } else {
+      spawnVfxBurst('impact_flashes', ex, ey, 24, 0.18, Math.random() * 6.28, { alpha: 0.62 });
     }
 
     // Drop XP Jade Gem
@@ -4252,6 +4523,45 @@ const Renderer = (() => {
     return best;
   }
 
+  // Unified auto-lock targeting: locks onto nearest (or highest-threat nearby) enemy;
+  // falls back to movement direction ONLY when arena has no enemies.
+  function findAutoAim(maxDist) {
+    const ep = state.enemies;
+    const p = state.player;
+    let idx = findNearestEnemy(maxDist || 460);
+    if (idx < 0 && ep.count > 0) idx = findNearestEnemy(680);
+    if (idx >= 0) {
+      const ang = Math.atan2(ep.y[idx] - p.y, ep.x[idx] - p.x);
+      p.lastAutoAimAngle = ang;
+      return { idx, angle: ang, locked: true };
+    }
+    return { idx: -1, angle: p.faceAngle, locked: false };
+  }
+
+  function findSecondaryAim(primaryAngle, maxDist) {
+    const ep = state.enemies;
+    const p = state.player;
+    const lim2 = (maxDist || 420) * (maxDist || 420);
+    const px = Math.cos(primaryAngle);
+    const py = Math.sin(primaryAngle);
+    let best = -1;
+    let bestD2 = lim2;
+    for (let i = 0; i < ep.count; i++) {
+      const dx = ep.x[i] - p.x;
+      const dy = ep.y[i] - p.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < 16 || d2 >= bestD2) continue;
+      const d = Math.sqrt(d2);
+      const dot = (dx * px + dy * py) / d;
+      if (dot < -0.25) {
+        bestD2 = d2;
+        best = i;
+      }
+    }
+    if (best >= 0) return Math.atan2(ep.y[best] - p.y, ep.x[best] - p.x);
+    return primaryAngle + Math.PI;
+  }
+
   function updateWeapons(dt) {
     const p = state.player;
     const ep = state.enemies;
@@ -4304,7 +4614,7 @@ const Renderer = (() => {
             if (idx >= ep.count) continue;
             const eid = ep.id[idx];
             if (p.wheelHitCd.has(eid)) continue;
-            p.wheelHitCd.set(eid, isEvo ? 0.24 : 0.34);
+            p.wheelHitCd.set(eid, isEvo ? 0.24 : (wWheel <= 2 ? 0.44 : 0.34));
             damageEnemy(idx, dmg, false, isEvo, s.kb, ep.x[idx] - p.x, ep.y[idx] - p.y);
           }
           // Break lanterns
@@ -4323,11 +4633,8 @@ const Renderer = (() => {
       if (wt.dagger <= 0) {
         wt.dagger = Math.max(0.02, wt.dagger + effCd);
         const isEvo = wDagger === 6;
-        const targetIdx = findNearestEnemy(390);
-        let baseAng = p.faceAngle;
-        if (targetIdx >= 0) {
-          baseAng = Math.atan2(ep.y[targetIdx] - p.y, ep.x[targetIdx] - p.x);
-        }
+        const aim = findAutoAim(460);
+        const baseAng = aim.angle;
         const spd = s.speed * p.projSpeedMult;
         const spread = isEvo ? 0.14 : 0.18;
         for (let k = 0; k < s.count; k++) {
@@ -4360,16 +4667,24 @@ const Renderer = (() => {
         let struck = false;
 
         for (let k = 0; k < s.count; k++) {
-          // Pick random visible enemy or courtyard spot near player
-          let tx = p.x + (Math.random() - 0.5) * 280;
-          let ty = p.y + (Math.random() - 0.5) * 420;
+          // Pick visible enemy near player (auto-lock) or fallback near player
+          let tx = p.x + (Math.random() - 0.5) * 260;
+          let ty = p.y + (Math.random() - 0.5) * 380;
           if (ep.count > 0) {
-            const pick = (Math.random() * ep.count) | 0;
-            const dx = ep.x[pick] - p.x;
-            const dy = ep.y[pick] - p.y;
-            if (dx * dx + dy * dy < 320 * 320) {
-              tx = ep.x[pick];
-              ty = ep.y[pick];
+            let foundIdx = -1;
+            for (let tries = 0; tries < 6; tries++) {
+              const pick = (Math.random() * ep.count) | 0;
+              const dx = ep.x[pick] - p.x;
+              const dy = ep.y[pick] - p.y;
+              if (dx * dx + dy * dy < 340 * 340) {
+                foundIdx = pick;
+                break;
+              }
+            }
+            if (foundIdx < 0) foundIdx = findNearestEnemy(480);
+            if (foundIdx >= 0) {
+              tx = ep.x[foundIdx];
+              ty = ep.y[foundIdx];
             }
           }
           struck = true;
@@ -4450,11 +4765,12 @@ const Renderer = (() => {
         wt.flameNova -= dt;
         if (wt.flameNova <= 0) {
           wt.flameNova = Math.max(0.05, wt.flameNova + effNovaCd);
-          const novaR = 230 * p.areaMult;
+          const novaR = 215 * p.areaMult;
           const novaDmg = s.novaDmg * p.mightMult;
-          state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: novaR, t: 0.55, maxT: 0.55, color: '#facc15', lw: 7 });
-          spawnVfxBurst('buddha_palm', p.x, p.y, novaR * 1.35, 0.66, 0, { grow: 0.2 });
-          spawnVfxBurst('crimson_lotus_slash', p.x, p.y, novaR * 1.15, 0.48, p.faceAngle, { grow: 0.28 });
+          const novaAim = findAutoAim(360);
+          state.effects.push({ kind: 'ring', x: p.x, y: p.y, r: novaR, t: 0.48, maxT: 0.48, color: '#facc15', lw: 5 });
+          spawnVfxBurst('buddha_palm', p.x, p.y, novaR * 0.96, 0.54, 0, { grow: 0.14, alpha: 0.68 });
+          spawnVfxBurst('crimson_lotus_slash', p.x, p.y, novaR * 0.82, 0.40, novaAim.angle, { grow: 0.18, alpha: 0.72 });
           state.trauma = Math.min(0.65, state.trauma + 0.22);
           const n = queryRadius(ep, p.x, p.y, novaR, 64);
           for (let j = n - 1; j >= 0; j--) {
@@ -4480,7 +4796,8 @@ const Renderer = (() => {
         wt.ice = Math.max(0.05, wt.ice + effCd);
         const isEvo = wIce === 6;
         const spd = s.speed * p.projSpeedMult;
-        const baseAng = p.faceAngle + (isEvo ? state.time * 0.6 : 0);
+        const aim = findAutoAim(480);
+        const baseAng = aim.angle + (isEvo ? state.time * 0.45 : 0);
         for (let k = 0; k < s.count; k++) {
           const a = isEvo
             ? baseAng + (k * Math.PI * 2) / s.count
@@ -4510,9 +4827,13 @@ const Renderer = (() => {
         const len = s.len * p.areaMult;
         const wid = s.wid * p.areaMult;
         const dmg = s.dmg * p.mightMult;
+        const primaryAim = findAutoAim(Math.max(len + 180, 420));
+        p.lastMeleeAimAngle = primaryAim.angle;
 
         for (let k = 0; k < s.count; k++) {
-          const ang = p.faceAngle + (k === 1 ? Math.PI : 0);
+          const ang = k === 0
+            ? primaryAim.angle
+            : findSecondaryAim(primaryAim.angle, Math.max(len + 180, 420));
           const dirX = Math.cos(ang);
           const dirY = Math.sin(ang);
           state.effects.push({ kind: 'spear', x: p.x, y: p.y, angle: ang, len, w: wid, t: 0.24, maxT: 0.24, evo: isEvo });
@@ -4593,32 +4914,100 @@ const Renderer = (() => {
       }
       state.effects.push({ kind: 'ring', x: ex, y: ey, r: 120, t: 0.35, maxT: 0.35, color: '#a78bfa', lw: 4 });
     } else if (kind === 4) {
-      // 修罗魔尊·项天煞: 3-Phase Rotating Boss Attacks
-      ep.skillCd[i] = 2.9;
-      const roll = ((state.runTime * 0.4) | 0) % 3;
-      if (roll === 0) {
-        // Fan of 5 Crimson Crescent Sword-Waves
-        for (let k = -2; k <= 2; k++) {
-          const a = ang + k * 0.24;
-          spawnBullet(ex, ey, Math.cos(a) * 215, Math.sin(a) * 215, 22, 1, 13, 2.2, 5, 0, 0, 0, false);
+      // 玄甲魔尊·项天煞: 3-Phase High-Density Readable Danmaku Boss
+      const hpRatio = ep.hp[i] / Math.max(1, ep.maxHp[i]);
+      const bossPhase = hpRatio < 0.35 ? 3 : hpRatio < 0.65 ? 2 : 1;
+      ep.skillCd[i] = bossPhase === 3 ? 1.55 : bossPhase === 2 ? 1.85 : 2.20;
+      const step = (state.bossSkillStep++) % 4;
+      const ownerId = ep.id[i];
+
+      if (step === 0) {
+        // Pattern 1: 12-16 Bullet Rotating Blood-Lotus Double Ring
+        const ringCount = 10 + bossPhase * 2; // 12 -> 14 -> 16
+        const baseSpin = state.time * 0.9;
+        for (let k = 0; k < ringCount; k++) {
+          const a = baseSpin + (k * Math.PI * 2) / ringCount;
+          spawnBullet(ex, ey, Math.cos(a) * 168, Math.sin(a) * 168, 18, 1, 8, 3.4, 5, 0, 0, 0, false);
+        }
+        state.bossVolleys.push({
+          delay: 0.36,
+          kind: 'ring',
+          ownerId,
+          x: ex,
+          y: ey,
+          count: ringCount,
+          speed: 152,
+          offset: baseSpin + Math.PI / ringCount,
+          dmg: 18,
+        });
+        state.effects.push({ kind: 'ring', x: ex, y: ey, r: 92, t: 0.32, maxT: 0.32, color: '#ff4d4d', lw: 4 });
+        AudioSys.spearThrust();
+      } else if (step === 1) {
+        // Pattern 2: 3-Burst Rapid Aimed Fan Demon-Flame Volley
+        const counts = bossPhase >= 2 ? [5, 7, 5] : [5, 5, 7];
+        for (let b = 0; b < 3; b++) {
+          state.bossVolleys.push({
+            delay: b * 0.25,
+            kind: 'fan',
+            ownerId,
+            x: ex,
+            y: ey,
+            count: counts[b],
+            spread: 0.18,
+            speed: 205 + b * 14,
+            dmg: 16,
+          });
         }
         AudioSys.spearThrust();
-      } else if (roll === 1) {
-        // Telegraphed Dash Lunge
-        state.effects.push({ kind: 'telegraph_line', x: ex, y: ey, angle: ang, len: 240, w: 42, t: 0.60, maxT: 0.60, ownerId: ep.id[i], dash: true });
-      } else {
-        // Triple Blood-Lotus Ground Blasts
-        for (let k = 0; k < 3; k++) {
-          const a = ang + (k - 1) * 0.85;
-          const dist = k === 0 ? 15 : 82;
+      } else if (step === 2) {
+        // Pattern 3: Telegraphed Crimson Ground Quakes (spaced cleanly with readable dodge lanes)
+        const blastCount = 3 + bossPhase; // 4 -> 5 -> 6
+        for (let k = 0; k < blastCount; k++) {
+          const a = ang + (k * Math.PI * 2) / blastCount;
+          const dist = k === 0 ? 74 : 112;
           state.effects.push({
             kind: 'telegraph_circle',
             x: p.x + Math.cos(a) * dist,
             y: p.y + Math.sin(a) * dist,
-            r: 68, t: 0.90, maxT: 0.90, dmg: 28,
+            r: 50, t: 0.85, maxT: 0.85, dmg: 24,
+            burst: bossPhase >= 2 ? 8 : 6,
           });
         }
+        AudioSys.bossWarn();
+      } else {
+        // Pattern 4: Telegraphed Charge Slash + 10 Flanking Demon Orbs
+        state.effects.push({
+          kind: 'telegraph_line',
+          x: ex,
+          y: ey,
+          angle: ang,
+          len: 235,
+          w: 40,
+          t: 0.58,
+          maxT: 0.58,
+          ownerId,
+          dash: true,
+          bossCharge: true,
+        });
+        AudioSys.spearThrust();
       }
+    }
+  }
+
+  function spawnHordeFormation(wave, count, hpMult, ringRadius) {
+    const p = state.player;
+    const baseAng = Math.random() * Math.PI * 2;
+    const rad = ringRadius || 235;
+    for (let k = 0; k < count; k++) {
+      let r = Math.random();
+      let picked = wave.weights[0][0];
+      for (const [tid, w] of wave.weights) {
+        r -= w;
+        if (r <= 0) { picked = tid; break; }
+      }
+      const a = baseAng + (k * Math.PI * 2) / count + (Math.random() - 0.5) * 0.12;
+      const rr = rad + (k % 2) * 32 + (Math.random() - 0.5) * 18;
+      spawnEnemy(picked, p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr, hpMult);
     }
   }
 
@@ -4626,12 +5015,12 @@ const Renderer = (() => {
   function updateWaveDirector(dt) {
     if (state.phase === 'title') {
       // Live attract-mode courtyard skirmish behind title!
-      state.spawnAccum += dt * 3.8;
-      while (state.spawnAccum >= 1 && state.enemies.count < 38) {
+      state.spawnAccum += dt * 4.2;
+      while (state.spawnAccum >= 1 && state.enemies.count < 42) {
         state.spawnAccum -= 1;
         const pool = [0, 0, 1, 2, 3];
         const tId = pool[(Math.random() * pool.length) | 0];
-        spawnAroundHero(tId, 165, 260, 0.72);
+        spawnAroundHero(tId, 165, 255, 0.72);
       }
       return;
     }
@@ -4652,20 +5041,43 @@ const Renderer = (() => {
     const wave = WAVES[waveIdx];
     const displayWaveNum = m.endless ? (rawWaveIdx + 1) : Math.min(WAVES.length, rawWaveIdx + 1);
     state.waveNum = displayWaveNum;
-    if (rawWaveIdx !== state.lastWaveIdx) {
-      state.lastWaveIdx = rawWaveIdx;
-      if (rawWaveIdx < WAVES.length) {
-        showToast(`第 ${rawWaveIdx + 1} 波 · ${wave.name}`);
-      } else {
-        showToast(`无尽第 ${rawWaveIdx + 1} 波 · 魔教狂潮再起`);
-      }
-    }
 
     // Extra endless scaling past Wave 10 (240s)
     const endlessExtra = sec > 240 ? Math.pow(1.16, (sec - 240) / 24) : 1.0;
-    const targetCap = Math.min(275, Math.round(wave.targetCount * m.spawnMult));
+    const targetCap = Math.min(280, Math.round(wave.targetCount * m.spawnMult));
     const spawnRate = wave.spawnRate * m.spawnMult * (sec > 240 ? 1.18 : 1.0);
     const hpMult = wave.hpScale * m.hpMult * endlessExtra;
+
+    if (rawWaveIdx !== state.lastWaveIdx) {
+      state.lastWaveIdx = rawWaveIdx;
+      if (rawWaveIdx >= 4) {
+        const surgeCnt = Math.min(36, 22 + (rawWaveIdx - 4) * 3);
+        spawnHordeFormation(wave, surgeCnt, hpMult * 0.76, 228);
+        if (rawWaveIdx < WAVES.length) {
+          showToast(`魔教狂潮 · 第 ${rawWaveIdx + 1} 波 · ${wave.name}`);
+        } else {
+          showToast(`魔教狂潮 · 无尽第 ${rawWaveIdx + 1} 波敌阵合围`);
+        }
+      } else if (rawWaveIdx >= 2) {
+        spawnHordeFormation(wave, 14 + rawWaveIdx * 2, hpMult * 0.82, 232);
+        showToast(`第 ${rawWaveIdx + 1} 波 · ${wave.name}`);
+      } else if (rawWaveIdx < WAVES.length) {
+        showToast(`第 ${rawWaveIdx + 1} 波 · ${wave.name}`);
+      }
+    }
+
+    // Progressive Demon Horde on-screen density floor (45-80+ crisp enemies in mid/late waves)
+    state.hordeSurgeTimer -= dt;
+    if (state.hordeSurgeTimer <= 0) {
+      state.hordeSurgeTimer = 0.65;
+      const densityFloors = [14, 20, 28, 38, 48, 56, 64, 70, 76, 80];
+      const floorBase = rawWaveIdx < densityFloors.length ? densityFloors[rawWaveIdx] : 86;
+      const floorTarget = Math.min(96, Math.round(floorBase * m.spawnMult));
+      if (state.enemies.count < floorTarget) {
+        const deficit = Math.min(14, floorTarget - state.enemies.count);
+        spawnHordeFormation(wave, deficit, hpMult * 0.76, 220);
+      }
+    }
 
     state.spawnAccum += dt * spawnRate;
     while (state.spawnAccum >= 1) {
@@ -4677,7 +5089,7 @@ const Renderer = (() => {
           r -= w;
           if (r <= 0) { picked = tid; break; }
         }
-        spawnAroundHero(picked, 240, 340, hpMult);
+        spawnAroundHero(picked, 205, 285, hpMult);
       }
     }
 
@@ -4775,7 +5187,7 @@ const Renderer = (() => {
       p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
       state.score += 300;
       const pairNote = pairUpgraded ? ` + ${PASSIVES[pairP].name} Lv.${p.passives[pairP]}` : '';
-      showEvoBanner('天机宝箱大吉！', `${WEAPONS[bestW].name} Lv.${p.weapons[bestW]}${pairNote} + 回复35%气血`);
+      showEvoBanner('天机宝箱开启', `${WEAPONS[bestW].name} Lv.${p.weapons[bestW]}${pairNote} + 回复35%气血`);
       refreshSlotUI();
       updateHudDOM();
       return;
@@ -4791,7 +5203,7 @@ const Renderer = (() => {
       recalcPlayerStats();
       p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
       state.score += 400;
-      showEvoBanner('天机配缘宝箱！', `获得 ${PASSIVES[pairP].name} Lv.1（可觉醒${WEAPONS[needPairW].evoName}） + 回复35%气血`);
+      showEvoBanner('天机配缘宝箱', `获得 ${PASSIVES[pairP].name} Lv.1（可觉醒${WEAPONS[needPairW].evoName}） + 回复35%气血`);
       refreshSlotUI();
       updateHudDOM();
       return;
@@ -4804,7 +5216,7 @@ const Renderer = (() => {
       recalcPlayerStats();
       p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
       state.score += 400;
-      showEvoBanner('天机奇兵宝箱！', `解锁 ${WEAPONS[unownedW].name} Lv.1 + 回复35%气血 + 400战功`);
+      showEvoBanner('天机奇兵宝箱', `解锁 ${WEAPONS[unownedW].name} Lv.1 + 回复35%气血 + 400战功`);
       refreshSlotUI();
       updateHudDOM();
       return;
@@ -4816,7 +5228,7 @@ const Renderer = (() => {
       recalcPlayerStats();
       p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.35));
       state.score += 500;
-      showEvoBanner('天机心法宝箱！', `${PASSIVES[unmaxedP].name} Lv.${p.passives[unmaxedP]} + 回复35%气血 + 500战功`);
+      showEvoBanner('天机心法宝箱', `${PASSIVES[unmaxedP].name} Lv.${p.passives[unmaxedP]} + 回复35%气血 + 500战功`);
       refreshSlotUI();
       updateHudDOM();
       return;
@@ -4831,7 +5243,7 @@ const Renderer = (() => {
     recalcPlayerStats();
     spawnDmgText(p.x, p.y - 28, `+${bonusScore} 黄金战功`, 1);
     spawnParticles(p.x, p.y, 24, '#facc15', 165, 5.5, 0.55);
-    showEvoBanner('天机满阶宝库！', `黄金赏赐 +${bonusScore} 战功 · 回复50%气血 · 全武伤害 +8%`);
+    showEvoBanner('天机满阶宝库', `黄金赏赐 +${bonusScore} 战功 · 回复50%气血 · 全武伤害 +8%`);
     refreshSlotUI();
     updateHudDOM();
   }
@@ -4850,11 +5262,11 @@ const Renderer = (() => {
         name: w.evoName,
         short: w.evoShort,
         color: w.evoColor,
-        badge: '⚡ 超武觉醒',
+        badge: '超武觉醒',
         badgeCls: 'badge-evo',
         cardCls: 'evo-card',
         desc: w.levels[6].desc,
-        syn: `由【${w.name} Lv.5】+【${PASSIVES[w.pairPassive].name}】融合觉醒！`,
+        syn: `由【${w.name} Lv.5】+【${PASSIVES[w.pairPassive].name}】融合觉醒`,
       });
     }
 
@@ -5006,7 +5418,7 @@ const Renderer = (() => {
     if (c.kind === 'evo') {
       p.weapons[c.id] = 6;
       AudioSys.evolution();
-      showEvoBanner(`⚡ 超武觉醒 · ${WEAPONS[c.id].evoName}`, WEAPONS[c.id].levels[6].desc);
+      showEvoBanner(`超武觉醒 · ${WEAPONS[c.id].evoName}`, WEAPONS[c.id].levels[6].desc);
       state.screenFlash = 0.35;
       state.screenFlashColor = '#fde047';
     } else if (c.kind === 'weapon') {
@@ -5137,6 +5549,8 @@ const Renderer = (() => {
       p.moving = true;
       p.faceX = mx;
       p.faceY = my;
+      if (mx < -0.08) p.facingDir = -1;
+      else if (mx > 0.08) p.facingDir = 1;
       const targetAng = Math.atan2(my, mx);
       let diff = targetAng - p.faceAngle;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -5152,11 +5566,11 @@ const Renderer = (() => {
     state.camX += (p.x - state.camX) * Math.min(1, dt * 11);
     state.camY += (p.y - state.camY) * Math.min(1, dt * 11);
 
-    // Update flowing crimson scarf chain physics
+    // Update flowing crimson scarf chain physics (always trails behind hero facingDir)
     const scarf = p.scarf;
-    scarf[0].x = p.x - p.faceX * 5;
+    scarf[0].x = p.x - p.facingDir * 5;
     scarf[0].y = p.y - 4;
-    const windX = -p.faceX * 26 - 18;
+    const windX = -p.facingDir * 28 - p.vx * 0.16;
     const windY = Math.sin(state.time * 9) * 14;
     for (let i = 1; i < scarf.length; i++) {
       const prev = scarf[i - 1];
@@ -5210,13 +5624,18 @@ const Renderer = (() => {
       const dist2 = dx * dx + dy * dy;
 
       // Infinite map despawn-wrap for far regular mobs so arena stays packed!
-      if (dist2 > 560 * 560 && !(ep.flags[i] & 3)) {
-        const a = Math.atan2(p.vy, p.vx) + (Math.random() - 0.5) * 2.2;
-        const r = 340 + Math.random() * 80;
+      if (dist2 > 460 * 460 && !(ep.flags[i] & 3)) {
+        const moveAng = p.moving ? Math.atan2(p.vy, p.vx) : Math.random() * Math.PI * 2;
+        const a = moveAng + (Math.random() - 0.5) * 2.4;
+        const r = 235 + Math.random() * 68;
         ep.x[i] = p.x + Math.cos(a) * r;
         ep.y[i] = p.y + Math.sin(a) * r;
+        ep.faceDir[i] = ep.x[i] > p.x ? -1 : 1;
         continue;
       }
+
+      if (dx < -4) ep.faceDir[i] = -1;
+      else if (dx > 4) ep.faceDir[i] = 1;
 
       const dist = Math.sqrt(dist2) || 1;
       const spd = ep.speed[i] * (1 - ep.slowF[i]);
@@ -5319,6 +5738,40 @@ const Renderer = (() => {
       if (!consumed) hitLanternsAt(bp.x[i], bp.y[i], bp.radius[i] + 6, bp.dmg[i]);
     }
 
+    // 6b. Process Scheduled Boss Multi-Burst Danmaku Volleys
+    for (let i = state.bossVolleys.length - 1; i >= 0; i--) {
+      const bv = state.bossVolleys[i];
+      bv.delay -= dt;
+      if (bv.delay > 0) continue;
+      state.bossVolleys.splice(i, 1);
+      if (state.phase !== 'playing') continue;
+      let ox = bv.x;
+      let oy = bv.y;
+      let alive = false;
+      for (let k = 0; k < ep.count; k++) {
+        if (ep.id[k] === bv.ownerId) {
+          ox = ep.x[k];
+          oy = ep.y[k];
+          alive = true;
+          break;
+        }
+      }
+      if (!alive) continue;
+      if (bv.kind === 'ring') {
+        for (let k = 0; k < bv.count; k++) {
+          const a = bv.offset + (k * Math.PI * 2) / bv.count;
+          spawnBullet(ox, oy, Math.cos(a) * bv.speed, Math.sin(a) * bv.speed, bv.dmg, 1, 8, 3.4, 5, 0, 0, 0, false);
+        }
+      } else if (bv.kind === 'fan') {
+        const aimAng = Math.atan2(p.y - oy, p.x - ox);
+        const half = (bv.count - 1) * 0.5;
+        for (let k = 0; k < bv.count; k++) {
+          const a = aimAng + (k - half) * bv.spread;
+          spawnBullet(ox, oy, Math.cos(a) * bv.speed, Math.sin(a) * bv.speed, bv.dmg, 1, 8, 2.8, 5, 0, 0, 0, false);
+        }
+      }
+    }
+
     // 7. Update Effects (Thunder Pools, Boss Telegraphs)
     for (let i = state.effects.length - 1; i >= 0; i--) {
       const e = state.effects[i];
@@ -5338,19 +5791,31 @@ const Renderer = (() => {
       if (e.t <= 0) {
         // Resolve Boss / Elite telegraphs upon expiry!
         if (e.kind === 'telegraph_circle' && state.phase === 'playing') {
-          state.effects.push({ kind: 'ring', x: e.x, y: e.y, r: e.r, t: 0.3, maxT: 0.3, color: '#ff4d4d', lw: 6 });
+          state.effects.push({ kind: 'ring', x: e.x, y: e.y, r: e.r, t: 0.3, maxT: 0.3, color: '#ff4d4d', lw: 5 });
           const dx = p.x - e.x;
           const dy = p.y - e.y;
           if (dx * dx + dy * dy <= (e.r + 10) * (e.r + 10) && p.invuln <= 0) {
             damageHero(Math.max(5, e.dmg - p.armor));
           }
-          state.trauma = Math.min(0.7, state.trauma + 0.22);
+          if (e.burst && e.burst > 0) {
+            for (let b = 0; b < e.burst; b++) {
+              const ba = (b * Math.PI * 2) / e.burst;
+              spawnBullet(e.x, e.y, Math.cos(ba) * 142, Math.sin(ba) * 142, 14, 1, 8, 2.4, 5, 0, 0, 0, false);
+            }
+          }
+          state.trauma = Math.min(0.65, state.trauma + 0.18);
           AudioSys.flameNova();
         } else if (e.kind === 'telegraph_line' && e.dash) {
           for (let k = 0; k < ep.count; k++) {
             if (ep.id[k] === e.ownerId) {
               ep.kx[k] += Math.cos(e.angle) * 560;
               ep.ky[k] += Math.sin(e.angle) * 560;
+              if (e.bossCharge && state.phase === 'playing') {
+                for (let b = 0; b < 10; b++) {
+                  const ba = e.angle + (b * Math.PI * 2) / 10;
+                  spawnBullet(ep.x[k], ep.y[k], Math.cos(ba) * 182, Math.sin(ba) * 182, 16, 1, 8, 2.7, 5, 0, 0, 0, false);
+                }
+              }
               break;
             }
           }
@@ -5660,6 +6125,8 @@ const Renderer = (() => {
     state.bossTriggered = false;
     state.bossPending = false;
     state.bossCycle = 0;
+    state.bossSkillStep = 0;
+    state.bossVolleys.length = 0;
     state.nextEndlessBossAt = 180;
     state.waveNum = 1;
     state.eliteFired = [false, false, false];
@@ -5670,6 +6137,7 @@ const Renderer = (() => {
     state.combo = 0;
     state.runTime = 0;
     state.spawnAccum = 0;
+    state.hordeSurgeTimer = 0;
     state.lanternTimer = 10;
     state.trauma = 0;
     state.hitstop = 0;
@@ -5854,12 +6322,12 @@ const Renderer = (() => {
     showToast('无尽第 11 波 · 保留全部武学与等级，魔潮再起');
   }
 
-  // ===== Resize & High-DPI Setup (Capped at 1.5x for locked 60fps on mobile) =====
+    // ===== Resize & High-DPI Setup (Capped at 1.25x for locked 60fps on low-spec/mobile) =====
   function handleResize() {
     const rect = canvas.parentElement.getBoundingClientRect();
     const w = Math.max(320, Math.round(rect.width));
     const h = Math.max(520, Math.round(rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     state.viewW = w;
     state.viewH = h;
     state.dpr = dpr;
